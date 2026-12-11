@@ -1,0 +1,10 @@
+{
+ "name": "santa_drift",
+ "aspect_ratio": "3:1",
+ "background": "transparent",
+ "quality": "high",
+ "refs": [
+  "art/work/sleigh/back_crop.png"
+ ],
+ "prompt": "A single cut-out on a fully TRANSPARENT background: a long, low bank of fresh fallen snow seen from the front at eye level - a wide strip of soft, rounded, lumpy snow drifts about six times as wide as it is tall, its top edge a gently bumpy line of overlapping snow mounds drawn with a confident black ink outline, the snow cream-white with lilac-blue shadow tones and fine blue-violet hatching in the hollows between the mounds, exactly like the snow in the attached picture; its two ends taper away low and its bottom edge is a straight flat cut (it will sit on a snowfield). Nothing on it or in it: no footprints, no objects, no plants, no text. Centred, filling the width.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+}

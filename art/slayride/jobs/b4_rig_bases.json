@@ -1,0 +1,32 @@
+[
+ {
+  "name": "santa_base",
+  "aspect_ratio": "2:3",
+  "background": "transparent",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "Reproduce the attached picture EXACTLY - the same character, the same position, size, proportions, crop and framing, the same linework, colours, hatching and the fully TRANSPARENT background - with ONLY these changes: REMOVE his head, hat, glasses, beard and cigar completely, and REMOVE BOTH of his arms completely (both sleeves from the shoulder down, both hands, the rings, the watch and the gold chain leash he holds). Draw the top of his coat's black fur collar closing round an empty neck opening, the striped shirt and the gold chains with the snowflake medallion in full across his chest where the beard covered them, and the coat's shoulders rounded off where the arms were. Everything that was hidden behind the removed parts must now be drawn in full, continuing the clothes, fur and body naturally in the same style, so the picture works as the bottom layer of a cut-out puppet. Do not move, resize or redraw anything else. No smoke anywhere. No text."
+ },
+ {
+  "name": "brutus_base",
+  "aspect_ratio": "3:2",
+  "background": "transparent",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/brutus_master.png"
+  ],
+  "prompt": "Reproduce the attached picture EXACTLY - the same character, the same position, size, proportions, crop and framing, the same linework, colours, hatching and the fully TRANSPARENT background - with ONLY these changes: REMOVE his whole head (face, snout, ears and both antlers) above the spiked collar, and REMOVE his short tail. Draw the thick neck going up into the spiked collar, its top ending in a rounded neck stump of brown fur just above the collar, and his rump rounded off where the tail was. Everything that was hidden behind the removed parts must now be drawn in full, continuing the clothes, fur and body naturally in the same style, so the picture works as the bottom layer of a cut-out puppet. Do not move, resize or redraw anything else. No smoke anywhere. No text."
+ },
+ {
+  "name": "snowman_base",
+  "aspect_ratio": "2:3",
+  "background": "transparent",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/snowman_master.png"
+  ],
+  "prompt": "Reproduce the attached picture EXACTLY - the same character, the same position, size, proportions, crop and framing, the same linework, colours, hatching and the fully TRANSPARENT background - with ONLY these changes: REMOVE his head (the head snowball, face, carrot nose and the bowler hat) above the green scarf, and REMOVE his twig arm on the viewer's LEFT (the bent arm with the clawed hand raised beside his scarf). Draw the top of the scarf closing round the top of his body, and the body snowball and scarf in full where the removed arm covered them. Everything that was hidden behind the removed parts must now be drawn in full, continuing the clothes, fur and body naturally in the same style, so the picture works as the bottom layer of a cut-out puppet. Do not move, resize or redraw anything else. No smoke anywhere. No text."
+ }
+]

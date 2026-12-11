@@ -1,0 +1,83 @@
+{
+ "gate": "G3 outline",
+ "game": "slayride",
+ "ran": "2026-12-10",
+ "result": "PASS",
+ "checks": [
+  {
+   "id": "schema.symbols",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "schema.features",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "schema.screens",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "schema.clips",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "schema.audio_cues",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "schema.assets",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "schema.budgets",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "symbols.coverage",
+   "pass": true,
+   "note": "math ids ['BS', 'DS', 'GP', 'GT', 'H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5', 'ST', 'ZP']; missing rows []"
+  },
+  {
+   "id": "clips.coverage",
+   "pass": true,
+   "note": "rows without a clip class: []"
+  },
+  {
+   "id": "screens.transitions",
+   "pass": true,
+   "note": "missing []"
+  },
+  {
+   "id": "assets.rows",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "budgets",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "scene_map",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "no_generation",
+   "pass": true,
+   "note": "0 provenance rows"
+  },
+  {
+   "id": "art_bible.sections",
+   "pass": true,
+   "note": "9 sections"
+  }
+ ]
+}

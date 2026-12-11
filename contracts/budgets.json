@@ -1,0 +1,11 @@
+{
+  "_doc": "Stage 3 Outline: kit-default budgets (pipeline section 2, measured on Engine's iPhone 12 harness).",
+  "memory_mb": {"board": 300, "buy_panel": 310, "bonus_peak": 400},
+  "cold_load_s_at_20mbps": 10,
+  "frame_p95_ms_at_4x_throttle": 24,
+  "bytes_mb": {"js_css": 2, "first_playable": 15, "total": 20},
+  "console_errors": 0,
+  "external_requests": 0,
+  "atlas_page_max_px": {"low_tier": 2048, "desktop": 4096},
+  "animated_skeletons_on_screen": 30
+}

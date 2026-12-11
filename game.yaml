@@ -1,0 +1,108 @@
+# Stage 1 - Brainstorm brief (draft for Gate 1, 2026-12-09)
+# Pipeline: zeqpz/workflow research/2d_base_tools_pipeline_2026-12-04.md, section 6.
+# Status: Gate 1 passed 2026-12-10 on the recommended defaults (owner said "Continue" instead of picking).
+# Any field can still change; the title is one constant in the frontend (GAME_TITLE).
+
+title: Slay Ride                 # working title (owner may rename)
+title_options:
+  - Slay Ride                   # metal pun on "sleigh ride": the shredding snowman, the mean reindeer
+  - Ho Ho High                  # weed pun
+  - Naughty Claus               # the pimp Santa
+  - Jingle Blunts               # weed + booze pun
+slug: slayride
+studio: Smukiez
+
+theme: >
+  A grungy, adult Christmas: a big, wide, buff pimp Santa (gold chains, rings, round tinted shades,
+  fur-trimmed red coat over a striped shirt, cigar) with his mean pet reindeer on a chain, a mean
+  snowman shredding an electric guitar, booze and weed everywhere. North Pole after dark: a red
+  radial-swirl sky, smoky cloud banks, snow-buried pines, the glow of Santa's after-hours lounge.
+art_direction: >
+  Inked street/tattoo illustration (owner references 01-04): heavy black ink, hatching, chunky
+  outlines, saturated reds / pine greens / ice blues / gold, gritty texture. NOT the flat cartoon of
+  High Peaks. 2D painted art, animated as 2D cut-out rigs in Blender (Rigify IK, Jiggle Physics),
+  rendered to sprite sheets / live rigs - smooth, weighty, physically believable motion.
+lettering: >
+  Four display letterings generated as full alphabets + numerals from owner references 05-10:
+  fuzzy green fur letters, cracked ice-block letters, snow-capped dripping bubble letters, and
+  doodle-filled winter letters. HUD and bet bar keep the plain default UI face (owner rule).
+
+base_game: zeqpz/skiiresort (High Peaks) at 5670905
+kept_from_base:                  # owner, 2026-12-09
+  math: all six modes and books unchanged (7x5 cluster pays + tumbles, cell multipliers x1-x2048,
+        RTP 96.50% every mode, max win 50,000x, MINI/MINOR/MAJOR/GRAND jackpots 10/50/250/2,500x)
+  hud: High Peaks HUD (BALANCE | WIN | BET, hudfit.js), plain font
+  intro: black-and-white Smukiez intro + the three intro feature cards
+  bonus_hud: Bonus Buy menu layout and motion; its card banners redrawn in this theme
+kit: none yet - the studio kit repo does not exist; fork the newest split-file game (High Peaks)
+     with its pins, per skills/slot-frontend-stack ("until the kit repo exists").
+
+core_mechanic: >
+  7x5 cluster pays (5+ touching), tumbles, cell multipliers that double per hit. The guitar
+  snowman (column feature, internal id GP) drops down his column shredding: every icon his riff
+  passes shatters, then multipliers rain into the column.
+
+modes:                           # internal ids unchanged from Falcos/High Peaks
+  - {id: base,     name: Base,           cost: 1,   what: normal spin}
+  - {id: chance,   name: Naughty Chance, cost: 3,   what: one spin with ~1.7x the bonus chance}
+  - {id: fillup,   name: Santa's Stash,  cost: 100, what: collect sticky ornaments (green/gold/red) with a 3-bar gauge}
+  - {id: premium,  name: Snowed In,      cost: 300, what: "FS bonus: 10 free spins, sticky cell multipliers"}
+  - {id: nitro,    name: Nog Bomb,       cost: 500, what: one spin, every cell preloaded x16-x2048}
+  - {id: midnight, name: Naughty List,   cost: 500, what: "XFS bonus: 10 free spins, cells start x4, more snowmen"}
+
+bonuses:                         # Gate 1: each differs in mechanic, background, music and transition
+  fillup:
+    mechanic: sticky ornament collection, collectors (crackers) and a refilling 3-bar gauge; no cell multipliers
+    background: Santa's stash room - shelves of jars and bottles, string lights
+    music: music.stash (lounge funk)
+    transition: a stocking swings in and spills ornaments across the screen
+  premium:
+    mechanic: 10 free spins, sticky cell multipliers grow all bonus
+    background: blizzard white-out over the pines
+    music: music.fs (sleigh-bell punk)
+    transition: a blizzard white-out wipe, FS token bursts through it
+  midnight:
+    mechanic: 10 free spins, every cell starts x4, guitar snowmen land far more often
+    background: red-neon night, the naughty list burning in the sky
+    music: music.xfs (heavy Christmas metal)
+    transition: the naughty list unrolls down the screen and tears open, XFS token slams in
+  nitro:
+    mechanic: one spin, every cell preloaded with a multiplier x16-x2048
+    background: eggnog explosion over the lounge roof
+    music: music.nog (fast drum-break sting)
+    transition: a power-chord shockwave from the snowman cracks the screen
+
+symbols:                         # internal ids unchanged; owner: "most icons are the usual slot letters"
+  lows:  {L5: "10", L4: J, L3: Q, L2: K, L1: A}          # letter icons, one lettering style each
+  highs: {H1: Brutus the mean pet reindeer (head, spiked collar),
+          H2: bottle of hooch with a bow,
+          H3: weed stash jar with a ribbon,
+          H4: spiked eggnog mug}
+  scatters: {BS: "FS token - the letters FS, animated", DS: "XFS token - the letters XFS, darker, animated"}
+  features: {GP: guitar snowman (column multiplier), ZP: lighter (3x3 burn),
+             ST: Christmas cracker (one symbol), GT: gold Christmas cracker (whole board)}
+  fillup_drops: {FDG: green ornament, FDA: gold ornament, FDR: red ornament}
+  jackpot: wrapped present with a "?"
+
+characters:
+  santa: big, wide, buff pimp Santa beside the board (replaces the yeti) - reacts to anticipation,
+         win, big win, bonus, lose; IK limbs, physics on coat, fur trim, beard, chains, cigar smoke
+  reindeer: Brutus, his mean pet reindeer on a chain at his feet - snarls, paws, tugs the chain
+  snowman: mean snowman with an electric guitar - the GP symbol and its column show
+
+transitions:                     # owner: "transitions for everything"
+  - page open (load -> Smukiez intro -> feature cards -> game)
+  - page close / leave (fade to black with snow)
+  - into each bonus and out of it (per-bonus, see bonuses)
+  - Bonus Buy menu open / close, card arm / confirm
+  - rules / Game Info open / close, settings and autoplay panels
+  - big / mega / epic / total win in and out
+
+reference_games: [High Peaks (own), Power Outage (own), Falcos (own)]
+ip_and_clone_notes:
+  - Owner references 01-10 are style references only; nothing is traced or copied.
+  - No third-party characters or marks: no Grinch, no Rudolph, no Frosty, no Nightmare Before
+    Christmas characters, no Zoo York or other brand names, no Poke Ball. Reindeer and snowman
+    designs and names are original.
+  - Santa Claus and reindeer as folklore are public domain; this Santa's design is original.
+  - Mode names avoid buy / bet / pay (social mode).

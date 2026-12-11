@@ -1,0 +1,15 @@
+{
+  "_doc": "Stage 3 Outline: modes and feature flows. Math unchanged from High Peaks (math-sdk/games/slayride, EVENTS.md); only display names and art change.",
+  "modes": [
+    {"id": "base",     "display": "Base",           "cost": 1,   "flow": ["reveal", "clusters+tumbles", "features (GP all, else ST/GT, else ZP)", "jackpotDrop?", "jackpotWin?", "setWin", "bonus trigger?"]},
+    {"id": "chance",   "display": "Naughty Chance", "cost": 3,   "flow": ["as base, ~1.7x the bonus chance"], "activates": true},
+    {"id": "fillup",   "display": "Santa's Stash",  "cost": 100, "flow": ["bonus_intro.fillup", "stash spins: sticky ornaments, crackers collect, snowmen multiply", "3-bar gauge", "fillSummary", "bonus_outro"]},
+    {"id": "premium",  "display": "Snowed In",      "cost": 300, "flow": ["bonus_intro.premium", "10 free spins, sticky cell multipliers", "bonus_outro"]},
+    {"id": "nitro",    "display": "Nog Bomb",       "cost": 500, "flow": ["bonus_intro.nitro", "one spin, every cell x16-x2048"], "activates": true},
+    {"id": "midnight", "display": "Naughty List",   "cost": 500, "flow": ["bonus_intro.midnight", "10 free spins, cells start x4, snowmen far more often", "bonus_outro"]}
+  ],
+  "scatters": {"BS": "FS: 3 -> Santa's Stash, 4+ -> Snowed In", "DS": "XFS: 3 (or mixed with one DS) -> Naughty List"},
+  "jackpots": {"levels": {"mini": 10, "minor": 50, "major": 250, "grand": 2500}, "trigger": "a ? present drops onto the board"},
+  "win_ladder": {"nice": 1, "big": 15, "mega": 50, "epic": 100, "source": "kit default (pipeline section 5)"},
+  "spin_timing": "High Peaks timing (TEMPO_FAST .3, BONUS_PACE 1.4) - kit default for this studio"
+}

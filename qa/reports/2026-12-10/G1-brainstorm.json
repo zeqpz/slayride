@@ -1,0 +1,9 @@
+{
+  "gate": "G1 brainstorm", "game": "slayride", "ran": "2026-12-10", "result": "PASS",
+  "checks": [
+    {"id": "brief", "pass": true, "note": "game.yaml: theme, core mechanic, 6 modes, 4 bonus/feature modes, reference games"},
+    {"id": "bonuses.distinct", "pass": true, "note": "fillup, premium, midnight, nitro each list a mechanic, background, music cue and transition used nowhere else"},
+    {"id": "ip", "pass": true, "note": "references are style-only; no third-party characters, marks or names (see ip_and_clone_notes)"},
+    {"id": "signoff", "pass": true, "note": "owner declined the Gate 1 question and said 'Continue' (2026-12-10): recommended defaults taken - title Slay Ride, mode names, symbol set, 2D art rigged in Blender. Revisable."}
+  ]
+}

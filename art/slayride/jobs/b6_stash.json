@@ -1,0 +1,23 @@
+[
+ {
+  "name": "plate_stash",
+  "aspect_ratio": "16:9",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/bg_base_nosmoke.png",
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "A wide background painting for a slot machine, in the world and drawing style of the attached background (same North Pole clearing, same hand-inked linework and grit, same composition: the log lounge on the left, snowy pines at both sides, a wide open snowfield across the bottom): SANTA'S STASH: the same clearing turned into Santa's hidden stash - the swirl sky turned deep pine green and toxic lime green with gold rings, the lounge's windows glowing warm gold-green, strings of big old-fashioned Christmas light bulbs sagging between the lounge and the pines; on the right a huge battered red Santa sack slumped in the snow, split open and spilling frosty bright-green buds, glass mason jars packed with green buds, gold and red glass baubles and gold coins across the snow; a few more glass jars of buds and fallen baubles half-buried in the drifts on the left; glass baubles hanging from the pine boughs; holly sprigs. The middle of the picture is open and quiet - a big game board will stand over the centre - with the interest pushed to the left and right edges and the sky. No characters or people. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ },
+ {
+  "name": "title_lastchance",
+  "aspect_ratio": "3:2",
+  "background": "transparent",
+  "quality": "high",
+  "refs": [
+   "art/moodboard/08_font_snowcap_drip.webp",
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "Game title lettering on a fully TRANSPARENT background: the words 'LAST CHANCE' (exactly these words, spelled exactly like this, on two lines: LAST above CHANCE, nothing else written) in the lettering style of the first attached picture (fat bubble letters with heavy white snow caps on top and icicles and drips running off the bottom, a deep extruded side, thick dark outline). Letters in hot ember orange shading to blood red at the bottom, with a few thin bright cracks in them like they are about to break. Big, bold, chunky, slightly arched, centred, filling the width. The picture is for the LETTERING STYLE ONLY: do not copy its words, sleds or snowballs. Finish with the gritty ink of the second picture. NO smoke, steam or vapour."
+ }
+]

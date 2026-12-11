@@ -1,0 +1,24 @@
+{
+  "_doc": "Stage 3 Outline. One row per symbol id the math lands (ids unchanged from Falcos/High Peaks; paytable in docs/highpeaks_DESIGN.md). master_px: 512 normal, 1024 premium/scatter/feature. clips: the clip classes in clips.json each symbol must have.",
+  "symbols": [
+    {"id": "L5", "name": "10", "tier": "low",  "art": "the number 10 in snow-capped dripping bubble lettering, candy-cane red", "master_px": 512, "clip_class": "low",  "cues": ["sym.land.L5", "sym.win.L5"]},
+    {"id": "L4", "name": "J",  "tier": "low",  "art": "letter J in cracked ice-block lettering, ice blue",                   "master_px": 512, "clip_class": "low",  "cues": ["sym.land.L4", "sym.win.L4"]},
+    {"id": "L3", "name": "Q",  "tier": "low",  "art": "letter Q in fuzzy green fur lettering",                               "master_px": 512, "clip_class": "low",  "cues": ["sym.land.L3", "sym.win.L3"]},
+    {"id": "L2", "name": "K",  "tier": "low",  "art": "letter K in doodle-filled winter lettering, purple",                  "master_px": 512, "clip_class": "low",  "cues": ["sym.land.L2", "sym.win.L2"]},
+    {"id": "L1", "name": "A",  "tier": "low",  "art": "letter A in gold-foil inked lettering with a holly sprig",            "master_px": 512, "clip_class": "low",  "cues": ["sym.land.L1", "sym.win.L1"]},
+    {"id": "H4", "name": "SPIKED NOG",  "tier": "high", "art": "a chipped mug of spiked eggnog, cinnamon stick, a flask tipped into it", "master_px": 1024, "clip_class": "high", "cues": ["sym.land.H4", "sym.win.H4"]},
+    {"id": "H3", "name": "STASH JAR",   "tier": "high", "art": "a glass jar of frosty weed buds tied with a red ribbon",                  "master_px": 1024, "clip_class": "high", "cues": ["sym.land.H3", "sym.win.H3"]},
+    {"id": "H2", "name": "HOOCH",       "tier": "high", "art": "a bottle of whiskey with a big red Christmas bow",                       "master_px": 1024, "clip_class": "high", "cues": ["sym.land.H2", "sym.win.H2"]},
+    {"id": "H1", "name": "BRUTUS",      "tier": "high", "art": "Brutus, Santa's mean pet reindeer: snarling head, spiked collar, bloodshot eyes", "master_px": 1024, "clip_class": "high", "cues": ["sym.land.H1", "sym.win.H1"]},
+    {"id": "BS", "name": "FS",  "tier": "scatter", "art": "the letters FS in bold inked lettering on a gold ornament token", "master_px": 1024, "clip_class": "scatter", "cues": ["sym.land.BS", "scatter.tease", "bonus.trigger"]},
+    {"id": "DS", "name": "XFS", "tier": "scatter", "art": "the letters XFS on a black-and-red ornament token, darker and meaner", "master_px": 1024, "clip_class": "scatter", "cues": ["sym.land.DS", "scatter.tease", "bonus.trigger"]},
+    {"id": "GP", "name": "SHREDDER", "tier": "feature", "art": "the mean snowman with an electric guitar (column multiplier)", "master_px": 1024, "clip_class": "feature_column", "cues": ["sym.land.GP", "feat.gp.riff", "feat.gp.shatter", "feat.gp.mult"]},
+    {"id": "ZP", "name": "LIGHTER",  "tier": "feature", "art": "a chrome lighter with holly engraving, flame up",               "master_px": 1024, "clip_class": "feature", "cues": ["sym.land.ZP", "feat.zp.burn"]},
+    {"id": "ST", "name": "CRACKER",  "tier": "feature", "art": "a red Christmas cracker",                                    "master_px": 1024, "clip_class": "feature", "cues": ["sym.land.ST", "feat.st.pop"]},
+    {"id": "GT", "name": "GOLD CRACKER", "tier": "feature", "art": "a gold Christmas cracker",                               "master_px": 1024, "clip_class": "feature", "cues": ["sym.land.GT", "feat.gt.pop"]},
+    {"id": "FDG", "name": "GREEN ORNAMENT", "tier": "collect", "art": "green glass bauble, value printed by the game",        "master_px": 512, "clip_class": "collect", "cues": ["fill.drop.land", "fill.collect"]},
+    {"id": "FDA", "name": "GOLD ORNAMENT",  "tier": "collect", "art": "gold glass bauble",                                   "master_px": 512, "clip_class": "collect", "cues": ["fill.drop.land", "fill.collect"]},
+    {"id": "FDR", "name": "RED ORNAMENT",   "tier": "collect", "art": "red glass bauble",                                    "master_px": 512, "clip_class": "collect", "cues": ["fill.drop.land", "fill.collect"]},
+    {"id": "JPQ", "name": "?", "tier": "jackpot", "art": "a wrapped present with a big ? on the tag", "master_px": 512, "clip_class": "jackpot", "cues": ["jp.drop", "jp.spin", "jp.win"]}
+  ]
+}

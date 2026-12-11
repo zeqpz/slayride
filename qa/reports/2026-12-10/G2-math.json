@@ -1,0 +1,2387 @@
+{
+ "gate": "G2 research",
+ "part": "math",
+ "game": "slayride",
+ "ran": "2026-12-10",
+ "result": "PASS",
+ "scope": "math reused unchanged from High Peaks; checks run on the exact files in math-sdk/games/slayride/library/publish_files (SHA-256 identical before and after; nothing re-simulated or re-optimised). Detail and sources: docs/math_feasibility.md",
+ "checks": [
+  {
+   "id": "base.rtp",
+   "value": 0.9649999970227305,
+   "limit": "0.9600 <= rtp <= 0.9670, unrounded float (RGS fails rtp > 0.967)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "chance.rtp",
+   "value": 0.964999999209275,
+   "limit": "0.9600 <= rtp <= 0.9670, unrounded float (RGS fails rtp > 0.967)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "fillup.rtp",
+   "value": 0.9649999999758728,
+   "limit": "0.9600 <= rtp <= 0.9670, unrounded float (RGS fails rtp > 0.967)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "premium.rtp",
+   "value": 0.9649999999715814,
+   "limit": "0.9600 <= rtp <= 0.9670, unrounded float (RGS fails rtp > 0.967)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "nitro.rtp",
+   "value": 0.9649999999853742,
+   "limit": "0.9600 <= rtp <= 0.9670, unrounded float (RGS fails rtp > 0.967)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "midnight.rtp",
+   "value": 0.9649999999844894,
+   "limit": "0.9600 <= rtp <= 0.9670, unrounded float (RGS fails rtp > 0.967)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "base.max_payout_x",
+   "value": 50000.0,
+   "limit": "<= 500000",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "chance.max_payout_x",
+   "value": 50000.0,
+   "limit": "<= 500000",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "fillup.max_payout_x",
+   "value": 50000.0,
+   "limit": "<= 500000",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "premium.max_payout_x",
+   "value": 50000.0,
+   "limit": "<= 500000",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "nitro.max_payout_x",
+   "value": 50000.0,
+   "limit": "<= 500000",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "midnight.max_payout_x",
+   "value": 50000.0,
+   "limit": "<= 500000",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "base.hit_rate_one_in",
+   "value": 2.9737543229476824,
+   "limit": "< 50 (wins non-zero more often than 1 in 50)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "chance.hit_rate_one_in",
+   "value": 2.4691280555029973,
+   "limit": "< 50 (wins non-zero more often than 1 in 50)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "fillup.hit_rate_one_in",
+   "value": 1,
+   "limit": "< 50 (wins non-zero more often than 1 in 50)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "premium.hit_rate_one_in",
+   "value": 1,
+   "limit": "< 50 (wins non-zero more often than 1 in 50)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "nitro.hit_rate_one_in",
+   "value": 1.2499995933662071,
+   "limit": "< 50 (wins non-zero more often than 1 in 50)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "midnight.hit_rate_one_in",
+   "value": 1,
+   "limit": "< 50 (wins non-zero more often than 1 in 50)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "modes.count",
+   "value": 6,
+   "limit": "<= 20",
+   "pass": true,
+   "source": "math-sdk/games/slayride/library/publish_files/index.json"
+  },
+  {
+   "id": "chance.cost_x",
+   "value": 3.0,
+   "limit": "<= 1000 (2-star) and <= 1500 (3-star)",
+   "pass": true,
+   "source": "math-sdk/games/slayride/library/publish_files/index.json"
+  },
+  {
+   "id": "fillup.cost_x",
+   "value": 100.0,
+   "limit": "<= 1000 (2-star) and <= 1500 (3-star)",
+   "pass": true,
+   "source": "math-sdk/games/slayride/library/publish_files/index.json"
+  },
+  {
+   "id": "premium.cost_x",
+   "value": 300.0,
+   "limit": "<= 1000 (2-star) and <= 1500 (3-star)",
+   "pass": true,
+   "source": "math-sdk/games/slayride/library/publish_files/index.json"
+  },
+  {
+   "id": "nitro.cost_x",
+   "value": 500.0,
+   "limit": "<= 1000 (2-star) and <= 1500 (3-star)",
+   "pass": true,
+   "source": "math-sdk/games/slayride/library/publish_files/index.json"
+  },
+  {
+   "id": "midnight.cost_x",
+   "value": 500.0,
+   "limit": "<= 1000 (2-star) and <= 1500 (3-star)",
+   "pass": true,
+   "source": "math-sdk/games/slayride/library/publish_files/index.json"
+  },
+  {
+   "id": "base.cost_1x_and_cheapest",
+   "value": 1.0,
+   "limit": "== 1.0 and the cheapest mode",
+   "pass": true,
+   "source": "math-sdk/games/slayride/library/publish_files/index.json"
+  },
+  {
+   "id": "rtp.spread_between_modes",
+   "value": 2.9626436859331307e-09,
+   "limit": "<= 0.005",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "base.max_win_one_in",
+   "value": 8000002.748345842,
+   "limit": "<= 10,000,000 (max win realistically reachable)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "chance.max_win_one_in",
+   "value": 4705838.711734729,
+   "limit": "<= 10,000,000 (max win realistically reachable)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "fillup.max_win_one_in",
+   "value": 250000.0024053537,
+   "limit": "<= 10,000,000 (max win realistically reachable)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "premium.max_win_one_in",
+   "value": 200008.00316885608,
+   "limit": "<= 10,000,000 (max win realistically reachable)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "nitro.max_win_one_in",
+   "value": 200000.00263489055,
+   "limit": "<= 10,000,000 (max win realistically reachable)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "midnight.max_win_one_in",
+   "value": 200000.00085843654,
+   "limit": "<= 10,000,000 (max win realistically reachable)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "base.std_x_bet",
+   "value": 34.12871969944554,
+   "limit": ">= 0.6",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "base.etl10k",
+   "value": 0.02354167138932335,
+   "limit": "<= 0.8 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "base.etl40b",
+   "value": 0.6460235254302591,
+   "limit": "<= 0.9 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "base.prob5k_scaled",
+   "value": 5.954372087198071e-06,
+   "limit": "<= 0.01 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "base.prob10k_scaled",
+   "value": 1.552778655943236e-06,
+   "limit": "<= 0.005 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "base.cvar_per_cost",
+   "value": 404.360818021098,
+   "limit": "<= 800 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "chance.etl10k",
+   "value": 0.037646638543149126,
+   "limit": "<= 0.8 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "chance.etl40b",
+   "value": 0.7982305988042008,
+   "limit": "<= 0.9 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "chance.prob5k_scaled",
+   "value": 5.793107351291364e-06,
+   "limit": "<= 0.01 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "chance.prob10k_scaled",
+   "value": 1.7521194806534303e-06,
+   "limit": "<= 0.005 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "chance.cvar_per_cost",
+   "value": 173.72570826293637,
+   "limit": "<= 800 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "fillup.etl10k",
+   "value": 0.5472936081349995,
+   "limit": "<= 0.8 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "fillup.etl40b",
+   "value": 0.6999999978055897,
+   "limit": "<= 0.9 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "fillup.prob5k_scaled",
+   "value": 3.9293292041786985e-05,
+   "limit": "<= 0.01 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "fillup.prob10k_scaled",
+   "value": 2.4399623337992545e-05,
+   "limit": "<= 0.005 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "fillup.cvar_per_cost",
+   "value": 18.69409834216548,
+   "limit": "<= 800 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "premium.etl10k",
+   "value": 0.5999999946998553,
+   "limit": "<= 0.8 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "premium.etl40b",
+   "value": 0.5106508811806701,
+   "limit": "<= 0.9 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "premium.prob5k_scaled",
+   "value": 0.0004430166447865069,
+   "limit": "<= 0.01 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "premium.prob10k_scaled",
+   "value": 2.097512783355461e-05,
+   "limit": "<= 0.005 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "premium.cvar_per_cost",
+   "value": 20.41288107236548,
+   "limit": "<= 800 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "nitro.etl10k",
+   "value": 0.5999999943090754,
+   "limit": "<= 0.8 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "nitro.etl40b",
+   "value": 0.3471345304138866,
+   "limit": "<= 0.9 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "nitro.prob5k_scaled",
+   "value": 0.008514473374858712,
+   "limit": "<= 0.01 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "nitro.prob10k_scaled",
+   "value": 1.4469124934757359e-05,
+   "limit": "<= 0.005 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "nitro.cvar_per_cost",
+   "value": 20.32456027596888,
+   "limit": "<= 800 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "midnight.etl10k",
+   "value": 0.5999999974327404,
+   "limit": "<= 0.8 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "midnight.etl40b",
+   "value": 0.33797024244631024,
+   "limit": "<= 0.9 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "midnight.prob5k_scaled",
+   "value": 0.006014143316903612,
+   "limit": "<= 0.01 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "midnight.prob10k_scaled",
+   "value": 1.4140917022802129e-05,
+   "limit": "<= 0.005 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "midnight.cvar_per_cost",
+   "value": 19.13878712707156,
+   "limit": "<= 800 (3-star band; over it lowers max bet, does not block)",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "base.lut_matches_books",
+   "value": {
+    "books": 100000,
+    "lut_rows": 100000,
+    "payout_md5": "721ddef066c48b82d8e88d5586cd62e0"
+   },
+   "limit": "md5(book payouts) == md5(LUT payouts), same order; sidecar hash agrees",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "base.format",
+   "value": {
+    "book_id_eq_lut_line": true,
+    "weight_sum": 1125899906795158,
+    "min_payout_step_hundredths": 10,
+    "rgs_volatility_warnings": 0
+   },
+   "limit": "ids 0..n-1 = LUT line; uint64 weights, sum < 2^64; payouts integer hundredths in 0.1x steps",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files + LUT-weighted scan of library/publish_files books (every book weighted by its lookUpTable weight)"
+  },
+  {
+   "id": "chance.lut_matches_books",
+   "value": {
+    "books": 50000,
+    "lut_rows": 50000,
+    "payout_md5": "a2e27cb3f2c76d2de023832c2465eca6"
+   },
+   "limit": "md5(book payouts) == md5(LUT payouts), same order; sidecar hash agrees",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "chance.format",
+   "value": {
+    "book_id_eq_lut_line": true,
+    "weight_sum": 1125899906817030,
+    "min_payout_step_hundredths": 10,
+    "rgs_volatility_warnings": 0
+   },
+   "limit": "ids 0..n-1 = LUT line; uint64 weights, sum < 2^64; payouts integer hundredths in 0.1x steps",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files + LUT-weighted scan of library/publish_files books (every book weighted by its lookUpTable weight)"
+  },
+  {
+   "id": "fillup.lut_matches_books",
+   "value": {
+    "books": 20000,
+    "lut_rows": 20000,
+    "payout_md5": "f8519b5d334646f99b86d933453e395d"
+   },
+   "limit": "md5(book payouts) == md5(LUT payouts), same order; sidecar hash agrees",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "fillup.format",
+   "value": {
+    "book_id_eq_lut_line": true,
+    "weight_sum": 1125899906832750,
+    "min_payout_step_hundredths": 10,
+    "rgs_volatility_warnings": 0
+   },
+   "limit": "ids 0..n-1 = LUT line; uint64 weights, sum < 2^64; payouts integer hundredths in 0.1x steps",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files + LUT-weighted scan of library/publish_files books (every book weighted by its lookUpTable weight)"
+  },
+  {
+   "id": "premium.lut_matches_books",
+   "value": {
+    "books": 20000,
+    "lut_rows": 20000,
+    "payout_md5": "469e62429ae260a10710a342077a81ee"
+   },
+   "limit": "md5(book payouts) == md5(LUT payouts), same order; sidecar hash agrees",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "premium.format",
+   "value": {
+    "book_id_eq_lut_line": true,
+    "weight_sum": 1125899906832552,
+    "min_payout_step_hundredths": 10,
+    "rgs_volatility_warnings": 0
+   },
+   "limit": "ids 0..n-1 = LUT line; uint64 weights, sum < 2^64; payouts integer hundredths in 0.1x steps",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files + LUT-weighted scan of library/publish_files books (every book weighted by its lookUpTable weight)"
+  },
+  {
+   "id": "nitro.lut_matches_books",
+   "value": {
+    "books": 20000,
+    "lut_rows": 20000,
+    "payout_md5": "4ac9582caebff53344f1f5bad4351772"
+   },
+   "limit": "md5(book payouts) == md5(LUT payouts), same order; sidecar hash agrees",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "nitro.format",
+   "value": {
+    "book_id_eq_lut_line": true,
+    "weight_sum": 1125899906833115,
+    "min_payout_step_hundredths": 40,
+    "rgs_volatility_warnings": 0
+   },
+   "limit": "ids 0..n-1 = LUT line; uint64 weights, sum < 2^64; payouts integer hundredths in 0.1x steps",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files + LUT-weighted scan of library/publish_files books (every book weighted by its lookUpTable weight)"
+  },
+  {
+   "id": "midnight.lut_matches_books",
+   "value": {
+    "books": 20000,
+    "lut_rows": 20000,
+    "payout_md5": "1f0279c18ce698ade1d2b1fa007b517e"
+   },
+   "limit": "md5(book payouts) == md5(LUT payouts), same order; sidecar hash agrees",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files"
+  },
+  {
+   "id": "midnight.format",
+   "value": {
+    "book_id_eq_lut_line": true,
+    "weight_sum": 1125899906832568,
+    "min_payout_step_hundredths": 40,
+    "rgs_volatility_warnings": 0
+   },
+   "limit": "ids 0..n-1 = LUT line; uint64 weights, sum < 2^64; payouts integer hundredths in 0.1x steps",
+   "pass": true,
+   "source": "math-sdk/utils/rgs_verification.py (execute_all_tests fast path + full path with books read) on math-sdk/games/slayride/library/publish_files + LUT-weighted scan of library/publish_files books (every book weighted by its lookUpTable weight)"
+  },
+  {
+   "id": "base.verify_books_replay",
+   "value": "all books replay cleanly",
+   "limit": "every book follows EVENTS.md (replayed)",
+   "pass": true,
+   "source": "math-sdk/games/slayride/verify_books.py --modes <mode> (no --write-index; wrote nothing)"
+  },
+  {
+   "id": "chance.verify_books_replay",
+   "value": "all books replay cleanly",
+   "limit": "every book follows EVENTS.md (replayed)",
+   "pass": true,
+   "source": "math-sdk/games/slayride/verify_books.py --modes <mode> (no --write-index; wrote nothing)"
+  },
+  {
+   "id": "fillup.verify_books_replay",
+   "value": "all books replay cleanly",
+   "limit": "every book follows EVENTS.md (replayed)",
+   "pass": true,
+   "source": "math-sdk/games/slayride/verify_books.py --modes <mode> (no --write-index; wrote nothing)"
+  },
+  {
+   "id": "premium.verify_books_replay",
+   "value": "all books replay cleanly",
+   "limit": "every book follows EVENTS.md (replayed)",
+   "pass": true,
+   "source": "math-sdk/games/slayride/verify_books.py --modes <mode> (no --write-index; wrote nothing)"
+  },
+  {
+   "id": "nitro.verify_books_replay",
+   "value": "all books replay cleanly",
+   "limit": "every book follows EVENTS.md (replayed)",
+   "pass": true,
+   "source": "math-sdk/games/slayride/verify_books.py --modes <mode> (no --write-index; wrote nothing)"
+  },
+  {
+   "id": "midnight.verify_books_replay",
+   "value": "all books replay cleanly",
+   "limit": "every book follows EVENTS.md (replayed)",
+   "pass": true,
+   "source": "math-sdk/games/slayride/verify_books.py --modes <mode> (no --write-index; wrote nothing)"
+  }
+ ],
+ "fixtures": {
+  "base": {
+   "normal_win": [
+    {
+     "id": 2209,
+     "what": "win_1x_to_10x",
+     "payout_x": 6.3,
+     "lut_one_in": 242503
+    },
+    {
+     "id": 28457,
+     "what": "win_10x_to_50x",
+     "payout_x": 21.6,
+     "lut_one_in": 219004
+    },
+    {
+     "id": 0,
+     "what": "win_under_1x",
+     "payout_x": 0.2,
+     "lut_one_in": 123760
+    }
+   ],
+   "big_win_50x_plus": [
+    {
+     "id": 70606,
+     "what": "big_win_50x_plus_base_spin",
+     "payout_x": 189.2,
+     "lut_one_in": 132785
+    },
+    {
+     "id": 95613,
+     "what": "big_win_50x_plus_base_spin",
+     "payout_x": 125.8,
+     "lut_one_in": 133865
+    },
+    {
+     "id": 11017,
+     "what": "big_win_50x_plus_base_spin",
+     "payout_x": 111.7,
+     "lut_one_in": 134736
+    }
+   ],
+   "gp_fire": [
+    {
+     "id": 72,
+     "what": "gp_regular@base_paying",
+     "payout_x": 0.2,
+     "lut_one_in": 123760
+    },
+    {
+     "id": 71052,
+     "what": "gp_plus@base_paying",
+     "payout_x": 103.4,
+     "lut_one_in": 117558
+    },
+    {
+     "id": 3610,
+     "what": "gp_premium@base_paying",
+     "payout_x": 0.2,
+     "lut_one_in": 123760
+    }
+   ],
+   "gp_fire_fulltank": [
+    {
+     "id": 75166,
+     "what": "gp_fulltank@base_dead_spin",
+     "payout_x": 0.0,
+     "lut_one_in": 52733
+    },
+    {
+     "id": 1875,
+     "what": "gp_fulltank@base_paying",
+     "payout_x": 50000.0,
+     "lut_one_in": 808000278
+    }
+   ],
+   "gp_pumps_fire_together": [
+    {
+     "id": 417,
+     "what": "gp_2plus_pumps_fire_together@base",
+     "payout_x": 0.0,
+     "lut_one_in": 52733
+    },
+    {
+     "id": 8713,
+     "what": "gp_3plus_pumps_fire_together",
+     "payout_x": 0.0,
+     "lut_one_in": 52733
+    }
+   ],
+   "jackpot": [
+    {
+     "id": 66137,
+     "what": "jackpot_mini@base",
+     "payout_x": 11.5,
+     "lut_one_in": 252864
+    },
+    {
+     "id": 26668,
+     "what": "jackpot_minor@base",
+     "payout_x": 52.4,
+     "lut_one_in": 269883
+    },
+    {
+     "id": 40891,
+     "what": "jackpot_major@base",
+     "payout_x": 254.0,
+     "lut_one_in": 142267
+    },
+    {
+     "id": 60774,
+     "what": "jackpot_grand@midnight",
+     "payout_x": 2889.6,
+     "lut_one_in": 2173698
+    }
+   ],
+   "bonus_trigger": [
+    {
+     "id": 35477,
+     "what": "bonus_trigger_fillup",
+     "payout_x": 103.7,
+     "lut_one_in": 63203
+    },
+    {
+     "id": 95751,
+     "what": "bonus_trigger_premium",
+     "payout_x": 142.0,
+     "lut_one_in": 384186
+    },
+    {
+     "id": 20842,
+     "what": "bonus_trigger_midnight",
+     "payout_x": 1006.8,
+     "lut_one_in": 1013782
+    },
+    {
+     "id": 83589,
+     "what": "bonus_trigger_midnight_mixed_tokens",
+     "payout_x": 1021.6,
+     "lut_one_in": 1178661
+    }
+   ],
+   "max_win": [
+    {
+     "id": 1875,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 808000278
+    },
+    {
+     "id": 2312,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 808000278
+    },
+    {
+     "id": 2935,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 808000278
+    }
+   ],
+   "loss_and_teases": [
+    {
+     "id": 1,
+     "what": "loss",
+     "payout_x": 0.0,
+     "lut_one_in": 52733
+    },
+    {
+     "id": 38,
+     "what": "tease_2_FS_tokens_no_trigger",
+     "payout_x": 0.0,
+     "lut_one_in": 52733
+    },
+    {
+     "id": 512,
+     "what": "tease_2_XFS_tokens_no_trigger",
+     "payout_x": 0.0,
+     "lut_one_in": 52733
+    }
+   ]
+  },
+  "chance": {
+   "normal_win": [
+    {
+     "id": 7023,
+     "what": "win_1x_to_10x",
+     "payout_x": 9.9,
+     "lut_one_in": 25002
+    },
+    {
+     "id": 28100,
+     "what": "win_10x_to_50x",
+     "payout_x": 48.2,
+     "lut_one_in": 12064
+    },
+    {
+     "id": 113,
+     "what": "win_under_1x",
+     "payout_x": 0.9,
+     "lut_one_in": 75407
+    }
+   ],
+   "big_win_50x_plus": [
+    {
+     "id": 23307,
+     "what": "big_win_50x_plus_base_spin",
+     "payout_x": 118.4,
+     "lut_one_in": 7977
+    },
+    {
+     "id": 11017,
+     "what": "big_win_50x_plus_base_spin",
+     "payout_x": 111.7,
+     "lut_one_in": 8193
+    },
+    {
+     "id": 37751,
+     "what": "big_win_50x_plus_base_spin",
+     "payout_x": 96.0,
+     "lut_one_in": 8785
+    }
+   ],
+   "gp_fire": [
+    {
+     "id": 37751,
+     "what": "gp_regular@base_paying",
+     "payout_x": 96.0,
+     "lut_one_in": 8785
+    },
+    {
+     "id": 23307,
+     "what": "gp_plus@base_paying",
+     "payout_x": 118.4,
+     "lut_one_in": 7977
+    },
+    {
+     "id": 9891,
+     "what": "gp_premium@base_paying",
+     "payout_x": 87.4,
+     "lut_one_in": 9173
+    }
+   ],
+   "gp_fire_fulltank": [
+    {
+     "id": 33,
+     "what": "gp_fulltank@base_paying",
+     "payout_x": 50000.0,
+     "lut_one_in": 522348097
+    }
+   ],
+   "jackpot": [
+    {
+     "id": 8015,
+     "what": "jackpot_mini@base",
+     "payout_x": 17.4,
+     "lut_one_in": 19285
+    },
+    {
+     "id": 26668,
+     "what": "jackpot_minor@base",
+     "payout_x": 52.4,
+     "lut_one_in": 11609
+    },
+    {
+     "id": 7997,
+     "what": "jackpot_major@premium",
+     "payout_x": 416.2,
+     "lut_one_in": 150257
+    },
+    {
+     "id": 28711,
+     "what": "jackpot_grand@midnight",
+     "payout_x": 3201.6,
+     "lut_one_in": 7623306
+    }
+   ],
+   "bonus_trigger": [
+    {
+     "id": 28653,
+     "what": "bonus_trigger_fillup",
+     "payout_x": 144.1,
+     "lut_one_in": 103357
+    },
+    {
+     "id": 13672,
+     "what": "bonus_trigger_premium",
+     "payout_x": 631.3,
+     "lut_one_in": 83744
+    },
+    {
+     "id": 4980,
+     "what": "bonus_trigger_midnight",
+     "payout_x": 998.4,
+     "lut_one_in": 637150
+    }
+   ],
+   "max_win": [
+    {
+     "id": 33,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 522348097
+    },
+    {
+     "id": 937,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 522348097
+    },
+    {
+     "id": 1029,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 522348097
+    }
+   ]
+  },
+  "fillup": {
+   "normal_win": [
+    {
+     "id": 8674,
+     "what": "win_below_cost",
+     "payout_x": 8.8,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 5117,
+     "what": "win_below_cost",
+     "payout_x": 9.7,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 13228,
+     "what": "win_cost_to_2x_cost",
+     "payout_x": 133.9,
+     "lut_one_in": 4302
+    }
+   ],
+   "big_win_50x_plus": [
+    {
+     "id": 43,
+     "what": "big_win_10x_cost_plus",
+     "payout_x": 1000.6,
+     "lut_one_in": 38706
+    },
+    {
+     "id": 891,
+     "what": "big_win_10x_cost_plus",
+     "payout_x": 1028.2,
+     "lut_one_in": 43259
+    }
+   ],
+   "gp_fire": [
+    {
+     "id": 18128,
+     "what": "gp_x2@fillup",
+     "payout_x": 8.8,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 16732,
+     "what": "gp_x32@fillup",
+     "payout_x": 183.8,
+     "lut_one_in": 4544
+    },
+    {
+     "id": 19119,
+     "what": "gp_x64@fillup",
+     "payout_x": 293.1,
+     "lut_one_in": 4963
+    }
+   ],
+   "jackpot": [
+    {
+     "id": 7704,
+     "what": "jackpot_mini",
+     "payout_x": 45.0,
+     "lut_one_in": 3320
+    },
+    {
+     "id": 17672,
+     "what": "jackpot_minor",
+     "payout_x": 210.9,
+     "lut_one_in": 4539
+    },
+    {
+     "id": 1542,
+     "what": "jackpot_major",
+     "payout_x": 309.1,
+     "lut_one_in": 5031
+    },
+    {
+     "id": 12370,
+     "what": "jackpot_grand",
+     "payout_x": 2628.3,
+     "lut_one_in": 1743746
+    }
+   ],
+   "bonus_trigger": [
+    {
+     "id": 16570,
+     "what": "fillup_retrigger",
+     "payout_x": 21.5,
+     "lut_one_in": 4246
+    },
+    {
+     "id": 13463,
+     "what": "fillup_retrigger",
+     "payout_x": 180.5,
+     "lut_one_in": 4420
+    }
+   ],
+   "max_win": [
+    {
+     "id": 982,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 11000000
+    },
+    {
+     "id": 2289,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 11000000
+    },
+    {
+     "id": 2439,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 11000000
+    }
+   ],
+   "_notes": {
+    "bonus_trigger": "bought bonus: no natural trigger; ids are FILL UP retriggers (fillUpRetrigger +5)",
+    "big_win_50x_plus": "buy mode: >= 10x the 100x cost",
+    "normal_win": "below cost / cost to 2x cost"
+   }
+  },
+  "premium": {
+   "normal_win": [
+    {
+     "id": 11402,
+     "what": "win_below_cost",
+     "payout_x": 93.5,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 16095,
+     "what": "win_below_cost",
+     "payout_x": 76.7,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 12089,
+     "what": "win_cost_to_2x_cost",
+     "payout_x": 347.2,
+     "lut_one_in": 3269
+    }
+   ],
+   "big_win_50x_plus": [
+    {
+     "id": 3670,
+     "what": "big_win_10x_cost_plus",
+     "payout_x": 3006.6,
+     "lut_one_in": 105344
+    },
+    {
+     "id": 14070,
+     "what": "big_win_10x_cost_plus",
+     "payout_x": 3045.0,
+     "lut_one_in": 105723
+    }
+   ],
+   "gp_fire": [
+    {
+     "id": 11402,
+     "what": "gp_regular@premium",
+     "payout_x": 93.5,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 5088,
+     "what": "gp_premium@premium",
+     "payout_x": 139.7,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 17504,
+     "what": "gp_3plus_pumps_fire_together",
+     "payout_x": 62.7,
+     "lut_one_in": 2831
+    }
+   ],
+   "gp_fire_fulltank": [
+    {
+     "id": 982,
+     "what": "gp_fulltank@premium",
+     "payout_x": 50000.0,
+     "lut_one_in": 17400696
+    }
+   ],
+   "jackpot": [
+    {
+     "id": 19060,
+     "what": "jackpot_mini",
+     "payout_x": 116.7,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 16095,
+     "what": "jackpot_minor",
+     "payout_x": 76.7,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 11531,
+     "what": "jackpot_major",
+     "payout_x": 341.5,
+     "lut_one_in": 3548
+    },
+    {
+     "id": 18288,
+     "what": "jackpot_grand",
+     "payout_x": 2534.8,
+     "lut_one_in": 71739
+    }
+   ],
+   "bonus_trigger": [
+    {
+     "id": 11402,
+     "what": "freespin_retrigger",
+     "payout_x": 93.5,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 15883,
+     "what": "freespin_retrigger",
+     "payout_x": 87.5,
+     "lut_one_in": 2000
+    }
+   ],
+   "max_win": [
+    {
+     "id": 982,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 17400696
+    },
+    {
+     "id": 1107,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 17400696
+    },
+    {
+     "id": 2188,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 17400696
+    }
+   ],
+   "_notes": {
+    "bonus_trigger": "bought bonus: no natural trigger; ids are free-spin retriggers (freeSpinRetrigger +5)",
+    "big_win_50x_plus": "buy mode: >= 10x the 300x cost",
+    "normal_win": "below cost / cost to 2x cost"
+   }
+  },
+  "nitro": {
+   "normal_win": [
+    {
+     "id": 11227,
+     "what": "win_below_cost",
+     "payout_x": 286.8,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 15768,
+     "what": "win_below_cost",
+     "payout_x": 184.4,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 10833,
+     "what": "win_cost_to_2x_cost",
+     "payout_x": 557.2,
+     "lut_one_in": 4464
+    },
+    {
+     "id": 44,
+     "what": "loss",
+     "payout_x": 0.0,
+     "lut_one_in": 5000
+    }
+   ],
+   "big_win_50x_plus": [
+    {
+     "id": 17589,
+     "what": "big_win_10x_cost_plus",
+     "payout_x": 7510.4,
+     "lut_one_in": 18636
+    },
+    {
+     "id": 15110,
+     "what": "big_win_10x_cost_plus",
+     "payout_x": 7556.8,
+     "lut_one_in": 18763
+    }
+   ],
+   "gp_fire": [
+    {
+     "id": 11109,
+     "what": "gp_regular@base",
+     "payout_x": 411.2,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 14203,
+     "what": "gp_plus@base",
+     "payout_x": 411.2,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 16624,
+     "what": "gp_premium@base",
+     "payout_x": 42.0,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 9870,
+     "what": "gp_2plus_pumps_fire_together@base",
+     "payout_x": 82.0,
+     "lut_one_in": 2000
+    }
+   ],
+   "jackpot": [
+    {
+     "id": 11227,
+     "what": "jackpot_mini",
+     "payout_x": 286.8,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 4583,
+     "what": "jackpot_minor",
+     "payout_x": 72.4,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 6920,
+     "what": "jackpot_major",
+     "payout_x": 282.0,
+     "lut_one_in": 2316
+    }
+   ],
+   "max_win": [
+    {
+     "id": 982,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 18000000
+    },
+    {
+     "id": 1037,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 18000000
+    },
+    {
+     "id": 1107,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 18000000
+    }
+   ],
+   "_notes": {
+    "bonus_trigger": "none: NITRO's strip has no scatters",
+    "big_win_50x_plus": ">= 10x the 500x cost",
+    "jackpot": "no GRAND book in the nitro pool"
+   }
+  },
+  "midnight": {
+   "normal_win": [
+    {
+     "id": 9103,
+     "what": "win_below_cost",
+     "payout_x": 211.6,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 2040,
+     "what": "win_cost_to_2x_cost",
+     "payout_x": 956.8,
+     "lut_one_in": 18880
+    },
+    {
+     "id": 17478,
+     "what": "win_cost_to_2x_cost",
+     "payout_x": 852.4,
+     "lut_one_in": 18918
+    }
+   ],
+   "big_win_50x_plus": [
+    {
+     "id": 224,
+     "what": "big_win_10x_cost_plus",
+     "payout_x": 5006.4,
+     "lut_one_in": 2207
+    },
+    {
+     "id": 9214,
+     "what": "big_win_10x_cost_plus",
+     "payout_x": 5005.2,
+     "lut_one_in": 2290
+    }
+   ],
+   "gp_fire": [
+    {
+     "id": 9103,
+     "what": "gp_regular@midnight",
+     "payout_x": 211.6,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 17362,
+     "what": "gp_premium@midnight",
+     "payout_x": 211.6,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 1485,
+     "what": "gp_3plus_pumps_fire_together",
+     "payout_x": 184.4,
+     "lut_one_in": 2000
+    }
+   ],
+   "gp_fire_fulltank": [
+    {
+     "id": 982,
+     "what": "gp_fulltank@midnight",
+     "payout_x": 50000.0,
+     "lut_one_in": 17000000
+    }
+   ],
+   "jackpot": [
+    {
+     "id": 9103,
+     "what": "jackpot_mini",
+     "payout_x": 211.6,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 19038,
+     "what": "jackpot_minor",
+     "payout_x": 211.6,
+     "lut_one_in": 2000
+    },
+    {
+     "id": 16414,
+     "what": "jackpot_major",
+     "payout_x": 406.0,
+     "lut_one_in": 12624
+    },
+    {
+     "id": 224,
+     "what": "jackpot_grand",
+     "payout_x": 5006.4,
+     "lut_one_in": 2207
+    }
+   ],
+   "bonus_trigger": [
+    {
+     "id": 13186,
+     "what": "freespin_retrigger",
+     "payout_x": 224.4,
+     "lut_one_in": 2255
+    }
+   ],
+   "max_win": [
+    {
+     "id": 982,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 17000000
+    },
+    {
+     "id": 1107,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 17000000
+    },
+    {
+     "id": 2188,
+     "what": "max_win_50000x",
+     "payout_x": 50000.0,
+     "lut_one_in": 17000000
+    }
+   ],
+   "_notes": {
+    "bonus_trigger": "bought bonus: no natural trigger; id is a free-spin retrigger",
+    "big_win_50x_plus": "buy mode: >= 10x the 500x cost",
+    "normal_win": "below cost / cost to 2x cost"
+   }
+  }
+ },
+ "fixtures_note": "id = book id = LUT line (0-indexed) = replay event id, per mode file; lut_one_in = how often the RGS draws that exact book",
+ "fixtures_all_candidates": {
+  "base": {
+   "big_win_50x_plus_base_spin": [
+    70606,
+    95613,
+    11017
+   ],
+   "bonus_trigger_fillup": [
+    35477,
+    91541,
+    99952
+   ],
+   "bonus_trigger_midnight": [
+    20842,
+    83589,
+    11886
+   ],
+   "bonus_trigger_midnight_mixed_tokens": [
+    83589,
+    60211,
+    25879
+   ],
+   "bonus_trigger_premium": [
+    95751,
+    4182,
+    95829
+   ],
+   "fillup_retrigger": [
+    35477,
+    71052,
+    22235
+   ],
+   "freespin_retrigger": [
+    95829,
+    82787,
+    6450
+   ],
+   "fulltank_max_cells_no_max_win": [
+    75166
+   ],
+   "fulltank_max_cells_then_max_win": [
+    1875,
+    2312,
+    2935
+   ],
+   "gp_2plus_pumps_fire_together@base": [
+    417,
+    1061,
+    1196
+   ],
+   "gp_3plus_pumps_fire_together": [
+    8713,
+    8801,
+    14717
+   ],
+   "gp_fulltank@base_dead_spin": [
+    75166
+   ],
+   "gp_fulltank@base_paying": [
+    1875,
+    2312,
+    2935
+   ],
+   "gp_plus@base_dead_spin": [
+    320,
+    328,
+    369
+   ],
+   "gp_plus@base_paying": [
+    71052,
+    0,
+    31
+   ],
+   "gp_plus@midnight": [
+    20842,
+    83589,
+    11886
+   ],
+   "gp_plus@premium": [
+    4182,
+    95829,
+    75064
+   ],
+   "gp_premium@base_dead_spin": [
+    751,
+    861,
+    1486
+   ],
+   "gp_premium@base_paying": [
+    3610,
+    5518,
+    5959
+   ],
+   "gp_premium@midnight": [
+    11886,
+    60211,
+    57581
+   ],
+   "gp_premium@premium": [
+    53383,
+    80074,
+    88639
+   ],
+   "gp_regular@base_dead_spin": [
+    52,
+    78,
+    103
+   ],
+   "gp_regular@base_paying": [
+    72,
+    91,
+    110
+   ],
+   "gp_regular@midnight": [
+    20842,
+    83589,
+    11886
+   ],
+   "gp_regular@premium": [
+    95751,
+    4182,
+    95829
+   ],
+   "gp_x16@fillup": [
+    99952,
+    71052,
+    6557
+   ],
+   "gp_x2@fillup": [
+    91541,
+    99952,
+    31908
+   ],
+   "gp_x32@fillup": [
+    1147,
+    89827,
+    49108
+   ],
+   "gp_x4@fillup": [
+    35477,
+    99952,
+    31908
+   ],
+   "gp_x64@fillup": [
+    88795,
+    58937,
+    89369
+   ],
+   "gp_x8@fillup": [
+    91541,
+    22235,
+    71346
+   ],
+   "jackpot_grand": [
+    60774,
+    60312,
+    53001
+   ],
+   "jackpot_grand@fillup": [
+    56517,
+    17155,
+    45998
+   ],
+   "jackpot_grand@midnight": [
+    60774,
+    53001
+   ],
+   "jackpot_grand@premium": [
+    60312
+   ],
+   "jackpot_in_base_spin": [
+    40891,
+    30256,
+    37713
+   ],
+   "jackpot_major": [
+    40891,
+    30256,
+    37713
+   ],
+   "jackpot_major@base": [
+    40891,
+    30256,
+    37713
+   ],
+   "jackpot_major@fillup": [
+    42038,
+    35462,
+    46960
+   ],
+   "jackpot_major@midnight": [
+    31135,
+    89733,
+    15125
+   ],
+   "jackpot_major@premium": [
+    48520,
+    12354,
+    94533
+   ],
+   "jackpot_mini": [
+    99952,
+    62592,
+    6557
+   ],
+   "jackpot_mini@base": [
+    66137,
+    44134,
+    65077
+   ],
+   "jackpot_mini@fillup": [
+    99952,
+    62592,
+    6557
+   ],
+   "jackpot_mini@midnight": [
+    20842,
+    83589,
+    20457
+   ],
+   "jackpot_mini@premium": [
+    4182,
+    75064,
+    53383
+   ],
+   "jackpot_minor": [
+    31908,
+    49371,
+    22822
+   ],
+   "jackpot_minor@base": [
+    26668,
+    63428,
+    94406
+   ],
+   "jackpot_minor@fillup": [
+    31908,
+    49371,
+    22822
+   ],
+   "jackpot_minor@midnight": [
+    16587,
+    23590,
+    23590
+   ],
+   "jackpot_minor@premium": [
+    42991,
+    6450,
+    13251
+   ],
+   "loss": [
+    1,
+    3,
+    4
+   ],
+   "max_win_50000x": [
+    1875,
+    2312,
+    2935
+   ],
+   "tease_2_FS_tokens_no_trigger": [
+    38,
+    78,
+    186
+   ],
+   "tease_2_XFS_tokens_no_trigger": [
+    512,
+    964,
+    1788
+   ],
+   "win_1000x_plus_below_max": [
+    20842,
+    83589,
+    11886
+   ],
+   "win_10x_to_50x": [
+    28457,
+    35640,
+    56315
+   ],
+   "win_1x_to_10x": [
+    2209,
+    3250,
+    9048
+   ],
+   "win_under_1x": [
+    0,
+    2,
+    10
+   ]
+  },
+  "chance": {
+   "big_win_50x_plus_base_spin": [
+    23307,
+    11017,
+    37751
+   ],
+   "bonus_trigger_fillup": [
+    28653,
+    19299,
+    8882
+   ],
+   "bonus_trigger_midnight": [
+    4980,
+    23466,
+    29134
+   ],
+   "bonus_trigger_midnight_mixed_tokens": [
+    4980,
+    23466,
+    10820
+   ],
+   "bonus_trigger_premium": [
+    13672,
+    35007,
+    4621
+   ],
+   "fillup_retrigger": [
+    28653,
+    19299,
+    13334
+   ],
+   "freespin_retrigger": [
+    18799,
+    19893,
+    6811
+   ],
+   "fulltank_max_cells_then_max_win": [
+    33,
+    937,
+    1029
+   ],
+   "gp_2plus_pumps_fire_together@base": [
+    31789,
+    40285,
+    29167
+   ],
+   "gp_3plus_pumps_fire_together": [
+    19875,
+    41098,
+    5049
+   ],
+   "gp_fulltank@base_paying": [
+    33,
+    937,
+    1029
+   ],
+   "gp_plus@base_dead_spin": [
+    168,
+    235,
+    248
+   ],
+   "gp_plus@base_paying": [
+    23307,
+    11017,
+    27416
+   ],
+   "gp_plus@midnight": [
+    4980,
+    23466,
+    29134
+   ],
+   "gp_plus@premium": [
+    13672,
+    35007,
+    4621
+   ],
+   "gp_premium@base_dead_spin": [
+    63,
+    594,
+    1519
+   ],
+   "gp_premium@base_paying": [
+    9891,
+    23784,
+    13023
+   ],
+   "gp_premium@midnight": [
+    23466,
+    10820,
+    9738
+   ],
+   "gp_premium@premium": [
+    15504,
+    21048,
+    19893
+   ],
+   "gp_regular@base_dead_spin": [
+    9,
+    17,
+    86
+   ],
+   "gp_regular@base_paying": [
+    37751,
+    31789,
+    49722
+   ],
+   "gp_regular@midnight": [
+    4980,
+    23466,
+    29134
+   ],
+   "gp_regular@premium": [
+    13672,
+    35007,
+    4621
+   ],
+   "gp_x16@fillup": [
+    13334,
+    3660,
+    208
+   ],
+   "gp_x2@fillup": [
+    28653,
+    19299,
+    6422
+   ],
+   "gp_x32@fillup": [
+    31042,
+    29310,
+    46931
+   ],
+   "gp_x4@fillup": [
+    19299,
+    43984,
+    6363
+   ],
+   "gp_x64@fillup": [
+    16835,
+    13796,
+    49591
+   ],
+   "gp_x8@fillup": [
+    6422,
+    6363,
+    19922
+   ],
+   "jackpot_grand": [
+    28711,
+    13424,
+    39659
+   ],
+   "jackpot_grand@fillup": [
+    17028,
+    34481,
+    18781
+   ],
+   "jackpot_grand@midnight": [
+    28711
+   ],
+   "jackpot_grand@premium": [
+    13424,
+    39659,
+    32510
+   ],
+   "jackpot_in_base_spin": [
+    26668,
+    30794,
+    31015
+   ],
+   "jackpot_major": [
+    7997,
+    48711,
+    35740
+   ],
+   "jackpot_major@base": [
+    1005,
+    1138,
+    18991
+   ],
+   "jackpot_major@fillup": [
+    15991,
+    42038,
+    28294
+   ],
+   "jackpot_major@midnight": [
+    19088,
+    4459,
+    39040
+   ],
+   "jackpot_major@premium": [
+    7997,
+    48711,
+    35740
+   ],
+   "jackpot_mini": [
+    8015,
+    23795,
+    3869
+   ],
+   "jackpot_mini@base": [
+    8015,
+    23795,
+    3869
+   ],
+   "jackpot_mini@fillup": [
+    28653,
+    27817,
+    25784
+   ],
+   "jackpot_mini@midnight": [
+    4980,
+    36576,
+    31166
+   ],
+   "jackpot_mini@premium": [
+    13672,
+    23260,
+    15504
+   ],
+   "jackpot_minor": [
+    26668,
+    30794,
+    31015
+   ],
+   "jackpot_minor@base": [
+    26668,
+    30794,
+    31015
+   ],
+   "jackpot_minor@fillup": [
+    13334,
+    40530,
+    23535
+   ],
+   "jackpot_minor@midnight": [
+    10820,
+    45034,
+    49664
+   ],
+   "jackpot_minor@premium": [
+    40732,
+    8266,
+    40382
+   ],
+   "loss": [
+    0,
+    1,
+    6
+   ],
+   "max_win_50000x": [
+    33,
+    937,
+    1029
+   ],
+   "tease_2_FS_tokens_no_trigger": [
+    48053,
+    18429,
+    23795
+   ],
+   "tease_2_XFS_tokens_no_trigger": [
+    7067,
+    964,
+    1093
+   ],
+   "win_1000x_plus_below_max": [
+    23466,
+    10820,
+    39912
+   ],
+   "win_10x_to_50x": [
+    28100,
+    14073,
+    28858
+   ],
+   "win_1x_to_10x": [
+    7023,
+    24345,
+    31197
+   ],
+   "win_under_1x": [
+    113,
+    672,
+    921
+   ]
+  },
+  "fillup": {
+   "big_win_10x_cost_plus": [
+    43,
+    891,
+    8129
+   ],
+   "fillup_retrigger": [
+    16570,
+    18046,
+    13463
+   ],
+   "gp_x16@fillup": [
+    13662,
+    18909,
+    17057
+   ],
+   "gp_x2@fillup": [
+    18128,
+    7567,
+    1175
+   ],
+   "gp_x32@fillup": [
+    16732,
+    17120,
+    15106
+   ],
+   "gp_x4@fillup": [
+    8674,
+    18128,
+    11386
+   ],
+   "gp_x64@fillup": [
+    19119,
+    10869,
+    18929
+   ],
+   "gp_x8@fillup": [
+    18128,
+    19154,
+    10387
+   ],
+   "jackpot_grand": [
+    12370,
+    3303,
+    1559
+   ],
+   "jackpot_major": [
+    1542,
+    17690,
+    1090
+   ],
+   "jackpot_mini": [
+    7704,
+    14545,
+    12491
+   ],
+   "jackpot_minor": [
+    17672,
+    12766,
+    15106
+   ],
+   "max_win_50000x": [
+    982,
+    2289,
+    2439
+   ],
+   "win_1000x_plus_below_max": [
+    43,
+    891,
+    8129
+   ],
+   "win_below_cost": [
+    8674,
+    18128,
+    5117
+   ],
+   "win_cost_to_2x_cost": [
+    13228,
+    715,
+    5732
+   ]
+  },
+  "premium": {
+   "big_win_10x_cost_plus": [
+    3670,
+    14070,
+    90
+   ],
+   "freespin_retrigger": [
+    11402,
+    15883,
+    19244
+   ],
+   "fulltank_max_cells_then_max_win": [
+    982,
+    1107,
+    2188
+   ],
+   "gp_3plus_pumps_fire_together": [
+    17504,
+    16846,
+    1804
+   ],
+   "gp_fulltank@premium": [
+    982,
+    1107,
+    2188
+   ],
+   "gp_plus@premium": [
+    11402,
+    19460,
+    17054
+   ],
+   "gp_premium@premium": [
+    5088,
+    5250,
+    3389
+   ],
+   "gp_regular@premium": [
+    11402,
+    19060,
+    17056
+   ],
+   "jackpot_grand": [
+    18288,
+    1524,
+    12328
+   ],
+   "jackpot_major": [
+    11531,
+    18248,
+    13174
+   ],
+   "jackpot_mini": [
+    19060,
+    16095,
+    17056
+   ],
+   "jackpot_minor": [
+    16095,
+    14420,
+    14925
+   ],
+   "max_win_50000x": [
+    982,
+    1107,
+    2188
+   ],
+   "win_1000x_plus_below_max": [
+    1773,
+    12775,
+    6186
+   ],
+   "win_below_cost": [
+    11402,
+    19060,
+    16095
+   ],
+   "win_cost_to_2x_cost": [
+    12089,
+    18184,
+    4787
+   ]
+  },
+  "nitro": {
+   "big_win_10x_cost_plus": [
+    17589,
+    15110,
+    17886
+   ],
+   "gp_2plus_pumps_fire_together@base": [
+    9870,
+    10945,
+    16047
+   ],
+   "gp_3plus_pumps_fire_together": [
+    12793,
+    12813,
+    15012
+   ],
+   "gp_plus@base": [
+    14203,
+    6784,
+    3255
+   ],
+   "gp_premium@base": [
+    16624,
+    10596,
+    2216
+   ],
+   "gp_regular@base": [
+    11109,
+    9870,
+    7069
+   ],
+   "jackpot_major": [
+    6920
+   ],
+   "jackpot_mini": [
+    11227,
+    15768,
+    9870
+   ],
+   "jackpot_minor": [
+    4583,
+    18769,
+    18035
+   ],
+   "loss": [
+    44,
+    55,
+    66
+   ],
+   "max_win_50000x": [
+    982,
+    1037,
+    1107
+   ],
+   "win_1000x_plus_below_max": [
+    12594,
+    5205,
+    240
+   ],
+   "win_below_cost": [
+    11227,
+    15768,
+    35
+   ],
+   "win_cost_to_2x_cost": [
+    10833,
+    2319,
+    6254
+   ]
+  },
+  "midnight": {
+   "big_win_10x_cost_plus": [
+    224,
+    9214,
+    15637
+   ],
+   "freespin_retrigger": [
+    13186,
+    7534,
+    19236
+   ],
+   "fulltank_max_cells_then_max_win": [
+    982,
+    1107,
+    2188
+   ],
+   "gp_3plus_pumps_fire_together": [
+    1485,
+    4319,
+    7017
+   ],
+   "gp_fulltank@midnight": [
+    982,
+    1107,
+    2188
+   ],
+   "gp_plus@midnight": [
+    12564,
+    17362,
+    19038
+   ],
+   "gp_premium@midnight": [
+    17362,
+    15569,
+    13323
+   ],
+   "gp_regular@midnight": [
+    9103,
+    12564,
+    17362
+   ],
+   "jackpot_grand": [
+    224,
+    12419,
+    17330
+   ],
+   "jackpot_major": [
+    16414,
+    12165,
+    10547
+   ],
+   "jackpot_mini": [
+    9103,
+    17362,
+    2640
+   ],
+   "jackpot_minor": [
+    19038,
+    2640,
+    12047
+   ],
+   "max_win_50000x": [
+    982,
+    1107,
+    2188
+   ],
+   "win_1000x_plus_below_max": [
+    224,
+    9214,
+    15637
+   ],
+   "win_below_cost": [
+    9103,
+    12564,
+    17362
+   ],
+   "win_cost_to_2x_cost": [
+    2040,
+    17478,
+    17824
+   ]
+  }
+ },
+ "advisories": [
+  {
+   "id": "fulltank_base_is_one_dead_board",
+   "severity": "frontend/rules",
+   "note": "Base game: a FULL TANK snowman fires 1 in 52,391 spins as played, but 99.4% of that is ONE book (id 75166, pays 0x, drawn 1 in 52,733). The other 100 FULL TANK books all reach the 50,000x max win and are 1 in 808M each (1 in 8.08M together); one more max-win book reaches the cap without FULL TANK. Do not present FULL TANK as a likely max win; expect players who see it to see the same 0x board.",
+   "action": "frontend + game-info author; math unchanged (released math)"
+  },
+  {
+   "id": "jackpot_odds_as_played_differ_from_design_weights",
+   "severity": "rules text",
+   "note": "Design doc gives natural rates (a '?' 1 in 400 base spins; levels MINI 860 / MINOR 115 / MAJOR 22 / GRAND 3 per 1,000). As played (LUT): a '?' in a base spin 1 in 686; base-spin levels MINI 81.8% / MINOR 12.7% / MAJOR 5.5% / GRAND 0% (no base-spin GRAND book exists; GRAND only inside bonuses, 1 in 1,375,037 base rounds). Chance mode: base-spin MAJOR only on weight-1 books (never in practice). The rules screen must not quote per-drop level weights or 1-in-400 as odds.",
+   "action": "game-info author"
+  },
+  {
+   "id": "events_md_missing_retriggers",
+   "severity": "frontend contract",
+   "note": "Books contain freeSpinRetrigger (PREMIUM 9.8% / MIDNIGHT 5.1% of buys; 3+ BS add 5 spins) and fillUpRetrigger + gauge reason 'retrigger' (19.5% of FILL UP buys). EVENTS.md never documents these events and section 6 (lines 289, 293) still says 'no retriggers'; header still says game id 'falcos'. verify_books.py does check them.",
+   "action": "doc fix in EVENTS.md (not math); left untouched per brief"
+  },
+  {
+   "id": "books_per_mode_below_100k",
+   "severity": "approval risk (unverified)",
+   "note": "Books per mode: base 100,000, chance 50,000, fillup/premium/nitro/midnight 20,000 each. Studio guidance as of late 2026 says 100k+ simulations per mode; not one of this gate's criteria and not confirmed as a hard block. The same files are High Peaks' (approval history not in this repo). Raising it means re-simulating, which this brief forbids.",
+   "action": "stake-approval-reviewer to confirm with Stake before upload"
+  },
+  {
+   "id": "rgs_verification_version",
+   "severity": "process",
+   "note": "Checks used the repo's local math-sdk/utils/rgs_verification.py (has the 0.967 RTP limit and cost-scaled p5k/p10k). The upstream script was not pulled (network limited to PyPI). Re-run against the current upstream before upload.",
+   "action": "math"
+  },
+  {
+   "id": "do_not_run_run_py_checks_on_release_files",
+   "severity": "process",
+   "note": "run.py --no-sims --checks always calls OptimizationSetup + generate_configs first, which rewrites library/configs. It was not used; execute_all_tests was called directly. Its stats_summary.json is written to a cwd-relative path (redirected to scratch here).",
+   "action": "math"
+  },
+  {
+   "id": "rtp_split_bonus_heavy",
+   "severity": "info",
+   "note": "Base mode RTP 0.965 = base spins 0.4028 (41.7%, incl. 0.0412 jackpots) + triggered bonuses 0.5622 (58.3%). Jackpots in total 0.0722 (7.5% of RTP). Heavier on bonuses than the ~50-60% base-game heuristic; informational only.",
+   "action": "none"
+  },
+  {
+   "id": "design_doc_table_stale",
+   "severity": "docs",
+   "note": "docs/highpeaks_DESIGN.md math table is the pre-jackpot Falcos run (e.g. base std 26.8, etl10k 0.01). The current files give base std 34.13, etl10k 0.0235, etl40b 0.646; use docs/math_feasibility.md.",
+   "action": "docs"
+  },
+  {
+   "id": "windows_long_path",
+   "severity": "tooling",
+   "note": "math-sdk/.venv extension modules (.pyd) fail to load from the repo path (> 260 chars, 'filename or extension is too long'). The checks ran the same venv through a short directory junction in the session scratch folder; future runs need a short path, a junction, or a shorter checkout path.",
+   "action": "tooling"
+  }
+ ]
+}

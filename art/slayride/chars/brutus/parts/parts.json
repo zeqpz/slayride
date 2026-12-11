@@ -1,0 +1,73 @@
+{
+ "art": [
+  1536,
+  1024
+ ],
+ "order": [
+  "body",
+  "tail",
+  "leash",
+  "head"
+ ],
+ "fit": {
+  "matches": 872,
+  "inliers": 788,
+  "err_px": 0.65,
+  "scale": 0.9997,
+  "rot_deg": 0.002,
+  "shift": [
+   0.4,
+   0.0
+  ]
+ },
+ "parts": {
+  "body": {
+   "box": [
+    113,
+    11,
+    1264,
+    1009
+   ]
+  },
+  "tail": {
+   "box": [
+    1129,
+    354,
+    143,
+    183
+   ]
+  },
+  "leash": {
+   "box": [
+    426,
+    581,
+    154,
+    408
+   ]
+  },
+  "head": {
+   "box": [
+    185,
+    3,
+    487,
+    562
+   ]
+  }
+ },
+ "version": 2,
+ "fields": {
+  "names": [
+   "b_root",
+   "b_ruff",
+   "b_chest",
+   "b_leg",
+   "b_hoof",
+   "b_tail1",
+   "b_tail2",
+   "b_leash",
+   "b_leash_end",
+   "b_bell"
+  ],
+  "scale": 4
+ }
+}

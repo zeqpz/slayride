@@ -1,0 +1,31 @@
+{
+  "_doc": "Stage 3 Outline: every asset to make, by scene-map layer, with master size. Paths are the High Peaks runtime paths the new files replace (frontend/assets/...), so the code keeps reading the same names.",
+  "assets": [
+    {"name": "bg_base_16x9",   "layer": "background", "replaces": "assets/bonus_wall.webp + scene/layers/back,mid.webp", "master": [3840, 2160]},
+    {"name": "bg_base_9x16",   "layer": "background", "replaces": "assets/bonus_wall_m.webp + layers *_m", "master": [2160, 3840]},
+    {"name": "bg_fillup",      "layer": "background", "replaces": "-> new plate scene/plate_fillup.webp", "master": [3840, 2160]},
+    {"name": "bg_premium",     "layer": "background", "replaces": "scene/plate_zombie.webp (+_m)", "master": [3840, 2160]},
+    {"name": "bg_midnight",    "layer": "background", "replaces": "scene/plate_midnight.webp (+_m)", "master": [3840, 2160]},
+    {"name": "bg_nitro",       "layer": "background", "replaces": "scene/plate_nitro.webp (+_m)", "master": [3840, 2160]},
+    {"name": "fg_pieces",      "layer": "foreground", "replaces": "scene/layers/fg_*.webp, spr_*.webp", "master": [2048, 2048]},
+    {"name": "frame",          "layer": "board", "replaces": "assets/frame_sq.webp, frame_wide.webp, board_bg.webp", "master": [2048, 2048]},
+    {"name": "logo",           "layer": "board", "replaces": "assets/logo.webp", "master": [2048, 1024]},
+    {"name": "symbols",        "layer": "board", "replaces": "art -> symbols_static/<ID>.png -> Blender symrig -> assets/sym/*", "master": [1024, 1024]},
+    {"name": "flat_icons",     "layer": "board", "replaces": "assets/flat/<ID>.webp", "master": [512, 512]},
+    {"name": "jackpot",        "layer": "board", "replaces": "assets/jackpot/*.webp (q, plaques, board, labels)", "master": [1024, 512]},
+    {"name": "santa",          "layer": "characters", "replaces": "assets/yeti/* (charrig live rig)", "master": [2048, 2048]},
+    {"name": "reindeer",       "layer": "characters", "replaces": "new, beside Santa in the same rig box", "master": [2048, 2048]},
+    {"name": "snowman_show",   "layer": "fx", "replaces": "icebong.js tall() column show", "master": [1024, 2048]},
+    {"name": "lettering_fur",  "layer": "ui", "replaces": "assets/glacier/A-Z (FREE SPINS / YOU WON words)", "master": [3072, 2048]},
+    {"name": "lettering_ice",  "layer": "ui", "replaces": "assets/num/* numerals", "master": [3072, 2048]},
+    {"name": "lettering_snowcap", "layer": "ui", "replaces": "big_win, mega_win, xtreme_win, total_win titles", "master": [3072, 2048]},
+    {"name": "lettering_doodle", "layer": "ui", "replaces": "bonus banners, intro feature card titles", "master": [3072, 2048]},
+    {"name": "menu_cards",     "layer": "ui", "replaces": "assets/menu/{chance,fillup,premium,nitro,midnight}.webp", "master": [1024, 1536]},
+    {"name": "menu_banners",   "layer": "ui", "replaces": "assets/menu/logo_*.webp (the bonus HUD banners - owner: match the theme)", "master": [1200, 400]},
+    {"name": "bonus_btn",      "layer": "ui", "replaces": "assets/bonus_btn.webp", "master": [1024, 1024]},
+    {"name": "feature_card",   "layer": "ui", "replaces": "assets/feature_card.webp, feature_box.webp", "master": [1024, 1536]},
+    {"name": "win_bg",         "layer": "ui", "replaces": "assets/tier_bg.webp, total_bg.webp, banner_box.webp", "master": [2048, 2048]},
+    {"name": "fx",             "layer": "fx", "replaces": "assets/fx/* (smoke kept, flame kept, winburst)", "master": [2048, 2048]},
+    {"name": "lobby",          "layer": "media", "replaces": "media/cover_16x9, cover_3x4", "master": [3840, 2160]}
+  ]
+}

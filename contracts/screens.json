@@ -1,0 +1,23 @@
+{
+  "_doc": "Stage 3 Outline: every screen and its in/out transition (owner: 'add transitions for everything including going into a bonus, leaving a bonus, opening the page, closing the page, opening the bonus hud, closing the bonus hud'). ms at tempo 1; turbo compresses; reduced-motion = short fades; MOBILE tier = one full-screen layer at a time (cut, no cross-fade of two full layers).",
+  "screens": [
+    {"id": "intro",        "what": "black-and-white Smukiez ident while loading (kept from High Peaks)", "in": "page_open: black, snow motes drift in, letters drop", "out": "letters scatter as snow, iris to the feature cards", "ms": [600, 900]},
+    {"id": "features",     "what": "game title over three feature cards (? present, FS, XFS), CLICK TO PLAY", "in": "cards dealt from a stack (kept)", "out": "cards fly to the board, a snow gust wipes to the game", "ms": [700, 1000]},
+    {"id": "base",         "what": "the board, Santa + Brutus beside it, the HUD", "in": "board drops in with a thud, HUD slides up", "out": "-"},
+    {"id": "page_close",   "what": "pagehide / visibility hidden / Engine closing the iframe", "in": "-", "out": "quick fade to black with a last flurry; audio fades in 300 ms", "ms": [250, 400]},
+    {"id": "bonus_buy",    "what": "Bonus Buy menu (High Peaks layout, new card art + banners)", "in": "veil fades, sheet swings down like a hung sign with snow falling off it, cards rise one after another", "out": "cards drop, sheet swings up, veil fades", "ms": [450, 700]},
+    {"id": "bonus_confirm","what": "the armed card's CONFIRM state", "in": "card lifts, banner shakes, price flashes", "out": "card punches into the screen as the bonus intro starts", "ms": [250, 400]},
+    {"id": "bonus_intro.fillup",   "in": "a stocking swings in and spills ornaments", "out": "ornaments roll off, stash room fades up", "ms": [2500, 4000]},
+    {"id": "bonus_intro.premium",  "in": "blizzard white-out wipe, FS token bursts through", "out": "the white-out clears onto the bonus board", "ms": [2500, 4000]},
+    {"id": "bonus_intro.midnight", "in": "the naughty list unrolls down the screen and tears open, XFS token slams in", "out": "the torn list blows away in red sparks", "ms": [2500, 4000]},
+    {"id": "bonus_intro.nitro",    "in": "power-chord shockwave cracks the screen", "out": "the cracks blow out to the preloaded board", "ms": [1500, 2500]},
+    {"id": "bonus_hud",    "what": "in-bonus HUD: free spins counter, bonus win, stash gauge", "in": "plates drop on chains from above", "out": "plates swing up and out", "ms": [400, 700]},
+    {"id": "bonus_outro",  "what": "total win screen, then back to base", "in": "total win lettering slams, figure counts", "out": "the bonus scene burns away from the centre to the base scene", "ms": [1200, 2000]},
+    {"id": "win_tiers",    "what": "BIG / MEGA / EPIC / TOTAL WIN", "in": "lettering slams with a shockwave per tier", "out": "lettering shatters / melts per tier", "ms": [300, 600]},
+    {"id": "rules",        "what": "Game Information", "in": "panel unrolls like a naughty-list scroll", "out": "rolls back up", "ms": [350, 550]},
+    {"id": "autoplay",     "what": "autoplay picker over Auto", "in": "pops up from its tab", "out": "drops back into its tab", "ms": [180, 260]},
+    {"id": "volume",       "what": "volume panel over the speaker", "in": "pops up from its tab", "out": "drops back", "ms": [180, 260]},
+    {"id": "replay",       "what": "Bet Replay card (Mode, Base Bet, Cost Multiplier, Total Bet Cost, Payout Multiplier, Total Win)", "in": "fades and rises", "out": "fades", "ms": [250, 400]},
+    {"id": "error",        "what": "Can't connect / Replay Unavailable", "in": "fades and shakes once", "out": "fades", "ms": [200, 350]}
+  ]
+}

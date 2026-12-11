@@ -1,0 +1,9 @@
+{
+ "name": "nosleigh_back",
+ "aspect_ratio": "3:2",
+ "quality": "high",
+ "refs": [
+  "art/work/sleigh/back_crop.png"
+ ],
+ "prompt": "Redraw the attached picture EXACTLY - same framing, same scale, same drawing style, ink lines, hatching and colours, the same lilac-blue snowfield, the same snowy drifts along the bottom, the same pine branches heavy with snow in the top right corner, the same green glass bottle and gold ring lying in the snow at the bottom - but with the red sleigh and its curled gold runners REMOVED completely: where the sleigh was, the open snowfield and soft rounded snow drifts simply continue (a couple of low drifts with lilac-blue shadow hatching, the pine tree's snowy lower branches and its trunk base continuing down to the snow behind where the sleigh stood). Nothing new added - no sleigh, no runners, no objects, no people, no animals, no text. NO smoke, steam or vapour."
+}

@@ -1,0 +1,22 @@
+[
+ {
+  "name": "santa_master_nosmoke",
+  "aspect_ratio": "2:3",
+  "background": "transparent",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master.png"
+  ],
+  "prompt": "Reproduce the attached picture EXACTLY - the same character in the same pose, the same linework, colours, shading, proportions, crop and framing and the fully TRANSPARENT background - with ONE change only: there is NO smoke anywhere. Remove the curl of smoke above his cigar completely and draw the empty transparent background where it was; the fat cigar stays in the corner of his mouth, lit, with a small glowing orange ember at its tip and no smoke coming off it. Nothing else changes.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ },
+ {
+  "name": "bg_base_nosmoke",
+  "aspect_ratio": "16:9",
+  "size": "3840x2160",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/bg_base.png"
+  ],
+  "prompt": "Reproduce the attached picture EXACTLY - the same scene, the same linework, colours, shading, proportions, crop and framing - with ONE change only: there is NO smoke anywhere. Remove the smoke rising out of the brick chimney completely and paint the red swirl sky and the clouds behind it where it was; the chimney stays, its top open and dark. Keep the clouds in the sky exactly as they are. Nothing else changes.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ }
+]

@@ -1,0 +1,3 @@
+{"version":"0.0.1","configurations":[
+ {"name":"slayride","runtimeExecutable":"C:/Users/Drew/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/7ae92e87-1858-4418-91e4-f47153c45f0b/96e84fad-1901-4cac-88bd-3f3d38ba1c63/scratch-2026-12-09-a37329/.venv/Scripts/python.exe","runtimeArgs":["rgs/mock_rgs.py"],"port":8755}
+]}

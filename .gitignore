@@ -1,0 +1,25 @@
+# secrets never live in the repo (the OpenRouter key is in %USERPROFILE%\.xmasslot\)
+.env
+.env.*
+*.key
+# read-only reference clones (zeqpz/workflow, zeqpz/skiiresort) and owner reference images
+refs/
+.venv/
+__pycache__/
+*.pyc
+*.log
+*.blend1
+dist/
+node_modules/
+.claude/settings.local.json
+*.jsonl.zst.orig
+# rebuildable working output: generation drafts, Blender renders, QA frames
+art/work/
+art/renders/
+art/slayride/chars/*/rig_build/renders/
+art/slayride/chars/*/rig_build/runtime/
+art/slayride/chars/*/qa/
+art/slayride/chars/*/smk/
+qa/shots/
+# symbol clip renders: rebuilt by tools/slayride/blender/symrig.py (hundreds of MB, kept local, as High Peaks does)
+art/slayride/renders/

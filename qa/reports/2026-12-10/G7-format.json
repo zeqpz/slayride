@@ -1,0 +1,135 @@
+{
+ "gate": "G7 format",
+ "game": "slayride",
+ "ran": "2026-12-10",
+ "result": "FAIL",
+ "earlier_gates": {
+  "G1 brainstorm": "PASS (report)",
+  "G2 math": "PASS (report)",
+  "G3 outline": "PASS (report)",
+  "G4 rough draft / G5 basic shapes / G6 design": "work done (art, Blender rigs and clips, sounds, transitions, all checked in the browser) but no gate reports were written for them"
+ },
+ "checks": [
+  {
+   "id": "bytes.js_css",
+   "pass": true,
+   "note": "1.72 MB of html+js+css (budget 2)"
+  },
+  {
+   "id": "bytes.first_playable",
+   "pass": true,
+   "note": "to the features screen: desktop 12.7 MB, phone 11.9 MB (budget 8-15)"
+  },
+  {
+   "id": "bytes.total",
+   "pass": false,
+   "note": "one Popout L session (load + a few base rounds, d10 symbols, no bonus yet) already fetched 23.6 MB; larger windows load d16/d20 symbol sheets (12-16 MB instead of 5.9). On disk: 81 MB for every density and both audio formats. Budget 20 MB"
+  },
+  {
+   "id": "cold_load",
+   "pass": true,
+   "note": "at 20 Mbps: {'phone': 6.8, 'desktop': 7.4} s (budget 10)"
+  },
+  {
+   "id": "memory.board",
+   "pass": true,
+   "note": "iPhone 12 WebKit model, live boot: board 108.1 MB, spin 173.1 MB (budget 300)"
+  },
+  {
+   "id": "memory.bonus_peak",
+   "pass": true,
+   "note": "iPhone 12 WebKit model (390x844@3): SNOWED IN bought bonus (premium/5, 647.6x) peak 179.2 MB; max-win snowman ENCORE round (base/1875, 50,000x) 174.7; two-snowman round (base/68) 175.1; live boot + spin 173.1 (186.6 with decoded audio). Budget 400 (bonus peak), 300 (board). Console [] in every run on the fixed mock"
+  },
+  {
+   "id": "frames.p95",
+   "pass": true,
+   "note": "390x844@3 phone profile, CPU x4: idle p95 4.3 ms; base spin p95 16.7; two snowmen (68) 16.7; 31.6x over-board win (71) 16.8; base spin into SANTA'S STASH with a jackpot (19, 179 s) 16.6. Worst single frames 525 ms (first spin) and 400 ms (bonus); 10 long tasks over 50 ms in the 3-minute bonus. Budget p95 24 ms"
+  },
+  {
+   "id": "console",
+   "pass": true,
+   "note": "0 errors and 0 warnings from the game: a normal load (250 files, none failed), base rounds, an autoplay run, the Bonus Buy panel, a bought bonus and replays in the browser pane; the phone boot probe and every memory run report console []; qa_shots at 7 sizes report page errors []. Earlier runs logged ERR_CONNECTION_REFUSED: the local mock server's listen queue (5) refused part of the load burst; rgs/mock_rgs.py now queues 128 and the rerun is clean. A replay link with an event the RGS does not know shows Replay Unavailable, and the browser itself logs that request's HTTP 500"
+  },
+  {
+   "id": "external_requests",
+   "pass": true,
+   "note": "none: every request goes to the page's own origin or rgs_url"
+  },
+  {
+   "id": "layout.7_sizes",
+   "pass": true,
+   "note": "400x225, 800x450, 1366x650, 1600x900, 1024x768, 844x390, 390x844: the board, HUD and Bonus Buy panel inside the window at every size, nothing clipped, page errors [] (qa_shots). 1024x768 puts the jackpots above the board and leaves Santa out; 390x844 puts the BONUS button over the frame's lower-left corner (no symbol covered). The replay card at 400x225 in German: every label whole, no scrolling"
+  },
+  {
+   "id": "bet.default_level",
+   "pass": true,
+   "note": "every launch and refresh opens on defaultBetLevel (no remembered bet); tested: a refresh after a 2.00 round opened at 1.00"
+  },
+  {
+   "id": "resume",
+   "pass": true,
+   "note": "a round left open is played out at its own bet after the features screen, then settled by end-round; a bet no longer on the ladder joins it for that round. Tested on the mock: a 2.00 round opened at 2.00, played (0.30x) and settled. A bonus resumes from its first free spin: no /bet/event progress marker is posted, so a long bonus replays in full (its peak is 179 MB, well under budget)"
+  },
+  {
+   "id": "replay.card",
+   "pass": true,
+   "note": "REPLAY tag, Bet Replay, Mode / Base Bet / Cost Multiplier / Total Bet Cost boxed, Payout Multiplier / Total Win boxed, Start Replay -> Replay Again, small print, Replay Unavailable + Try Again; multipliers grouped like money (50,000x); scaled to fit, two columns in short wide windows"
+  },
+  {
+   "id": "replay.lang",
+   "pass": true,
+   "note": "es pt de fr it tr ru pl fi id vi ja ko zh, <html lang> set, English otherwise and in social mode; tested de"
+  },
+  {
+   "id": "social.mode_names",
+   "pass": true,
+   "note": "one name per mode with no buy/bet/pay: Base Game, NAUGHTY CHANCE, SANTA’S STASH, SNOWED IN, NOG BOMB, NAUGHTY LIST - the same in the shop, rules, history and replay. Replay card in social mode: Play Replay, Base Play, Amount Multiplier, Total Play Amount, Win Multiplier, no $"
+  },
+  {
+   "id": "social.flag",
+   "pass": true,
+   "note": "jurisdiction socialCasino without social=true in the link reopens the page once with it. Code only: the mock never sends socialCasino, so the reload was not exercised"
+  },
+  {
+   "id": "bet.ladder",
+   "pass": true,
+   "note": "betLevels filtered by minBet / maxBet / stepBet (validBet), the full list only if that leaves none. The mock's levels all pass, so the filter removed nothing in testing"
+  },
+  {
+   "id": "rules.accuracy",
+   "pass": true,
+   "note": "pays, max win and jackpots stated as multiples of the base bet; NOG BOMB never triggers a bonus (its strips have no scatters); the snowman's top grade is ENCORE everywhere; 'An Ornament'; ticker says CRACKER / GOLD CRACKER, never High Peaks' LIFT PASS"
+  },
+  {
+   "id": "controls.autoplay",
+   "pass": true,
+   "note": "Spin during autoplay (in a round or between two) stops autoplay and adds no round; tested"
+  },
+  {
+   "id": "audio.gesture",
+   "pass": true,
+   "note": "no AudioContext before the first gesture (navigator.userActivation); opened and music running after the first click; tested"
+  },
+  {
+   "id": "rtp",
+   "pass": true,
+   "note": "96.50% in all six modes, max win 50,000x (G2)"
+  },
+  {
+   "id": "orphans",
+   "pass": true,
+   "note": "test pages and unused High Peaks sprites deleted"
+  },
+  {
+   "id": "transitions.page",
+   "pass": true,
+   "note": "closing / hiding the page fades to black and the sound out in 300 ms, coming back lifts both (tested: veil on when hidden, lifted and removed 520 ms after return)"
+  }
+ ],
+ "open_risks": [
+  "Jackpots: four fixed prizes (MINI 10x .. GRAND 2500x) shown as a jackpot bar. Stake has rejected 'jackpot' features before; the rules say they are fixed prizes, not pools, but a reviewer may still object to the word",
+  "Build size: over the studio's 20 MB per-session budget (see bytes.total)",
+  "Loading bar counts files, not bytes",
+  "Resume, socialCasino and the bet-ladder filter were tested against the local mock RGS only (the last two not exercised at all); check them on Engine's RGS before submitting"
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "src": "fx/smoke/santa_exhale_b.webp",
+ "fps": 30,
+ "frames": 68,
+ "fw": 110,
+ "fh": 134,
+ "cols": 18,
+ "rows": 4,
+ "anchor": [
+  78.8,
+  111.0
+ ],
+ "palette": "cream",
+ "made_by": "Blender 4.2 Mantaflow gas sim, toon-shaded + Freestyle ink (tools/slayride/blender/smoke_sim.py)"
+}

@@ -1,0 +1,77 @@
+[
+ {
+  "name": "tr_gust",
+  "aspect_ratio": "3:1",
+  "background": "transparent",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/bg_base_nosmoke.png",
+   "art/slayride/raw/frame_wide.png"
+  ],
+  "prompt": "A single wide horizontal band on a fully TRANSPARENT background, for a full-screen slot-game transition that sweeps across the screen: a towering rolling WALL of driven snow and blizzard - thick heaped snow drifts, chunky snow clumps, big inked snowflakes and frost shards - tumbling inside it are pine boughs, broken candy canes, wrapped presents with red ribbon, a few Christmas baubles and an empty whisky bottle. The band's middle 70% is completely SOLID and OPAQUE snow from the very top edge to the very bottom edge of the picture (nothing behind it shows through); its left and right ends break up into ragged flying clumps, chunks and flakes that thin out to transparent. Cream-white snow with lilac-blue and ice-blue hatched shadows. No text. NO smoke, steam, vapour or fog anywhere in the picture (smoke is simulated separately).\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ },
+ {
+  "name": "tr_frost",
+  "aspect_ratio": "16:9",
+  "background": "transparent",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/bg_base_nosmoke.png",
+   "art/slayride/raw/frame_wide.png"
+  ],
+  "prompt": "A full-screen frame on a fully TRANSPARENT background: the edges of the picture are frozen over - thick jagged frost and ice crystals, feathery frost ferns, heavy snow drifts piled along the bottom corners, long icicles hanging from the top edge, a few holly sprigs frozen into the ice - growing inward from all four edges and corners; the CENTRE of the picture (an oval about 55% of the width and height) is completely EMPTY and transparent. Ice-blue, white and lilac-blue with cross-hatched shadows and crisp white glints. No text. NO smoke, steam, vapour or fog anywhere in the picture (smoke is simulated separately).\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ },
+ {
+  "name": "tr_naughty",
+  "aspect_ratio": "9:16",
+  "background": "transparent",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/bg_base_nosmoke.png",
+   "art/slayride/raw/frame_wide.png"
+  ],
+  "prompt": "A single tall object on a fully TRANSPARENT background: Santa's NAUGHTY LIST - a long old parchment scroll hanging straight down, unrolled, with a dark wooden roller and gold end caps at the top and the curled-up rest of the scroll rolled at the bottom; the paper is stained, singed at the edges, with a red wax seal and a few drips of eggnog. At the top, the heading \"NAUGHTY LIST\" in big blood-red hand-inked dripping Christmas lettering. Below it, rows of messy handwritten names drawn only as ILLEGIBLE ink scribbles (no readable words), each row with a red tick or a red X, a few crossed out, some circled; a lipstick kiss mark and a boot print. Seen straight on, filling 96% of the picture's height. The heading is the only text. NO smoke, steam, vapour or fog anywhere in the picture (smoke is simulated separately).\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ },
+ {
+  "name": "tr_wrap",
+  "aspect_ratio": "16:9",
+  "background": "opaque",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/bg_base_nosmoke.png",
+   "art/slayride/raw/frame_wide.png"
+  ],
+  "prompt": "Full-bleed Christmas WRAPPING PAPER filling the entire picture edge to edge, seen flat and straight on: deep blood-red paper printed with a dense hand-inked pattern of little cannabis leaves, holly, candy canes, cocktail glasses and stars in gold and cream; a wide shiny gold satin ribbon runs straight down the vertical middle and another across the horizontal middle, and a huge lush gold bow sits where they cross in the centre. Creases and folds in the paper, worn screen-print texture. No text. NO smoke, steam, vapour or fog anywhere in the picture (smoke is simulated separately).\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ },
+ {
+  "name": "tr_crack",
+  "aspect_ratio": "16:9",
+  "background": "transparent",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/bg_base_nosmoke.png",
+   "art/slayride/raw/frame_wide.png"
+  ],
+  "prompt": "A full-screen overlay on a fully TRANSPARENT background: the screen SHATTERED like thick ice / glass from a heavy impact at the exact centre - a small blown-in crater of crushed ice and splinters at the centre, and long jagged inked cracks branching out from it all the way to the edges, with a few ring cracks around the impact; the cracks are thick black ink lines with ice-blue and white glinting edges and small chips. Everything between the cracks is TRANSPARENT. A faint orange-gold glow only right at the impact. No text. NO smoke, steam, vapour or fog anywhere in the picture (smoke is simulated separately).\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ },
+ {
+  "name": "tr_burn",
+  "aspect_ratio": "1:1",
+  "background": "transparent",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/bg_base_nosmoke.png"
+  ],
+  "prompt": "A single object on a fully TRANSPARENT background: a big round BURN HOLE seen straight on - a solid black charred blot filling most of the picture, its ragged, irregular, flame-licked edge rimmed with glowing orange and gold embers, curling burnt-paper flakes and a thin line of bright yellow fire right at the rim, with scorched brown fading outward just past the rim; the middle is solid deep black-brown char with subtle cracked texture. Centred, nearly round but ragged. No text. NO smoke, steam, vapour or fog anywhere in the picture (smoke is simulated separately).\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ },
+ {
+  "name": "tr_chain",
+  "aspect_ratio": "1:3",
+  "background": "transparent",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/frame_wide.png"
+  ],
+  "prompt": "A single vertical length of heavy GOLD chain hanging straight down on a fully TRANSPARENT background, filling the full height of the picture top to bottom, the same chunky gold chain links as on the attached picture's board frame, a little snow caught on a couple of links. Centred, straight, about one sixth as wide as it is tall. No text. NO smoke, steam, vapour or fog anywhere in the picture (smoke is simulated separately).\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ }
+]

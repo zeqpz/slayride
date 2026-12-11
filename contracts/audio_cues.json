@@ -1,0 +1,15 @@
+{
+  "_doc": "Stage 3 Outline: cue keys (same keys in every studio game). Loudness target -18 LUFS +-2, peaks <= -1 dBTP. Existing High Peaks files map to these keys until replaced; replacements are listed under 'new'.",
+  "music": {"music.intro": "keep High Peaks intro sting (re-pitched later)", "music.base": "NEW: grungy Christmas rock groove, sleigh bells over fuzz guitar", "music.menu": "NEW: lounge funk loop for the Bonus Buy menu", "music.fs": "NEW: sleigh-bell punk for Snowed In", "music.xfs": "NEW: heavy Christmas metal for Naughty List", "music.stash": "NEW: lounge funk for Santa's Stash", "music.total": "keep High Peaks total-win cue"},
+  "sfx": {
+    "reel.spin": "keep", "reel.stop": "keep", "sym.land.<id>": "keep the High Peaks per-material foley (glass, coin, cloth, snow)",
+    "sym.win.<id>": "keep", "cascade": "keep", "mult.double": "keep", "mult.slam": "keep",
+    "feat.gp.riff": "NEW: distorted power-chord riff, 3 takes", "feat.gp.shatter": "keep ice_break set", "feat.gp.mult": "keep ice_mult set",
+    "feat.zp.burn": "keep zippo set", "feat.st.pop": "NEW: cracker bang (keep scratch set until made)", "feat.gt.pop": "NEW: bigger cracker bang",
+    "scatter.tease": "keep", "bonus.trigger": "keep", "jp.drop": "keep", "jp.spin": "keep", "jp.win": "keep",
+    "fill.drop.land": "keep", "fill.collect": "keep",
+    "santa.laugh": "NEW: deep gravelly ho-ho (synth, no voice actor)", "reindeer.snarl": "NEW: snort + growl",
+    "ui.click": "keep", "ui.hover": "keep", "menu.open": "keep", "menu.close": "keep",
+    "page.open": "keep intro whoosh", "page.close": "NEW: short whoosh down"
+  }
+}

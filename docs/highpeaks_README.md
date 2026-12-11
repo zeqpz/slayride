@@ -1,0 +1,245 @@
+# High Peaks
+
+A cartoon ski-resort slot for Stake Engine, built on the Falcos engine and math: a 7x5 board with cluster pays and
+tumbles, cell multipliers, RTP 96.50% in every mode and a max win of 50,000x. New in High Peaks: **MINI / MINOR /
+MAJOR / GRAND jackpots** (10x / 50x / 250x / 2,500x the bet), won when a **?** drops onto the board.
+
+**From [zeqpz/poweroutage](https://github.com/zeqpz/poweroutage), unchanged (owner, 2026-11-19):** the
+black-and-white Smukiez intro (it holds while the game loads, its thin white bar filling), the three intro boxes
+(the game's title over three cream feature cards - here the jackpot **?**, the FS scatter and the XFS scatter -
+dealt out from a stack, CLICK TO PLAY under them) and the HUD (its navy bar, fixed BALANCE | WIN | BET columns and
+`frontend/hudfit.js`, which shrinks a long figure to its slot and keeps the bonus emblem off the bar).
+`tools/highpeaks/port_po_ui.py <poweroutage/frontend>` made the port; it is exact-string edits, so it documents
+what came over. The Bonus Buy menu layout is still the base game's.
+
+Everything else was made new: the scene and its animation (`frontend/skyfx.js`: chairs riding the lift, flat
+cartoon skiers and snowboarders on the run, chimney smoke, drifting clouds, falling snow, flickering windows), the
+log board frame and plank backing, the framed jackpot board, the treasure-chest Buy Bonus emblem, symbols, banners,
+logos, gauges and all five music cues (Lyria via OpenRouter, `tools/music`: reggae-tinged chill house, in keys that
+match the sound effects).
+
+No 3D-looking characters (owner, 2026-11-19): a Blender-rendered duck stood by the board and skied the slope for a
+day; it did not fit the flat cartoon and `tools/highpeaks/remove_duck.py` took it out (git history keeps its pipeline).
+
+**The peak pass (owner, 2026-11-19/20):**
+- The scene is the TOP of a mountain (`bonus_wall.webp` and the three bonus plates: fresh powder, black diamond night,
+  avalanche), drawn by `art/highpeaks/jobs/peak_jobs.py` + `tools/highpeaks/orgen.py` and installed by
+  `tools/highpeaks/peak_install.py`. `frontend/skyfx.js` animates it: clouds, the hut's chimney smoke and windows,
+  gusts of spindrift, falling snow - no skiers or riders (owner: "get rid of the people going down the slope").
+- The board keeps its log outline, redrawn with a sign board on the top log; `assets/logo.webp` sits on it
+  (`#framelogo`, the sign's face in `frame_*.json` -> `--sg-*`).
+- Win art in the logo's style: snow-capped ice titles (BIG / MEGA / EPIC / TOTAL WIN), a snow-burst splash, wooden
+  amount plates, the numerals' drop shadow icy blue.
+- No graffiti type: every Falcos street face (CLICK TO CONTINUE among them) is Fredoka now.
+- The Bonus Buy panel is black at half opacity with white keylines and type.
+- FS / XFS glow at rest (`boardgl.js` scatIdle: turning rays, a halo in their colour, breathing, a passing flash);
+  once two are down, each reel still to land is a lit gold column while it drops slower.
+- The HUD's balance no longer gets cut off: its change pop stays inside its column (`hudfit.js` keeps room for it).
+- **The yeti**: an original cartoon yeti in ski gear with a joint, his snowboard in the snow beside him - a flat 2D
+  cut-out rig made and animated in Blender (`tools/highpeaks/yeti/`), played live by `frontend/charrig.js` +
+  `frontend/yeti.js` (test page `frontend/yeti_test.html`). He stands right of the board on a landscape screen and
+  reacts to the round (`charReact`: anticipation, win, big_win, bonus, lose).
+
+**The animation pass (owner, 2026-11-23: "icon animations when they win, idle, drop and disappear need to be better ...
+use a plugin or tool to rig"):**
+- Every symbol is a real 2D rig now, not a picture scaled up and down: `tools/highpeaks/blender/symrig.py` puts each
+  `art/highpeaks/symbols_static/<ID>.png` on a mesh cut to its alpha, gives it a skeleton (a spine plus a chain for every
+  loose part: pom-pom, steam, cheese drips, flame, hanger...), skins it with Blender's automatic weights and lets the
+  **Jiggle Physics** add-on (extensions.blender.org, `jiggle_physics` 4.5.3) simulate the loose parts, baked to keys.
+  Four clips each: `land` (the settle, with two puffs of snow), `idle` (a breath, a sway, a glint), `hit` (a win move of
+  its own per symbol: the coin flips, the pizza swings on its crust, the lighter flares, the cannon fires...) and `burn`
+  (a flash, then the picture breaks into shards with the item's own debris). All 18 render headless in about 90 s:
+  `blender -b --python tools/highpeaks/blender/symrig.py` (no `--factory-startup`), look at them with
+  `tools/highpeaks/blender/symqa.py <dir>` (contact sheets, and a check that nothing touches its clip's box), then
+  `blender_pack.py`, `align_clips.py`, `centre_symbols.py` as before. The sheets hold about a quarter more pixels than
+  the static ones did (the win and the exit have a 13-unit box).
+- The yeti's skeleton is generated by **Rigify** now (`tools/highpeaks/yeti/yeti_rigify.py`: a metarig from the old
+  joint positions, IK/FK limbs with two deform bones a section, 47 exported bones for 25), his torso, legs and board arm
+  skinned by automatic weights, and 22 secondary controls (pom-pom, beanie, goggles, cheeks, beard, hood, belly, hems,
+  cuffs...) simulated by Jiggle Physics and baked. All six clips were re-authored on the control rig: a real crouch and
+  star jump in `big_win`, the board ripped out of the snow in `bonus`, a body that drops link by link in `lose`.
+  `yeti_pack.py`, `charrig.js` and `yeti.js` are unchanged; `qa_rig.py` / `qa_runtime.py` / `qa_sheet.py` check it
+  (planted boots, loop seams, the joint on his lips, the real runtime in headless Chrome). The old `yeti_rig.py` stays
+  for reference.
+- **The scene in layers** (owner, 2026-11-23: "redo the background ... a foreground, midground and background"; then
+  "dont make the background and foreground move"): new art from `art/highpeaks/jobs/layers_jobs.py` (far peaks and sky;
+  the summit, drawn on magenta and keyed by `tools/highpeaks/layers_install.py` because the model gives 4K only opaque;
+  a pine, the flag's cloth, a foreground drift and a pine bough), laid over the plate by `frontend/layers.js` from
+  `assets/scene/layers/layers.json`. NOTHING SLIDES: the layers lie still on each other and the corner pieces sit in the
+  plate's own camera layer. What moves is in the picture: clouds crossing behind the summit, chairs riding the lift
+  cable, the flag, the pines' sway, glints on the snow (`art/highpeaks/jobs/layers_places.json` says where each stands).
+  `assets/bonus_wall.webp` is the same picture flattened (first paint, loading screen, reduced motion). The three bonus
+  scenes are still single plates laid over it.
+- **The Ice Bong** is the column-multiplier symbol (GP; it was the Snow Cannon and its dial). One cartoon drawing in SVG,
+  `frontend/icebong.js`: `svg()` is the icon (`tools/highpeaks/icebong.py` photographs it into `symbols_static/GP.png`
+  for `symrig.py`), `tall()` is the show - a see-through tube over the whole column on a round base (owner, with a
+  picture: "it should just look like this shape"). `pumpShow`: it drops down the column and every icon it breaks goes as
+  its foot passes ("all the icons break as the bong falls down in one animation"), then it is ripped - the heap on its
+  bowl burns, smoke climbs the tube - and the multiplier slams onto the middle of it. `icebong_test.html` shows both.
+- **H1 is a pair of skis** (owner: "make the normal bong icon skis"; `art/highpeaks/raw/sym_H1_skis.png`).
+- **Bonus Buy**: five cards, each its own scene with the game's yeti (`art/highpeaks/jobs/extras_jobs.py`, the yeti's
+  master picture as the reference), and a new bonus button (the yeti bursting out of the chest in a ring of ice).
+- **Win numbers cut from ice**: `tools/highpeaks/ice_numerals.py` redraws `assets/num/*` as faceted blocks with a cap of
+  snow (the white ones are kept in `art/highpeaks/ui_flat/num/`); the board's win pop-ups (`.winpop`) take the same look.
+- `tools/highpeaks/qa_shots.py` photographs moments of the real game in headless Chrome (scene, menu, win, the bong
+  firing, the `alert` strip, a `cam` move, or `replay<book id>` for a real round) - the way to look at an animation
+  mid-flight.
+- **2026-11-23, later**: the ice bong's show is drawn for its column (`IceBong.tall(vh)`: rim over the top row, foot on
+  the bottom one) and carries no text at all (`BONG_TEXT` in index.html: no grade names, no figure on the tube - the cells and the line
+  under the board say the multiplier; no DUSTING / POWDER / BLIZZARD names in the ticker or the
+  rules); its bowl burns a real flame (`tools/highpeaks/flame_sheet.py` -> `assets/fx/flame.webp`, 12 looping frames)
+  over real smoke (`smoke_tile.py`). The yeti's box lives in `#camfar` now (`placeYeti`): he pans, zooms and rolls
+  with the scene on a camera move and stands under the foreground pieces (`.lyfront`, z 3 over his 1). The alert
+  strip (`.notice`: RAPID ON / OFF, errors) is the HUD's fill, outline and face, one thin line as wide as the board,
+  placed under its bottom log. The spin's background hop (`bgbounce`) is gone; the board keeps its pop.
+- The yeti stands IN the scene: his outlined mound is left out (`charrig.js` `hide`), a drift of the scene's snow is
+  drawn round his boots and the foot of his board (`ground`, `assets/yeti/drift.webp`), and he and it take the light of
+  whichever scene is up (`tint`; `Layers.mood`, read off each plate's snow by the installer) as `Scene.to` changes it.
+  The scene's dim is lighter (.12 - .3, was the night station's .2 - .42).
+- The yeti's canvas and atlas are sized by the pixels he is really shown at (`charrig.js`: a phone used to draw him on
+  a 2316 x 1916 antialiased buffer from a 4096 x 2048 atlas), he casts a soft shadow on the snow and stands on the
+  frame's bottom edge, and the green chimney smoke is off (`skyfx.js` SMOKE): behind the jackpot board it read as a
+  little tree growing on GRAND.
+
+Review round of 2026-11-24 (Engine: "Low quality assets / Poor animations" - symbol win and disappearance animations,
+character animation, the Bonus Menu "more polished, maybe animated") and the owner's notes of the same day:
+- **Symbols**: every symbol's `hit` (win) is its own acted move with a timed accent, and `burn` (the exit) is a freeze,
+  crack and SHATTER into inked shards of the picture with powder snow (`tools/highpeaks/blender/symrig.py`; same frame
+  counts and sheet format). A cluster win now plays that clip (`tumbleBoard`); the old procedural tear is only the
+  fallback.
+- **Yeti**: the puff on his joint is made by the forearm and hand hinging at a planted elbow (upper arm 2.8 deg against
+  his chest, was 67.7); he leans in to meet it (`yeti_rigify.py` `ARM_R["puff"]`, `contact()`).
+- **Ice bong, redrawn** (`frontend/icebong.js`): a straight tube with a lip and icicles, a round chamber, the bowl a
+  collar of the same ice where they meet, a foot under it; soft shading in the ice's own blues, no black ink. The bowl
+  is packed green, burns under a flame with a round foot (`flame_sheet.py`) that goes OUT when the hit is let go, and
+  is left as ash with a wisp of smoke. The symbol's picture is the same drawing, short (`IceBong.svg()`,
+  `tools/highpeaks/icebong.py` -> `symbols_static/GP.png`).
+- **Intro cards**: lodge notice boards (`assets/feature_card.webp`, `art/highpeaks/jobs/feature_cards.json`) that drop
+  in, bounce, kick up snow and then sway like hung signs; each icon bobs over slow rays (`fanPlates`, the last block
+  of the stylesheet).
+- **Bonus Buy menu**: same black-and-white glass, now moving - cards rise in one after another, their pictures push in
+  slowly, the lettering floats, snow drifts behind the cards, the card under the pointer lifts.
+
+Owner's notes of 2026-11-26:
+- **Ice bong**: the bong leaves the board first; only then do its multipliers drop into the column (`pumpShow`).
+- **Yeti's rock** stands lower and smaller: its caps reach his boot tops (`YETI_ROCK`).
+- **Jackpots**: four DRAWN plaques in the frame's own hand (`art/highpeaks/jobs/jp_plaques.json` ->
+  `assets/jackpot/plaque_<level>.webp`): glossy enamel with an ink outline and a heavy cap of snow with icicles, set
+  inside the frame's opening, each cap sitting on the foot of the plaque above (a first pass drawn with CSS gradients
+  was sent back: "wasn't high quality enough - fix the outlines, add more detail to the snow, make it blend better").
+- **Camera**: every move takes `CAM_EASE` (1.8) times as long and its rumble swells in instead of kicking.
+- **HUD**: black and white like the Bonus Buy sheet - a black sheet at half opacity, a white keyline, white type; what
+  is ON is solid white (the `--hud-*` variables, last block of the stylesheet). The alert strip follows.
+- **Sound**: `sfx(name, rate, { vol, pan })`. The cluster's note climbs the D major pentatonic with each cascade of a
+  spin (`sndChain`), a win's worth sets its level and adds a ring, a multiplier's ding is pitched by its value, many
+  breaks at once are each quieter, Rapid plays the board quicker and higher, and a reel sounds from where it is. New
+  synthesised sets (`tools/highpeaks/sfx/dynamics.py`, 26 takes, 260 KB): ice shatter x6, multiplier ding x4, snow /
+  wood / glass / cloth landings, the tumble's whoosh - the board's foley was the gas station's (coins, chains, cans).
+
+Every scene has weather of its own (owner, 2026-11-26: "make all of the backgrounds actually dynamic ... clouds always
+moving, thunder moving", "we want the northern lights moving"), all of it inside the picture (`frontend/skyfx.js`, one
+canvas at ~30 fps; nothing slides):
+- every scene: clouds crossing all the time in two depths (a crossing took minutes before), snow leaning with a
+  gusting wind; the day scene's layered clouds are quicker too (`layers.js`) and a few birds cross now and then;
+- FRESH POWDER: a blizzard driven sideways, banks of mist rolling along the far ridge;
+- BLACK DIAMOND: the northern lights - three curtains waving across the sky, their rays shimmering - twinkling
+  stars, a shooting star now and then, the moon's halo breathing;
+- AVALANCHE: fast storm clouds, forked lightning in a new place each time lighting the sky, thunder after it
+  (`sfx_thunder`), powder boiling up off the slide.
+The ice bong bubbles while it is hit and breathes out when it is let go (`sfx_bong_rip`, `sfx_bong_out`).
+
+Owner's notes of 2026-11-27:
+- **Idle animations** play at full speed (`SYM_IDLE_RATE` 1; it was .575).
+- **Win figures in blocky glacier ice** (`assets/num/*.webp`, cut from `art/highpeaks/raw/num_glacier_a.png`, job
+  `art/highpeaks/jobs/num_glacier.json`): chunky block digits of cracked ice with a deep blue side, for the total win,
+  the bonus's count of rounds and every other numeral row; the dollar sign is a glyph too (`NUMERAL`). The soft
+  "ice-chunk" numerals of `ice_numerals.py` are in git history.
+- **The flag** is a Colorado-style parody (blue / white / blue, a red C round a gold disc with a leaf;
+  `art/highpeaks/jobs/flag_co.json`) and waves as cloth: 46 strips on a rolling wave with a swell and a flutter, lit
+  and shaded by which way each strip faces, foreshortened as it folds (`layers.js` `flag`). It flies in EVERY scene
+  now (`#layers-over`); the bonus plates' painted green flag was taken off (`tools/highpeaks/unflag_plates.py`).
+- **The yeti's smoke** is soft and wispy (`assets/fx/smoke_soft.webp`): a breath is a stream of 26 puffs that leave
+  fast, slow, curl apart and thin; a fine thread rises off the joint all the time (`charrig.js`).
+
+Later on 2026-11-27:
+- **YOU WON / FREE SPINS in the glacier letters** (`glacierWord`, `assets/glacier/A-Z.webp`, cut from
+  `art/highpeaks/raw/abc_glacier_a.png` - generated with the numerals as its reference); a phrase in another alphabet
+  keeps its type.
+- **The alert strip** sits in the gap between the board's bottom log and the HUD bar's middle panel, as wide as the
+  panel and as tall as the gap (its type shrinks with it; on an upright phone, where there is room above the whole
+  HUD, as wide as the board). It never lies over the HUD (`notice`).
+- **Sounds lower** ("way too high pitch"): the cascade's climb runs from a fourth below the root to a fifth above
+  (`SND_SCALE`; it reached 2.5x), Rapid no longer raises pitch, nothing lands above its own pitch, and the
+  synthesised sets were re-made lower (`tools/highpeaks/sfx/dynamics.py`: the multiplier ding on D5, ice and glass
+  an octave down).
+- FRESH POWDER's intro screen (a still of that plate) carries the flag too (`.wflag`).
+- **A jackpot has no banner of its own**: the wheel stops, its plaque pulses, and the round ends on the ordinary win
+  screen (the figure counting up over the board), which a jackpot always gets, a MINI included (`state.jpWon`).
+  STASH's "3 spins to fill the stash" line is in the glacier letters as well.
+
+Lobby art for engine.io, built from a BACKGROUND and a FOREGROUND the way the studio's Media Editor builds a tile
+(`tools/highpeaks/gen_covers.py gen`, then `build`; no text on any of it, owner rule):
+- `media/bg_16x9.png` (3840x2160) and `media/bg_3x4.png` (3072x4096): the summit with nobody in it, a sunburst sky,
+  coins / leaves / snowflakes round the edges, bright to every edge (the build prints each edge's brightness).
+- `media/fg_yeti.png`: the yeti, waist up, cut out of flat magenta by distance from the key colour (the scene's key
+  would eat his purple trousers and goggles).
+- `media/cover_16x9.png` and `media/cover_3x4.png` (+ `.jpg`): the two put together, with a soft halo round him.
+The model's long edge stops at 3840 and its picture at about 8.3 MP: a 3:4 plate is asked for at 2448x3264.
+
+The yeti stands behind a pile of snow-capped rocks of his own (`assets/scene/layers/yeti_rock.webp`, placed by
+`placeYeti` in his camera layer, over him; `YETI_ROCK` in index.html): the corner drifts slope away under him.
+
+Design: [DESIGN.md](DESIGN.md). Event contract: [math-sdk/games/highpeaks/EVENTS.md](math-sdk/games/highpeaks/EVENTS.md).
+
+## Names (Falcos -> High Peaks)
+
+| Falcos | High Peaks |
+| --- | --- |
+| FUEL CHANCE (3x) | HIGHER CHANCE: about 1.7x the bonus chance |
+| FILL UP (100x) | STASH: collect sticky Buds (green / gold / red) |
+| PREMIUM (300x) | FRESH POWDER |
+| NITRO SPIN (500x) | AVALANCHE SPIN |
+| MIDNIGHT RUN (500x) | BLACK DIAMOND |
+| FALCOS / Midnight Token | PEAK Token (FS) / Black Diamond Token (XFS) |
+| Gas Pump: REGULAR / PLUS / PREMIUM / FULL TANK | Ice Bong: DUSTING / POWDER / BLIZZARD / WHITEOUT |
+| Scratch Ticket / Gold Ticket | Lift Pass / Gold Lift Pass |
+| Lighter | Lighter |
+| H1-H4 | Skis, Stash Jar, Snowboard, Ski Goggles |
+| L1-L5 | Hot Cocoa, Joint, Brownie, Beanie, Pizza Slice |
+
+Internal ids (mode keys, symbol ids, event names) are unchanged from Falcos.
+
+## Layout
+
+| Part | Where | What |
+| --- | --- | --- |
+| Front end | `frontend/` | visuals, UI, animation, sound. No outcome math. |
+| Math | `math-sdk/games/highpeaks/` | config, reel strips, sims, optimisation, published books (`library/publish_files`). |
+| Local RGS | `rgs/mock_rgs.py` | a stand-in for the Stake Engine RGS, for testing only. |
+| Art and sound tools | `tools/highpeaks/`, `art/highpeaks/` | OpenRouter image generation (`orgen.py`, prompts in `art/highpeaks/jobs/`), `install_art.py`, `static_symbols.py`, the jackpot sounds (`sfx/jackpot.py`). |
+
+The OpenRouter key is read from `~/.highpeaks/openrouter-key.txt`. It is never stored in the repo.
+
+## Play it locally
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install pillow zstandard numpy scipy soundfile pyloudnorm imageio-ffmpeg noisereduce
+.venv/bin/python rgs/mock_rgs.py
+```
+
+then open http://localhost:8755/index.html?sessionID=test&rgs_url=http://localhost:8755&lang=en&device=desktop
+
+Watch a jackpot round (base-game book 1005 drops a ? and spins to MAJOR):
+http://localhost:8755/index.html?replay=true&game=highpeaks&version=1&mode=base&event=1005&amount=1000000&rgs_url=http://localhost:8755&lang=en&device=desktop
+
+## Rebuild the math
+
+```bash
+cd math-sdk/games/highpeaks
+../../.venv/bin/python run.py --modes fillup premium nitro midnight --others 20000 --threads 8 --batch 1250 --optimize
+../../.venv/bin/python run.py --modes base --base 100000 --threads 8 --optimize
+../../.venv/bin/python run.py --modes chance --others 50000 --threads 8 --optimize
+../../.venv/bin/python run.py --no-sims --checks
+../../.venv/bin/python verify_books.py --write-index
+../../.venv/bin/python jackpot_stats.py
+```

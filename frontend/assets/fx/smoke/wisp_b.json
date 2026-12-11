@@ -1,0 +1,15 @@
+{
+ "src": "fx/smoke/wisp_b.webp",
+ "fps": 30,
+ "frames": 72,
+ "fw": 122,
+ "fh": 114,
+ "cols": 16,
+ "rows": 5,
+ "anchor": [
+  96.4,
+  93.8
+ ],
+ "palette": "cream",
+ "made_by": "Blender 4.2 Mantaflow gas sim, toon-shaded + Freestyle ink (tools/slayride/blender/smoke_sim.py)"
+}

@@ -1,0 +1,23 @@
+# Stage 3 Outline: scene map. No image generation in this stage.
+setting: >
+  North Pole after dark. A red radial-swirl sky (owner ref 01) under heavy cream smoke clouds; snow-buried
+  pines left and right; the board stands in front of Santa's after-hours lounge (red neon, frosted windows);
+  deep snow drifts in the foreground. Santa and Brutus stand on the right of the board on landscape
+  screens (where the yeti stood), above the HUD on portrait.
+key_light: {direction: "upper left", angle_deg: 35, colour_temperature_k: 2700, note: "warm neon/lamp glow from the lounge"}
+fill: {direction: "right", colour: "#6FA8FF", strength: 0.35, note: "cold moonlit snow bounce"}
+rim: {colour: "#FF3B4A", note: "red sky rim on silhouettes, right edges"}
+layers:
+  - {name: sky,         band: "top 0-45%",   light_facing: "self-lit swirl, clouds lit from below by the town"}
+  - {name: far_pines,   band: "35-65%",      light_facing: "silhouette, red rim"}
+  - {name: lounge,      band: "behind board, 30-80%", light_facing: "neon windows are the key light source"}
+  - {name: board,       band: "centre",      light_facing: "frame lit upper-left, snow caps catch the key"}
+  - {name: characters,  band: "right of board / above HUD", light_facing: "key from upper left, cold fill right, red rim"}
+  - {name: foreground,  band: "bottom 0-15%, corners", light_facing: "darker, mostly fill"}
+  - {name: fx,          band: "everywhere",  light_facing: "snow, smoke, sparks - additive or screen"}
+  - {name: hud,         band: "bottom bar",  light_facing: "unlit UI (plain)"}
+bonus_variants:
+  fillup:   "Santa's stash room: shelves of jars and bottles, string lights, warm"
+  premium:  "blizzard white-out over the pines, cold"
+  midnight: "red-neon night, the naughty list burning in the sky, northern lights in red and green"
+  nitro:    "eggnog explosion over the lounge roof"

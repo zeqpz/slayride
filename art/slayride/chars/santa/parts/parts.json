@@ -1,0 +1,95 @@
+{
+ "art": [
+  1024,
+  1536
+ ],
+ "order": [
+  "body",
+  "chain_l",
+  "fore_l",
+  "sleeve_l",
+  "head",
+  "fore_r"
+ ],
+ "fit": {
+  "matches": 1313,
+  "inliers": 1226,
+  "err_px": 0.6,
+  "scale": 1.0002,
+  "rot_deg": 0.001,
+  "shift": [
+   -0.1,
+   -0.6
+  ]
+ },
+ "parts": {
+  "body": {
+   "box": [
+    2,
+    199,
+    1022,
+    1337
+   ]
+  },
+  "chain_l": {
+   "box": [
+    1,
+    1006,
+    97,
+    284
+   ]
+  },
+  "fore_l": {
+   "box": [
+    0,
+    554,
+    206,
+    467
+   ]
+  },
+  "sleeve_l": {
+   "box": [
+    2,
+    283,
+    295,
+    388
+   ]
+  },
+  "head": {
+   "box": [
+    315,
+    2,
+    507,
+    474
+   ]
+  },
+  "fore_r": {
+   "box": [
+    721,
+    229,
+    243,
+    411
+   ]
+  }
+ },
+ "version": 2,
+ "fields": {
+  "names": [
+   "coat_l",
+   "coat_r",
+   "belly",
+   "shoulder_l",
+   "shoulder_r",
+   "arm_l",
+   "arm_r",
+   "beard",
+   "hat",
+   "pompom",
+   "hand_l",
+   "hand_r",
+   "chain_l2",
+   "chain_l3"
+  ],
+  "scale": 4
+ }
+}

@@ -1,0 +1,26 @@
+{
+  "_doc": "Stage 3 Outline: the animation clip matrix (pipeline Gate 6 'Animation' checks). Durations in ms at tempo 1. Every land/win/trigger carries an impact event. Rigs: painted parts on Blender armatures (Rigify IK for characters, spine + chains for symbols), Jiggle Physics on loose parts, baked; rendered per the existing High Peaks sheet format (frontend/assets/sym/<density>/, manifest.json) so the runtime is unchanged.",
+  "runtime_format": "high-peaks symbol sheets (land/idle/hit/burn) + charrig live rig JSON + atlas for characters",
+  "classes": {
+    "low":            {"land": [150, 350], "idle": [2000, 6000], "hit": [1500, 3000], "burn": [400, 900],
+                       "notes": "letters: the letter itself deforms (squash on land, a swagger/sway idle, its own win move per letter), burn = shatter in its material (ice, fur tufts, snow, ink, foil)"},
+    "high":           {"land": [150, 350], "idle": [2000, 6000], "hit": [1500, 3000], "burn": [400, 900],
+                       "notes": "a character moment each: Brutus snarls and tosses his antlers, the hooch uncorks and sloshes, the jar lid pops and smoke curls, the nog spills and the flask glugs"},
+    "scatter":        {"land": [150, 350], "idle": [2000, 6000], "hit": [1500, 3000], "anticipate": [1000, 3000], "trigger": [3000, 5000],
+                       "notes": "FS / XFS letters must read at every size; idle = turning rays, breathing halo, a glint passing over the letters; trigger = letters punch out of the token"},
+    "feature":        {"land": [150, 350], "idle": [2000, 6000], "hit": [1500, 3000], "fire": [800, 2000]},
+    "feature_column": {"land": [150, 350], "idle": [2000, 6000], "show": [2500, 5000],
+                       "notes": "GP snowman: drops down his column, plays a riff (strum arm on IK, head-bang, scarf + hat on jiggle), each icon his riff passes shatters as his feet pass it, then he leaves and the multipliers rain into the column (High Peaks pumpShow order)"},
+    "collect":        {"land": [150, 350], "collect": [300, 800]},
+    "jackpot":        {"drop": [400, 900]}
+  },
+  "characters": {
+    "santa":    {"rig": "Rigify (IK arms + legs), jiggle: belly, beard, coat hem, fur trim, hat pom, chains, cigar smoke",
+                 "clips": {"idle": [4000, 8000], "anticipation": [1000, 3000], "win": [1500, 3000], "big_win": [3000, 6000], "bonus": [3000, 6000], "lose": [1500, 3000]},
+                 "frame_rate": "live rig evaluated per frame (>= 30 fps keys, interpolated)"},
+    "reindeer": {"rig": "spine + neck + head IK chain, legs IK, jiggle: ears, chain, tail",
+                 "clips": {"idle": [3000, 6000], "snarl": [800, 1600], "tug": [1000, 2000], "celebrate": [1500, 3000]}},
+    "snowman":  {"rig": "body squash spine, IK strum arm + fret arm, head, jiggle: scarf, hat, guitar cable",
+                 "clips": {"riff": [2500, 4000], "intro_slam": [800, 1500]}}
+  }
+}

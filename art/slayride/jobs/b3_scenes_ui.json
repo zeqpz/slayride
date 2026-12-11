@@ -1,0 +1,257 @@
+[
+ {
+  "name": "plate_premium",
+  "aspect_ratio": "16:9",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/bg_base_nosmoke.png",
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "A wide background painting for a slot machine, in the world and drawing style of the attached background (same North Pole clearing, same hand-inked linework and grit): SNOWED IN: the same log lounge and pines buried in a howling blizzard at night - drifts piled up to the lounge's windows, long icicles off the roof, snow-laden pines bent in the wind, streaks of driven snow across the picture, the swirl sky turned ice blue and white, the windows glowing warm orange through the storm. The middle of the picture is open and quiet - a big game board will stand over the centre - with the interest pushed to the left and right edges and the sky. No characters or people. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "size": "3840x2160"
+ },
+ {
+  "name": "plate_midnight",
+  "aspect_ratio": "16:9",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/bg_base_nosmoke.png",
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "A wide background painting for a slot machine, in the world and drawing style of the attached background (same North Pole clearing, same hand-inked linework and grit): THE NAUGHTY LIST: a dark violet midnight in the same clearing - the swirl sky deep purple and black with a fat full moon, a huge unrolled parchment scroll hanging off a dead tree on the right with its lines of writing too small to read, black candles with red flames in the snow on the left, lumps of coal, a broken candy cane, red neon from the lounge spilling across the snow. The middle of the picture is open and quiet - a big game board will stand over the centre - with the interest pushed to the left and right edges and the sky. No characters or people. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "size": "3840x2160"
+ },
+ {
+  "name": "plate_nitro",
+  "aspect_ratio": "16:9",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/bg_base_nosmoke.png",
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "A wide background painting for a slot machine, in the world and drawing style of the attached background (same North Pole clearing, same hand-inked linework and grit): NOG BOMB: the same clearing in the middle of an eggnog explosion - a giant cracked punch bowl on the left spraying thick cream-gold eggnog in big frozen splashes across the picture, nutmeg flecks, cinnamon sticks and orange peel flying, splashed snow, the swirl sky turned warm gold and cream, a toppled rum barrel on the right. The middle of the picture is open and quiet - a big game board will stand over the centre - with the interest pushed to the left and right edges and the sky. No characters or people. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "size": "3840x2160"
+ },
+ {
+  "name": "menu_chance",
+  "aspect_ratio": "3:2",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "Card art for a slot machine's bonus menu, filling the whole picture edge to edge (no border, no frame): a lucky North Pole charm pile on a dark red ground: golden horseshoe tied with a red ribbon, a sprig of mistletoe, gold sleigh bells, a four-leaf clover with frost on it, glittering stars. Bold, punchy, readable at small size, one clear subject. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ },
+ {
+  "name": "menu_fillup",
+  "aspect_ratio": "2:3",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "Card art for a slot machine's bonus menu, filling the whole picture edge to edge (no border, no frame): SANTA'S STASH: the man from the attached picture seen from the waist up, leaning over a battered red sack stuffed with frosty green buds in glass jars and gold baubles, grinning, gold chains swinging, warm lounge light behind him. Bold, punchy, readable at small size, one clear subject. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ },
+ {
+  "name": "menu_premium",
+  "aspect_ratio": "2:3",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "Card art for a slot machine's bonus menu, filling the whole picture edge to edge (no border, no frame): SNOWED IN: the man from the attached picture from the waist up, half-buried in a snowdrift in a blizzard, frost in his beard, gold-tinted glasses iced over, a mug of spiked nog in his fist, ice blue palette with his red coat the one hot colour. Bold, punchy, readable at small size, one clear subject. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ },
+ {
+  "name": "menu_midnight",
+  "aspect_ratio": "2:3",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/brutus_master.png",
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "Card art for a slot machine's bonus menu, filling the whole picture edge to edge (no border, no frame): THE NAUGHTY LIST: the mean reindeer of the attached picture, from the shoulders up, glaring out of a midnight-purple dark lit from below by red candlelight, a long parchment scroll unrolling past him with its writing too small to read. Bold, punchy, readable at small size, one clear subject. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ },
+ {
+  "name": "menu_nitro",
+  "aspect_ratio": "2:3",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/snowman_master.png",
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "Card art for a slot machine's bonus menu, filling the whole picture edge to edge (no border, no frame): NOG BOMB: the mean snowman guitarist of the attached picture from the waist up, smashing his red guitar into a giant punch bowl as a huge splash of cream-gold eggnog explodes up around him, nutmeg flecks flying, gold palette. Bold, punchy, readable at small size, one clear subject. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ },
+ {
+  "name": "frame_sq",
+  "aspect_ratio": "1:1",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "A slot machine's reel frame on a fully TRANSPARENT background: the border is built of thick candy-cane striped red and white wooden beams bolted together with gold rivets, wrapped in a heavy gold chain, with clumps of snow and short icicles along the top edges, holly sprigs with red berries at the corners, a few frosted string lights; the logo plaque is dark red enamel with a gold rim. The big rectangular OPENING in the middle is completely empty and transparent (the reels show through it) and takes up most of the picture; the border round it is chunky but not wider than about 8% of the picture's width at the sides and bottom. Above the opening, in the middle of the top border, a wide blank empty plaque for the game's logo, about half the picture's width. Straight, level, symmetrical. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "background": "transparent"
+ },
+ {
+  "name": "frame_wide",
+  "aspect_ratio": "3:2",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "A slot machine's reel frame on a fully TRANSPARENT background: the border is built of thick candy-cane striped red and white wooden beams bolted together with gold rivets, wrapped in a heavy gold chain, with clumps of snow and short icicles along the top edges, holly sprigs with red berries at the corners, a few frosted string lights; the logo plaque is dark red enamel with a gold rim. The big rectangular OPENING in the middle is completely empty and transparent (the reels show through it) and takes up most of the picture; the border round it is chunky but not wider than about 8% of the picture's width at the sides and bottom. Above the opening, in the middle of the top border, a wide blank empty plaque for the game's logo, about half the picture's width. Straight, level, symmetrical. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "background": "transparent"
+ },
+ {
+  "name": "feature_card",
+  "aspect_ratio": "2:3",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "A blank notice card on a fully TRANSPARENT background, nothing else: a tall card of cream parchment, its face plain and EMPTY (text will be laid over it), framed by a chunky border of candy-cane striped wood with gold rivets, a cap of snow and short icicles along the top edge, a holly sprig with red berries at each top corner. Straight and symmetrical, filling the picture. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "background": "transparent"
+ },
+ {
+  "name": "jp_board",
+  "aspect_ratio": "2:3",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "A tall empty display board on a fully TRANSPARENT background, nothing else: a dark red enamel panel with a thick gold rim, framed by candy-cane striped wooden beams with snow on top and icicles, holly at the corners, a frosted string of lights round it. The panel's face is plain and EMPTY. Straight and symmetrical, filling the picture. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "background": "transparent"
+ },
+ {
+  "name": "jp_plaque_mini",
+  "aspect_ratio": "3:2",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "A wide empty plaque on a fully TRANSPARENT background, nothing else: glossy frosty green enamel with a chunky gold rim, a cap of snow and small icicles on its top edge, a holly sprig at its left end. Its face is plain and EMPTY. Straight, level, symmetrical, filling the picture's width. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "background": "transparent"
+ },
+ {
+  "name": "jp_label_mini",
+  "aspect_ratio": "3:2",
+  "quality": "high",
+  "refs": [
+   "art/moodboard/08_font_snowcap_drip.webp",
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "Lettering on a fully TRANSPARENT background: the single word 'MINI' (exactly these letters, nothing else written) in fat snow-capped bubble letters with short icicle drips, a deep extruded side, thick dark outline, frosty green letters. Centred, filling the width.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "background": "transparent"
+ },
+ {
+  "name": "jp_plaque_minor",
+  "aspect_ratio": "3:2",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "A wide empty plaque on a fully TRANSPARENT background, nothing else: glossy ice blue enamel with a chunky gold rim, a cap of snow and small icicles on its top edge, a holly sprig at its left end. Its face is plain and EMPTY. Straight, level, symmetrical, filling the picture's width. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "background": "transparent"
+ },
+ {
+  "name": "jp_label_minor",
+  "aspect_ratio": "3:2",
+  "quality": "high",
+  "refs": [
+   "art/moodboard/08_font_snowcap_drip.webp",
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "Lettering on a fully TRANSPARENT background: the single word 'MINOR' (exactly these letters, nothing else written) in fat snow-capped bubble letters with short icicle drips, a deep extruded side, thick dark outline, ice blue letters. Centred, filling the width.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "background": "transparent"
+ },
+ {
+  "name": "jp_plaque_major",
+  "aspect_ratio": "3:2",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "A wide empty plaque on a fully TRANSPARENT background, nothing else: glossy royal violet enamel with a chunky gold rim, a cap of snow and small icicles on its top edge, a holly sprig at its left end. Its face is plain and EMPTY. Straight, level, symmetrical, filling the picture's width. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "background": "transparent"
+ },
+ {
+  "name": "jp_label_major",
+  "aspect_ratio": "3:2",
+  "quality": "high",
+  "refs": [
+   "art/moodboard/08_font_snowcap_drip.webp",
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "Lettering on a fully TRANSPARENT background: the single word 'MAJOR' (exactly these letters, nothing else written) in fat snow-capped bubble letters with short icicle drips, a deep extruded side, thick dark outline, royal violet letters. Centred, filling the width.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "background": "transparent"
+ },
+ {
+  "name": "jp_plaque_grand",
+  "aspect_ratio": "3:2",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "A wide empty plaque on a fully TRANSPARENT background, nothing else: glossy blood red with gold enamel with a chunky gold rim, a cap of snow and small icicles on its top edge, a holly sprig at its left end. Its face is plain and EMPTY. Straight, level, symmetrical, filling the picture's width. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "background": "transparent"
+ },
+ {
+  "name": "jp_label_grand",
+  "aspect_ratio": "3:2",
+  "quality": "high",
+  "refs": [
+   "art/moodboard/08_font_snowcap_drip.webp",
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "Lettering on a fully TRANSPARENT background: the single word 'GRAND' (exactly these letters, nothing else written) in fat snow-capped bubble letters with short icicle drips, a deep extruded side, thick dark outline, blood red with gold letters. Centred, filling the width.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "background": "transparent"
+ },
+ {
+  "name": "bonus_btn",
+  "aspect_ratio": "1:1",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "A round slot-machine button on a fully TRANSPARENT background, nothing else: a battered red Santa sack overflowing with gold baubles and glinting presents, tied with a gold chain, and across its front the single word 'BONUS' (exactly these letters, nothing else written) in fat gold bubble letters with white snow caps and a thick dark outline. Fills the square.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "background": "transparent"
+ },
+ {
+  "name": "banner_box",
+  "aspect_ratio": "21:9",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "A long empty marquee plate on a fully TRANSPARENT background, nothing else: a wide sign board of dark red enamel with a gold rim, candy-cane striped end posts, a row of frosted string lights along its top and bottom edges, snow on top. Its face is plain and EMPTY. Straight, level, symmetrical, filling the width. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "background": "transparent"
+ },
+ {
+  "name": "tier_bg",
+  "aspect_ratio": "16:9",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "A burst of celebration on a fully TRANSPARENT background, behind where a win title will sit: a big jagged starburst of gold and red rays, gold coins, gold baubles, ribbon curls and snowflakes flying out from the centre; the very centre is plain. Nothing else. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "background": "transparent"
+ },
+ {
+  "name": "lobby_tile",
+  "aspect_ratio": "3:4",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "Slot game lobby tile, bright and punchy, no dark edges: the man from the attached picture alone, from the waist up, big and centred, grinning, gold chains and rings glinting, one gloved hand tipping his gold-tinted glasses, on a bright candy-red swirl background with a few snowflakes. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ },
+ {
+  "name": "lobby_cover",
+  "aspect_ratio": "16:9",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png",
+   "art/slayride/raw/brutus_master.png",
+   "art/slayride/raw/bg_base_nosmoke.png"
+  ],
+  "prompt": "Slot game lobby cover, bright: the man from the attached picture on the left from the waist up, grinning, and his mean pet reindeer from the second picture on the right, snarling on a gold chain leash he holds, in front of the snowy log lounge of the third picture under its red swirl sky. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "size": "3840x2160"
+ }
+]
