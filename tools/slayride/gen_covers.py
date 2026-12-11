@@ -1,19 +1,19 @@
-"""High Peaks: the lobby art for engine.io - a 16:9 cover (3840x2160) and a 3:4 tile (3072x4096), each built from a
-BACKGROUND and a FOREGROUND (owner, 2026-11-23: "make new 3x4 and 16x9 with foreground and background vibrant bright
-colors"). That is also how the studio's Media Editor builds a tile: a bright background with no text, and one
-transparent "key item" - a single main character - in the key focus area.
+"""Slay Ride: the lobby art for engine.io - a 16:9 cover (3840x2160) and a 3:4 tile (3072x4096), each built from a
+BACKGROUND and a FOREGROUND, as the studio's Media Editor builds them (forked from High Peaks' gen_covers.py, 2026-11-23):
+a bright background with no text, and one transparent "key item" - a single main character - in the key focus area.
 
-  background   the summit resort with nobody in it, loud and sunny: a sunburst sky, candy-bright peaks, the lodge, the
-               lift, coins, leaves and snowflakes round the edges, the middle left calm for the character. One painted
-               for each shape. NO text (owner rule from Power Outage, 2026-11-18: the lobby shows the name itself).
-  foreground   the game's yeti, waist up, big enough to fill the focus box (a reviewer rejected a tile with two
-               characters, and a small pre-shrunk foreground). Painted on flat magenta and cut out here.
+  background   the North Pole yard with nobody in it, loud and bright: the game's red-and-cream candy swirl sky, snowy
+               pines, the cabin with its lights, gifts, gold coins, candy canes and snowflakes round the edges, the
+               middle left calm for the character. One painted for each shape. NO text (owner rule from Power Outage,
+               2026-11-18: the lobby shows the name itself).
+  foreground   the game's pimp Santa, waist up, big enough to fill the focus box (a reviewer rejected a tile with two
+               characters - Brutus the reindeer stays out - and a small pre-shrunk foreground). Painted on a
+               transparent background.
 
-usage:  python tools/highpeaks/gen_covers.py gen [bg_16x9|bg_3x4|fg_yeti ...]   paint (art/highpeaks/raw/cover_<name>[.vN].png)
-        python tools/highpeaks/gen_covers.py build     -> media/bg_16x9.png, media/bg_3x4.png, media/fg_yeti.png (the
-                                                          Media Editor's layers) and media/cover_16x9.png,
-                                                          media/cover_3x4.png (+ .jpg): the two put together
-The riders' covers of 2026-11-19 (a skier and a snowboarder) are in git history; the game's character is the yeti now.
+usage:  python tools/slayride/gen_covers.py gen [bg_16x9|bg_3x4|fg_santa ...]   paint (art/slayride/raw/cover_<name>[.vN].png)
+        python tools/slayride/gen_covers.py build     -> art/slayride/lobby/media/bg_16x9.png, bg_3x4.png, fg_santa.png
+                                                         (the Media Editor's layers) and cover_16x9.png, cover_3x4.png
+                                                         (+ .jpg): the two put together, to check
 """
 import concurrent.futures as cf, glob, json, os, sys
 import numpy as np
@@ -24,50 +24,49 @@ import orgen
 
 ROOT = orgen.ROOT
 RAW = orgen.RAW
-MEDIA = os.path.join(ROOT, "media")
-SCENE_REF = os.path.join(RAW, "layers_flat.png")                                   # the game's own summit scene
-YETI_REF = os.path.join(ROOT, "art", "highpeaks", "yeti", "master", "yeti_master.png")
-STYLE = ("Drawn in exactly the attached picture's flat 2D adult-animation sitcom cartoon style: thick clean black "
-         "outlines, flat solid colours with simple hard-edged shadow shapes, no realistic lighting, no 3D rendering, no "
-         "CGI, no airbrush, no photo texture. ")
+MEDIA = os.path.join(ROOT, "art", "slayride", "lobby", "media")
+SCENE_REF = os.path.join(RAW, "lobby_cover.png")                     # the earlier one-picture cover: the scene and its style
+SANTA_REF = os.path.join(RAW, "santa_master_nosmoke.png")            # the game's Santa
+POSE_REF = os.path.join(RAW, "lobby_tile.png")                       # his waist-up pose from the earlier tile
+STYLE = open(os.path.join(ROOT, "art", "slayride", "jobs", "style.txt"), encoding="utf-8").read().strip()
 NOTEXT = ("ABSOLUTELY NO text, NO letters, NO numbers, NO logos, NO words, NO signs with writing anywhere (any sign "
           "board is blank wood). ")
-BG = ("The BACKGROUND plate of an online slot game's lobby art - scenery only: NO characters, NO people, NO animals, "
-      "nobody in it. " + NOTEXT + STYLE +
-      "Scene: the attached cartoon ski resort on a mountain summit on the brightest, sunniest day there ever was. A "
-      "huge sunburst fills the sky: bold rays fanning out from behind the middle peak, alternating vivid sky blue and "
-      "bright turquoise, with a warm yellow-white sun glow at their centre. Candy-bright snowy peaks in clean white with "
-      "aqua and lilac-pink shadow shapes; rolling snow in white with pale turquoise shadows; snowy pine trees in fresh "
-      "bright green; the cosy log lodge with its snowy roof and glowing warm yellow windows; the red chairlift running "
-      "up the slope; a green flag on a pole. Scattered round the EDGES of the picture, big and bold: shiny gold coins, "
-      "a few large purple coins with a gold rim and a white question mark (the only mark allowed), bright green "
-      "cannabis leaves, white snowflakes, a few fat white cartoon clouds. The MIDDLE of the picture is kept calm and "
-      "open - just sky rays and clean snow - because a character will be placed over it. Very saturated, very bright, "
-      "happy colours: sky blue, turquoise, sunshine yellow, lime green, orange, purple, gold, snow white. Bright right "
-      "out to every edge and corner: NO dark edges, NO vignette, NO night, NO black or navy areas, NO heavy shadow. "
-      "Full-bleed, the picture runs off all four sides.")
-FG = ("One cartoon character on a perfectly flat, plain, solid pure magenta background (#FF00FF) with nothing else in "
-      "the picture: no scenery, no ground, no shadow on the background, no text, no border, no gradient - every "
-      "background pixel the same magenta. The character is the yeti of the attached picture, the SAME character "
-      "exactly - white shaggy fur, blue-grey face with a big dark blue nose, sleepy half-closed happy eyes, the orange "
-      "knit beanie with a white pom-pom, purple ski goggles pushed up on the beanie, the lime-green puffer jacket open "
-      "over his furry chest - " + STYLE.replace("the attached picture's", "that picture's") +
-      "Shown from the WAIST UP, big, filling the picture: his head near the top, his body running off the BOTTOM edge "
-      "of the picture (cut by the frame at the waist, no feet, no ground). A lively hero pose, leaning a little toward "
-      "the viewer with a huge open-mouthed laugh: one arm thrown up high in a cheer with his fist in the air, the other "
-      "hand holding his purple snowboard with yellow flames upright beside him so the top half of the board is in "
-      "frame. Bold, bright, saturated colours; clean thick black outline all the way round him. No magenta or pink "
-      "anywhere on the character.")
+BG = ("The BACKGROUND plate of an online slot game's lobby art - scenery only: NO characters, NO people, NO animals, NO "
+      "reindeer, nobody in it. " + NOTEXT +
+      "Scene: the North Pole yard of the attached picture - the same inked style and the same place - on its brightest, "
+      "most festive day. The whole sky is a huge bold sunburst SWIRL of alternating bright cherry red and warm cream "
+      "stripes, like a candy-cane spiral, fanning out from behind the middle, with a warm golden glow at its centre and a "
+      "few fat white clouds. Deep snow in bright white with lilac-blue shadow shapes; snowy pine trees in fresh green; "
+      "the snowy log cabin with its glowing warm yellow windows and strings of coloured Christmas lights at one side; an "
+      "empty red sleigh. Scattered round the EDGES of the picture, big and bold: shiny gold coins, wrapped gift boxes "
+      "with gold bows, candy canes, holly with red berries, bright green cannabis leaves, a frosty bottle of hooch, white "
+      "snowflakes. The MIDDLE of the picture is kept calm and open - just the sky swirl and clean snow - because a "
+      "character will be placed over it. Very saturated, very bright, festive colours: cherry red, cream, snow white, "
+      "pine green, gold, ice blue. Bright right out to every edge and corner: NO dark edges, NO vignette, NO night, NO "
+      "black or navy areas, NO heavy shadow. Full-bleed, the picture runs off all four sides.\n\n" + STYLE)
+FG = ("One character on a fully TRANSPARENT background with nothing else in the picture: no scenery, no ground, no "
+      "shadow, no text, no border. The character is the big buff pimp Santa of the first attached picture, the SAME "
+      "character exactly - round gold-tinted sunglasses, a fat lit cigar, the huge white beard, the red Santa hat, the "
+      "long red fur-trimmed coat with black fur over a blue-and-white striped shirt stretched over his big belly, heavy "
+      "gold chains with a big gold snowflake medallion, gold rings and a gold watch. Shown from the WAIST UP as in the "
+      "second attached picture, but SMALLER in the frame so his WHOLE outline is inside the picture: clear empty "
+      "transparent space on the LEFT, the RIGHT and above his hat - his coat's outer edges, both shoulders, both elbows "
+      "and the hat's pom-pom all stay well inside the frame and never touch the left, right or top edge. ONLY the "
+      "bottom is cut: his body runs off the BOTTOM edge of the picture at the waist (no legs, no ground). He takes "
+      "about 80% of the picture's width. A cocky hero pose, leaning a little toward "
+      "the viewer with a mean grin round his cigar: one gloved hand tipping his sunglasses down, the other fist with its "
+      "rings held up by his chest. Bold, bright, saturated colours; a thick black ink outline all the way round him. "
+      "NO smoke from the cigar (smoke is added separately). No text anywhere.\n\n" + STYLE)
 JOBS = {
-    "bg_16x9": dict(prompt=BG + " Wide landscape composition: the lodge at the left, the chairlift at the right, the "
-                    "peaks across the top, the open calm middle.", aspect_ratio="16:9", size="3840x2160", refs=[SCENE_REF]),
-    "bg_3x4": dict(prompt=BG + " Tall portrait composition: the sunburst and the peaks in the top half, the lodge small "
-                   "at one side, snow rolling down the bottom half, the open calm middle.", aspect_ratio="3:4",
+    "bg_16x9": dict(prompt=BG + " Wide landscape composition: the cabin at the left, the sleigh at the right, the pines "
+                    "along both sides, the open calm middle.", aspect_ratio="16:9", size="3840x2160", refs=[SCENE_REF]),
+    "bg_3x4": dict(prompt=BG + " Tall portrait composition: the swirl filling the top half, the cabin small at one side, "
+                   "snow rolling down the bottom half, the open calm middle.", aspect_ratio="3:4",
                    size="2448x3264", refs=[SCENE_REF]),
-    "fg_yeti": dict(prompt=FG, aspect_ratio="3:4", size="2448x3264", refs=[YETI_REF]),
+    "fg_santa": dict(prompt=FG, aspect_ratio="3:4", size="2448x3264", background="transparent", refs=[SANTA_REF, POSE_REF]),
 }
 SIZES = {"16x9": (3840, 2160), "3x4": (3072, 4096)}
-# the yeti on each cover: his height as a share of the cover's, and where his middle and his bottom edge sit
+# Santa on each cover: his height as a share of the cover's, and where his middle and his bottom edge sit
 PLACE = {"16x9": dict(h=.94, cx=.5, bottom=1.0), "3x4": dict(h=.74, cx=.5, bottom=1.0)}
 
 
@@ -83,7 +82,7 @@ def gen(name):
 def latest(name):
     files = sorted(glob.glob(os.path.join(RAW, f"cover_{name}*.png")), key=os.path.getmtime)
     if not files:
-        raise SystemExit(f"no art/highpeaks/raw/cover_{name}*.png - run `gen {name}` first")
+        raise SystemExit(f"no art/slayride/raw/cover_{name}*.png - run `gen {name}` first")
     return files[-1]
 
 
@@ -97,25 +96,12 @@ def cover_fit(im, size):
 
 
 def key_figure(im):
-    """A character painted on flat magenta -> RGBA. The scene's key (layers_install.key_magenta: "how magenta is it")
-    would eat this character - his purple trousers, goggles and board are half-way to magenta - so this one goes by
-    distance from the key colour, and only where the background really is: flat-magenta areas (a few stray pockets
-    between an arm and the body included), plus a band of a few pixels round them where the ink's anti-aliased edge
-    is un-mixed from the magenta it was blended with. Everything further in keeps alpha 1, whatever its colour."""
-    from scipy import ndimage
-    px = np.asarray(im.convert("RGB")).astype(np.float32) / 255
-    dist = np.sqrt(((px - np.array([1, 0, 1], np.float32)) ** 2).sum(-1))
-    lab, n = ndimage.label(dist < .22)
-    if n:
-        sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
-        ground = np.isin(lab, 1 + np.flatnonzero(sizes > px.shape[0] * px.shape[1] * 2e-5))   # not a speck inside him
-    else:
-        ground = np.zeros(dist.shape, bool)
-    band = ndimage.binary_dilation(ground, iterations=5)
-    a = np.where(ground, 0.0, np.where(band, np.clip((dist - .2) / .5, 0, 1), 1.0)).astype(np.float32)
-    aa = np.maximum(a, .08)[..., None]
-    col = np.clip((px - (1 - a[..., None]) * np.array([1, 0, 1], np.float32)) / aa, 0, 1)
-    return Image.fromarray((np.dstack([col, a[..., None]]) * 255 + .5).astype(np.uint8), "RGBA")
+    """The painted figure (transparent background) -> RGBA with a clean edge: the generator leaves a faint halo at
+    alpha < 100 (Engine reviewers call white fringes on cut-outs a generic-AI tell), so alpha 100..240 -> 0..255."""
+    im = im.convert("RGBA")
+    a = np.asarray(im.getchannel("A")).astype(np.float32)
+    im.putalpha(Image.fromarray(np.clip((a - 100) * 255 / 140, 0, 255).astype(np.uint8)))
+    return im
 
 
 def trim(im, pad=6):
@@ -161,10 +147,10 @@ def edge_report(im, name):
 
 def build():
     os.makedirs(MEDIA, exist_ok=True)
-    fg = trim(key_figure(Image.open(latest("fg_yeti"))))
-    fg.save(os.path.join(MEDIA, "fg_yeti.png"), optimize=True)
+    fg = trim(key_figure(Image.open(latest("fg_santa"))))
+    fg.save(os.path.join(MEDIA, "fg_santa.png"), optimize=True)
     a = np.asarray(fg.getchannel("A"))
-    print(f"fg_yeti: {fg.size[0]}x{fg.size[1]} | {100 * (a > 250).mean():.0f}% solid, {100 * (a < 5).mean():.0f}% clear, "
+    print(f"fg_santa: {fg.size[0]}x{fg.size[1]} | {100 * (a > 250).mean():.0f}% solid, {100 * (a < 5).mean():.0f}% clear, "
           f"{100 * ((a >= 5) & (a <= 250)).mean():.1f}% edge")
     for name, size in SIZES.items():
         bg = vivid(cover_fit(Image.open(latest("bg_" + name)).convert("RGB"), size))

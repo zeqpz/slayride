@@ -23,3 +23,5 @@ art/slayride/chars/*/smk/
 qa/shots/
 # symbol clip renders: rebuilt by tools/slayride/blender/symrig.py (hundreds of MB, kept local, as High Peaks does)
 art/slayride/renders/
+# lobby check composites: rebuilt by tools/slayride/gen_covers.py build (the .jpg copies are kept)
+art/slayride/lobby/media/cover_*.png

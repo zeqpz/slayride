@@ -96,3 +96,7 @@
 {"name": "tr_list", "file": "art\\slayride\\raw\\tr_list.png", "size": [1536, 864], "mode": "RGB", "cost": 0.046164, "model": "openai/gpt-image-2.6-sunburst", "secs": 50.9, "t": "2026-12-10 23:08:02"}
 {"name": "sym_GP_front_a", "file": "art\\slayride\\raw\\sym_GP_front_a.png", "size": [1024, 1024], "mode": "RGBA", "cost": 0.070676, "model": "openai/gpt-image-2.6-sunburst", "secs": 40.4, "t": "2026-12-11 14:52:09"}
 {"name": "sym_GP_front_b", "file": "art\\slayride\\raw\\sym_GP_front_b.png", "size": [1024, 1024], "mode": "RGBA", "cost": 0.070676, "model": "openai/gpt-image-2.6-sunburst", "secs": 42.5, "t": "2026-12-11 14:52:11"}
+{"name": "cover_fg_santa", "file": "art\\slayride\\raw\\cover_fg_santa.png", "size": [2448, 3264], "mode": "RGBA", "cost": 0.155734, "model": "openai/gpt-image-2.6-sunburst", "secs": 73.6, "t": "2026-12-11 16:23:36"}
+{"name": "cover_bg_16x9", "file": "art\\slayride\\raw\\cover_bg_16x9.png", "size": [3840, 2160], "mode": "RGB", "cost": 0.115079, "model": "openai/gpt-image-2.6-sunburst", "secs": 81.6, "t": "2026-12-11 16:23:43"}
+{"name": "cover_bg_3x4", "file": "art\\slayride\\raw\\cover_bg_3x4.png", "size": [2448, 3264], "mode": "RGB", "cost": 0.144484, "model": "openai/gpt-image-2.6-sunburst", "secs": 98.8, "t": "2026-12-11 16:24:01"}
+{"name": "cover_fg_santa", "file": "art\\slayride\\raw\\cover_fg_santa.v2.png", "size": [2448, 3264], "mode": "RGBA", "cost": 0.156069, "model": "openai/gpt-image-2.6-sunburst", "secs": 76.7, "t": "2026-12-11 16:26:27"}
