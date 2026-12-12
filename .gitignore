@@ -25,3 +25,5 @@ qa/shots/
 art/slayride/renders/
 # lobby check composites: rebuilt by tools/slayride/gen_covers.py build (the .jpg copies are kept)
 art/slayride/lobby/media/cover_*.png
+# sound effect raw takes, cleaned takes and builds: rebuilt by tools/slayride/sfx (gen.py only pays for missing takes)
+art/slayride/sfx_raw/

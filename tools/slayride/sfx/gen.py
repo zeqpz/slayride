@@ -1,14 +1,14 @@
-"""Generate raw takes (resumable): art/highpeaks/sfx_raw/<name>_<take>.pcm (int16 LE stereo 24 kHz).
-Every call is logged to art/highpeaks/sfx_raw/log.jsonl (name, take, seconds, generation id).
+"""Generate raw takes (resumable): art/slayride/sfx_raw/<name>_<take>.pcm (int16 LE stereo 24 kHz).
+Every call is logged to art/slayride/sfx_raw/log.jsonl (name, take, seconds, generation id).
   python gen.py [--max N] [name ...]          python gen.py --cost   (sum the logged calls' real cost)"""
 import os, sys, json, time, concurrent.futures as cf, threading
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import orapi, spec
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
-RAW = os.path.join(ROOT, 'art', 'highpeaks', 'sfx_raw')
+RAW = os.path.join(ROOT, 'art', 'slayride', 'sfx_raw')
 LOG = os.path.join(RAW, 'log.jsonl')
-BUDGET = float(os.environ.get('SFX_BUDGET', '8.0'))
+BUDGET = float(os.environ.get('SFX_BUDGET', '8.0'))   # dollars, every call in log.jsonl included
 _lock = threading.Lock()
 
 
@@ -79,7 +79,7 @@ def main():
         work = work[:mx]
     if os.path.exists(LOG):
         tot, n, _ = spent()
-        est = tot + len(work) * 0.0015
+        est = tot + len(work) * 0.009     # (2026-12-11: a 3.5 s take costs $0.0088)
         if est > BUDGET:
             print(f'would pass the budget (${est:.2f} > ${BUDGET})'); return
     print(f'{len(work)} takes', flush=True)

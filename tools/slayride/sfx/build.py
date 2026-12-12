@@ -1,5 +1,5 @@
-"""Assemble every Falcos SFX set from the cleaned takes (art/highpeaks/sfx_raw/clean) and the synth layers,
-master them and write art/highpeaks/sfx_raw/build/<stem>_<n>.wav + build/report.json.
+"""Assemble every Slay Ride sound effect from the cleaned generated takes (art/slayride/sfx_raw/clean) and the synth
+layers (synth.py, xmas.py), master them and write art/slayride/sfx_raw/build/<stem>_<n>.wav + build/report.json.
   python build.py [stem ...]"""
 import os, sys, json
 import numpy as np
@@ -21,7 +21,7 @@ def clean(key):
     return _cache[key]
 
 
-EXCLUDE = {'keys_8'}     # by eye on the review sheet: two thin, far-apart jingles (choppy once normalised)
+EXCLUDE = set()     # takes rejected by eye on the review sheet (review.py)
 
 
 def takes(name):
@@ -180,325 +180,8 @@ def soft(x, f=6500):
     return A.lp(x, max(f, 11000), SR, 2)
 
 
-# ------------------------------------------------------------------ the sets
-WIN_CHIME = {   # notes, gap, tau, bright, sub (a soft low octave under it), chime level vs foley (dB), cap s
-    'h1': (['D5', 'F#5', 'A5', 'D6'], .05, .32, .5, 'D4', 0, .95),
-    'h2': (['A5', 'D6', 'F#6'], .045, .26, .42, None, -1, .85),
-    'h3': (['F#5', 'B5'], .05, .24, .38, None, -1, .75),
-    'h4': (['D5', 'A5'], .05, .22, .35, None, -1.5, .75),
-    'l1': (['A5'], 0, .18, .28, None, -2, .62),
-    'l2': (['B5'], 0, .18, .28, None, -2, .62),
-    'l3': (['E5'], 0, .18, .28, None, -2, .62),
-    'l4': (['F#5'], 0, .18, .28, None, -2, .62),
-    'l5': (['D6'], 0, .18, .28, None, -2, .62),
-}
-WIN_FOLEY = {   # raw name(s), excerpt max seconds, foley level (dB), extra low-pass
-    'h1': (['reg_bell', 'reg_drawer'], .85, 0, 8000),
-    'h2': (['keys'], .65, 0, 8000),
-    'h3': (['nozzle'], .5, -1, 7500),
-    'h4': (['jerry'], .6, -1, 7500),
-    'l1': (['soda'], .45, -2, 6500),
-    'l2': (['slushie'], .5, -3, 6000),
-    'l3': (['sizzle'], .45, -5, 5000),
-    'l4': (['chips'], .45, -4, 5500),
-    'l5': (['pop'], .3, -1, 6500),
-}
-TUNED = {'reg_bell', 'reg_drawer', 'coin', 'drip', 'pop', 'jerry'}
 
-
-def win_set(sym):
-    notes, gap, tau, bright, sub, crel, cap = WIN_CHIME[sym]
-    names, mx, frel, lpf = WIN_FOLEY[sym]
-    cands = sum((excerpts(n, mx) for n in names), [])
-    cands.sort(key=lambda c: -c['score'])
-    out = []
-    for i, c in enumerate(choose(cands, 3)):
-        fol = c['seg']
-        sh = 0.0
-        if REP[c['key']]['name'] in TUNED:
-            fol, sh = tune(fol)
-        fol = soft(fol, lpf)
-        ch = S.chime(notes, gap=gap * (1 + .12 * (i - 1)), dur=cap, tau=tau, bright=bright, seed=10 * i + 1)
-        if sub:
-            ch = S.place(ch, S.bell(hz(sub), cap, tau=tau * 1.2, bright=.15, seed=i) * .45, 0)
-        # the chime enters on the foley's main hit (a few ms in), never before it
-        x = mix([(fol, 0, frel), (ch, .012, crel)], cap)
-        out.append((x, dict(src=c['key'], at=round(c['at'], 3), tuned_st=round(sh, 2))))
-    return out
-
-
-def zippo_flick():
-    clicks = [c for c in excerpts('zippo', .12, .06, mode='each') if len(c['seg']) < .15 * SR]
-    clicks.sort(key=lambda c: -c['peak'])
-    wh = excerpts('whoomp', .55, .5, mode='longest', min_event=.5)
-    out = []
-    for i in range(3):
-        c, w = clicks[i * 2 % len(clicks)], wh[i]
-        ws = fade_in(soft(w['seg'], 3500), .04)
-        t = np.arange(len(ws)) / SR
-        ws = ws * np.exp(-np.maximum(0, t - .06) / .16)[:, None]      # a puff that dies away, not a held roar
-        x = mix([(soft(c['seg'], 7000), 0, -1), (ws, .07, -2)], .7)
-        out.append((x, dict(src=[c['key'], w['key']])))
-    return out
-
-
-def zippo_burn():
-    wh = choose(excerpts('whoomp', 1.0, .9, mode='longest', min_event=.6), 3)
-    out = []
-    for i, w in enumerate(wh):
-        swell = S.pad([hz('D3'), hz('A3')], .9, att=.06, rel=.5, cutoff=500, saw=.25, seed=i)
-        ws = soft(w['seg'], 4000)
-        t = np.arange(len(ws)) / SR
-        ws = ws * np.exp(-np.maximum(0, t - .3) / .22)[:, None]      # the spread blooms, then settles away
-        x = mix([(ws, 0, 0), (swell, .02, -7)], 1.05)
-        out.append((x, dict(src=w['key'])))
-    return out
-
-
-def strokes():
-    c = [s for s in excerpts('scratch', .3, .2, mode='each') if .1 * SR < len(s['seg'])]
-    return sorted(c, key=lambda s: -s['score'])
-
-
-def scratch():
-    sk = strokes()
-    out = []
-    for i in range(3):
-        a, b, c = sk[i], sk[(i + 3) % len(sk)], sk[(i + 6) % len(sk)]
-        L = [(soft(fade_in(s['seg'][:int(.22 * SR)], .01), 6000), t, g) for s, t, g in ((a, 0, 0), (b, .19, -1.5), (c, .38, -1))]
-        x = mix(L, .64)
-        out.append((x, dict(src=[a['key'], b['key'], c['key']])))
-    return out
-
-
-def scratch_reveal():
-    out = []
-    starts = [['A5', 'B5', 'D6', 'E6', 'F#6', 'A6'], ['B5', 'D6', 'E6', 'F#6', 'A6', 'B6'], ['A5', 'D6', 'E6', 'F#6', 'A6', 'D7']]
-    for i, notes in enumerate(starts):
-        sp = np.zeros(int(.9 * SR))
-        for j, n in enumerate(notes):
-            S.place(sp, S.bell(hz(n), .5, att=.004, tau=.16, bright=.25, warm=False, seed=i * 10 + j), j * .045, .9 ** j)
-        pad = S.pad([hz('D5'), hz('A5'), hz('F#6')], .75, att=.12, rel=.4, cutoff=2600, saw=.2, seed=i)
-        x = mix([(sp, 0, 0), (pad, 0, -9)], .85)
-        out.append((x, dict(src='synth')))
-    return out
-
-
-def gold_scratch():
-    sk = strokes()
-    out = []
-    for i in range(3):
-        rng = np.random.default_rng(40 + i)
-        sh = np.zeros(int(1.2 * SR))
-        pool = ['D6', 'E6', 'F#6', 'A6', 'B6', 'D7']
-        for j in range(9):
-            t = .12 + j * .085 + rng.uniform(-.015, .015)
-            S.place(sh, S.glass(hz(pool[rng.integers(len(pool))]), .35, tau=.1, seed=j), t, .55 + .45 * rng.random())
-        pad = S.pad([hz('D5'), hz('A5'), hz('F#6')], 1.05, att=.25, rel=.45, cutoff=3000, saw=.25, seed=i)
-        a, b = sk[i], sk[(i + 4) % len(sk)]
-        x = mix([(soft(a['seg'][:int(.22 * SR)], 6000), 0, 0), (soft(b['seg'][:int(.22 * SR)], 6000), .17, -1.5),
-                 (sh, 0, -2), (pad, .1, -6)], 1.25)
-        out.append((x, dict(src=[a['key'], b['key']])))
-    return out
-
-
-def pump_roll():
-    cs = excerpts('counter', 1.2, mode='end')
-    cs = [c for c in cs if len(c['seg']) > 1.0 * SR][:3]
-    out = []
-    for i, c in enumerate(cs):
-        rise = S.sweep(hz('D4'), hz('A4'), 1.15, att=.3, tau=3)
-        x = mix([(fade_in(soft(c['seg'], 7000), .08), 0, 0), (rise, 0, -10)], 1.25)
-        out.append((x, dict(src=c['key'], at=round(c['at'], 3))))
-    return out
-
-
-PUMP = {   # notes, gap, tau, pad notes, dur
-    'regular': (['A4', 'D5'], .09, .28, None, .75),
-    'plus': (['D5', 'F#5', 'A5'], .08, .3, None, .85),
-    'premium': (['D5', 'F#5', 'A5', 'D6'], .075, .34, ['D4', 'A4'], 1.05),
-    'fulltank': (['A4', 'D5', 'F#5', 'A5', 'D6', 'F#6'], .068, .4, ['D4', 'F#4', 'A4', 'D5'], 1.5),
-}
-
-
-def pump(grade):
-    notes, gap, tau, padn, dur = PUMP[grade]
-    out = []
-    for i in range(3):
-        g = gap * (1 + .08 * (i - 1))
-        ch = S.chime(notes, gap=g, dur=dur, tau=tau, bright=.45, gains=[1] * len(notes), seed=100 + i * 7)
-        L = [(ch, 0, 0)]
-        if padn:
-            end = g * (len(notes) - 1)
-            L.append((S.pad([hz(n) for n in padn], dur - end, att=.1, rel=.45, cutoff=1500 if grade == 'premium' else 2200,
-                            saw=.45 if grade == 'premium' else .6, seed=i), end, -6 if grade == 'premium' else -3))
-            L.append((S.bell(hz('D3'), dur - end, tau=.6, bright=.1, seed=i), end, -8))
-        if grade == 'fulltank':
-            sp = np.zeros(int(.6 * SR))
-            for j, n in enumerate(['A6', 'B6', 'D7']):
-                S.place(sp, S.glass(hz(n), .3, tau=.12, seed=j + i), j * .06)
-            L.append((sp, g * len(notes) + .05, -10))
-        out.append((mix(L, dur), dict(src='synth')))
-    return out
-
-
-def mult_double():
-    out = []
-    for i, (a, b) in enumerate([('A5', 'D6'), ('B5', 'E6'), ('D6', 'F#6')]):
-        x = S.blip_up(a, b, dur=.15, glide=.03, tau=.045, seed=i)
-        out.append((mix([(x, 0, 0)]), dict(src='synth')))
-    return out
-
-
-def burn_clear():
-    bs = choose(excerpts('burn', .6, .5), 3)
-    out = []
-    for i, b in enumerate(bs):
-        poof = S.soft_noise(.3, 150, 800, att=.015, tau=.07, seed=i)
-        x = mix([(soft(b['seg'], 5500), 0, 0), (poof, 0, -6)], .65)
-        out.append((x, dict(src=b['key'])))
-    return out
-
-
-def drop_land():
-    ds = [c for c in excerpts('drip', .25, .18, mode='each')]
-    ds = choose(ds, 3) if ds else []
-    out = []
-    for i, (d, n) in enumerate(zip(ds, ['F#6', 'A6', 'B6'])):
-        g = S.glass(hz(n), .3, tau=.075, seed=i)
-        seg, sh = tune(d['seg'])
-        x = mix([(soft(seg, 7500), 0, -3), (g, .004, 0)], .32)
-        out.append((x, dict(src=d['key'], tuned_st=round(sh, 2))))
-    return out
-
-
-def drop_collect():
-    ss = choose(excerpts('suck', .6, .55, mode='longest', min_event=.4), 3)
-    out = []
-    for i, s in enumerate(ss):
-        seg = s['seg'].copy()
-        nf = int(.15 * SR)
-        seg[-nf:] *= np.linspace(1, 0, nf)[:, None] ** 1.5      # the suck hands over to the gloop
-        gl = S.sweep(700, 250, .1, att=.006, tau=.05)
-        t_end = len(seg) / SR
-        x = mix([(fade_in(soft(seg, 5000), .02), 0, 0), (gl, max(.1, t_end - .06), -3)], .75)
-        out.append((x, dict(src=s['key'])))
-    return out
-
-
-def clicks():
-    c = [x for n in ('dial_click', 'ratchet') for x in excerpts(n, .08, .05, mode='each') if len(x['seg']) < .1 * SR]
-    return sorted(c, key=lambda c: -c['peak'])
-
-
-def gauge_refill():
-    ck = sorted(clicks()[:12], key=lambda c: A.centroid(c['seg'], SR))   # neighbours in brightness = alike clicks
-    out = []
-    for i in range(3):
-        L = []
-        for j, n in enumerate(['D5', 'F#5', 'A5']):
-            c = ck[(i * 3 + j) % len(ck)]
-            L.append((S.norm(soft(c['seg'], 6500), .5), j * .13, -4))
-            L.append((S.bell(hz(n), .4, tau=.13, bright=.3, seed=i * 3 + j), j * .13 + .004, -1))
-        out.append((mix(L, .75), dict(src=[ck[(i * 3 + j) % len(ck)]['key'] for j in range(3)])))
-    return out
-
-
-def gauge_tick():
-    ck = clicks()
-    out = []
-    for i in range(3):
-        c = ck[(i + 1) % len(ck)]
-        x = mix([(soft(c['seg'], 6000), 0, -3), (S.bell(hz('A4'), .35, tau=.1, bright=.2, seed=i), .004, 0)], .36)
-        out.append((x, dict(src=c['key'])))
-    return out
-
-
-def token_land():
-    cs = choose(excerpts('coin', .6, .5), 3)
-    out = []
-    for i, c in enumerate(cs):
-        seg, sh = tune(c['seg'])
-        ch = S.chime(['A5', 'D6'], gap=.03, dur=.7, tau=.26, bright=.4, seed=i)
-        h = S.hum(hz('A2'), .6, att=.04, rel=.35)
-        x = mix([(soft(seg, 7000), 0, 0), (ch, .01, -1), (S.norm(h, .6), 0, -12)], .72)
-        out.append((x, dict(src=c['key'], tuned_st=round(sh, 2))))
-    return out
-
-
-def midnight_land():
-    ts = choose(excerpts('thud', .5, .4), 3)
-    out = []
-    for i, t in enumerate(ts):
-        pad = S.pad([hz('B2'), hz('F#3'), hz('D4')], 1.0, att=.05, rel=.6, cutoff=800, saw=.3, seed=i)
-        low = S.bell(hz('B3'), 1.0, tau=.45, bright=.15, seed=i)
-        top = S.glass(hz('F#5'), .6, att=.02, tau=.25, seed=i)
-        x = mix([(soft(t['seg'], 3000), 0, 0), (pad, 0, -3), (low, .01, -6), (top, .12, -16)], 1.05)
-        out.append((x, dict(src=t['key'])))
-    return out
-
-
-def bonus_trigger():
-    out = []
-    for i in range(3):
-        g = .08 * (1 + .06 * (i - 1))
-        arp = S.chime(['D5', 'F#5', 'A5', 'D6'], gap=g, dur=1.4, tau=.4, bright=.5, gains=[1, 1, 1, 1.1], seed=200 + i)
-        t1 = g * 3
-        brass = S.pad([hz(n) for n in ('D4', 'F#4', 'A4', 'D5')], 1.5 - t1, att=.09, rel=.5, cutoff=2200, saw=.6, seed=i)
-        sub = S.bell(hz('D3'), 1.2, tau=.55, bright=.1, seed=i)
-        sp = np.zeros(int(.7 * SR))
-        for j, n in enumerate(['F#6', 'A6', 'D7']):
-            S.place(sp, S.glass(hz(n), .35, tau=.14, seed=j + 3 * i), j * .07)
-        x = mix([(arp, 0, 0), (brass, t1, -2), (sub, t1, -7), (sp, t1 + .12, -9)], 1.5)
-        out.append((x, dict(src='synth')))
-    return out
-
-
-# stem -> (builder, target LUFS, fade-out s, purpose)
-SETS = {f'sfx_win_{s}': (lambda s=s: win_set(s), -26, .07, p) for s, p in {
-    'h1': 'H1 Cash Drawer cluster win: register bell + drawer, rich D-major chime (D5 F#5 A5 D6 + low D4)',
-    'h2': 'H2 Gold Key cluster win: car keys jingle + 3-note chime (A5 D6 F#6)',
-    'h3': 'H3 Pump Nozzle cluster win: nozzle click/gurgle + 2-note chime (F#5 B5)',
-    'h4': 'H4 Jerry Can cluster win: metal can tap/slosh + 2-note chime (D5 A5)',
-    'l1': 'L1 Energy Drink cluster win: can crack + fizz + single note A5',
-    'l2': 'L2 Slushie cluster win: soft ice rattle + single note B5',
-    'l3': 'L3 Hot Dog cluster win: small grill sizzle + single note E5',
-    'l4': 'L4 Chips cluster win: chip bag crinkle + single note F#5',
-    'l5': 'L5 Donut cluster win: soft bouncy pop + single note D6',
-}.items()}
-SETS.update({
-    'sfx_zippo_flick': (zippo_flick, -24, .06, 'Zippo lands/activates: lid click + soft flame whoosh'),
-    'sfx_zippo_burn': (zippo_burn, -24, .08, 'Zippo 3x3 burn: warm low whoomp of fire spreading'),
-    'sfx_scratch': (scratch, -24, .05, 'Scratch Ticket scratching (3 short strokes, ~0.6 s)'),
-    'sfx_scratch_reveal': (scratch_reveal, -24, .08, 'Scratch Ticket reveal: gentle pentatonic sparkle'),
-    'sfx_gold_scratch': (gold_scratch, -24, .08, 'Gold Scratch Ticket: scratch strokes + golden shimmer'),
-    'sfx_pump_roll': (pump_roll, -24, .06, 'Gas Pump grade roll: mechanical counter winding and stopping (~1.2 s)'),
-    'sfx_pump_regular': (lambda: pump('regular'), -25, .07, 'Gas Pump grade REGULAR (x2/x4): 2-note bell'),
-    'sfx_pump_plus': (lambda: pump('plus'), -24.5, .07, 'Gas Pump grade PLUS (x8/x16): 3-note bell'),
-    'sfx_pump_premium': (lambda: pump('premium'), -24, .08, 'Gas Pump grade PREMIUM (x32/x64): 4-note arpeggio + soft pad'),
-    'sfx_pump_fulltank': (lambda: pump('fulltank'), -23, .08, 'Gas Pump FULL TANK: arpeggio, held brass-like chord, sparkle'),
-    'sfx_mult_double': (mult_double, -28, .03, 'Cell multiplier doubles: tiny soft tick-up (many overlap; mixed lower)'),
-    'sfx_burn_clear': (burn_clear, -24, .06, 'Symbols burning away: soft crackle-poof'),
-    'sfx_drop_land': (drop_land, -24, .04, 'Fuel Drop lands: glassy plink'),
-    'sfx_drop_collect': (drop_collect, -24, .05, 'Fuel Drops collected: soft whoosh ending in a gloop'),
-    'sfx_gauge_refill': (gauge_refill, -24, .06, 'Fuel gauge refills to 3 bars: three soft ratchet clicks rising D5 F#5 A5'),
-    'sfx_gauge_tick': (gauge_tick, -25, .04, 'Fuel gauge loses a bar: soft click + low A4'),
-    'sfx_token_land': (token_land, -24, .07, 'FALCOS Token lands: soft coin + chime + faint neon hum (A2)'),
-    'sfx_midnight_land': (midnight_land, -25, .08, 'Midnight Token lands: low dark thud + B-minor pad (inside the key)'),
-    'sfx_bonus_trigger': (bonus_trigger, -22, .08, 'Bonus triggered: tasteful 1.5 s fanfare in D'),
-})
-
-
-
-# ================================================================== the original game's sounds, remade (2026-11-10)
-# The HUD, the win presentation, the board foley and the FALCOS ident still played the sounds of the game
-# Falcos was forked from. Same brief as the sets above; same key. Pure UI ticks, chimes, whooshes and loops are
-# synthesised here (no cost); the board foley and a few HUD moments use generated takes (spec.py: reg_key ...
-# blinker). The file names and take counts are the ones frontend/index.html already plays (SFX / SFX_SETS).
-SINGLES = set()        # stems shipped as one file, <stem>.wav (index.html's SFX), not <stem>_<n>.wav
-LOOPS = set()          # stems looped by the game (loopSfx / loopHold): mastered without trim or fades
-
-
+# ------------------------------------------------------------------ shared helpers
 def ends(x, t=.025):
     """A raised-cosine fade over a synth piece's last t s, so a layer that stops inside a file never clicks."""
     x = np.array(x, dtype=float)
@@ -650,361 +333,6 @@ def around_peak(name, pre, post, n):
     return out[:n]
 
 
-# ---- board foley (landFoley: what each symbol is made of, as it lands; quiet, a patter, never a pile-up)
-def land(name, maxdur, n, lpf, tune_it=False, body=None, body_rel=-8, min_s=0.0):
-    out = []
-    for i, (seg, info) in enumerate(foley(name, maxdur, n, maxdur * .7, 'each', lpf, tune_it, min_s=min_s)):
-        L = [(seg, 0, 0)]
-        if body:
-            L.append((body(i), .002, body_rel))
-        out.append((mix(L, maxdur + .03), info))
-    return out
-
-
-def reel_stop():
-    return land('rubber', .22, 3, 4500, body=lambda i: thump(150 + 12 * i, 75, .18, tau=.05, glide=.025), body_rel=-6)
-
-
-def land_brick():
-    # the FALCOS letters landing in the ident, one after another a step higher (rates .82 - 1.17)
-    return land('rubber', .3, 3, 4500, min_s=.06,
-                body=lambda i: bl(hz("D4"), .32, tau=.09, bright=.15, seed=i) + .6 * thump(140, 70, .32, tau=.07, glide=.03),
-                body_rel=-4)
-
-
-# ---- the HUD
-def ui_click():
-    return [(mix([(s, 0, 0)], .1), info) for s, info in foley('dash_btn', .075, 3, .05, 'each', 6000, max_s=.09)]
-
-
-def ui_hover():
-    out = []
-    for i, n in enumerate(['A6', 'F#6']):
-        g = gl(hz(n), .04, att=.0015, tau=.009, seed=i)
-        tk = S.tick(f=1650 + 120 * i, dur=.035, tau=.004, seed=i)
-        out.append((soft(mix([(g, 0, 0), (tk, 0, -8)], .04), 5500), dict(src='synth')))
-    return out
-
-
-def slider_tick():
-    out = []
-    for i, n in enumerate(['D6', 'E6']):
-        tk = S.tick(f=1500 + 180 * i, dur=.05, tau=.0055, seed=10 + i)
-        g = gl(hz(n), .05, att=.001, tau=.012, seed=i)
-        out.append((soft(mix([(tk, 0, 0), (g, 0, -6)], .05), 5500), dict(src='synth')))
-    return out
-
-
-def swish(rising, durs):
-    out = []
-    for i, d in enumerate(durs):
-        f0, f1, pk = (260, 1500, .72) if rising else (1500, 240, .28)
-        w = whoosh(d, f0 * (1 + .08 * i), f1, peak=pk, q=.85, lp=3000, seed=40 + i + 10 * rising)
-        out.append((mix([(pan(w, -.25, .2) if rising else pan(w, .2, -.25), 0, 0)], d), dict(src='synth')))
-    return out
-
-
-def fs_tick():
-    out = []
-    for i, ((seg, info), n) in enumerate(zip(foley('reg_key', .07, 2, .05, 'each', 5500, max_s=.09), ['A5', 'B5'])):
-        g = gl(hz(n), .12, att=.002, tau=.03, seed=i)
-        out.append((mix([(seg, 0, 0), (g, .004, -5)], .13), info))
-    return out
-
-
-def buy_confirm():
-    (cl, info), = foley('nozzle_set', .35, 1, .25, 'each', 4500)
-    arp = chime_(['D5', 'F#5', 'A5', 'D6'], gap=.075, dur=1.25, tau=.36, bright=.42, gains=[1, 1, 1, 1.05], seed=500)
-    pad = S.pad([hz('D4'), hz('A4'), hz('F#5')], 1.05, att=.12, rel=.55, cutoff=1800, saw=.4, seed=5)
-    sp = sparkles(.6, ['A6', 'B6', 'D7'], 3, 0, .2, seed=5)
-    return [(mix([(cl, 0, -1), (arp, .03, 0), (pad, .25, -8), (sp, .33, -12)], 1.4), info)]
-
-
-def bet():
-    # the bet buttons, the bonus shop's arm press, the bonus intro's count - and, at half speed, every reel's
-    # landing thud (boardThud): a soft register key clack with a little body
-    (k, info), = foley('reg_key', .085, 1, .07, 'each', 5500, min_s=.05)       # one clack (some takes clack twice)
-    return [(mix([(k, 0, 0), (thump(260, 140, .3, tau=.07, glide=.02), .002, -8)], .3), info)]
-
-
-def toggle():
-    (k, info), = foley('toggle_sw', .14, 1, .1, 'each', 6000)
-    return [(mix([(k, 0, 0), (gl(hz('E6'), .28, tau=.055), .006, -9)], .3), info)]
-
-
-def menu(opening):
-    (k, info), = foley('dash_btn', .075, 1, .05, 'each', 6000, max_s=.09)
-    seq = [('A5', .02, 1.0), ('D6', .11, .9)] if opening else [('D6', .02, 1.0), ('A5', .13, .9)]
-    ch = notes_at(seq, .8 if opening else .9, tau=.17 if opening else .22, bright=.3, seed=60 + opening)
-    return [(mix([(k, 0, 0), (ch, 0, -1)], .66 if opening else .8), info)]
-
-
-def skip():
-    w = whoosh(.32, 1800, 420, peak=.18, q=.9, lp=3200, seed=7)
-    (k, info), = foley('dash_btn', .075, 1, .05, 'each', 6000, max_s=.09)
-    return [(mix([(k, 0, -3), (pan(w, .25, -.25), .01, 0)], .36), info)]
-
-
-def auto(starting):
-    ticks = [c for c in excerpts('blinker', .09, .05, mode='each') if len(c['seg']) < .1 * SR]
-    ticks.sort(key=lambda c: -c['peak'])
-    seq = [('D5', .0, 1.0), ('A5', .24, .95)] if starting else [('A5', .0, 1.0), ('D5', .2, .95)]
-    L = [(notes_at(seq, .78 if starting else .72, tau=.2, bright=.32, seed=70 + starting), .01, 0)]
-    use = ticks[:2] if starting else ticks[2:3] or ticks[:1]
-    for j, c in enumerate(use):
-        L.append((soft(c['seg'], 5000), j * .24, -5))
-    return [(mix(L, .79 if starting else .74), dict(src=[c['key'] for c in use]))]
-
-
-def hover_loop():
-    # the Bonus button's hum while a mouse rests on it: a faint neon tube on A2 and its in-key harmonics
-    # (A3, E4, A4), breathing slowly, with a soft A4/E5 halo; every partial fits the 4 s loop exactly
-    n = 4 * SR
-    t = np.arange(n) / SR
-    f = lambda v: loop_freq(v, n)
-    s = (np.sin(2 * np.pi * f(110) * t) + .5 * np.sin(2 * np.pi * f(110.25) * t + 1) + .32 * np.sin(2 * np.pi * f(220) * t + .4)
-         + .12 * np.sin(2 * np.pi * f(330) * t + 2) + .06 * np.sin(2 * np.pi * f(440) * t + 3))
-    s *= 1 + .1 * np.sin(2 * np.pi * f(.5) * t)                      # a slow breath (two per loop)
-    halo = (np.sin(2 * np.pi * f(440) * t) + .7 * np.sin(2 * np.pi * f(659.25) * t + 1.3)) * (.6 + .4 * np.sin(2 * np.pi * f(.25) * t))
-    air = circ_noise(n, 300, 1400, seed=3) * .5 * (.8 + .2 * np.sin(2 * np.pi * f(.75) * t))
-    x = np.stack([s + .08 * halo + .05 * air, s + .08 * np.roll(halo, 960) + .05 * np.roll(air, 4800)], 1)
-    return [(x, dict(src='synth'))]
-
-
-def reels():
-    # under the whole reveal, its pitch following the reels' speed (rate .55 - 1.5): a soft rolling whir -
-    # tyres on the forecourt, a pump motor - with a gentle 'rolling' pulse; exactly periodic (0.68 s)
-    n = int(.68 * SR)
-    t = np.arange(n) / SR
-    f = lambda v: loop_freq(v, n)
-    roll = circ_noise(n, 180, 1500, seed=11, tilt=-4)
-    pulse = .75 + .25 * np.sin(2 * np.pi * f(11.8) * t) ** 2
-    hum = np.sin(2 * np.pi * f(hz('D3')) * t) + .35 * np.sin(2 * np.pi * f(hz('A3')) * t + .7) + .2 * np.sin(2 * np.pi * f(hz('D4')) * t + 2)
-    flut = 1 + .15 * np.sin(2 * np.pi * f(5.9) * t)
-    m = roll * pulse * .9 + hum * flut * .22
-    x = np.stack([m, .8 * m + .2 * np.roll(roll, 2400) * pulse], 1)
-    return [(x, dict(src='synth'))]
-
-
-def money_tick():
-    # the counting figure's ticker (the win screen, the balance, the bonus's running win; rate .7 - 1.95):
-    # an old pump's number wheels ticking evenly, two wheels a hair apart in pitch, and a tiny bell on every
-    # tenth tick (the pump's ding per gallon); 30 ticks in 2.7 s, evenly spaced, so it loops seamlessly
-    n = int(2.7 * SR)
-    N = 30
-    x = np.zeros((n, 2))
-    rng = np.random.default_rng(21)
-    ck = sorted(clicks()[:10], key=lambda c: A.centroid(c['seg'], SR))[2:6]
-    for j in range(N):
-        at = j * n // N
-        c = ck[j % len(ck)]['seg']
-        c = A.lp(c, 4000, SR, 2) / (np.abs(c).max() + 1e-12) * (.55 + .1 * rng.random())
-        tk = S.tick(f=1900 if j % 2 else 2150, dur=.03, tau=.004, seed=j) * .25
-        y = st(c) + st(np.pad(tk, (0, max(0, len(c) - len(tk))))[:len(c)] if len(tk) < len(c) else tk[:len(c)])
-        if j % 10 == 0:
-            b = bl(hz('A5'), .25, tau=.07, bright=.25, seed=j) * .22
-            y2 = np.zeros((max(len(y), len(b)), 2)); y2[:len(y)] += y; y2[:len(b)] += st(b); y = y2
-        idx = (at + np.arange(len(y))) % n          # what runs past the end wraps round to the start
-        x[idx] += y
-    return [(x, dict(src=[c['key'] for c in ck]))]
-
-
-# ---- the win presentation (winFxSound, placeWinChip, flyWinToHud): many layers on one cluster, all soft
-def line():
-    # the shared cluster note under each symbol's own chime: a low, warm D-major pluck
-    ch = chime_(['D4', 'A4'], gap=.018, dur=.92, tau=.28, bright=.3, seed=80)
-    sub = bl(hz('D3'), .92, tau=.32, bright=.08, seed=81)
-    sw = S.pad([hz('D4'), hz('A4'), hz('F#5')], .6, att=.035, rel=.45, cutoff=1100, saw=.4, seed=8)
-    return [(mix([(ch, 0, 0), (sub, 0, -6), (sw, 0, -9)], .92), dict(src='synth'))]
-
-
-def glow_pulse():
-    out = []
-    for i, (a, b) in enumerate([('D4', 'A4'), ('A3', 'F#4')]):
-        pd = S.pad([hz(a), hz(b), 2 * hz(a)], .95, att=.26, rel=.6, cutoff=1300, saw=.35, seed=90 + i)
-        hm = S.hum(hz('A2'), .95, att=.25, rel=.55)
-        top = gl(hz('A5' if i == 0 else 'F#5'), .6, att=.03, tau=.22, seed=i)
-        out.append((mix([(pd, 0, 0), (S.norm(hm, .6), 0, -12), (top, .2, -12)], .95), dict(src='synth')))
-    return out
-
-
-def shine():
-    out = []
-    for i, (n1, n2) in enumerate([('F#6', 'A6'), ('A6', 'D7')]):
-        w = whoosh(.42, 900, 3200, peak=.75, q=1.1, lp=4500, seed=100 + i)
-        tg = np.zeros(int(.55 * SR))
-        S.place(tg, gl(hz(n1), .25, tau=.07, seed=i), .36)
-        S.place(tg, gl(hz(n2), .2, tau=.06, seed=i + 5), .44, .8)
-        out.append((mix([(pan(w, -.5, .5), 0, 0), (pan(tg, .3), 0, -2)], .55), dict(src='synth')))
-    return out
-
-
-def sparkle():
-    out = []
-    for i, d in enumerate([.75, .84, .9]):
-        sp = sparkles(d, ['D6', 'E6', 'F#6', 'A6', 'B6', 'D7'], 7 + i, 0, d - .3, seed=110 + i)
-        out.append((soft(mix([(sp, 0, 0)], d), 6500), dict(src='synth')))
-    return out
-
-
-GLINT_HZ = hz('D6') / .92   # winFxSound plays it at GLINT_SCALE * .92: the run climbs D6 E6 F#6 G6 A6 B6
-
-
-def glint():
-    out = []
-    for i in range(4):
-        g = gl(GLINT_HZ, .8, att=.002 + .001 * i, tau=.17 + .015 * i, seed=120 + i)
-        b = bl(GLINT_HZ, .8, att=.003, tau=.2, bright=.18 + .05 * i, warm=False, seed=124 + i)
-        out.append((soft(mix([(g, 0, 0), (b, 0, -4 - i)], .8), 6500), dict(src='synth')))
-    return out
-
-
-def count_tick():
-    out = []
-    for i, f in enumerate([1800, 2050, 2300]):
-        tk = S.tick(f=f, dur=.05, tau=.0055, seed=130 + i)
-        body = thump(700, 520, .05, tau=.008, glide=.01, att=.0008)
-        out.append((soft(mix([(tk, 0, 0), (body, 0, -6)], .05), 5500), dict(src='synth')))
-    return out
-
-
-def count_end():
-    # the figure lands: the register's ka-chunk and one soft bell
-    cs = foley('reg_drawer', .45, 1, .35, 'main', 5000, tune_it=True)
-    seg, info = cs[0]
-    bell = notes_at([('A5', 0, 1.0), ('D5', .012, .7)], 1.6, tau=.42, bright=.38, seed=140)
-    low = bl(hz('D4'), 1.4, tau=.4, bright=.1, seed=141)
-    return [(mix([(seg, 0, 0), (bell, .03, -1), (low, .03, -9)], 1.75), info)]
-
-
-def mult_slam():
-    out = []
-    for i, (seg, info) in enumerate(foley('stamp', .3, 3, .22, 'each', 4000)):
-        th = thump(hz('A2') * 2, hz('D2'), .38, tau=.1, glide=.03)
-        tone = bl(hz('D3'), .4, tau=.12, bright=.12, seed=150 + i)
-        out.append((mix([(seg, 0, 0), (th, .002, -3), (tone, .004, -8)], .38 + .03 * (i == 0)), info))
-    return out
-
-
-def count_whoosh():
-    out = []
-    for i in range(2):
-        w = whoosh(1.4, 240 + 30 * i, 1600, peak=.82, q=.9, lp=3400, seed=160 + i)
-        sw = ends(S.sweep(hz('D4'), hz('D5'), 1.35, att=.5, tau=4) * np.linspace(.4, 1, int(1.35 * SR)), .12)
-        out.append((mix([(pan(w, -.2, .2), 0, 0), (sw, 0, -13)], 1.4), dict(src='synth')))
-    return out
-
-
-def float_away():
-    out = []
-    for i in range(2):
-        w = whoosh(1.7, 1300, 420, peak=.42 + .08 * i, q=.8, lp=3200, seed=170 + i)
-        tr = np.zeros(int(1.8 * SR))
-        for j, (n, at) in enumerate([('A6', .18), ('F#6', .4), ('D6', .64)] if i == 0 else [('B6', .2), ('A6', .44), ('E6', .7)]):
-            S.place(tr, gl(hz(n), .5, tau=.16, seed=j + 3 * i), at, .9 ** j)
-        out.append((mix([(pan(w, .25, -.1), 0, 0), (pan(tr, -.2, .2), 0, -9)], 1.8), dict(src='synth')))
-    return out
-
-
-def win_text():
-    bp = ends(S.blip_up('D5', 'A5', dur=.3, glide=.04, tau=.07), .05)
-    g = gl(hz('D6'), .8, tau=.2)
-    tail = bl(hz('A5'), .8, tau=.25, bright=.3, seed=180)
-    hm = S.norm(S.hum(hz('A2'), .7, att=.06, rel=.45), .6)
-    return [(mix([(bp, 0, 0), (g, .05, -3), (tail, .06, -6), (hm, 0, -14)], .87), dict(src='synth'))]
-
-
-def pop():
-    # one icon popping off the board (many in a row, at rates .8 - 1.35): a soft round boop and a puff of air
-    (seg, info), = foley('pop', .25, 1, .18, 'each', 6000, tune_it=True)
-    poof = S.soft_noise(.7, 180, 1100, att=.02, tau=.16, seed=3)
-    air = gl(hz('D6'), .5, att=.02, tau=.12, seed=3)          # a faint in-key glint as it goes
-    return [(mix([(seg, 0, 0), (poof, .01, -10), (air, .04, -18)], .66), info)]
-
-
-# ---- feature and round moments
-def spin():
-    # every spin's start: the pump handle's clunk (generated, its first 0.15 s), then the pump motor spinning up -
-    # a soft low tone rising onto A3 with its gentle harmonics (synthesised: the take's own whir is a 1-2 kHz whine) -
-    # a breath of air, and a soft D4-A4 rise
-    cs = loudest_hit('pump_start', .16, 6)
-    c = next((c for c in cs if c['key'] == 'pump_start_4'), cs[0])      # a clean, low clunk at 1.44 s (picked by eye)
-    cl = tail_fade(soft(c['seg'], 4000), .06)
-    d = .9
-    t = np.arange(int(d * SR)) / SR
-    f = hz('A3') * (1 - .45 * np.exp(-t / .16))        # A3 and its harmonics: heard on a phone speaker too
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    motor = sum(g * np.sin(k * ph) for k, g in ((1, 1), (2, .6), (3, .3), (4, .15)))
-    motor = A.lp(motor * S.adsr(len(t), .07, .45) * (1 + .12 * np.sin(2 * np.pi * 9 * t)), 1600, SR, 2)
-    air = whoosh(.85, 300, 900, peak=.4, q=.9, lp=2000, seed=31)
-    sw = ends(S.sweep(hz('D4'), hz('A4'), .7, att=.08, tau=.5), .1)
-    return [(mix([(cl, 0, -1), (ends(motor, .1), .03, -2), (air, .02, -10), (sw, .06, -10)], .92),
-             dict(src=c['key'], at=round(c['at'], 3)))]
-
-
-def bonus_end():
-    # FILL UP's summary: a settling, resolving D major - the arpeggio walks down onto the low D
-    arp = chime_(['A5', 'F#5', 'D5', 'A4'], gap=.1, dur=1.45, tau=.45, bright=.38, gains=[.9, .95, 1, 1.05], seed=190)
-    pd = S.pad([hz('D3'), hz('A3'), hz('D4'), hz('F#4')], 1.25, att=.25, rel=.75, cutoff=1300, saw=.4, seed=19)
-    low = bl(hz('D3'), 1.3, tau=.6, bright=.1, seed=191)
-    return [(mix([(arp, 0, 0), (pd, .2, -6), (low, .3, -7)], 1.58), dict(src='synth'))]
-
-
-def medium_win():
-    # the win screen's ring at each mark (rates 1, 1.22, 1.5; each cuts the last): the forecourt's driveway bell,
-    # ding-ding, and a warm D major shimmer ringing on
-    d = 3.0
-    dd = notes_at([('A5', 0, 1.0), ('D6', .006, .55), ('A5', .2, .85), ('D6', .206, .5)], d, tau=.75, bright=.42, seed=200)
-    pd = S.pad([hz('D4'), hz('F#4'), hz('A4')], 2.7, att=.3, rel=2.0, cutoff=1500, saw=.3, seed=20)
-    sp = sparkles(d, ['D6', 'E6', 'F#6', 'A6', 'B6'], 8, .35, 2.2, tau=(.1, .16), gain=(.3, .7), seed=20)
-    t = np.arange(int(d * SR)) / SR
-    sp = sp * np.exp(-t / 1.0)[:, None]
-    return [(mix([(dd, 0, 0), (pd, .1, -9), (sp, 0, -13)], d), dict(src='synth'))]
-
-
-def trophy():
-    # the TOTAL WIN arriving (with the coins): a warm, round D major fanfare-pad bloom
-    d = 2.46
-    arp = chime_(['D4', 'A4', 'D5', 'F#5', 'A5'], gap=.06, dur=2.2, tau=.6, bright=.38, gains=[1, .95, .95, .9, .9], seed=210)
-    br = S.pad([hz(n) for n in ('D3', 'A3', 'D4', 'F#4', 'A4')], 2.2, att=.12, rel=1.4, cutoff=1700, saw=.55, seed=21)
-    sub = bl(hz('D2'), 2.0, tau=.8, bright=.05, seed=211)
-    return [(mix([(arp, 0, 0), (br, .24, -3), (sub, .24, -9)], d), dict(src='synth'))]
-
-
-def coins_rain():
-    # ... and its coins: soft register coins pouring and settling, with a few in-key glints
-    cs = excerpts('coins_pour', 4.6, 4.0, mode='longest', min_event=1.0)
-    c = cs[0]
-    seg = soft(c['seg'], 5000)
-    t = np.arange(len(seg)) / SR
-    seg = fade_in(seg, .05) * np.minimum(1, np.exp(-(t - 2.6) / 1.2))[:, None]
-    d = max(3.6, min(4.9, len(seg) / SR + .3))
-    sp = sparkles(d, ['A5', 'B5', 'D6', 'E6', 'F#6', 'A6'], 9, .05, d - .8, tau=(.08, .13), gain=(.4, .9), seed=22)
-    return [(mix([(seg, 0, 0), (sp, 0, -12)], d), dict(src=c['key'], at=round(c['at'], 3)))]
-
-
-def bust_a():
-    # LUCKY PUMP lands on nothing: a gentle, warm shrug - three soft bells walking down onto D
-    b = notes_at([('A4', 0, 1.0), ('F#4', .22, .95), ('D4', .46, 1.0)], 1.45, tau=.38, bright=.25, seed=220)
-    pd = S.pad([hz('D3'), hz('A3')], 1.2, att=.15, rel=.8, cutoff=700, saw=.3, seed=22)
-    w = whoosh(1.0, 800, 220, peak=.15, q=.8, lp=1800, seed=22)
-    return [(mix([(b, 0, 0), (pd, .4, -9), (w, 0, -16)], 1.48), dict(src='synth'))]
-
-
-# ---- the FALCOS ident (runIntro: the letters land, the hit, the swash, the shimmer, out)
-def intro_whoosh():
-    out = []
-    wins = [(.42, .3), (.46, .4), (.34, .24)]     # around the pass-by's loudest moment: 0.6 - 0.86 s
-    for i, c in enumerate(around_peak('car_pass', .46, .4, 3)):
-        pre, post = wins[i]
-        pk = int(c['pk'] * SR)
-        seg = c['seg'][max(0, pk - int(pre * SR)):pk + int(post * SR)]
-        seg = tail_fade(fade_in(seg, .18), .12)
-        seg = soft(seg, 4000)
-        m = seg.mean(1)
-        out.append((mix([(pan(m, -.6, .6), 0, 0)], len(m) / SR), dict(src=c['key'], at=round(c['at'], 3))))
-    return out
-
 
 def loudest_hit(name, dur, n, rise_db=20):
     """Each take's loudest transient: from where its attack rises within rise_db of the peak (less 4 ms), dur s
@@ -1024,20 +352,884 @@ def loudest_hit(name, dur, n, rise_db=20):
     return sorted([c for c in out if c['sp'] <= .08], key=lambda c: -c['score'])[:n]
 
 
-def intro_hit():
-    # the logo landing (runIntro: the last letter's landing): a neon sign's relay clunk 4 ms in, a soft low D boom,
-    # a D major bell chord and the sign's hum (synthesised, in key: A2 and its harmonics) swelling and settling,
-    # all decaying cleanly to zero by ~2.6 s
+
+
+# ================================================================== Slay Ride (2026-12-11)
+# Owner: "we need to redo every single sound effect to fit the theme in slay ride". Every sound the game plays was a
+# gas station's (Falcos: cash register, pump, car keys, neon) or a ski mountain's (High Peaks: ice, wood, snow). Each is
+# remade here under the same file name and take count, at the loudness of the file it replaces (the targets below
+# were measured off the shipped files, measure_assets.py), so frontend/index.html plays them where it always did.
+#
+# The sound of the game: Christmas - sleigh bells, jingles, church bells, a crackling fire, snow - played dirty (tape
+# wow, a tanh drive, a crushed copy under: xmas.grit), with Santa's vices and his yard as the foley (whiskey, a stash
+# jar, spiked nog, a lighter, a bong, crackers, baubles, Brutus's chain and hooves), a fuzz guitar for the big hits and
+# a beat-up bar piano for the runs. Pitched parts stay in D major pentatonic (the music is D major / B minor).
+import xmas as X
+
+PENTA = ['D', 'E', 'F#', 'A', 'B']
+
+
+def dark(x, f):
+    """A real low-pass (soft() never goes under 11 kHz)."""
+    return A.lp(x, f, SR, 2)
+
+
+def gr(x, seed=0, drive=1.6, **kw):
+    return X.grit(x, drive=drive, seed=seed, **kw)
+
+
+def add(*xs):
+    """Sum signals of different lengths (padded to the longest)."""
+    n = max(len(x) for x in xs)
+    out = np.zeros((n,) + xs[0].shape[1:])
+    for x in xs:
+        out[:len(x)] += x
+    return out
+
+
+def rev(x):
+    return np.array(x[::-1], dtype=float)
+
+
+def pick(name, maxdur, n=3, mode='main', ideal=None, tune_it=False, min_s=0.0, max_s=None, lpf=None, **kw):
+    """n alike excerpts of a generated set (cleaned), nudged onto the scale if asked, darkened if asked.
+    Returns [(stereo segment, take key)] - fewer than n when the set has fewer good takes (callers cycle)."""
+    allc = excerpts(name, maxdur, ideal, mode=mode, **kw)
+    cands = [c for c in allc if len(c['seg']) >= min_s * SR and (max_s is None or len(c['seg']) <= max_s * SR)] or allc
+    if not cands:
+        raise RuntimeError(f'{name}: no usable take')
     out = []
-    for i, c in enumerate(loudest_hit('neon_on', .22, 2)):
-        seg = soft(c['seg'], 3200)
+    for c in choose(cands, n):
+        seg, sh = tune(c['seg']) if tune_it else (c['seg'], 0.0)
+        if lpf:
+            seg = dark(seg, lpf)
+        out.append((seg, c['key']))
+    return out
+
+
+def hit(name, dur, n=3, lpf=None):
+    """Each take's loudest transient, `dur` s from just before its attack: [(stereo segment, take key)], the
+    sharpest first."""
+    hs = loudest_hit(name, dur, n)
+    if not hs:
+        raise RuntimeError(f'{name}: no usable take')
+    return [(dark(h['seg'], lpf) if lpf else h['seg'], h['key']) for h in hs]
+
+
+def gchime(notes, gap=.05, dur=.7, tau=.22, seed=0, voice=None, gains=None):
+    """Notes rolled upward `gap` s apart on a glockenspiel (or another xmas voice)."""
+    voice = voice or X.glock
+    out = np.zeros(int((dur + gap * len(notes)) * SR))
+    for i, n in enumerate(notes):
+        X.put(out, voice(hz(n), dur, tau=tau, seed=seed + i), i * gap, gains[i] if gains else 1.0 / (1 + .12 * i))
+    return out
+
+
+def bells(notes, dur, tau=.7, seed=0, bright=.6):
+    """A chord of church bells struck together."""
+    out = np.zeros(int(dur * SR))
+    for i, n in enumerate(notes):
+        X.put(out, X.church(hz(n), dur, tau=tau, bright=bright, seed=seed + i), .004 * i, 1.0 / (1 + .25 * i))
+    return out
+
+
+def shake(dur, hits, seed=0, fall=True, **kw):
+    """A sleigh-bell shake that dies away (fall) or builds up."""
+    return X.sleigh(dur, hits, seed=seed, swell=(lambda u: (1 - u) ** 1.3) if fall else (lambda u: .25 + .75 * u), **kw)
+
+
+def land2(name, maxdur, n, lpf=None, tune_it=False, body=None, body_rel=-8, min_s=0.0, mode='main', extra=None):
+    """A symbol landing: n excerpts of a set, a body under each if given, cut at maxdur."""
+    out = []
+    ps = pick(name, maxdur, n, mode=mode, tune_it=tune_it, min_s=min_s, lpf=lpf)
+    for i in range(n):
+        seg, key = ps[i % len(ps)]
+        L = [(seg, 0, 0)]
+        if body:
+            L.append((body(i), .002, body_rel))
+        if extra:
+            L += extra(i)
+        out.append((mix(L, maxdur + .03), dict(src=key)))
+    return out
+
+
+# ------------------------------------------------------------------ the symbols' own wins (winFxSound, under `line`)
+def _glock1(n, cap):
+    return lambda i: [(gr(X.glock(hz(n), cap, tau=.2 + .02 * i, seed=10 * i), seed=i, drive=1.4), .006, -2),
+                      (X.jingle(np.random.default_rng(50 + i), n_bells=4, tau=(.03, .06)), 0, -11)]
+
+
+WIN = {   # foley: [(set, excerpt s, mode, tune, level dB, at s)], the tonal part per take, length s
+    'h1': dict(foley=[('snort', .55, 'main', False, 0, 0), ('chain_rattle', .5, 'main', False, -4, .05)], cap=.95,
+               tone=lambda i: [(gr(bells(['D4', 'A4'], .95, tau=.45, seed=10 * i), seed=i, drive=2.2), .03, -3),
+                               (X.power(hz('D2'), .9, seed=i, damp=.9992, drive=8), .02, -5),
+                               (shake(.3, 3, seed=60 + i), 0, -9)],
+               purpose='H1 Brutus cluster win: his angry snort and his collar chain, a fuzz D stab and low church bells D4/A4'),
+    'h2': dict(foley=[('cork_pop', .3, 'each', False, 0, 0), ('glug', .5, 'main', False, -5, .12)], cap=.85,
+               tone=lambda i: [(gr(X.gliss(['A4', 'D5', 'F#5'], .05 * (1 + .1 * (i - 1)), .75, voice=X.piano, tau=.4), seed=i), .03, -2),
+                               (shake(.25, 3, seed=70 + i), .02, -10)],
+               purpose='H2 Hooch cluster win: the cork yanked, whiskey glugging, a bar-piano roll A4 D5 F#5'),
+    'h3': dict(foley=[('jar_lid', .45, 'main', False, 0, 0)], cap=.75,
+               tone=lambda i: [(gr(gchime(['F#5', 'B5'], .05, .7, .22, seed=20 * i), seed=i), .03, -1),
+                               (gr(X.piano(hz('B3'), .7, tau=.35, seed=i)), .03, -9),
+                               (X.jingle(np.random.default_rng(80 + i)), .02, -10)],
+               purpose='H3 Stash Jar cluster win: the lid twisted off with its seal popping, glock F#5 B5 over a low B'),
+    'h4': dict(foley=[('mug_clink', .4, 'main', False, 0, 0), ('flask_pour', .45, 'main', False, -7, .1)], cap=.75,
+               tone=lambda i: [(gr(X.gliss(['D5', 'A5'], .05, .7, voice=X.piano, tau=.35), seed=i), .02, -2),
+                               (shake(.25, 3, seed=90 + i), .02, -10)],
+               purpose='H4 Spiked Nog cluster win: two mugs clinked in a toast, the flask splashing in, piano D5 A5'),
+    'l1': dict(foley=[('coin_drop', .4, 'main', True, 0, 0)], cap=.62, tone=_glock1('A5', .6),
+               purpose='L1 A (gold foil) cluster win: a gold coin ringing down + glock A5 + a jingle'),
+    'l2': dict(foley=[('gift_rip', .3, 'main', False, -1, 0)], cap=.62, tone=_glock1('B5', .6),
+               purpose='L2 K (doodle) cluster win: a quick rip of wrapping paper + glock B5 + a jingle'),
+    'l3': dict(foley=[('sleigh_shake', .35, 'main', False, -2, 0)], cap=.62, tone=_glock1('E5', .6),
+               purpose='L3 Q (green fur) cluster win: a rusty sleigh-bell shake + glock E5'),
+    'l4': dict(foley=[('ice_crack', .3, 'main', False, -1, 0)], cap=.62, tone=_glock1('F#5', .6),
+               purpose='L4 J (cracked ice) cluster win: ice splitting + glock F#5 + a jingle'),
+    'l5': dict(foley=[('snow_crunch', .3, 'main', False, -1, 0)], cap=.62, tone=_glock1('D6', .6),
+               purpose='L5 10 (snow cap) cluster win: a boot crunching into snow + glock D6 + a jingle'),
+}
+
+
+def win_sym(sym):
+    w = WIN[sym]
+    fol = [pick(nm, mx, 3, mode=md, tune_it=tn) for nm, mx, md, tn, _, _ in w['foley']]
+    out = []
+    for i in range(3):
+        L, src = [], []
+        for (nm, mx, md, tn, rel, at), ps in zip(w['foley'], fol):
+            seg, key = ps[i % len(ps)]
+            L.append((seg, at, rel)); src.append(key)
+        L += w['tone'](i)
+        out.append((mix(L, w['cap']), dict(src=src)))
+    return out
+
+
+# ------------------------------------------------------------------ the win presentation
+def line():
+    # the shared note under every cluster (rated up SND_SCALE as a chain climbs): a fuzz guitar's D, ringing a little,
+    # a jingle on top and a faint glock D5
+    ch = X.power(hz('D2'), .9, seed=3, damp=.9985, drive=7)
+    return [(mix([(ch, 0, 0), (shake(.15, 2, seed=81), 0, -11), (gr(X.glock(hz('D5'), .8, tau=.25)), .005, -10)], .9), dict(src='synth'))]
+
+
+def ice_mult():
+    # a multiplier ringing on a real win (rated by its value up SND_SCALE from D5): a bauble's glassy tap, a glock D5
+    # and its octave, a jingle
+    tk = pick('bauble_tink', .2, 4, mode='each')
+    out = []
+    for i in range(4):
+        seg, key = tk[i % len(tk)]
+        att = tail_fade(A.hp(seg[:int(.03 * SR)], 1500, SR), .01)
+        b = gr(add(X.glock(hz('D5'), .5, tau=.16 + .02 * i, seed=i), .35 * X.glock(hz('D6'), .3, tau=.08, seed=i + 9)), seed=i, drive=1.4)
+        out.append((mix([(b, .002, 0), (att, 0, -9), (shake(.1, 1, seed=130 + i), 0, -12)], .5), dict(src=key)))
+    return out
+
+
+def mult_double():
+    out = []
+    for i, (a, b) in enumerate([('A5', 'D6'), ('B5', 'E6'), ('D6', 'F#6')]):
+        x = gr(S.blip_up(a, b, dur=.15, glide=.03, tau=.045, seed=i), seed=i, drive=1.3)
+        out.append((mix([(x, 0, 0), (X.tiny_bell(hz(b) * 2, .08, tau=.018, seed=i), .02, -8)], .15), dict(src='synth')))
+    return out
+
+
+GLINT_HZ = hz('D6') / .92   # winFxSound plays it at GLINT_SCALE * .92: the run climbs D6 E6 F#6 G6 A6 B6
+
+
+def glint():
+    tk = pick('bauble_tink', .2, 4, mode='each')
+    out = []
+    for i in range(4):
+        seg, key = tk[i % len(tk)]
+        att = tail_fade(A.hp(seg[:int(.025 * SR)], 2000, SR), .008)
+        g = gl(GLINT_HZ, .8, att=.002 + .001 * i, tau=.17 + .015 * i, seed=120 + i)
+        k = X.glock(GLINT_HZ, .8, tau=.2, seed=124 + i)
+        out.append((soft(mix([(g, 0, 0), (k, 0, -5), (att, 0, -11)], .8)), dict(src=key)))
+    return out
+
+
+def sparkle():
+    out = []
+    for i, d in enumerate([.75, .84, .9]):
+        sp = sparkles(d, ['D6', 'E6', 'F#6', 'A6', 'B6', 'D7'], 6 + i, 0, d - .3, seed=110 + i)
+        jg = X.sleigh(d - .35, 5 + i, seed=210 + i, swell=lambda u: 1 - .7 * u, tau=(.03, .06))
+        out.append((mix([(sp, 0, -2), (jg, 0, 0)], d), dict(src='synth')))
+    return out
+
+
+def shine():
+    out = []
+    for i, (n1, n2) in enumerate([('F#6', 'A6'), ('A6', 'D7')]):
+        w = whoosh(.42, 900, 3200, peak=.75, q=1.1, lp=4500, seed=100 + i)
+        tg = X.stereo(.55)
+        X.put(tg, X.glock(hz(n1), .25, tau=.07, seed=i), .36, 1, .3)
+        X.put(tg, X.jingle(np.random.default_rng(i), n_bells=3, tau=(.03, .05)), .4, .5)
+        X.put(tg, X.glock(hz(n2), .2, tau=.06, seed=i + 5), .44, .8, .45)
+        out.append((mix([(pan(w, -.5, .5), 0, 0), (tg, 0, -3)], .55), dict(src='synth')))
+    return out
+
+
+def glow_pulse():
+    # a symbol lighting up (and LAST CHANCE opening): sleigh bells swelling in, a dirty warm pad, a few embers
+    out = []
+    for i, (a, b) in enumerate([('D4', 'A4'), ('A3', 'F#4')]):
+        sw = X.sleigh(.6, 9, seed=300 + i, swell=lambda u: u ** 2)
+        pd = gr(S.pad([hz(a), hz(b), 2 * hz(a)], .95, att=.26, rel=.6, cutoff=1300, saw=.45, seed=90 + i), seed=i, drive=2)
+        out.append((mix([(pd, 0, 0), (sw, 0, -6), (X.crackle(.8, 25, seed=i), .1, -16)], .95), dict(src='synth')))
+    return out
+
+
+def win_text():
+    # the win figure popping up: a cracker's snap, a slide whistle up D5-A5, a glock D6, a jingle
+    (sn, key), = hit('cracker_snap', .12, 1)
+    return [(mix([(sn, 0, -4), (X.whistle(hz('D5'), hz('A5'), .28), .01, -3), (gr(X.glock(hz('D6'), .6, tau=.2)), .24, -3),
+                  (shake(.3, 4, seed=180), .05, -9)], .87), dict(src=key))]
+
+
+def count_tick():
+    out = []
+    for i, f in enumerate([2350, 2640, 2960]):
+        out.append((mix([(X.tiny_bell(f, .05, tau=.008, seed=130 + i), 0, 0), (thump(700, 520, .05, tau=.008, glide=.01, att=.0008), 0, -8)], .05),
+                    dict(src='synth')))
+    return out
+
+
+def count_end():
+    # the figure lands: a sack of coins thumped down, church bells A4/D5, a last shake of bells
+    (sk, key), = pick('sack_drop', .45, 1, mode='main', lpf=5000)
+    b = gr(bells(['A4', 'D5'], 1.6, tau=.6, seed=140), seed=3, drive=1.5)
+    return [(mix([(sk, 0, 0), (b, .03, -1), (shake(.35, 5, seed=142), .02, -8)], 1.65), dict(src=key))]
+
+
+def mult_slam():
+    # x<N> slamming onto the figure: a whip crack and a boot stamping down, a low D boom
+    wh = pick('whip', .3, 3, mode='main')
+    bt = pick('boot_heel', .3, 3, mode='main', lpf=3500)
+    out = []
+    for i in range(3):
+        (w, kw), (b, kb) = wh[i % len(wh)], bt[i % len(bt)]
+        out.append((mix([(w, 0, -2), (b, .004, 0), (thump(hz('A2') * 2, hz('D2'), .38, tau=.1, glide=.03), .004, -3)], .38),
+                    dict(src=[kw, kb])))
+    return out
+
+
+def count_whoosh():
+    # the figure climbing again after the slam: a bar-piano glissando up D pentatonic, wind and bells building
+    out = []
+    run = ['D4', 'E4', 'F#4', 'A4', 'B4', 'D5', 'E5', 'F#5', 'A5', 'B5', 'D6']
+    for i in range(2):
+        w = whoosh(1.4, 240 + 30 * i, 1600, peak=.82, q=.9, lp=3400, seed=160 + i)
+        gs = gr(X.gliss(run, .1, .5, voice=X.piano, tau=.35), seed=i, drive=1.6)
+        out.append((mix([(pan(w, -.2, .2), 0, -2), (gs, .05, 0), (shake(1.1, 13, seed=170 + i, fall=False), 0, -8)], 1.35), dict(src='synth')))
+    return out
+
+
+def float_away():
+    # the figure floating down into the bar: a falling wind, a slide whistle drooping (quietly), three glock notes down
+    out = []
+    for i in range(2):
+        w = whoosh(1.6, 1300, 420, peak=.42 + .08 * i, q=.8, lp=3200, seed=170 + i)
+        tr = X.stereo(1.7)
+        for j, (n, at) in enumerate([('A6', .18), ('F#6', .4), ('D6', .64)] if i == 0 else [('B6', .2), ('A6', .44), ('E6', .7)]):
+            X.put(tr, X.glock(hz(n), .5, tau=.16, seed=j + 3 * i), at, .9 ** j, -.2 + .2 * j)
+        out.append((mix([(pan(w, .25, -.1), 0, 0), (tr, 0, -8), (X.whistle(hz('A5'), hz('D5'), .9), .15, -15),
+                         (shake(.9, 6, seed=175 + i), .05, -13)], 1.55), dict(src='synth')))
+    return out
+
+
+def medium_win():
+    # the win screen's ring at each mark (rated 1, 1.22, 1.5): a charity collector's hand bell, ding-ding, a sleigh
+    # shake ringing off and a dirty D major glow
+    (hb, key), = pick('hand_bell', 1.3, 1, mode='main', tune_it=True, lpf=7000)
+    d = 3.0
+    pd = gr(S.pad([hz('D4'), hz('F#4'), hz('A4')], 2.7, att=.3, rel=2.0, cutoff=1500, saw=.35, seed=20), seed=2, drive=1.8)
+    sp = sparkles(d, ['D6', 'E6', 'F#6', 'A6', 'B6'], 8, .35, 2.2, tau=(.1, .16), gain=(.3, .7), seed=20)
+    sp = sp * np.exp(-np.arange(len(sp)) / SR / 1.0)[:, None]
+    return [(mix([(hb, 0, 0), (shake(2.2, 22, seed=200), 0, -6), (pd, .1, -11), (sp, 0, -15)], d), dict(src=key))]
+
+
+def trophy():
+    # the TOTAL WIN arriving: a fuzz D power chord ringing out and feeding back, church bells D4/A4, the bells shaken
+    d = 2.42
+    ch = X.power(hz('D2'), 2.3, seed=210, damp=.99975, drive=11)
+    t = np.arange(len(ch)) / SR
+    fb = np.tanh(3 * np.sin(2 * np.pi * hz('A4') * t + .3 * np.sin(2 * np.pi * 5.5 * t))) * np.clip((t - .5) / .9, 0, 1) ** 2 * .12
+    b = gr(bells(['D4', 'A4'], 2.3, tau=.9, seed=211), seed=4, drive=1.4)
+    return [(mix([(X.endfade(ch + fb, .2), 0, 0), (b, .01, -4), (shake(1.8, 20, seed=213), 0, -7)], d), dict(src='synth'))]
+
+
+def coins_rain():
+    # ... and with it: gold coins pouring out of Santa's sack, sleigh bells, a few glints
+    cs = excerpts('coins_pour', 4.6, 4.0, mode='longest', min_event=1.0) or excerpts('coins_pour', 4.6, 4.0, mode='longest')
+    c = cs[0]
+    seg = c['seg']
+    t = np.arange(len(seg)) / SR
+    seg = fade_in(seg, .05) * np.minimum(1, np.exp(-(t - 2.6) / 1.2))[:, None]
+    d = max(3.6, min(4.9, len(seg) / SR + .3))
+    sp = sparkles(d, ['A5', 'B5', 'D6', 'E6', 'F#6', 'A6'], 9, .05, d - .8, tau=(.08, .13), gain=(.4, .9), seed=22)
+    return [(mix([(seg, 0, 0), (shake(d - 1.0, int((d - 1) * 8), seed=220), 0, -9), (sp, 0, -14)], d), dict(src=c['key'], at=round(c['at'], 3)))]
+
+
+def money_tick():
+    # the counting figure's ticker loop (rated .7 - 1.95): little coin-and-bell clinks, two pitches turn about, a
+    # jingle every tenth; 30 in 2.7 s, evenly spaced, so it runs on into its start
+    n = int(2.7 * SR)
+    N = 30
+    x = np.zeros((n, 2))
+    rng = np.random.default_rng(21)
+    for j in range(N):
+        at = j * n // N
+        c = X.one_bell(rng, 2600 if j % 2 else 2950, .09, tau=.018) * .5
+        y = st(c)
+        b = thump(900, 700, .03, tau=.006, glide=.01, att=.0005) * .15
+        y[:len(b)] += st(b)
+        if j % 10 == 0:
+            jg = X.jingle(rng, n_bells=5, tau=(.03, .06)) * .35
+            y2 = np.zeros((max(len(y), len(jg)), 2)); y2[:len(y)] += y; y2[:len(jg)] += jg; y = y2
+        np.add.at(x, (at + np.arange(len(y))) % n, y)
+    return [(x, dict(src='synth'))]
+
+
+# ------------------------------------------------------------------ the board
+def reels():
+    # under the whole reveal, its pitch following the reels' speed (rated .55 - 1.5): sleigh runners hissing over
+    # snow, the bells on the harness trotting four to the loop, a low D3/A3 hum; exactly periodic (0.68 s)
+    n = int(.68 * SR)
+    t = np.arange(n) / SR
+    f = lambda v: loop_freq(v, n)
+    run = circ_noise(n, 250, 2600, seed=11, tilt=-4)
+    pulse = .7 + .3 * np.sin(2 * np.pi * f(5.88) * t) ** 2
+    hum = np.sin(2 * np.pi * f(hz('D3')) * t) + .35 * np.sin(2 * np.pi * f(hz('A3')) * t + .7) + .2 * np.sin(2 * np.pi * f(hz('D4')) * t + 2)
+    m = run * pulse * .9 + hum * .16
+    jg = X.jingle_loop(n, [0, .17, .34, .51], seed=12, gains=[1, .65, .85, .65], f_lo=2000, f_hi=3600)
+    x = np.stack([m, .8 * m + .2 * np.roll(run, 2400) * pulse], 1) + jg * .5 * np.abs(m).max() / (np.abs(jg).max() + 1e-9)
+    return [(x, dict(src='synth'))]
+
+
+def reel_stop():
+    # a column's last tile down (with landSnow on top): a reindeer hoof stamping, a low body
+    return land2('hoof_stomp', .22, 3, lpf=4500, body=lambda i: thump(150 + 12 * i, 75, .18, tau=.05, glide=.025), body_rel=-6)
+
+
+def cascade():
+    # a tumble's refill falling (turn about with snowWhoosh): soot rushing down the chimney, a falling glide, bells
+    cs = pick('chimney', .8, 2, mode='longest', lpf=4000)
+    out = []
+    for i in range(2):
+        seg, key = cs[i % len(cs)]
+        w = pan(whoosh(.85, 1400, 360, peak=.3, q=.85, lp=3000, seed=260 + i), .2 - .4 * i, -.2 + .4 * i)
+        g = ends(S.sweep(hz('A4'), hz('D4'), .7, att=.05, tau=.3), .1)
+        out.append((mix([(fade_in(seg, .03), 0, 0), (w, 0, -4), (g, .02, -16), (shake(.5, 5, seed=265 + i, f_lo=1800, f_hi=3200), .02, -12)], .8),
+                    dict(src=key)))
+    return out
+
+
+def powder(seed):
+    """Air and powder sliding down: three bands cross-faded from the highest to the lowest."""
+    rng = np.random.default_rng(3300 + seed)
+    dur = rng.uniform(.38, .46)
+    n = int(dur * SR); t = np.arange(n) / SR
+    raw = rng.standard_normal((n, 2))
+    u = t / dur
+    gains = [np.clip(1 - u * 2.2, 0, 1), np.clip(1 - np.abs(u - .45) * 2.6, 0, 1), np.clip((u - .35) * 2.0, 0, 1)]
+    o = sum(A.lp(A.hp(raw, lo, SR, 2), hi, SR, 2) * g[:, None] for (lo, hi), g in zip([(1300, 4800), (700, 2600), (350, 1300)], gains))
+    return o * (np.sin(np.pi * np.clip(u, 0, 1)) ** 1.4 * np.exp(-t / (dur * .9)))[:, None]
+
+
+def snow_whoosh():
+    sd = pick('snow_dump', .45, 3, mode='main', lpf=6000)
+    out = []
+    for i in range(3):
+        seg, key = sd[i % len(sd)]
+        out.append((mix([(fade_in(seg, .02), 0, 0), (powder(i), 0, -3)], .45), dict(src=key)))
+    return out
+
+
+def pop():
+    # a symbol popping off / the bonus intro's count landing: a cork pop, a puff, a jingle, a faint glint
+    (seg, key), = pick('cork_pop', .25, 1, mode='each', tune_it=True)
+    return [(mix([(seg, 0, 0), (S.soft_noise(.5, 180, 1100, att=.02, tau=.14, seed=3), .01, -10), (shake(.1, 1, seed=31), .02, -12),
+                  (gl(hz('D6'), .5, att=.02, tau=.12, seed=3), .04, -18)], .66), dict(src=key))]
+
+
+def sym_break():
+    # a winning symbol breaking away: a glass bauble cracking apart, a knock under it
+    sm = pick('bauble_smash', .42, 3, mode='main', lpf=7000)
+    out = []
+    for i in range(3):
+        seg, key = sm[i % len(sm)]
+        # a take whose crack is far peakier than its body cannot reach the set's loudness under the -6.5 dB ceiling
+        # (it came out 2.3 dB under the other two): its peaks are rounded off first, the glass breaking up a little
+        pk = np.abs(seg).max() + 1e-9
+        crest = 20 * np.log10(pk / (np.sqrt(np.mean(seg ** 2)) + 1e-9))
+        if crest > 20:
+            seg = np.tanh(3.0 * seg / pk) / np.tanh(3.0) * pk
+        out.append((mix([(seg, 0, 0), (thump(190, 110, .14, tau=.045, glide=.03), 0, -7)], .44), dict(src=key)))
+    return out
+
+
+def shards(seed, dur=.55, n=(9, 15)):
+    rng = np.random.default_rng(900 + seed)
+    out = X.stereo(dur)
+    for k in range(rng.integers(*n)):
+        at = .04 + .42 * rng.random() ** 1.7
+        f = rng.uniform(1700, 4300)
+        tt = np.arange(int(.09 * SR)) / SR
+        p = (np.sin(2 * np.pi * f * tt) + .25 * np.sin(2 * np.pi * f * 2.3 * tt)) * X.env(len(tt), .0008, rng.uniform(.012, .035))
+        X.put(out, p, at, .3 * (1 - at) ** 1.5 * rng.uniform(.5, 1), rng.uniform(-.9, .9))
+    return out
+
+
+def ice_break():
+    # the glass transition shattering (6 takes): a bauble bursting, ice splitting under it, the shards tinkling off
+    sm = pick('bauble_smash', .55, 6, mode='main')
+    ic = pick('ice_crack', .3, 6, mode='main', lpf=6000)
+    out = []
+    for i in range(6):
+        (a, ka), (b, kb) = sm[i % len(sm)], ic[i % len(ic)]
+        out.append((mix([(a, 0, 0), (b, 0, -5), (shards(i), .02, -9), (thump(200, 100, .14, tau=.04, glide=.03), 0, -8)], .55),
+                    dict(src=[ka, kb])))
+    return out
+
+
+def thunder_body(seed):
+    rng = np.random.default_rng(4500 + seed)
+    dur = rng.uniform(1.7, 2.0)
+    n = int(dur * SR); t = np.arange(n) / SR
+    m = X.stereo(dur)
+    X.put(m, X.bandnoise(rng, int(.12 * SR), 250, 1800) * X.env(int(.12 * SR), .002, .03), 0, .5, rng.uniform(-.4, .4))
+    rum = A.lp(A.hp(rng.standard_normal(n), 32, SR, 3), 150, SR, 3)
+    roll = 1 + .6 * np.sin(2 * np.pi * rng.uniform(2.2, 3.4) * t + rng.uniform(0, 6)) + .4 * np.sin(2 * np.pi * rng.uniform(5, 8) * t)
+    X.put(m, rum * roll * np.clip(t / .05, 0, 1) * np.exp(-t / (dur * .42)), .02, 1.0)
+    X.put(m, thump(rng.uniform(70, 90), 40, .5, tau=.2, glide=.2), .03, .6)
+    return m
+
+
+def thunder():
+    # NOG BOMB's storm and the big landings: a whip crack splitting the sky, the rumble rolling off, the bells rattling
+    wh = pick('whip', .3, 3, mode='main')
+    out = []
+    for i in range(3):
+        w, key = wh[i % len(wh)]
+        b = thunder_body(i)
+        out.append((mix([(w, 0, -5), (b, .01, 0), (shake(.4, 4, seed=450 + i, f_lo=1800, f_hi=3000), .04, -16)], len(b) / SR), dict(src=key)))
+    return out
+
+
+# ---- what each symbol is made of, as it lands (landFoley; LAND_FOLEY in index.html says which symbol plays which)
+def land_snow():
+    return land2('snow_crunch', .18, 4, lpf=6000, body=lambda i: thump(130 + 8 * i, 65, .14, tau=.04, glide=.02), body_rel=-5)
+
+
+def land_chain():   # H1 Brutus: a hoof down, his collar chain clanking
+    hs = pick('hoof_stomp', .2, 3, mode='main', lpf=4000)
+    return land2('chain_rattle', .45, 3, lpf=7000, extra=lambda i: [(hs[i % len(hs)][0], 0, -3)])
+
+
+# ---- the HUD
+def ui_click():
+    return [(mix([(s, 0, 0)], .1), dict(src=k)) for s, k in pick('lighter_shut', .075, 3, mode='each', max_s=.09, lpf=8000)]
+
+
+def ui_hover():
+    return [(mix([(X.tiny_bell(hz(n), .04, tau=.008, seed=i), 0, 0)], .04), dict(src='synth')) for i, n in enumerate(['A6', 'F#6'])]
+
+
+def slider_tick():
+    return [(mix([(X.tiny_bell(hz(n), .05, tau=.01, seed=10 + i), 0, 0), (S.tick(f=1500 + 180 * i, dur=.05, tau=.005, seed=i), 0, -8)], .05),
+             dict(src='synth')) for i, n in enumerate(['D6', 'E6'])]
+
+
+def swish2(rising, durs):
+    out = []
+    for i, d in enumerate(durs):
+        f0, f1, pk = (260, 1500, .72) if rising else (1500, 240, .28)
+        w = whoosh(d, f0 * (1 + .08 * i), f1, peak=pk, q=.85, lp=3000, seed=40 + i + 10 * rising)
+        jg = shake(d * .8, 4, seed=45 + i + 10 * rising, fall=not rising, f_lo=2400, f_hi=4000)
+        out.append((mix([(pan(w, -.25, .2) if rising else pan(w, .2, -.25), 0, 0), (jg, d * .1 if rising else 0, -9)], d), dict(src='synth')))
+    return out
+
+
+def fs_tick():
+    out = []
+    for i, ((seg, key), n) in enumerate(zip(pick('jingle_tap', .1, 2, mode='each'), ['A5', 'B5'])):
+        out.append((mix([(seg, 0, -2), (gr(X.glock(hz(n), .12, tau=.03, seed=i)), .004, 0)], .13), dict(src=key)))
+    return out
+
+
+def buy_confirm():
+    # a bonus bought: a cork pulled to celebrate, a fuzz D chord, the glock running up D F# A D, the bells shaken
+    (cp, key), = pick('cork_pop', .3, 1, mode='each')
+    ch = X.power(hz('D2'), 1.2, seed=500, damp=.9994, drive=9)
+    arp = gr(gchime(['D5', 'F#5', 'A5', 'D6'], .075, .9, .3, seed=500, gains=[1, 1, 1, 1.05]), seed=5)
+    return [(mix([(cp, 0, -2), (ch, .04, -3), (arp, .06, 0), (shake(.9, 10, seed=501), .05, -8)], 1.4), dict(src=key))]
+
+
+def bet():
+    # the bet buttons, the bonus shop's arm, the bonus intro's count - and at half speed every reel's landing thud:
+    # a knuckle on a wooden block, a tiny bell, a little body
+    (k, key), = pick('wood_knock', .085, 1, mode='each', min_s=.04)
+    return [(mix([(k, 0, 0), (thump(260, 140, .3, tau=.07, glide=.02), .002, -8), (X.tiny_bell(hz('A6'), .08, tau=.015), .003, -12)], .3),
+             dict(src=key))]
+
+
+def toggle():
+    (k, key), = pick('tin_lid', .14, 1, mode='each')
+    return [(mix([(k, 0, 0), (X.tiny_bell(hz('E6'), .25, tau=.05), .006, -9)], .3), dict(src=key))]
+
+
+def menu2(opening):
+    (k, key), = pick('jingle_tap', .12, 1, mode='each')
+    seq = [('A5', .02, 1.0), ('D6', .11, .9)] if opening else [('D6', .02, 1.0), ('A5', .13, .9)]
+    tone = np.zeros(int(.9 * SR))
+    for j, (n, at, g) in enumerate(seq):
+        X.put(tone, X.glock(hz(n), .7 - at, tau=.17 if opening else .22, seed=60 + j), at, g)
+    return [(mix([(k, 0, -2), (gr(tone, seed=6), 0, 0)], .66 if opening else .8), dict(src=key))]
+
+
+def skip():
+    # skip: a record scratch
+    (s, key), = pick('record_scratch', .3, 1, mode='main', lpf=7000)
+    return [(mix([(s, 0, 0)], .32), dict(src=key))]
+
+
+def auto2(starting):
+    # autoplay on: two hooves trotting off, D5 then A5; off: Brutus snorting to a stop, A5 falling to D5
+    if starting:
+        hs = pick('hoof_stomp', .12, 2, mode='each', lpf=4500)
+        L = [(hs[0][0], 0, -3), (hs[1 % len(hs)][0], .24, -4)]
+        src = [h[1] for h in hs]
+        seq = [('D5', .0), ('A5', .24)]
+    else:
+        (sn, k), = pick('snort', .45, 1, mode='main')
+        L, src, seq = [(sn, 0, -2)], [k], [('A5', .05), ('D5', .25)]
+    tone = np.zeros(int(.8 * SR))
+    for j, (n, at) in enumerate(seq):
+        X.put(tone, X.glock(hz(n), .78 - at, tau=.2, seed=70 + j + 5 * starting), at, 1.0)
+    L += [(gr(tone, seed=7), .01, 0), (shake(.3, 3, seed=72 + starting), .02, -10)]
+    return [(mix(L, .79 if starting else .74), dict(src=src))]
+
+
+def hover_loop():
+    # the Bonus button's hum while a mouse rests on it: a fireplace - a low warm roar breathing, embers crackling -
+    # with a faint high shimmer of bells; every part fits the 4 s loop exactly
+    n = 4 * SR
+    t = np.arange(n) / SR
+    f = lambda v: loop_freq(v, n)
+    roar = circ_noise(n, 70, 700, seed=3, tilt=-5) * (.75 + .25 * np.sin(2 * np.pi * f(.5) * t)) * (1 + .15 * np.sin(2 * np.pi * f(7.25) * t))
+    hum = np.sin(2 * np.pi * f(hz('D3')) * t) * .15 + np.sin(2 * np.pi * f(hz('A3')) * t + 1) * .07
+    cr = X.crackle(4, 18, seed=5, loop_n=n)
+    sh = X.jingle_loop(n, [.3, 1.55, 2.4, 3.3], seed=6, gains=[.5, .35, .45, .3], tau=(.05, .1))
+    m = roar + hum
+    x = np.stack([m, np.roll(m, 4800)], 1)
+    x = x + cr * 1.2 * np.abs(m).max() / (np.abs(cr).max() + 1e-9) + sh * .12 * np.abs(m).max() / (np.abs(sh).max() + 1e-9)
+    return [(x, dict(src='synth'))]
+
+
+# ---- features
+def zippo_flick():
+    # the Lighter lands / opens: the lid clicked open, the wheel struck, the flame catching.
+    # The generated lighter takes are mostly the click, so the flame is drawn under it: a soft low
+    # 'fff' of gas catching, a few sparks, and a dark lick of a real fire whoomp.
+    cl = hit('lighter', .16, 3, lpf=9000)
+    fw = pick('fire_whoomp', .45, 3, mode='main', lpf=2500)
+    out = []
+    for i in range(3):
+        seg, key = cl[i % len(cl)]
+        w, wk = fw[i % len(fw)]
+        flame = ends(S.soft_noise(.42, 160, 1500, att=.035, tau=.14, seed=40 + i))
+        seg = seg / (np.abs(seg).max() + 1e-9)          # the click leads: full scale, the flame under it
+        out.append((mix([(seg, 0, 0), (flame, .07, -12), (fade_in(w, .04), .08, -16),
+                         (X.crackle(.35, 22, seed=70 + i), .1, -20)], .58), dict(src=[key, wk])))
+    return out
+
+
+def zippo_burn():
+    # its 3x3 burn: liquor on the fire going up with a whoomp, crackling, a low body
+    fw = pick('fire_whoomp', 1.0, 3, mode='main')
+    out = []
+    for i in range(3):
+        seg, key = fw[i % len(fw)]
+        out.append((mix([(seg, 0, 0), (thump(70, 40, .3, tau=.09, glide=.04), 0, -6), (X.crackle(.9, 35, seed=10 + i), .08, -10)], 1.0),
+                    dict(src=key)))
+    return out
+
+
+def burn_clear():
+    fc = pick('fire_crackle', .55, 3, mode='main')
+    out = []
+    for i in range(3):
+        seg, key = fc[i % len(fc)]
+        out.append((mix([(fade_in(seg, .01), 0, 0), (S.soft_noise(.3, 150, 800, att=.015, tau=.07, seed=i), 0, -6)], .58), dict(src=key)))
+    return out
+
+
+def scratch():
+    # a Cracker being pulled: three quick rips of paper
+    rp = [(s, k) for s, k in pick('gift_rip', .25, 6, mode='each')]
+    out = []
+    for i in range(3):
+        L = [(fade_in(rp[(i + j * 2) % len(rp)][0][:int(.22 * SR)], .01), t, g) for j, (t, g) in enumerate(((0, 0), (.19, -1.5), (.38, -1)))]
+        out.append((mix(L, .62), dict(src=[rp[(i + j * 2) % len(rp)][1] for j in range(3)])))
+    return out
+
+
+def scratch_reveal():
+    # ... and it goes: the cracker's bang, the prize tumbling out in glock notes, a jingle
+    sn = hit('cracker_snap', .2, 3)
+    starts = [['A5', 'B5', 'D6', 'E6', 'F#6', 'A6'], ['B5', 'D6', 'E6', 'F#6', 'A6', 'B6'], ['A5', 'D6', 'E6', 'F#6', 'A6', 'D7']]
+    out = []
+    for i, notes in enumerate(starts):
+        seg, key = sn[i % len(sn)]
+        sp = np.zeros(int(.9 * SR))
+        for j, n in enumerate(notes):
+            X.put(sp, X.glock(hz(n), .45, tau=.14, seed=i * 10 + j), .05 + j * .045, .9 ** j)
+        out.append((mix([(seg, 0, 0), (gr(sp, seed=i), 0, -2), (shake(.4, 5, seed=600 + i), .04, -9)], .75), dict(src=key)))
+    return out
+
+
+def gold_scratch():
+    # a Gold Cracker: gold foil crumpling, a rip, then a ringing gold shimmer over a church bell D5
+    fo = pick('foil_crinkle', .3, 3, mode='main')
+    rp = pick('gift_rip', .25, 3, mode='each')
+    out = []
+    for i in range(3):
+        rng = np.random.default_rng(40 + i)
+        sh = np.zeros(int(1.2 * SR))
+        pool = ['D6', 'E6', 'F#6', 'A6', 'B6', 'D7']
+        for j in range(9):
+            X.put(sh, X.glock(hz(pool[rng.integers(len(pool))]), .35, tau=.1, seed=j), .2 + j * .085 + rng.uniform(-.015, .015), .55 + .45 * rng.random())
+        b = gr(X.church(hz('D5'), 1.0, tau=.45, seed=i), seed=i, drive=1.5)
+        out.append((mix([(fo[i % len(fo)][0], 0, 0), (rp[i % len(rp)][0][:int(.22 * SR)], .17, -1.5), (sh, 0, -3), (b, .2, -6),
+                         (shake(.8, 9, seed=610 + i), .2, -9)], 1.15), dict(src=[fo[i % len(fo)][1], rp[i % len(rp)][1]])))
+    return out
+
+
+def pump_roll():
+    # the Christmas Bong landing at the foot of its column: the glass set down hard, the lighter at the bowl, the
+    # bowl crackling up to the rip, a low rise under it
+    gl_ = pick('bottle_set', .3, 3, mode='main', lpf=5000)
+    lt = pick('lighter', .5, 3, mode='main', lpf=8000)
+    fc = pick('fire_crackle', .7, 3, mode='main', lpf=6000)
+    out = []
+    for i in range(3):
+        rise = ends(S.sweep(hz('D4'), hz('A4'), 1.0, att=.3, tau=3), .1)
+        cr = fade_in(fc[i % len(fc)][0], .3)
+        out.append((mix([(gl_[i % len(gl_)][0], 0, 0), (lt[i % len(lt)][0], .22, -3), (cr, .45, -4), (rise, .15, -13)], 1.22),
+                    dict(src=[gl_[i % len(gl_)][1], lt[i % len(lt)][1], fc[i % len(fc)][1]])))
+    return out
+
+
+def bong_rip():
+    # the Bong being hit: the water bubbling hard under a long draw, the chamber rumbling
+    bb = pick('bong_bubble', 1.3, 3, mode='longest', lpf=7000)
+    out = []
+    for i in range(3):
+        seg, key = bb[i % len(bb)]
+        rng = np.random.default_rng(3700 + i)
+        n = int(1.3 * SR); t = np.arange(n) / SR
+        low = A.lp(A.hp(rng.standard_normal(n), 70, SR, 2), 190, SR, 2) * np.clip(t / .3, 0, 1) * np.clip((1.3 - t) / .15, 0, 1)
+        out.append((mix([(fade_in(seg, .08), 0, 0), (X.bubbles(1.3, seed=i), 0, -9), (low, 0, -10)], 1.3), dict(src=key)))
+    return out
+
+
+def bong_out():
+    # the hit let out: a long breath of smoke, the water settling (no voice: air only)
+    return [(mix([(X.breath(.85, seed=4100 + i), 0, 0), (X.bubbles(.4, seed=4200 + i, rate=(.04, .09), deep=False), .03, -8)], .85), dict(src='synth'))
+            for i in range(2)]
+
+
+def grade(kind):
+    """The Bong's grade landing: TOKE (x2/x4), RIP (x8/x16), CLOUD (x32/x64), HOT BOX - each bigger and dirtier."""
+    out = []
+    for i in range(3):
+        if kind == 'regular':
+            L = [(gr(gchime(['A4', 'D5'], .09, .6, .24, seed=100 + i), seed=i), 0, 0), (shake(.25, 3, seed=700 + i), 0, -8),
+                 (X.power(hz('D3'), .4, seed=i, palm=True, drive=6), 0, -8)]
+            cap = .75
+        elif kind == 'plus':
+            L = [(gr(gchime(['D5', 'F#5', 'A5'], .08, .65, .26, seed=110 + i), seed=i), .02, 0), (shake(.4, 5, seed=710 + i), 0, -8),
+                 (X.chugs(hz('D2'), [0, .14], last_dur=.55, seed=20 + i), 0, -4)]
+            cap = .85
+        elif kind == 'premium':
+            L = [(gr(gchime(['D5', 'F#5', 'A5', 'D6'], .075, .75, .3, seed=120 + i), seed=i), .05, 0), (shake(.7, 8, seed=720 + i), 0, -7),
+                 (X.power(hz('D2'), 1.0, seed=30 + i, damp=.9994, drive=10), 0, -2), (gr(X.church(hz('D3'), 1.0, tau=.5, seed=i), drive=2), 0, -9)]
+            cap = 1.05
+        else:
+            wh = pick('whip', .3, 3, mode='main')
+            L = [(wh[i % len(wh)][0], 0, -5), (X.chugs(hz('D2'), [.02, .16, .3], last_dur=1.1, seed=40 + i, drive=11), .02, 0),
+                 (gr(bells(['D4', 'A4', 'D5'], 1.1, tau=.6, seed=130 + i), seed=i, drive=1.6), .32, -3),
+                 (gr(gchime(['A5', 'D6', 'F#6', 'A6'], .06, .6, .2, seed=140 + i), seed=i), .34, -6), (shake(1.3, 15, seed=730 + i), 0, -7)]
+            cap = 1.5
+        out.append((mix(L, cap), dict(src='synth' if kind != 'fulltank' else wh[i % len(wh)][1])))
+    return out
+
+
+def drop_land():
+    # an Ornament landing: a bauble's glassy ting nudged into key, a glass note F#6 / A6 / B6 on it
+    tk = pick('bauble_tink', .25, 3, mode='each', tune_it=True)
+    out = []
+    for i, n in enumerate(['F#6', 'A6', 'B6']):
+        seg, key = tk[i % len(tk)]
+        out.append((mix([(seg, 0, -2), (gl(hz(n), .3, tau=.075, seed=i), .004, 0), (X.tiny_bell(hz(n) * 2, .08, tau=.02, seed=i), 0, -12)], .32),
+                    dict(src=key)))
+    return out
+
+
+def drop_collect():
+    # the Ornaments collected: swept up into Santa's sack - a rising whoosh and bells, the sack thumping shut
+    sk = pick('sack_drop', .3, 3, mode='main', lpf=4000)
+    out = []
+    for i in range(3):
+        w = whoosh(.55, 300, 2200, peak=.85, q=.9, lp=4000, seed=280 + i)
+        out.append((mix([(pan(w, -.3, .3), 0, 0), (shake(.5, 7, seed=740 + i, fall=False), 0, -6), (sk[i % len(sk)][0], .46, -2)], .68),
+                    dict(src=sk[i % len(sk)][1])))
+    return out
+
+
+def gauge_refill():
+    # the stash meter back to 3: three jingles stepping up D5 F#5 A5
+    out = []
+    for i in range(3):
+        rng = np.random.default_rng(750 + i)
+        L = []
+        for j, n in enumerate(['D5', 'F#5', 'A5']):
+            L.append((X.jingle(rng, tau=(.03, .06)), j * .13, -5))
+            L.append((gr(X.glock(hz(n), .4, tau=.13, seed=i * 3 + j), seed=j), j * .13 + .004, -1))
+        out.append((mix(L, .7), dict(src='synth')))
+    return out
+
+
+def gauge_tick():
+    # the stash meter losing a bar (and, slowed, LAST CHANCE's heartbeat): a boot stamping, a low dark A3 bell
+    bt = pick('boot_heel', .25, 3, mode='main', lpf=3000)
+    out = []
+    for i in range(3):
+        seg, key = bt[i % len(bt)]
+        b = gr(X.church(hz('A3'), .35, tau=.12, seed=i), seed=i, drive=2)
+        out.append((mix([(seg, 0, -2), (b, .004, 0), (thump(120, 60, .25, tau=.06), 0, -4)], .36), dict(src=key)))
+    return out
+
+
+def token_land():
+    # an FS Token lands: a heavy gold coin ringing down, glock A5 D6, a shake of bells
+    cs = pick('coin_drop', .6, 3, mode='main', tune_it=True)
+    out = []
+    for i in range(3):
+        seg, key = cs[i % len(cs)]
+        out.append((mix([(seg, 0, 0), (gr(gchime(['A5', 'D6'], .03, .7, .26, seed=i)), .01, -1), (shake(.3, 4, seed=760 + i), 0, -7)], .72),
+                    dict(src=key)))
+    return out
+
+
+def midnight_land():
+    # an XFS Token lands (black iron, spikes, a chain): the chain clanking, a low dark B minor bell, a thud
+    cr = pick('chain_rattle', .6, 3, mode='main', lpf=6000)
+    out = []
+    for i in range(3):
+        seg, key = cr[i % len(cr)]
+        b = gr(X.church(hz('B2'), 1.0, tau=.5, seed=i) + .5 * X.church(hz('F#3'), 1.0, tau=.45, seed=i + 1), seed=i, drive=2.2)
+        out.append((mix([(seg, 0, 0), (b, .01, -2), (thump(110, 50, .5, tau=.15, glide=.05), 0, -5)], 1.02), dict(src=key)))
+    return out
+
+
+def bonus_trigger():
+    # a bonus triggered: the whip, three fuzz chugs ringing out on D, church bells D4 A4 F#5, the sleigh bells going
+    wh = pick('whip', .3, 3, mode='main')
+    out = []
+    for i in range(3):
+        riff = X.chugs(hz('D2'), [0, .16, .32], last_dur=1.1, seed=400 + 10 * i)
+        b = gr(bells(['D4', 'A4', 'F#5'], 1.15, tau=.6, seed=410 + i), seed=i, drive=1.5)
+        out.append((mix([(wh[i % len(wh)][0], 0, -4), (riff, .02, 0), (b, .34, -3), (shake(1.2, 14, seed=420 + i), 0, -7)], 1.5),
+                    dict(src=wh[i % len(wh)][1])))
+    return out
+
+
+def bonus_end():
+    # SANTA'S STASH summary: the bar piano walking down A5 F#5 D5 A4 onto a low D bell, the bells shaken out
+    pn = gr(X.gliss(['A5', 'F#5', 'D5', 'A4'], .1, 1.3, voice=X.piano, tau=.55), seed=19)
+    return [(mix([(pn, 0, 0), (X.church(hz('D3'), 1.3, tau=.6, seed=191), .3, -7), (shake(.8, 8, seed=192), 0, -10)], 1.58), dict(src='synth'))]
+
+
+# ---- jackpots (the "?" coin, the wheel's ticks per level D5 F#5 A5 D6, the stop, the fanfares)
+JP_NOTE = {'mini': 'D5', 'minor': 'F#5', 'major': 'A5', 'grand': 'D6'}
+
+
+def jp_drop():
+    (c, key), = pick('coin_drop', .5, 1, mode='main', tune_it=True)
+    fall = np.zeros(int(.5 * SR))
+    for j, n in enumerate(['B6', 'A6', 'F#6', 'D6']):
+        X.put(fall, X.glock(hz(n), .3, tau=.08, seed=j), .02 + j * .055, .6)
+    ch = gr(gchime(['D5', 'A5', 'D6'], .03, .8, .3, seed=7), seed=7)
+    return [(mix([(c, 0, -2), (fall, .02, -4), (ch, .25, 0), (shake(.6, 7, seed=800), .2, -8)], 1.1), dict(src=key))]
+
+
+def jp_tick(level):
+    n = JP_NOTE[level]
+    x = gr(add(X.glock(hz(n), .3, tau=.09, seed=1), .3 * X.glock(hz(n) * 2, .2, tau=.04, seed=2)), seed=3, drive=1.5)
+    return [(mix([(x, 0, 0), (shake(.08, 1, seed=810), 0, -10)], .31), dict(src='synth'))]
+
+
+def jp_land():
+    (w, key), = pick('whip', .3, 1, mode='main')
+    b = gr(bells(['D4', 'A4'], 1.3, tau=.55, seed=820), seed=8, drive=1.5)
+    sp = np.zeros(int(.5 * SR))
+    for j, n in enumerate(['D6', 'F#6', 'A6', 'D7']):
+        X.put(sp, X.glock(hz(n), .35, tau=.1, seed=10 + j), .04 + j * .04, .5)
+    return [(mix([(w, 0, -5), (b, .01, 0), (sp, 0, -8), (shake(.9, 9, seed=821), 0, -8)], 1.3), dict(src=key))]
+
+
+JP_WIN = {   # level: (glock arpeggio, chugs at, last chord rings s, church bells, length s, arpeggio repeats)
+    'mini': (['D5', 'F#5', 'A5'], None, None, ['D4', 'A4'], 1.9, 1),
+    'minor': (['D5', 'F#5', 'A5', 'D6'], [0], .9, ['D4', 'A4'], 2.3, 1),
+    'major': (['A4', 'D5', 'F#5', 'A5', 'D6'], [0, .16, .32], 1.6, ['D4', 'A4', 'D5'], 3.0, 2),
+    'grand': (['D5', 'E5', 'F#5', 'A5', 'B5', 'D6', 'F#6', 'A6'], [0, .16, .32, .48, .64], 2.4, ['D3', 'D4', 'A4', 'D5'], 4.0, 3),
+}
+
+
+def jp_win(level):
+    arp, chug, ring, chord, dur, reps = JP_WIN[level]
+    L = []
+    for k in range(reps):
+        L.append((gr(gchime(arp, .07, .9, .3, seed=20 + k), seed=k), .05 + k * .55, -1))
+    L.append((gr(bells(chord, dur - .3, tau=.8, seed=830), seed=9, drive=1.6), .05 + (reps - 1) * .55, -4))
+    L.append((shake(dur - .6, int((dur - .6) * 10), seed=840), 0, -7))
+    if chug is not None:
+        L.append((X.chugs(hz('D2'), chug, last_dur=ring, seed=850, drive=10 + reps), 0, -1))
+    else:
+        L.append((gr(X.gliss(['D4', 'F#4', 'A4'], .02, 1.2, voice=X.piano, tau=.5), seed=1), .02, -4))
+    if level in ('major', 'grand'):
+        (w, _), = pick('whip', .3, 1, mode='main')
+        L.append((w, 0, -6))
+    return [(mix(L, dur), dict(src='synth'))]
+
+
+# ---- the SMUKIEZ ident (runIntro: the swash, the hit, the shimmer, out; the letters landing)
+def intro_whoosh():
+    out = []
+    wins = [(.42, .3), (.46, .4), (.34, .24)]
+    cs = around_peak('sleigh_pass', .46, .4, 3)
+    for i in range(3):
+        c = cs[i % len(cs)]
+        pre, post = wins[i]
+        pk = int(c['pk'] * SR)
+        seg = tail_fade(fade_in(c['seg'][max(0, pk - int(pre * SR)):pk + int(post * SR)], .18), .12)
+        m = seg.mean(1)
+        out.append((mix([(pan(m, -.6, .6), 0, 0)], len(m) / SR), dict(src=c['key'], at=round(c['at'], 3))))
+    return out
+
+
+def intro_hit():
+    # the wordmark landing: a sack of toys thumped down, a low D boom, a church-bell D chord and the sleigh bells ringing
+    # off, all decaying to zero by ~2.6 s
+    sk = pick('sack_drop', .3, 2, mode='main', lpf=4000)
+    out = []
+    for i in range(2):
         boom = thump(hz('D2') * 2, hz('D2'), 2.6, tau=.55, glide=.06, att=.004)
-        ch = chime_(['D4', 'A4', 'D5', 'F#5'] if i == 0 else ['D4', 'F#4', 'A4', 'D5'], gap=.012, dur=2.6, tau=.7, bright=.35, seed=230 + i)
-        pd = S.pad([hz('D3'), hz('A3'), hz('F#4')], 2.5, att=.02, rel=1.8, cutoff=1200, saw=.3, seed=23 + i)
-        pd = pd * np.exp(-np.arange(len(pd)) / SR / .9)
-        hm = S.hum(hz('A2'), 2.5, att=.12, rel=1.6) * np.exp(-np.arange(int(2.5 * SR)) / SR / .8)
-        out.append((mix([(seg, 0, -2), (boom, .004, -3), (ch, .006, -2), (pd, .01, -9), (S.norm(hm, .6), .02, -11)], 2.75),
-                    dict(src=c['key'], at=round(c['at'], 3))))
+        ch = gr(bells(['D4', 'A4', 'D5', 'F#5'] if i == 0 else ['D4', 'F#4', 'A4', 'D5'], 2.6, tau=.8, seed=230 + i), seed=i, drive=1.4)
+        out.append((mix([(sk[i % len(sk)][0], 0, -2), (boom, .004, -3), (ch, .006, -2), (shake(2.0, 18, seed=235 + i), .01, -9)], 2.62),
+                    dict(src=sk[i % len(sk)][1])))
     return out
 
 
@@ -1047,86 +1239,143 @@ def intro_shimmer():
             ['A5', 'D6', 'E6', 'F#6', 'A6', 'D7', 'E7', 'F#7']]
     for i, notes in enumerate(seqs):
         rng = np.random.default_rng(240 + i)
-        sp = np.zeros((int(1.35 * SR), 2))
+        sp = X.stereo(1.35)
         for j, n in enumerate(notes):
-            g = pan(gl(hz(n), .5, tau=.17, seed=j + 9 * i) * .85 ** (j * .5), -.6 + 1.2 * j / (len(notes) - 1))
-            k = int((.02 + j * .085 + rng.uniform(-.01, .01)) * SR); m = min(len(g), len(sp) - k)
-            sp[k:k + m] += g[:m]
-        pd = S.pad([hz('D5'), hz('A5'), hz('F#6')], 1.3, att=.35, rel=.6, cutoff=3000, saw=.15, seed=24 + i)
-        out.append((soft(mix([(sp, 0, 0), (pd, 0, -7)], 1.32), 6500), dict(src='synth')))
+            X.put(sp, X.glock(hz(n), .5, tau=.17, seed=j + 9 * i) * .85 ** (j * .5), .02 + j * .085 + rng.uniform(-.01, .01), 1, -.6 + 1.2 * j / (len(notes) - 1))
+        out.append((mix([(gr(sp, seed=i, drive=1.3), 0, 0), (X.sleigh(.9, 8, seed=245 + i, swell=lambda u: 1 - .6 * u, tau=(.03, .06)), .05, -6)], 1.25),
+                    dict(src='synth')))
     return out
 
 
 def intro_out():
     out = []
     for i, notes in enumerate([['D5', 'A5', 'D6'], ['A4', 'D5', 'F#5', 'A5']]):
-        ch = chime_(notes, gap=0, dur=.9, tau=.35, bright=.3, seed=250 + i)[:int(.86 * SR)][::-1].copy()
+        ch = rev(bells(notes, .9, tau=.35, seed=250 + i)[:int(.86 * SR)])
+        jg = rev(shake(.6, 6, seed=255 + i))
         w = whoosh(.86, 300, 1800, peak=.93, q=.8, lp=3500, seed=25 + i)
-        out.append((mix([(ch, 0, 0), (pan(w, .3 * (1 - 2 * i), -.3 * (1 - 2 * i)), 0, -4)], .9), dict(src='synth')))
+        out.append((mix([(gr(ch, seed=i), 0, 0), (pan(w, .3 * (1 - 2 * i), -.3 * (1 - 2 * i)), 0, -4), (jg, .86 - len(jg) / SR, -9)], .9),
+                    dict(src='synth')))
     return out
 
 
-REMAKE = {   # stem -> (builder, target LUFS, fade-out s, purpose)
-    # the FALCOS ident
-    'sfx_intro_whoosh': (intro_whoosh, -24, .1, 'Ident: the swash sweeping in - a car passing on the night road, panned left to right'),
-    'sfx_intro_hit': (intro_hit, -22, .25, 'Ident: the logo landing - neon sign relay clunk, soft low D boom and a D major bell chord decaying to zero'),
-    'sfx_intro_shimmer': (intro_shimmer, -26, .1, 'Ident: soft glassy pentatonic run over the letters, panned across'),
-    'sfx_intro_out': (intro_out, -25, .05, 'Ident: reversed D chord swelling with a rising whoosh, out to the game'),
-    'sfx_land_brick': (land_brick, -24, .03, 'Ident: each FALCOS letter landing - soft rubbery thunk with a low D body'),
+def land_brick():
+    # each SMUKIEZ letter landing (rated .82 - 1.17), and the board dropping in: a boot stamping on the porch, a low D,
+    # a tiny jingle
+    return land2('boot_heel', .3, 3, lpf=4500, min_s=.06,
+                 body=lambda i: X.church(hz('D3'), .32, tau=.09, seed=i) + .6 * thump(140, 70, .32, tau=.07, glide=.03), body_rel=-4,
+                 extra=lambda i: [(X.jingle(np.random.default_rng(260 + i), n_bells=3, tau=(.03, .05)), .005, -12)])
+
+
+# stem -> (builder, target LUFS (the shipped file's, measured 2026-12-11), fade-out s, purpose)
+SETS = {f'sfx_win_{s}': (lambda s=s: win_sym(s), -26, .07, WIN[s]['purpose']) for s in WIN}
+SETS.update({
     # the win presentation
-    'sfx_line': (line, -27, .08, 'Shared cluster note under each symbol chime: low warm D4/A4 pluck, soft D3'),
-    'sfx_glow_pulse': (glow_pulse, -27, .08, 'Winning symbol lighting up: soft neon pad swell on D with a faint A2 hum'),
-    'sfx_shine': (shine, -26, .06, 'Shine across a symbol: soft airy sweep left to right, two glass tings'),
-    'sfx_sparkle': (sparkle, -27, .06, 'Glitter: soft scattered glass plinks in D pentatonic'),
-    'sfx_glint': (glint, -28, .08, 'One soft glass ting per lit symbol (tuned so the game\'s GLINT_SCALE x .92 lands on D6 E6 F#6 G6 A6 B6)'),
-    'sfx_win_text': (win_text, -25, .07, 'Win figure popping up: soft rising blip D5-A5, glass D6, faint neon hum'),
-    'sfx_count_tick': (count_tick, -27, .01, 'Win figure counting: one tiny soft tick'),
-    'sfx_mult_slam': (mult_slam, -23, .04, 'x<N> slamming onto the figure: rubber stamp thump, soft low D boom'),
-    'sfx_count_whoosh': (count_whoosh, -26, .06, 'Figure climbing after the slam: soft rising whoosh and D4-D5 glide'),
-    'sfx_count_end': (count_end, -25, .08, 'Figure lands: cash register ka-chunk and one soft A5/D5 bell'),
-    'sfx_float_away': (float_away, -27, .08, 'Figure floating down into the bar: soft falling whoosh with three fading glass notes'),
-    'sfx_medium_win': (medium_win, -24, .2, 'Win screen mark ring: forecourt driveway bell ding-ding and a warm D major shimmer'),
-    'sfx_trophy': (trophy, -25, .2, 'TOTAL WIN arrival: warm D major fanfare-pad bloom'),
-    'sfx_coins_rain': (coins_rain, -25, .25, 'TOTAL WIN arrival: soft register coins pouring and settling, in-key glints'),
-    'sfx_money_tick': (money_tick, -24, 0, 'Counter ticker loop (win screen, balance, bonus win): pump number wheels, a tiny bell every 10th tick'),
+    'sfx_line': (line, -27, .08, 'Shared cluster note under each symbol (rated up the scale): a fuzz guitar D, a jingle, a faint glock D5'),
+    'sfx_ice_mult': (ice_mult, -24.5, .06, 'A real win ringing (rated by value from D5): a bauble tap, glock D5 + octave, a jingle'),
+    'sfx_mult_double': (mult_double, -28, .03, 'Cell multiplier doubles: a tiny dirty blip up and a tiny bell (many overlap)'),
+    'sfx_glint': (glint, -28, .08, 'One ting per lit symbol, tuned so GLINT_SCALE x .92 lands on D6 E6 F#6 G6 A6 B6: glass + glock + a bauble tap'),
+    'sfx_sparkle': (sparkle, -27, .06, 'Glitter: little sleigh bells and glass plinks in D pentatonic'),
+    'sfx_shine': (shine, -26, .06, 'A shine across a symbol: an airy sweep, two glock tings and a jingle'),
+    'sfx_glow_pulse': (glow_pulse, -27, .08, 'A symbol lighting up / LAST CHANCE: sleigh bells swelling in, a dirty warm D pad, embers'),
+    'sfx_win_text': (win_text, -25, .07, 'The win figure popping up: a cracker snap, a slide whistle D5-A5, glock D6, a jingle'),
+    'sfx_count_tick': (count_tick, -28.5, .01, 'The win figure counting: one tiny bell tick'),
+    'sfx_count_end': (count_end, -25, .08, 'The figure lands: a sack of coins thumped down, church bells A4/D5, a shake of bells'),
+    'sfx_mult_slam': (mult_slam, -23.5, .04, 'x<N> slamming onto the figure: a whip crack, a boot stamp, a low D boom'),
+    'sfx_count_whoosh': (count_whoosh, -26, .06, 'The figure climbing after the slam: a bar-piano glissando up D pentatonic, wind, bells building'),
+    'sfx_float_away': (float_away, -27, .08, 'The figure floating into the bar: falling wind, a quiet drooping slide whistle, three glock notes down'),
+    'sfx_medium_win': (medium_win, -24, .2, 'Win screen mark ring (rated 1/1.22/1.5): a charity hand bell ding-ding, sleigh bells, a dirty D major glow'),
+    'sfx_trophy': (trophy, -25, .2, 'TOTAL WIN arrival: a fuzz D power chord ringing and feeding back, church bells D4/A4, sleigh bells'),
+    'sfx_coins_rain': (coins_rain, -25, .25, 'TOTAL WIN arrival: gold coins pouring out of the sack, sleigh bells, glints'),
+    'sfx_money_tick': (money_tick, -24, 0, 'Counter ticker loop: little coin-and-bell clinks, a jingle every 10th (seamless 2.7 s)'),
     # the board
-    'sfx_reels': (reels, -31, 0, 'Reveal loop under the falling reels: soft rolling whir with a low D3/A3 hum (seamless 0.68 s)'),
-    'sfx_reel_stop': (reel_stop, -25, .03, 'A column landing: soft rubbery thunk with a low body'),
-    'sfx_cascade': (lambda: [(mix([(pan(whoosh(.85, 1400, 360, peak=.3, q=.85, lp=3000, seed=260 + i), .2 - .4 * i, -.2 + .4 * i), 0, 0),
-                                  (ends(S.sweep(hz('A4'), hz('D4'), .7, att=.05, tau=.3), .1), .02, -15)], .89), dict(src='synth')) for i in range(2)],
-                    -28, .08, 'A tumble refill starting to fall: soft falling whoosh, A4-D4 glide'),
-    'sfx_pop': (pop, -25, .06, 'An icon popping off the board: soft round boop and a puff of air'),
-    'sfx_land_soft': (lambda: land('cup_set', .14, 3, 5000), -25, .02, 'Slushie / hot dog / donut land: soft paper-cup thump on the counter'),
-    'sfx_land_can': (lambda: land('can_set', .32, 3, 6000, tune_it=True), -25, .03, 'Jerry can / energy drink land: soft hollow can tock'),
-    'sfx_land_chain': (lambda: land('key_drop', .65, 3, 4500, tune_it=True, min_s=.45), -27, .06, 'Gold key lands: small key ring clink on the counter'),
-    'sfx_land_coin': (lambda: land('coin_clink', .45, 2, 4800, tune_it=True, min_s=.15), -26, .05, 'Cash register lands: two coins clinking into the drawer'),
-    'sfx_land_baggie': (lambda: land('bag_drop', .24, 3, 5500), -26, .03, 'Chips bag lands: soft crinkly plop'),
-    'sfx_land_metal': (lambda: land('nozzle_set', .3, 3, 5500), -26, .03, 'Fuel nozzle / Zippo / Gas Pump land: soft muted metal clunk'),
-    'sfx_land_card': (lambda: land('card_drop', .28, 2, 5500, min_s=.12), -26, .03, 'Scratch tickets land: soft papery slap'),
-    # the HUD and the round
-    'sfx_spin': (spin, -27, .08, 'Spin: gas pump handle lifted, the pump whirring up, soft D4-A4 rise'),
-    'sfx_skip': (skip, -28, .05, 'Skip: dashboard click and a quick soft downward whoosh'),
-    'sfx_bet': (bet, -26, .03, 'Bet +/- and (at half speed) each reel landing: soft cash register key clack'),
-    'sfx_toggle': (toggle, -26, .04, 'Rapid / sound switches: soft dashboard toggle and a tiny E6'),
-    'sfx_ui_click': (ui_click, -27, .01, 'Any button: soft dashboard push-button click'),
-    'sfx_ui_hover': (ui_hover, -30, .005, 'Pointer arriving on a button: faint glassy tick'),
-    'sfx_slider_tick': (slider_tick, -28, .008, 'Volume bar notch: tiny soft tick'),
-    'sfx_swish_in': (lambda: swish(True, [.38, .46]), -27, .04, 'Under every menu opening: soft rising whoosh'),
-    'sfx_swish_out': (lambda: swish(False, [.5, .44]), -27, .05, 'Under every menu closing: soft falling whoosh'),
-    'sfx_menu_open': (lambda: menu(True), -27, .06, 'Menu opens: dashboard click and a rising A5-D6 glass pair'),
-    'sfx_menu_close': (lambda: menu(False), -27, .07, 'Menu closes: dashboard click and a falling D6-A5 pair'),
-    'sfx_auto_start': (lambda: auto(True), -25, .06, 'Autoplay on: two soft turn-signal ticks, rising D5-A5'),
-    'sfx_auto_stop': (lambda: auto(False), -25, .06, 'Autoplay off: one turn-signal tick, falling A5-D5'),
-    'sfx_hover_loop': (hover_loop, -26, 0, 'Bonus button hover: faint neon hum on A2 with in-key harmonics, seamless 4 s loop'),
-    'sfx_buy_confirm': (buy_confirm, -24, .1, 'Bonus bought: pump nozzle clunk, rising D major arpeggio, soft pad'),
-    'sfx_fs_tick': (fs_tick, -26, .02, 'Free spins counter turning over: soft register key and an A5/B5 ting'),
-    'sfx_bonus_end': (bonus_end, -24, .1, 'FILL UP summary: D major arpeggio walking down onto a warm low D'),
-}
-SETS.update(REMAKE)
-SINGLES.update({'sfx_spin', 'sfx_bet', 'sfx_reels', 'sfx_skip', 'sfx_line', 'sfx_bonus_end', 'sfx_money_tick', 'sfx_medium_win',
-                'sfx_trophy', 'sfx_coins_rain', 'sfx_pop', 'sfx_win_text', 'sfx_hover_loop', 'sfx_auto_start',
-                'sfx_auto_stop', 'sfx_menu_open', 'sfx_menu_close', 'sfx_toggle'})
-LOOPS.update({'sfx_reels', 'sfx_money_tick', 'sfx_hover_loop'})
+    'sfx_reels': (reels, -31, 0, 'Reveal loop under the falling reels: sleigh runners on snow, harness bells trotting, a low D3/A3 hum (seamless 0.68 s)'),
+    'sfx_reel_stop': (reel_stop, -25, .03, 'A column landing: a reindeer hoof stamping, a low body'),
+    'sfx_cascade': (cascade, -28, .08, 'A tumble refill falling: soot rushing down the chimney, an A4-D4 glide, bells'),
+    'sfx_snow_whoosh': (snow_whoosh, -25, .05, 'A tumble refill / the snow transition: wet snow sliding off the roof, air and powder'),
+    'sfx_pop': (pop, -25, .06, 'A symbol popping off / the bonus intro count landing: a cork pop, a puff, a jingle'),
+    'sfx_break': (sym_break, -22, .06, 'A winning symbol breaking away: a glass bauble cracking apart, a knock'),
+    'sfx_ice_break': (ice_break, -21.5, .06, 'The glass transition shattering (6 takes): a bauble bursting, ice splitting, shards tinkling off'),
+    'sfx_thunder': (thunder, -23.5, .15, 'NOG BOMB storm / big landings: a whip crack splitting the sky, the rumble rolling off, bells rattling'),
+    'sfx_land_snow': (land_snow, -29.5, .02, 'L5 10 (snow cap) lands, and every column: a boot into snow, a soft body'),
+    'sfx_land_wood': (lambda: land2('wood_knock', .12, 3, lpf=6000, mode='each'), -31, .02, 'L2 K (doodle) lands: a knuckle on a wooden toy block'),
+    'sfx_land_glass': (lambda: land2('bottle_set', .22, 3, lpf=6000), -29, .03, 'H2 Hooch, L4 J (ice) and the Bong land: a heavy glass bottle set down'),
+    'sfx_land_cloth': (lambda: land2('stocking', .14, 3, lpf=4000), -31.5, .02, 'L3 Q (green fur) lands: a stuffed stocking flopping down'),
+    'sfx_land_metal': (lambda: land2('lighter_shut', .25, 3, lpf=7000, mode='each'), -26, .03, 'The Lighter lands: its chrome lid snapping shut'),
+    'sfx_land_card': (lambda: land2('paper_drop', .2, 2, lpf=6000), -26, .03, 'Crackers land: a paper cracker tossed on the table'),
+    'sfx_land_soft': (lambda: land2('mug_set', .14, 3, lpf=5000), -25.5, .02, 'H4 Spiked Nog lands: a full ceramic mug thunked down'),
+    'sfx_land_can': (lambda: land2('jar_set', .3, 3, lpf=6000), -25, .03, 'H3 Stash Jar lands: a heavy glass jar set down, its lid rattling'),
+    'sfx_land_chain': (land_chain, -27, .06, 'H1 Brutus lands: a hoof down and his collar chain clanking'),
+    'sfx_land_coin': (lambda: land2('coin_drop', .38, 2, lpf=7000, tune_it=True, min_s=.15), -26, .05, 'L1 A (gold foil) lands: a gold coin ringing on the table'),
+    'sfx_land_baggie': (lambda: land2('baggie', .23, 3, lpf=6000), -27, .03, 'A little zip baggie tossed down (loaded, no symbol plays it now)'),
+    # the HUD
+    'sfx_spin': (lambda: spin2(), -27, .08, 'Spin: a whip snapping, the sleigh bells shaken off, air, a soft D4-A4 rise'),
+    'sfx_skip': (skip, -28, .05, 'Skip: a record scratch'),
+    'sfx_bet': (bet, -26, .03, 'Bet +/- and (at half speed) each reel landing: a knuckle on a wooden block, a tiny bell'),
+    'sfx_toggle': (toggle, -26, .04, 'Rapid / sound switches: a tin lid popping shut and a tiny E6 bell'),
+    'sfx_ui_click': (ui_click, -27, .01, 'Any button: Santa\'s chrome lighter lid clacking shut'),
+    'sfx_ui_hover': (ui_hover, -30.5, .005, 'Pointer arriving on a button: a faint tiny bell'),
+    'sfx_slider_tick': (slider_tick, -28.5, .008, 'Volume bar notch: a tiny bell tick'),
+    'sfx_swish_in': (lambda: swish2(True, [.38, .46]), -27, .04, 'Under every menu opening: a rising whoosh, bells building'),
+    'sfx_swish_out': (lambda: swish2(False, [.5, .44]), -27, .05, 'Under every menu closing: a falling whoosh, bells dying away'),
+    'sfx_menu_open': (lambda: menu2(True), -26, .06, 'Menu opens: a jingle bell flicked, glock A5-D6 up'),
+    'sfx_menu_close': (lambda: menu2(False), -27, .07, 'Menu closes: a jingle bell flicked, glock D6-A5 down'),
+    'sfx_auto_start': (lambda: auto2(True), -25, .06, 'Autoplay on: two hooves trotting off, glock D5-A5, a jingle'),
+    'sfx_auto_stop': (lambda: auto2(False), -25, .06, 'Autoplay off: Brutus snorting to a stop, glock A5-D5'),
+    'sfx_hover_loop': (hover_loop, -26, 0, 'Bonus button hover: a fireplace - low roar, embers, a faint bell shimmer (seamless 4 s)'),
+    'sfx_buy_confirm': (buy_confirm, -24, .1, 'Bonus bought: a cork pulled, a fuzz D chord, glock D F# A D up, bells'),
+    'sfx_fs_tick': (fs_tick, -26.5, .02, 'Free spins counter turning over: a jingle bell flicked, glock A5/B5'),
+    # features
+    'sfx_zippo_flick': (zippo_flick, -22, .07, 'The Lighter lands / opens: lid clicked open, wheel struck, flame catching'),
+    'sfx_zippo_burn': (zippo_burn, -21, .08, 'The Lighter\'s 3x3 burn: liquor on the fire going up with a whoomp, crackling'),
+    'sfx_burn_clear': (burn_clear, -24, .06, 'Symbols burning away: a fire crackling and a soft poof'),
+    'sfx_scratch': (scratch, -24, .05, 'A Cracker being pulled: three quick rips of paper (~0.6 s)'),
+    'sfx_scratch_reveal': (scratch_reveal, -24, .08, 'The Cracker going off: its bang, the prize tumbling out in glock notes, a jingle'),
+    'sfx_gold_scratch': (gold_scratch, -24, .08, 'A Gold Cracker: gold foil crumpling, a rip, a gold glock shimmer over a church bell D5'),
+    'sfx_pump_roll': (pump_roll, -24, .06, 'The Bong landing at the foot of its column: glass set down, the lighter at the bowl, the bowl crackling up'),
+    'sfx_bong_rip': (bong_rip, -21.5, .1, 'The Bong being hit: water bubbling hard under a long draw, the chamber rumbling'),
+    'sfx_bong_out': (bong_out, -24, .1, 'The hit let out: a long breath of smoke (air only), the water settling'),
+    'sfx_pump_regular': (lambda: grade('regular'), -25, .07, 'Bong grade TOKE (x2/x4): glock A4 D5, a palm-muted D, a jingle'),
+    'sfx_pump_plus': (lambda: grade('plus'), -24.5, .07, 'Bong grade RIP (x8/x16): two fuzz chugs, glock D5 F#5 A5, bells'),
+    'sfx_pump_premium': (lambda: grade('premium'), -24, .08, 'Bong grade CLOUD (x32/x64): a ringing fuzz D chord, glock D F# A D, a low church bell'),
+    'sfx_pump_fulltank': (lambda: grade('fulltank'), -23, .08, 'Bong HOT BOX: a whip, three fuzz chugs ringing out, church bells D4 A4 D5, glock, sleigh bells'),
+    'sfx_drop_land': (drop_land, -24, .04, 'An Ornament lands: a glass bauble ting in key + a glass note'),
+    'sfx_drop_collect': (drop_collect, -24, .05, 'Ornaments collected: swept up into Santa\'s sack, a rising whoosh and bells, the sack thumping'),
+    'sfx_gauge_refill': (gauge_refill, -24, .06, 'Stash meter back to 3: three jingles stepping up D5 F#5 A5'),
+    'sfx_gauge_tick': (gauge_tick, -25.5, .04, 'Stash meter loses a bar / LAST CHANCE heartbeat: a boot stamp, a low dark A3 bell'),
+    'sfx_token_land': (token_land, -24, .07, 'An FS Token lands: a heavy gold coin ringing down, glock A5 D6, bells'),
+    'sfx_midnight_land': (midnight_land, -25, .08, 'An XFS Token lands: its chain clanking, a low dark B minor church bell, a thud'),
+    'sfx_bonus_trigger': (bonus_trigger, -22, .08, 'A bonus triggered: a whip, three fuzz chugs ringing on D, church bells, sleigh bells'),
+    'sfx_bonus_end': (bonus_end, -24, .1, 'SANTA\'S STASH summary: the bar piano walking down onto a low D bell, the bells shaken out'),
+    # jackpots
+    'sfx_jp_drop': (jp_drop, -20, .1, 'Jackpot "?" coin dropping: a gold coin, glock notes tumbling, a chime D5 A5 D6, bells'),
+    'sfx_jp_land': (jp_land, -19, .15, 'Jackpot wheel stopping: a whip, church bells D4/A4, a glock sparkle, bells'),
+    **{f'sfx_jp_tick_{lv}': ((lambda lv=lv: jp_tick(lv)), -24, .03, f'Jackpot wheel passing {lv.upper()}: one dirty glock {n} and a jingle') for lv, n in JP_NOTE.items()},
+    'sfx_jp_win_mini': (lambda: jp_win('mini'), -18, .2, 'MINI jackpot: glock arpeggio, church bells, bar-piano chord, sleigh bells'),
+    'sfx_jp_win_minor': (lambda: jp_win('minor'), -18, .2, 'MINOR jackpot: glock arpeggio, a fuzz D chord, church bells, sleigh bells'),
+    'sfx_jp_win_major': (lambda: jp_win('major'), -18, .25, 'MAJOR jackpot: a whip, a fuzz riff, two glock runs, church bells, sleigh bells'),
+    'sfx_jp_win_grand': (lambda: jp_win('grand'), -17, .3, 'GRAND jackpot: a whip, five fuzz chugs ringing out, three glock runs, church bells, sleigh bells'),
+    # the SMUKIEZ ident
+    'sfx_intro_whoosh': (intro_whoosh, -24, .1, 'Ident: a sleigh rushing past with its bells, panned left to right'),
+    'sfx_intro_hit': (intro_hit, -22.5, .25, 'Ident: the wordmark landing - a sack thumped down, a low D boom, church bells, sleigh bells ringing off'),
+    'sfx_intro_shimmer': (intro_shimmer, -26, .1, 'Ident: a dirty glock run in D pentatonic over the letters, little bells'),
+    'sfx_intro_out': (intro_out, -25, .05, 'Ident: reversed church bells and bells swelling with a rising whoosh, out to the game'),
+    'sfx_land_brick': (land_brick, -24, .03, 'Ident letters landing / the board dropping in: a boot on the porch, a low D, a tiny jingle'),
+})
+
+
+def spin2():
+    # every spin's start: the whip snapping (soft), the sleigh bells shaken as it sets off, air, a soft D4-A4 rise
+    (w, key), = pick('whip', .25, 1, mode='main')
+    jg = X.sleigh(.6, 8, seed=31, swell=lambda u: .5 + .5 * np.sin(np.pi * min(1.0, u * 1.2)))
+    air = whoosh(.85, 300, 900, peak=.4, q=.9, lp=2000, seed=31)
+    sw = ends(S.sweep(hz('D4'), hz('A4'), .7, att=.08, tau=.5), .1)
+    return [(mix([(w, 0, -5), (jg, .03, -1), (air, .02, -8), (gr(sw), .06, -11)], .92), dict(src=key))]
+
+
+SINGLES = {'sfx_spin', 'sfx_bet', 'sfx_reels', 'sfx_skip', 'sfx_line', 'sfx_bonus_end', 'sfx_money_tick', 'sfx_medium_win',
+           'sfx_trophy', 'sfx_coins_rain', 'sfx_pop', 'sfx_win_text', 'sfx_hover_loop', 'sfx_auto_start',
+           'sfx_auto_stop', 'sfx_menu_open', 'sfx_menu_close', 'sfx_toggle'}
+LOOPS = {'sfx_reels', 'sfx_money_tick', 'sfx_hover_loop'}
 
 
 def main():
@@ -1153,7 +1402,7 @@ def main():
             files.append(dict(file=os.path.basename(p), **m, info=info))
             print(f"{stem}_{i:<2d} {m['seconds']:5.2f}s  {m['lufs']:6.1f} LUFS  pk {m['peak_db']:6.1f}  tail {m['tail_floor_db']:6.1f}  "
                   f"cen {m['centroid_hz']:5d}  hf {m['hf_floor_db']:6.1f}  sp {m['speech']:.3f}  {info}", flush=True)
-        rep[stem] = dict(target=tgt, purpose=purpose, files=files, replaces_original=stem in REMAKE, loop=stem in LOOPS)
+        rep[stem] = dict(target=tgt, purpose=purpose, files=files, replaces_original=True, loop=stem in LOOPS)
     json.dump(rep, open(rp, 'w'), indent=1, default=float)
 
 

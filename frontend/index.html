@@ -6203,7 +6203,8 @@ const SFX_SETS = {
   cascade: ["sfx_cascade", 2, .3],              // a tumble's refill starting to fall
   reelStop: ["sfx_reel_stop", 3, .3],           // a column's last tile down
   // the HUD
-  uiClick: ["sfx_ui_click", 3, .32],            // any button pressed, under its own note
+  uiClick: ["sfx_ui_click", 3, .38],            // any button pressed, under its own note (.32 until the 2026-12-11
+                                                 // sound redo: the new lid clack is 1.5 dB quieter at its peak ceiling)
   uiHover: ["sfx_ui_hover", 2, .14],            // a mouse pointer arriving on a button
   sliderTick: ["sfx_slider_tick", 2, .22],      // a volume bar moving a notch
   swishIn: ["sfx_swish_in", 2, .3],             // with every menuOpen (SFX_WITH)
@@ -6233,7 +6234,8 @@ const SFX_SETS = {
   midnightLand: ["sfx_midnight_land", 3, .52, FALCOS_WOBBLE],  // a Midnight Token lands
   bonusTrigger: ["sfx_bonus_trigger", 3, .55, FALCOS_WOBBLE],  // a bonus triggered: a short fanfare in D
   symBreak: ["sfx_break", 3, .6, .04],                        // a winning symbol cracking and its pieces clattering off
-  // Slay Ride's own board sounds (tools/highpeaks/sfx/dynamics.py, synthesised): ice and snow, wood and glass - the
+  // Slay Ride's own board sounds (tools/slayride/sfx/build.py; was tools/highpeaks/sfx/dynamics.py until the 2026-12-11
+  // redo, docs/sfx_redo.md): baubles and ice, snow, wood and glass - the
   // exit clip's shatter (six takes), a multiplier's frosty ding (pitched by its value), what each symbol is made of
   // as it lands, and the tumble's whoosh of powder
   iceBreak: ["sfx_ice_break", 6, .6, .05], iceMult: ["sfx_ice_mult", 4, .34, .008],
@@ -6241,7 +6243,7 @@ const SFX_SETS = {
   snowWhoosh: ["sfx_snow_whoosh", 3, .36],
   // the ice bong being hit - water bubbling under the draw - and the hit let go; NOG BOMB's thunder (skyfx.js)
   bongRip: ["sfx_bong_rip", 3, .6, .04], bongOut: ["sfx_bong_out", 2, .5, .04], thunder: ["sfx_thunder", 3, .42, .06],
-  // Slay Ride jackpots (tools/highpeaks/sfx/jackpot.py): the "?" landing, one note per bar level as the wheel passes
+  // Slay Ride jackpots (tools/slayride/sfx/build.py, docs/sfx_redo.md): the "?" landing, one note per bar level as the wheel passes
   // it (D5 F#5 A5 D6), the stop, and each level's fanfare
   jpDrop: ["sfx_jp_drop", 1, .55, 0], jpLand: ["sfx_jp_land", 1, .6, 0],
   jpTickMini: ["sfx_jp_tick_mini", 1, .42, 0], jpTickMinor: ["sfx_jp_tick_minor", 1, .42, 0],
@@ -6703,7 +6705,7 @@ function sfxGap(name, gapMs, rate = 1, o) {
 //   the PLACE    a reel's sounds come from where it is, left to right
 // (2026-11-27, owner: "the sound fx are way too high pitch": the climb starts a fourth BELOW the root now and tops out a
 // fifth above it - it ran up to two and a half times the pitch - Rapid no longer raises anything, the new sets were
-// re-made lower (dynamics.py) and nothing lands above its own pitch)
+// re-made lower and nothing lands above its own pitch)
 const SND_SCALE = [.7492, .8409, 1, 1.1225, 1.2599, 1.4983];
 let sndChain = 0;
 const sndStep = (n = sndChain) => SND_SCALE[Math.max(0, Math.min(SND_SCALE.length - 1, n))];
@@ -6712,13 +6714,16 @@ const sndFast = () => 1;   // (speed no longer changes pitch; kept so the call s
 
 // A symbol landing makes the sound of what it is: the drawer's coins, the key's clink, the can's knock. Quiet, under the drop note, and thinned out - one every 34 ms at most and the same
 // material not again inside 90 ms - so a board of 49 reads as a patter, never a pile-up.
-// (2026-11-26: Slay Ride's own - skis and a board knock like wood, the jar, the goggles, the mug and the bong
-// clink, the beanie, the joint and the slice pat, the brownie thumps into snow; LAND_PITCH sets each one apart)
+// (2026-12-11, the Slay Ride sound redo - tools/slayride/sfx, docs/sfx_redo.md: each symbol lands as what it is -
+// Brutus a hoof and his collar chain, the Hooch bottle, the ice J and the Bong heavy glass, the Stash Jar a jar with
+// its lid rattling, the Nog a full mug, the gold A a coin, the doodle K a wooden block, the fur Q a stuffed stocking,
+// the snow 10 a boot in snow, the Lighter its lid snapping shut, the Crackers paper; LAND_PITCH sets the shared
+// glass and paper apart)
 const LAND_FOLEY = {
-  H1: "landWood", H2: "landGlass", H3: "landWood", H4: "landGlass", L1: "landGlass", L2: "landCloth", L3: "landSnow",
-  L4: "landCloth", L5: "landCloth", ZP: "landMetal", ST: "landCard", GT: "landCard", GP: "landGlass",
+  H1: "landChain", H2: "landGlass", H3: "landCan", H4: "landSoft", L1: "landCoin", L2: "landWood", L3: "landCloth",
+  L4: "landGlass", L5: "landSnow", ZP: "landMetal", ST: "landCard", GT: "landCard", GP: "landGlass",
 };
-const LAND_PITCH = { H1: .95, H3: .78, H2: .82, H4: 1, L1: .7, GP: .9, L2: 1, L4: .82, L5: .92 };
+const LAND_PITCH = { H2: .92, L4: 1.12, GP: .8, GT: 1.08 };
 let foleyAt = 0;
 function landFoley(sym, r) {
   const id = sym && artOf(sym.name), key = LAND_FOLEY[id];
@@ -6748,6 +6753,27 @@ function landFoley(sym, r) {
   }, true);
 }
 
+// The three effects that loop, each one's length in frames at 48 kHz (tools/slayride/sfx/build.py masters them to
+// run on into themselves: change these with it). The Opus copy decodes to exactly that. An AAC copy - older iOS
+// Safari, or an Opus copy that would not decode - also carries the encoder's 1024 frames in front and its last
+// frame's padding behind (ADTS keeps no gapless info), and looping the whole buffer played those on every turn
+// (2026-12-11: the hover hum went silent for ~25 ms every 4 s, the reels dipped once a cycle, the counter skipped a
+// tick). So a buffer longer than its loop is looped over the loop's own frames only, found the way the music finds
+// its cue (aacStart): after the encoder's 1024, less whatever the decoder trimmed off the front by itself.
+const SFX_LOOP_FRAMES = { reels: 32640, moneyTick: 129600, hoverLoop: 192000 };
+function sfxLoopPoints(src, name) {   // sets src's loop to the effect's own frames; returns where to start playing (s)
+  const frames = SFX_LOOP_FRAMES[name], buf = src.buffer;
+  if (!frames || !buf) return 0;
+  const len = frames / 48000;
+  if (buf.duration - len < .002) return 0;                          // the Opus copy: exactly the loop
+  const aacFrames = Math.ceil(frames / 1024) * 1024 + 1024;          // what ffmpeg's AAC encoder makes of it
+  const trimmed = Math.max(0, aacFrames / 48000 - buf.duration);    // what the decoder took off the front
+  const start = 1024 / 48000 - trimmed;
+  src.loopStart = Math.max(0, start);
+  src.loopEnd = Math.min(buf.duration, start + len);
+  return src.loopStart;
+}
+
 // An open-ended loop with a soft start; the function it returns fades it out. Used for the
 // hover hum on the Bonus button, which lasts exactly as long as the pointer stays.
 function loopHold(name) {
@@ -6759,12 +6785,13 @@ function loopHold(name) {
   const src = ctx.createBufferSource();
   src.buffer = sfxBuf[name];
   src.loop = true;
+  const from = sfxLoopPoints(src, name);
   const g = ctx.createGain();
   const t = ctx.currentTime;
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(level, t + .12);
   src.connect(g).connect(sfxBus);
-  src.start(t);
+  src.start(t, from);
   return () => {
     const t2 = ctx.currentTime;
     try {
@@ -6787,6 +6814,7 @@ function loopSfx(name, ms, curve, gainMul = 1) {   // gainMul: a caller's own tr
   const src = ctx.createBufferSource();
   src.buffer = sfxBuf[name];
   src.loop = true;
+  const from = sfxLoopPoints(src, name);
   const g = ctx.createGain();
   const t = ctx.currentTime;
   g.gain.setValueAtTime(0, t);
@@ -6795,7 +6823,7 @@ function loopSfx(name, ms, curve, gainMul = 1) {   // gainMul: a caller's own tr
   g.gain.linearRampToValueAtTime(0, t + secs);
   try { src.playbackRate.setValueCurveAtTime(curve, t, secs); } catch (e) { /* fall back to 1x */ }
   src.connect(g).connect(sfxBus);
-  src.start(t);
+  src.start(t, from);
   src.stop(t + secs + .05);
   return () => { try { src.stop(); } catch (e) { /* already stopped */ } };
 }

@@ -1,0 +1,6035 @@
+{
+ "sfx_win_h1": {
+  "takes": [
+   "sfx_win_h1_1.wav",
+   "sfx_win_h1_2.wav",
+   "sfx_win_h1_3.wav"
+  ],
+  "ogg": [
+   "sfx_win_h1_1.ogg",
+   "sfx_win_h1_2.ogg",
+   "sfx_win_h1_3.ogg"
+  ],
+  "aac": [
+   "sfx_win_h1_1.aac",
+   "sfx_win_h1_2.aac",
+   "sfx_win_h1_3.aac"
+  ],
+  "seconds": [
+   0.933,
+   0.933,
+   0.93
+  ],
+  "lufs": [
+   -26.0,
+   -26.0,
+   -26.0
+  ],
+  "peak_db": [
+   -14.46,
+   -13.25,
+   -13.4
+  ],
+  "peak_db_ogg": [
+   -14.18,
+   -13.17,
+   -13.7
+  ],
+  "peak_db_aac": [
+   -14.96,
+   -13.28,
+   -13.8
+  ],
+  "tail_floor_db": [
+   -93.1,
+   -94.2,
+   -92.5
+  ],
+  "centroid_hz": [
+   1053,
+   1420,
+   1165
+  ],
+  "hf_floor_db": [
+   -106.5,
+   -106.2,
+   -106.9
+  ],
+  "source_speech_score": [
+   0.004,
+   0.009,
+   0.006
+  ],
+  "target_lufs": -26,
+  "purpose": "H1 Brutus cluster win: his angry snort and his collar chain, a fuzz D stab and low church bells D4/A4",
+  "sources": [
+   [
+    "snort_5",
+    "chain_rattle_5"
+   ],
+   [
+    "snort_8",
+    "chain_rattle_7"
+   ],
+   [
+    "snort_4",
+    "chain_rattle_3"
+   ]
+  ],
+  "replaces_original": true
+ },
+ "sfx_win_h2": {
+  "takes": [
+   "sfx_win_h2_1.wav",
+   "sfx_win_h2_2.wav",
+   "sfx_win_h2_3.wav"
+  ],
+  "ogg": [
+   "sfx_win_h2_1.ogg",
+   "sfx_win_h2_2.ogg",
+   "sfx_win_h2_3.ogg"
+  ],
+  "aac": [
+   "sfx_win_h2_1.aac",
+   "sfx_win_h2_2.aac",
+   "sfx_win_h2_3.aac"
+  ],
+  "seconds": [
+   0.826,
+   0.828,
+   0.829
+  ],
+  "lufs": [
+   -26.0,
+   -26.16,
+   -26.0
+  ],
+  "peak_db": [
+   -8.08,
+   -6.5,
+   -11.29
+  ],
+  "peak_db_ogg": [
+   -8.01,
+   -6.64,
+   -11.63
+  ],
+  "peak_db_aac": [
+   -7.26,
+   -6.98,
+   -11.12
+  ],
+  "tail_floor_db": [
+   -89.9,
+   -90.3,
+   -88.9
+  ],
+  "centroid_hz": [
+   2856,
+   2075,
+   2337
+  ],
+  "hf_floor_db": [
+   -105.4,
+   -105.0,
+   -104.9
+  ],
+  "source_speech_score": [
+   0.026,
+   0.014,
+   0.034
+  ],
+  "target_lufs": -26,
+  "purpose": "H2 Hooch cluster win: the cork yanked, whiskey glugging, a bar-piano roll A4 D5 F#5",
+  "sources": [
+   [
+    "cork_pop_3",
+    "glug_4"
+   ],
+   [
+    "cork_pop_4",
+    "glug_2"
+   ],
+   [
+    "cork_pop_6",
+    "glug_1"
+   ]
+  ],
+  "replaces_original": true
+ },
+ "sfx_win_h3": {
+  "takes": [
+   "sfx_win_h3_1.wav",
+   "sfx_win_h3_2.wav",
+   "sfx_win_h3_3.wav"
+  ],
+  "ogg": [
+   "sfx_win_h3_1.ogg",
+   "sfx_win_h3_2.ogg",
+   "sfx_win_h3_3.ogg"
+  ],
+  "aac": [
+   "sfx_win_h3_1.aac",
+   "sfx_win_h3_2.aac",
+   "sfx_win_h3_3.aac"
+  ],
+  "seconds": [
+   0.724,
+   0.725,
+   0.725
+  ],
+  "lufs": [
+   -26.0,
+   -26.0,
+   -26.06
+  ],
+  "peak_db": [
+   -9.77,
+   -7.39,
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -9.09,
+   -7.6,
+   -6.36
+  ],
+  "peak_db_aac": [
+   -8.63,
+   -8.14,
+   -6.65
+  ],
+  "tail_floor_db": [
+   -90.7,
+   -88.4,
+   -87.9
+  ],
+  "centroid_hz": [
+   4812,
+   2609,
+   988
+  ],
+  "hf_floor_db": [
+   -105.2,
+   -105.3,
+   -105.6
+  ],
+  "source_speech_score": [
+   0.047,
+   0.027,
+   0.055
+  ],
+  "target_lufs": -26,
+  "purpose": "H3 Stash Jar cluster win: the lid twisted off with its seal popping, glock F#5 B5 over a low B",
+  "sources": [
+   [
+    "jar_lid_3"
+   ],
+   [
+    "jar_lid_6"
+   ],
+   [
+    "jar_lid_5"
+   ]
+  ],
+  "replaces_original": true
+ },
+ "sfx_win_h4": {
+  "takes": [
+   "sfx_win_h4_1.wav",
+   "sfx_win_h4_2.wav",
+   "sfx_win_h4_3.wav"
+  ],
+  "ogg": [
+   "sfx_win_h4_1.ogg",
+   "sfx_win_h4_2.ogg",
+   "sfx_win_h4_3.ogg"
+  ],
+  "aac": [
+   "sfx_win_h4_1.aac",
+   "sfx_win_h4_2.aac",
+   "sfx_win_h4_3.aac"
+  ],
+  "seconds": [
+   0.727,
+   0.728,
+   0.728
+  ],
+  "lufs": [
+   -26.01,
+   -26.0,
+   -26.01
+  ],
+  "peak_db": [
+   -11.9,
+   -13.77,
+   -9.83
+  ],
+  "peak_db_ogg": [
+   -12.06,
+   -13.67,
+   -9.7
+  ],
+  "peak_db_aac": [
+   -12.57,
+   -12.43,
+   -10.09
+  ],
+  "tail_floor_db": [
+   -91.3,
+   -90.4,
+   -91.1
+  ],
+  "centroid_hz": [
+   796,
+   972,
+   1210
+  ],
+  "hf_floor_db": [
+   -99.0,
+   -99.2,
+   -98.9
+  ],
+  "source_speech_score": [
+   0.06,
+   0.041,
+   0.049
+  ],
+  "target_lufs": -26,
+  "purpose": "H4 Spiked Nog cluster win: two mugs clinked in a toast, the flask splashing in, piano D5 A5",
+  "sources": [
+   [
+    "mug_clink_3",
+    "flask_pour_1"
+   ],
+   [
+    "mug_clink_1",
+    "flask_pour_4"
+   ],
+   [
+    "mug_clink_7",
+    "flask_pour_5"
+   ]
+  ],
+  "replaces_original": true
+ },
+ "sfx_win_l1": {
+  "takes": [
+   "sfx_win_l1_1.wav",
+   "sfx_win_l1_2.wav",
+   "sfx_win_l1_3.wav"
+  ],
+  "ogg": [
+   "sfx_win_l1_1.ogg",
+   "sfx_win_l1_2.ogg",
+   "sfx_win_l1_3.ogg"
+  ],
+  "aac": [
+   "sfx_win_l1_1.aac",
+   "sfx_win_l1_2.aac",
+   "sfx_win_l1_3.aac"
+  ],
+  "seconds": [
+   0.593,
+   0.594,
+   0.595
+  ],
+  "lufs": [
+   -26.0,
+   -26.0,
+   -26.0
+  ],
+  "peak_db": [
+   -8.65,
+   -6.94,
+   -9.59
+  ],
+  "peak_db_ogg": [
+   -8.43,
+   -7.38,
+   -10.03
+  ],
+  "peak_db_aac": [
+   -8.63,
+   -6.94,
+   -9.96
+  ],
+  "tail_floor_db": [
+   -82.9,
+   -84.4,
+   -90.0
+  ],
+  "centroid_hz": [
+   711,
+   900,
+   1251
+  ],
+  "hf_floor_db": [
+   -105.2,
+   -105.7,
+   -105.7
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.032
+  ],
+  "target_lufs": -26,
+  "purpose": "L1 A (gold foil) cluster win: a gold coin ringing down + glock A5 + a jingle",
+  "sources": [
+   [
+    "coin_drop_4"
+   ],
+   [
+    "coin_drop_2"
+   ],
+   [
+    "coin_drop_6"
+   ]
+  ],
+  "replaces_original": true
+ },
+ "sfx_win_l2": {
+  "takes": [
+   "sfx_win_l2_1.wav",
+   "sfx_win_l2_2.wav",
+   "sfx_win_l2_3.wav"
+  ],
+  "ogg": [
+   "sfx_win_l2_1.ogg",
+   "sfx_win_l2_2.ogg",
+   "sfx_win_l2_3.ogg"
+  ],
+  "aac": [
+   "sfx_win_l2_1.aac",
+   "sfx_win_l2_2.aac",
+   "sfx_win_l2_3.aac"
+  ],
+  "seconds": [
+   0.593,
+   0.596,
+   0.595
+  ],
+  "lufs": [
+   -26.0,
+   -26.17,
+   -26.11
+  ],
+  "peak_db": [
+   -8.96,
+   -6.5,
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -8.98,
+   -6.34,
+   -6.63
+  ],
+  "peak_db_aac": [
+   -8.9,
+   -6.45,
+   -6.3
+  ],
+  "tail_floor_db": [
+   -89.3,
+   -92.1,
+   -89.9
+  ],
+  "centroid_hz": [
+   4259,
+   3594,
+   4005
+  ],
+  "hf_floor_db": [
+   -105.3,
+   -104.3,
+   -105.7
+  ],
+  "source_speech_score": [
+   0.0,
+   0.047,
+   0.027
+  ],
+  "target_lufs": -26,
+  "purpose": "L2 K (doodle) cluster win: a quick rip of wrapping paper + glock B5 + a jingle",
+  "sources": [
+   [
+    "gift_rip_8"
+   ],
+   [
+    "gift_rip_2"
+   ],
+   [
+    "gift_rip_6"
+   ]
+  ],
+  "replaces_original": true
+ },
+ "sfx_win_l3": {
+  "takes": [
+   "sfx_win_l3_1.wav",
+   "sfx_win_l3_2.wav",
+   "sfx_win_l3_3.wav"
+  ],
+  "ogg": [
+   "sfx_win_l3_1.ogg",
+   "sfx_win_l3_2.ogg",
+   "sfx_win_l3_3.ogg"
+  ],
+  "aac": [
+   "sfx_win_l3_1.aac",
+   "sfx_win_l3_2.aac",
+   "sfx_win_l3_3.aac"
+  ],
+  "seconds": [
+   0.593,
+   0.595,
+   0.594
+  ],
+  "lufs": [
+   -26.0,
+   -26.0,
+   -26.0
+  ],
+  "peak_db": [
+   -14.18,
+   -13.89,
+   -13.2
+  ],
+  "peak_db_ogg": [
+   -13.88,
+   -13.45,
+   -13.31
+  ],
+  "peak_db_aac": [
+   -13.06,
+   -11.8,
+   -11.25
+  ],
+  "tail_floor_db": [
+   -93.1,
+   -93.4,
+   -93.4
+  ],
+  "centroid_hz": [
+   2092,
+   2104,
+   2592
+  ],
+  "hf_floor_db": [
+   -105.4,
+   -105.9,
+   -105.9
+  ],
+  "source_speech_score": [
+   0.006,
+   0.028,
+   0.053
+  ],
+  "target_lufs": -26,
+  "purpose": "L3 Q (green fur) cluster win: a rusty sleigh-bell shake + glock E5",
+  "sources": [
+   [
+    "sleigh_shake_6"
+   ],
+   [
+    "sleigh_shake_8"
+   ],
+   [
+    "sleigh_shake_7"
+   ]
+  ],
+  "replaces_original": true
+ },
+ "sfx_win_l4": {
+  "takes": [
+   "sfx_win_l4_1.wav",
+   "sfx_win_l4_2.wav",
+   "sfx_win_l4_3.wav"
+  ],
+  "ogg": [
+   "sfx_win_l4_1.ogg",
+   "sfx_win_l4_2.ogg",
+   "sfx_win_l4_3.ogg"
+  ],
+  "aac": [
+   "sfx_win_l4_1.aac",
+   "sfx_win_l4_2.aac",
+   "sfx_win_l4_3.aac"
+  ],
+  "seconds": [
+   0.594,
+   0.595,
+   0.595
+  ],
+  "lufs": [
+   -26.0,
+   -26.0,
+   -26.02
+  ],
+  "peak_db": [
+   -6.67,
+   -8.93,
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.9,
+   -8.9,
+   -6.32
+  ],
+  "peak_db_aac": [
+   -6.66,
+   -9.07,
+   -6.67
+  ],
+  "tail_floor_db": [
+   -92.8,
+   -90.2,
+   -93.5
+  ],
+  "centroid_hz": [
+   2539,
+   2381,
+   3541
+  ],
+  "hf_floor_db": [
+   -105.3,
+   -105.6,
+   -106.0
+  ],
+  "source_speech_score": [
+   0.032,
+   0.017,
+   0.003
+  ],
+  "target_lufs": -26,
+  "purpose": "L4 J (cracked ice) cluster win: ice splitting + glock F#5 + a jingle",
+  "sources": [
+   [
+    "ice_crack_4"
+   ],
+   [
+    "ice_crack_5"
+   ],
+   [
+    "ice_crack_2"
+   ]
+  ],
+  "replaces_original": true
+ },
+ "sfx_win_l5": {
+  "takes": [
+   "sfx_win_l5_1.wav",
+   "sfx_win_l5_2.wav",
+   "sfx_win_l5_3.wav"
+  ],
+  "ogg": [
+   "sfx_win_l5_1.ogg",
+   "sfx_win_l5_2.ogg",
+   "sfx_win_l5_3.ogg"
+  ],
+  "aac": [
+   "sfx_win_l5_1.aac",
+   "sfx_win_l5_2.aac",
+   "sfx_win_l5_3.aac"
+  ],
+  "seconds": [
+   0.593,
+   0.595,
+   0.594
+  ],
+  "lufs": [
+   -26.17,
+   -26.0,
+   -26.0
+  ],
+  "peak_db": [
+   -6.5,
+   -7.14,
+   -8.44
+  ],
+  "peak_db_ogg": [
+   -6.76,
+   -6.28,
+   -8.03
+  ],
+  "peak_db_aac": [
+   -6.49,
+   -7.03,
+   -8.89
+  ],
+  "tail_floor_db": [
+   -89.2,
+   -84.8,
+   -90.9
+  ],
+  "centroid_hz": [
+   1332,
+   1779,
+   1019
+  ],
+  "hf_floor_db": [
+   -105.5,
+   -106.0,
+   -105.9
+  ],
+  "source_speech_score": [
+   0.016,
+   0.008,
+   0.003
+  ],
+  "target_lufs": -26,
+  "purpose": "L5 10 (snow cap) cluster win: a boot crunching into snow + glock D6 + a jingle",
+  "sources": [
+   [
+    "snow_crunch_3"
+   ],
+   [
+    "snow_crunch_8"
+   ],
+   [
+    "snow_crunch_2"
+   ]
+  ],
+  "replaces_original": true
+ },
+ "sfx_line": {
+  "takes": [
+   "sfx_line.wav"
+  ],
+  "ogg": [
+   "sfx_line.ogg"
+  ],
+  "aac": [
+   "sfx_line.aac"
+  ],
+  "seconds": [
+   0.871
+  ],
+  "lufs": [
+   -27.0
+  ],
+  "peak_db": [
+   -15.21
+  ],
+  "peak_db_ogg": [
+   -15.7
+  ],
+  "peak_db_aac": [
+   -15.75
+  ],
+  "tail_floor_db": [
+   -92.3
+  ],
+  "centroid_hz": [
+   2119
+  ],
+  "hf_floor_db": [
+   -94.8
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -27,
+  "purpose": "Shared cluster note under each symbol (rated up the scale): a fuzz guitar D, a jingle, a faint glock D5",
+  "sources": [
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_ice_mult": {
+  "takes": [
+   "sfx_ice_mult_1.wav",
+   "sfx_ice_mult_2.wav",
+   "sfx_ice_mult_3.wav",
+   "sfx_ice_mult_4.wav"
+  ],
+  "ogg": [
+   "sfx_ice_mult_1.ogg",
+   "sfx_ice_mult_2.ogg",
+   "sfx_ice_mult_3.ogg",
+   "sfx_ice_mult_4.ogg"
+  ],
+  "aac": [
+   "sfx_ice_mult_1.aac",
+   "sfx_ice_mult_2.aac",
+   "sfx_ice_mult_3.aac",
+   "sfx_ice_mult_4.aac"
+  ],
+  "seconds": [
+   0.475,
+   0.479,
+   0.479,
+   0.48
+  ],
+  "lufs": [
+   -24.52,
+   -24.5,
+   -24.52,
+   -24.5
+  ],
+  "peak_db": [
+   -9.62,
+   -9.07,
+   -10.35,
+   -10.32
+  ],
+  "peak_db_ogg": [
+   -9.71,
+   -8.93,
+   -10.42,
+   -10.0
+  ],
+  "peak_db_aac": [
+   -7.76,
+   -8.93,
+   -7.0,
+   -9.38
+  ],
+  "tail_floor_db": [
+   -90.7,
+   -92.1,
+   -92.0,
+   -93.3
+  ],
+  "centroid_hz": [
+   1046,
+   1099,
+   1461,
+   1600
+  ],
+  "hf_floor_db": [
+   -102.8,
+   -104.2,
+   -104.3,
+   -104.1
+  ],
+  "source_speech_score": [
+   0.0,
+   0.011,
+   0.003,
+   0.0
+  ],
+  "target_lufs": -24.5,
+  "purpose": "A real win ringing (rated by value from D5): a bauble tap, glock D5 + octave, a jingle",
+  "sources": [
+   "bauble_tink_2",
+   "bauble_tink_4",
+   "bauble_tink_7",
+   "bauble_tink_3"
+  ],
+  "replaces_original": true
+ },
+ "sfx_mult_double": {
+  "takes": [
+   "sfx_mult_double_1.wav",
+   "sfx_mult_double_2.wav",
+   "sfx_mult_double_3.wav"
+  ],
+  "ogg": [
+   "sfx_mult_double_1.ogg",
+   "sfx_mult_double_2.ogg",
+   "sfx_mult_double_3.ogg"
+  ],
+  "aac": [
+   "sfx_mult_double_1.aac",
+   "sfx_mult_double_2.aac",
+   "sfx_mult_double_3.aac"
+  ],
+  "seconds": [
+   0.148,
+   0.148,
+   0.148
+  ],
+  "lufs": [
+   -28.01,
+   -28.02,
+   -28.01
+  ],
+  "peak_db": [
+   -13.78,
+   -14.05,
+   -15.12
+  ],
+  "peak_db_ogg": [
+   -13.94,
+   -14.1,
+   -14.91
+  ],
+  "peak_db_aac": [
+   -13.5,
+   -13.14,
+   -13.77
+  ],
+  "tail_floor_db": [
+   -93.3,
+   -93.2,
+   -93.2
+  ],
+  "centroid_hz": [
+   1345,
+   1394,
+   1605
+  ],
+  "hf_floor_db": [
+   -103.9,
+   -104.4,
+   -103.7
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "target_lufs": -28,
+  "purpose": "Cell multiplier doubles: a tiny dirty blip up and a tiny bell (many overlap)",
+  "sources": [
+   "synth",
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_glint": {
+  "takes": [
+   "sfx_glint_1.wav",
+   "sfx_glint_2.wav",
+   "sfx_glint_3.wav",
+   "sfx_glint_4.wav"
+  ],
+  "ogg": [
+   "sfx_glint_1.ogg",
+   "sfx_glint_2.ogg",
+   "sfx_glint_3.ogg",
+   "sfx_glint_4.ogg"
+  ],
+  "aac": [
+   "sfx_glint_1.aac",
+   "sfx_glint_2.aac",
+   "sfx_glint_3.aac",
+   "sfx_glint_4.aac"
+  ],
+  "seconds": [
+   0.774,
+   0.778,
+   0.782,
+   0.784
+  ],
+  "lufs": [
+   -28.07,
+   -28.04,
+   -28.03,
+   -28.02
+  ],
+  "peak_db": [
+   -10.23,
+   -10.6,
+   -10.88,
+   -10.74
+  ],
+  "peak_db_ogg": [
+   -10.42,
+   -10.76,
+   -10.89,
+   -10.76
+  ],
+  "peak_db_aac": [
+   -9.34,
+   -10.45,
+   -10.18,
+   -9.68
+  ],
+  "tail_floor_db": [
+   -77.9,
+   -80.1,
+   -78.7,
+   -81.1
+  ],
+  "centroid_hz": [
+   1692,
+   1688,
+   1739,
+   1820
+  ],
+  "hf_floor_db": [
+   -108.0,
+   -107.9,
+   -107.9,
+   -108.0
+  ],
+  "source_speech_score": [
+   0.0,
+   0.011,
+   0.003,
+   0.0
+  ],
+  "target_lufs": -28,
+  "purpose": "One ting per lit symbol, tuned so GLINT_SCALE x .92 lands on D6 E6 F#6 G6 A6 B6: glass + glock + a bauble tap",
+  "sources": [
+   "bauble_tink_2",
+   "bauble_tink_4",
+   "bauble_tink_7",
+   "bauble_tink_3"
+  ],
+  "replaces_original": true
+ },
+ "sfx_sparkle": {
+  "takes": [
+   "sfx_sparkle_1.wav",
+   "sfx_sparkle_2.wav",
+   "sfx_sparkle_3.wav"
+  ],
+  "ogg": [
+   "sfx_sparkle_1.ogg",
+   "sfx_sparkle_2.ogg",
+   "sfx_sparkle_3.ogg"
+  ],
+  "aac": [
+   "sfx_sparkle_1.aac",
+   "sfx_sparkle_2.aac",
+   "sfx_sparkle_3.aac"
+  ],
+  "seconds": [
+   0.739,
+   0.808,
+   0.877
+  ],
+  "lufs": [
+   -27.01,
+   -27.0,
+   -27.0
+  ],
+  "peak_db": [
+   -11.83,
+   -12.14,
+   -11.45
+  ],
+  "peak_db_ogg": [
+   -11.63,
+   -12.45,
+   -11.14
+  ],
+  "peak_db_aac": [
+   -12.39,
+   -13.27,
+   -9.85
+  ],
+  "tail_floor_db": [
+   -87.3,
+   -79.3,
+   -87.9
+  ],
+  "centroid_hz": [
+   4693,
+   4513,
+   4417
+  ],
+  "hf_floor_db": [
+   -107.6,
+   -107.9,
+   -107.7
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "target_lufs": -27,
+  "purpose": "Glitter: little sleigh bells and glass plinks in D pentatonic",
+  "sources": [
+   "synth",
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_shine": {
+  "takes": [
+   "sfx_shine_1.wav",
+   "sfx_shine_2.wav"
+  ],
+  "ogg": [
+   "sfx_shine_1.ogg",
+   "sfx_shine_2.ogg"
+  ],
+  "aac": [
+   "sfx_shine_1.aac",
+   "sfx_shine_2.aac"
+  ],
+  "seconds": [
+   0.517,
+   0.52
+  ],
+  "lufs": [
+   -25.99,
+   -26.0
+  ],
+  "peak_db": [
+   -15.79,
+   -16.02
+  ],
+  "peak_db_ogg": [
+   -15.59,
+   -15.96
+  ],
+  "peak_db_aac": [
+   -16.02,
+   -16.2
+  ],
+  "tail_floor_db": [
+   -93.4,
+   -93.1
+  ],
+  "centroid_hz": [
+   2405,
+   2493
+  ],
+  "hf_floor_db": [
+   -102.4,
+   -103.2
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0
+  ],
+  "target_lufs": -26,
+  "purpose": "A shine across a symbol: an airy sweep, two glock tings and a jingle",
+  "sources": [
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_glow_pulse": {
+  "takes": [
+   "sfx_glow_pulse_1.wav",
+   "sfx_glow_pulse_2.wav"
+  ],
+  "ogg": [
+   "sfx_glow_pulse_1.ogg",
+   "sfx_glow_pulse_2.ogg"
+  ],
+  "aac": [
+   "sfx_glow_pulse_1.aac",
+   "sfx_glow_pulse_2.aac"
+  ],
+  "seconds": [
+   0.906,
+   0.904
+  ],
+  "lufs": [
+   -27.0,
+   -27.0
+  ],
+  "peak_db": [
+   -17.77,
+   -15.72
+  ],
+  "peak_db_ogg": [
+   -17.82,
+   -15.43
+  ],
+  "peak_db_aac": [
+   -17.39,
+   -15.67
+  ],
+  "tail_floor_db": [
+   -92.7,
+   -89.8
+  ],
+  "centroid_hz": [
+   1772,
+   1296
+  ],
+  "hf_floor_db": [
+   -91.8,
+   -83.3
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0
+  ],
+  "target_lufs": -27,
+  "purpose": "A symbol lighting up / LAST CHANCE: sleigh bells swelling in, a dirty warm D pad, embers",
+  "sources": [
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_win_text": {
+  "takes": [
+   "sfx_win_text.wav"
+  ],
+  "ogg": [
+   "sfx_win_text.ogg"
+  ],
+  "aac": [
+   "sfx_win_text.aac"
+  ],
+  "seconds": [
+   0.827
+  ],
+  "lufs": [
+   -25.0
+  ],
+  "peak_db": [
+   -13.75
+  ],
+  "peak_db_ogg": [
+   -13.59
+  ],
+  "peak_db_aac": [
+   -13.08
+  ],
+  "tail_floor_db": [
+   -90.9
+  ],
+  "centroid_hz": [
+   2574
+  ],
+  "hf_floor_db": [
+   -106.2
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -25,
+  "purpose": "The win figure popping up: a cracker snap, a slide whistle D5-A5, glock D6, a jingle",
+  "sources": [
+   "cracker_snap_8"
+  ],
+  "replaces_original": true
+ },
+ "sfx_count_tick": {
+  "takes": [
+   "sfx_count_tick_1.wav",
+   "sfx_count_tick_2.wav",
+   "sfx_count_tick_3.wav"
+  ],
+  "ogg": [
+   "sfx_count_tick_1.ogg",
+   "sfx_count_tick_2.ogg",
+   "sfx_count_tick_3.ogg"
+  ],
+  "aac": [
+   "sfx_count_tick_1.aac",
+   "sfx_count_tick_2.aac",
+   "sfx_count_tick_3.aac"
+  ],
+  "seconds": [
+   0.046,
+   0.045,
+   0.046
+  ],
+  "lufs": [
+   -29.04,
+   -29.02,
+   -28.99
+  ],
+  "peak_db": [
+   -8.8,
+   -8.73,
+   -9.35
+  ],
+  "peak_db_ogg": [
+   -8.89,
+   -8.74,
+   -9.32
+  ],
+  "peak_db_aac": [
+   -8.75,
+   -9.05,
+   -9.5
+  ],
+  "tail_floor_db": [
+   -94.3,
+   -94.0,
+   -93.8
+  ],
+  "centroid_hz": [
+   1673,
+   954,
+   2383
+  ],
+  "hf_floor_db": [
+   -66.8,
+   -60.5,
+   -53.7
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "target_lufs": -28.5,
+  "purpose": "The win figure counting: one tiny bell tick",
+  "sources": [
+   "synth",
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_count_end": {
+  "takes": [
+   "sfx_count_end_1.wav"
+  ],
+  "ogg": [
+   "sfx_count_end_1.ogg"
+  ],
+  "aac": [
+   "sfx_count_end_1.aac"
+  ],
+  "seconds": [
+   1.618
+  ],
+  "lufs": [
+   -25.0
+  ],
+  "peak_db": [
+   -9.22
+  ],
+  "peak_db_ogg": [
+   -8.73
+  ],
+  "peak_db_aac": [
+   -9.11
+  ],
+  "tail_floor_db": [
+   -92.0
+  ],
+  "centroid_hz": [
+   718
+  ],
+  "hf_floor_db": [
+   -105.7
+  ],
+  "source_speech_score": [
+   0.036
+  ],
+  "target_lufs": -25,
+  "purpose": "The figure lands: a sack of coins thumped down, church bells A4/D5, a shake of bells",
+  "sources": [
+   "sack_drop_2"
+  ],
+  "replaces_original": true
+ },
+ "sfx_mult_slam": {
+  "takes": [
+   "sfx_mult_slam_1.wav",
+   "sfx_mult_slam_2.wav",
+   "sfx_mult_slam_3.wav"
+  ],
+  "ogg": [
+   "sfx_mult_slam_1.ogg",
+   "sfx_mult_slam_2.ogg",
+   "sfx_mult_slam_3.ogg"
+  ],
+  "aac": [
+   "sfx_mult_slam_1.aac",
+   "sfx_mult_slam_2.aac",
+   "sfx_mult_slam_3.aac"
+  ],
+  "seconds": [
+   0.356,
+   0.356,
+   0.356
+  ],
+  "lufs": [
+   -23.5,
+   -23.5,
+   -23.5
+  ],
+  "peak_db": [
+   -9.45,
+   -7.38,
+   -8.93
+  ],
+  "peak_db_ogg": [
+   -9.6,
+   -7.53,
+   -9.09
+  ],
+  "peak_db_aac": [
+   -8.39,
+   -7.42,
+   -9.25
+  ],
+  "tail_floor_db": [
+   -85.8,
+   -85.2,
+   -84.9
+  ],
+  "centroid_hz": [
+   509,
+   783,
+   742
+  ],
+  "hf_floor_db": [
+   -107.8,
+   -108.1,
+   -107.8
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.005
+  ],
+  "target_lufs": -23.5,
+  "purpose": "x<N> slamming onto the figure: a whip crack, a boot stamp, a low D boom",
+  "sources": [
+   [
+    "whip_4",
+    "boot_heel_5"
+   ],
+   [
+    "whip_8",
+    "boot_heel_2"
+   ],
+   [
+    "whip_6",
+    "boot_heel_4"
+   ]
+  ],
+  "replaces_original": true
+ },
+ "sfx_count_whoosh": {
+  "takes": [
+   "sfx_count_whoosh_1.wav",
+   "sfx_count_whoosh_2.wav"
+  ],
+  "ogg": [
+   "sfx_count_whoosh_1.ogg",
+   "sfx_count_whoosh_2.ogg"
+  ],
+  "aac": [
+   "sfx_count_whoosh_1.aac",
+   "sfx_count_whoosh_2.aac"
+  ],
+  "seconds": [
+   1.332,
+   1.328
+  ],
+  "lufs": [
+   -26.0,
+   -26.0
+  ],
+  "peak_db": [
+   -15.83,
+   -15.24
+  ],
+  "peak_db_ogg": [
+   -15.48,
+   -15.19
+  ],
+  "peak_db_aac": [
+   -16.13,
+   -15.59
+  ],
+  "tail_floor_db": [
+   -93.1,
+   -93.5
+  ],
+  "centroid_hz": [
+   1406,
+   1450
+  ],
+  "hf_floor_db": [
+   -66.4,
+   -68.5
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0
+  ],
+  "target_lufs": -26,
+  "purpose": "The figure climbing after the slam: a bar-piano glissando up D pentatonic, wind, bells building",
+  "sources": [
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_float_away": {
+  "takes": [
+   "sfx_float_away_1.wav",
+   "sfx_float_away_2.wav"
+  ],
+  "ogg": [
+   "sfx_float_away_1.ogg",
+   "sfx_float_away_2.ogg"
+  ],
+  "aac": [
+   "sfx_float_away_1.aac",
+   "sfx_float_away_2.aac"
+  ],
+  "seconds": [
+   1.424,
+   1.437
+  ],
+  "lufs": [
+   -27.0,
+   -27.0
+  ],
+  "peak_db": [
+   -15.68,
+   -15.61
+  ],
+  "peak_db_ogg": [
+   -15.9,
+   -15.68
+  ],
+  "peak_db_aac": [
+   -15.71,
+   -15.76
+  ],
+  "tail_floor_db": [
+   -89.4,
+   -87.6
+  ],
+  "centroid_hz": [
+   1356,
+   1375
+  ],
+  "hf_floor_db": [
+   -107.6,
+   -107.5
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0
+  ],
+  "target_lufs": -27,
+  "purpose": "The figure floating into the bar: falling wind, a quiet drooping slide whistle, three glock notes down",
+  "sources": [
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_medium_win": {
+  "takes": [
+   "sfx_medium_win.wav"
+  ],
+  "ogg": [
+   "sfx_medium_win.ogg"
+  ],
+  "aac": [
+   "sfx_medium_win.aac"
+  ],
+  "seconds": [
+   2.635
+  ],
+  "lufs": [
+   -24.0
+  ],
+  "peak_db": [
+   -9.8
+  ],
+  "peak_db_ogg": [
+   -9.74
+  ],
+  "peak_db_aac": [
+   -10.81
+  ],
+  "tail_floor_db": [
+   -78.0
+  ],
+  "centroid_hz": [
+   4051
+  ],
+  "hf_floor_db": [
+   -105.3
+  ],
+  "source_speech_score": [
+   0.008
+  ],
+  "target_lufs": -24,
+  "purpose": "Win screen mark ring (rated 1/1.22/1.5): a charity hand bell ding-ding, sleigh bells, a dirty D major glow",
+  "sources": [
+   "hand_bell_4"
+  ],
+  "replaces_original": true
+ },
+ "sfx_trophy": {
+  "takes": [
+   "sfx_trophy.wav"
+  ],
+  "ogg": [
+   "sfx_trophy.ogg"
+  ],
+  "aac": [
+   "sfx_trophy.aac"
+  ],
+  "seconds": [
+   2.291
+  ],
+  "lufs": [
+   -25.0
+  ],
+  "peak_db": [
+   -13.0
+  ],
+  "peak_db_ogg": [
+   -13.41
+  ],
+  "peak_db_aac": [
+   -13.21
+  ],
+  "tail_floor_db": [
+   -91.8
+  ],
+  "centroid_hz": [
+   1273
+  ],
+  "hf_floor_db": [
+   -107.8
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -25,
+  "purpose": "TOTAL WIN arrival: a fuzz D power chord ringing and feeding back, church bells D4/A4, sleigh bells",
+  "sources": [
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_coins_rain": {
+  "takes": [
+   "sfx_coins_rain.wav"
+  ],
+  "ogg": [
+   "sfx_coins_rain.ogg"
+  ],
+  "aac": [
+   "sfx_coins_rain.aac"
+  ],
+  "seconds": [
+   4.554
+  ],
+  "lufs": [
+   -25.0
+  ],
+  "peak_db": [
+   -13.72
+  ],
+  "peak_db_ogg": [
+   -13.68
+  ],
+  "peak_db_aac": [
+   -13.97
+  ],
+  "tail_floor_db": [
+   -87.0
+  ],
+  "centroid_hz": [
+   6136
+  ],
+  "hf_floor_db": [
+   -70.6
+  ],
+  "source_speech_score": [
+   0.004
+  ],
+  "target_lufs": -25,
+  "purpose": "TOTAL WIN arrival: gold coins pouring out of the sack, sleigh bells, glints",
+  "sources": [
+   "coins_pour_4"
+  ],
+  "replaces_original": true
+ },
+ "sfx_money_tick": {
+  "takes": [
+   "sfx_money_tick.wav"
+  ],
+  "ogg": [
+   "sfx_money_tick.ogg"
+  ],
+  "aac": [
+   "sfx_money_tick.aac"
+  ],
+  "seconds": [
+   2.7
+  ],
+  "lufs": [
+   -24.18
+  ],
+  "peak_db": [
+   -7.22
+  ],
+  "peak_db_ogg": [
+   -7.51
+  ],
+  "peak_db_aac": [
+   -7.62
+  ],
+  "tail_floor_db": [
+   -140.0
+  ],
+  "centroid_hz": [
+   4286
+  ],
+  "hf_floor_db": [
+   -86.1
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -24,
+  "purpose": "Counter ticker loop: little coin-and-bell clinks, a jingle every 10th (seamless 2.7 s)",
+  "sources": [
+   "synth"
+  ],
+  "replaces_original": true,
+  "loop": true
+ },
+ "sfx_reels": {
+  "takes": [
+   "sfx_reels.wav"
+  ],
+  "ogg": [
+   "sfx_reels.ogg"
+  ],
+  "aac": [
+   "sfx_reels.aac"
+  ],
+  "seconds": [
+   0.68
+  ],
+  "lufs": [
+   -31.06
+  ],
+  "peak_db": [
+   -20.7
+  ],
+  "peak_db_ogg": [
+   -20.35
+  ],
+  "peak_db_aac": [
+   -20.8
+  ],
+  "tail_floor_db": [
+   -140.0
+  ],
+  "centroid_hz": [
+   689
+  ],
+  "hf_floor_db": [
+   -104.4
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -31,
+  "purpose": "Reveal loop under the falling reels: sleigh runners on snow, harness bells trotting, a low D3/A3 hum (seamless 0.68 s)",
+  "sources": [
+   "synth"
+  ],
+  "replaces_original": true,
+  "loop": true
+ },
+ "sfx_reel_stop": {
+  "takes": [
+   "sfx_reel_stop_1.wav",
+   "sfx_reel_stop_2.wav",
+   "sfx_reel_stop_3.wav"
+  ],
+  "ogg": [
+   "sfx_reel_stop_1.ogg",
+   "sfx_reel_stop_2.ogg",
+   "sfx_reel_stop_3.ogg"
+  ],
+  "aac": [
+   "sfx_reel_stop_1.aac",
+   "sfx_reel_stop_2.aac",
+   "sfx_reel_stop_3.aac"
+  ],
+  "seconds": [
+   0.214,
+   0.211,
+   0.212
+  ],
+  "lufs": [
+   -25.04,
+   -25.0,
+   -25.17
+  ],
+  "peak_db": [
+   -6.5,
+   -6.71,
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.34,
+   -6.78,
+   -6.82
+  ],
+  "peak_db_aac": [
+   -6.6,
+   -6.71,
+   -6.42
+  ],
+  "tail_floor_db": [
+   -93.0,
+   -92.5,
+   -93.1
+  ],
+  "centroid_hz": [
+   738,
+   372,
+   324
+  ],
+  "hf_floor_db": [
+   -61.8,
+   -63.8,
+   -68.2
+  ],
+  "source_speech_score": [
+   0.002,
+   0.001,
+   0.006
+  ],
+  "target_lufs": -25,
+  "purpose": "A column landing: a reindeer hoof stamping, a low body",
+  "sources": [
+   "hoof_stomp_2",
+   "hoof_stomp_5",
+   "hoof_stomp_4"
+  ],
+  "replaces_original": true
+ },
+ "sfx_cascade": {
+  "takes": [
+   "sfx_cascade_1.wav",
+   "sfx_cascade_2.wav"
+  ],
+  "ogg": [
+   "sfx_cascade_1.ogg",
+   "sfx_cascade_2.ogg"
+  ],
+  "aac": [
+   "sfx_cascade_1.aac",
+   "sfx_cascade_2.aac"
+  ],
+  "seconds": [
+   0.773,
+   0.775
+  ],
+  "lufs": [
+   -28.0,
+   -28.0
+  ],
+  "peak_db": [
+   -14.79,
+   -15.93
+  ],
+  "peak_db_ogg": [
+   -15.03,
+   -15.76
+  ],
+  "peak_db_aac": [
+   -14.81,
+   -16.09
+  ],
+  "tail_floor_db": [
+   -88.1,
+   -95.5
+  ],
+  "centroid_hz": [
+   480,
+   492
+  ],
+  "hf_floor_db": [
+   -94.4,
+   -86.5
+  ],
+  "source_speech_score": [
+   0.002,
+   0.001
+  ],
+  "target_lufs": -28,
+  "purpose": "A tumble refill falling: soot rushing down the chimney, an A4-D4 glide, bells",
+  "sources": [
+   "chimney_6",
+   "chimney_2"
+  ],
+  "replaces_original": true
+ },
+ "sfx_snow_whoosh": {
+  "takes": [
+   "sfx_snow_whoosh_1.wav",
+   "sfx_snow_whoosh_2.wav",
+   "sfx_snow_whoosh_3.wav"
+  ],
+  "ogg": [
+   "sfx_snow_whoosh_1.ogg",
+   "sfx_snow_whoosh_2.ogg",
+   "sfx_snow_whoosh_3.ogg"
+  ],
+  "aac": [
+   "sfx_snow_whoosh_1.aac",
+   "sfx_snow_whoosh_2.aac",
+   "sfx_snow_whoosh_3.aac"
+  ],
+  "seconds": [
+   0.426,
+   0.439,
+   0.44
+  ],
+  "lufs": [
+   -25.14,
+   -25.01,
+   -25.0
+  ],
+  "peak_db": [
+   -6.5,
+   -8.66,
+   -15.15
+  ],
+  "peak_db_ogg": [
+   -6.7,
+   -9.31,
+   -14.47
+  ],
+  "peak_db_aac": [
+   -6.76,
+   -9.23,
+   -15.37
+  ],
+  "tail_floor_db": [
+   -81.0,
+   -91.6,
+   -92.7
+  ],
+  "centroid_hz": [
+   594,
+   519,
+   972
+  ],
+  "hf_floor_db": [
+   -103.3,
+   -80.3,
+   -62.7
+  ],
+  "source_speech_score": [
+   0.006,
+   0.006,
+   0.006
+  ],
+  "target_lufs": -25,
+  "purpose": "A tumble refill / the snow transition: wet snow sliding off the roof, air and powder",
+  "sources": [
+   "snow_dump_2",
+   "snow_dump_3",
+   "snow_dump_6"
+  ],
+  "replaces_original": true
+ },
+ "sfx_pop": {
+  "takes": [
+   "sfx_pop.wav"
+  ],
+  "ogg": [
+   "sfx_pop.ogg"
+  ],
+  "aac": [
+   "sfx_pop.aac"
+  ],
+  "seconds": [
+   0.51
+  ],
+  "lufs": [
+   -25.14
+  ],
+  "peak_db": [
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.24
+  ],
+  "peak_db_aac": [
+   -6.81
+  ],
+  "tail_floor_db": [
+   -78.3
+  ],
+  "centroid_hz": [
+   2915
+  ],
+  "hf_floor_db": [
+   -84.9
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -25,
+  "purpose": "A symbol popping off / the bonus intro count landing: a cork pop, a puff, a jingle",
+  "sources": [
+   "cork_pop_4"
+  ],
+  "replaces_original": true
+ },
+ "sfx_break": {
+  "takes": [
+   "sfx_break_1.wav",
+   "sfx_break_2.wav",
+   "sfx_break_3.wav"
+  ],
+  "ogg": [
+   "sfx_break_1.ogg",
+   "sfx_break_2.ogg",
+   "sfx_break_3.ogg"
+  ],
+  "aac": [
+   "sfx_break_1.aac",
+   "sfx_break_2.aac",
+   "sfx_break_3.aac"
+  ],
+  "seconds": [
+   0.404,
+   0.411,
+   0.406
+  ],
+  "lufs": [
+   -22.0,
+   -22.0,
+   -22.0
+  ],
+  "peak_db": [
+   -6.71,
+   -11.97,
+   -7.91
+  ],
+  "peak_db_ogg": [
+   -6.23,
+   -11.88,
+   -7.78
+  ],
+  "peak_db_aac": [
+   -6.38,
+   -11.88,
+   -7.91
+  ],
+  "tail_floor_db": [
+   -83.4,
+   -87.2,
+   -93.0
+  ],
+  "centroid_hz": [
+   2152,
+   2070,
+   2904
+  ],
+  "hf_floor_db": [
+   -52.4,
+   -59.7,
+   -44.8
+  ],
+  "source_speech_score": [
+   0.0,
+   0.026,
+   0.003
+  ],
+  "target_lufs": -22,
+  "purpose": "A winning symbol breaking away: a glass bauble cracking apart, a knock",
+  "sources": [
+   "bauble_smash_2",
+   "bauble_smash_6",
+   "bauble_smash_3"
+  ],
+  "replaces_original": true
+ },
+ "sfx_ice_break": {
+  "takes": [
+   "sfx_ice_break_1.wav",
+   "sfx_ice_break_2.wav",
+   "sfx_ice_break_3.wav",
+   "sfx_ice_break_4.wav",
+   "sfx_ice_break_5.wav",
+   "sfx_ice_break_6.wav"
+  ],
+  "ogg": [
+   "sfx_ice_break_1.ogg",
+   "sfx_ice_break_2.ogg",
+   "sfx_ice_break_3.ogg",
+   "sfx_ice_break_4.ogg",
+   "sfx_ice_break_5.ogg",
+   "sfx_ice_break_6.ogg"
+  ],
+  "aac": [
+   "sfx_ice_break_1.aac",
+   "sfx_ice_break_2.aac",
+   "sfx_ice_break_3.aac",
+   "sfx_ice_break_4.aac",
+   "sfx_ice_break_5.aac",
+   "sfx_ice_break_6.aac"
+  ],
+  "seconds": [
+   0.521,
+   0.515,
+   0.525,
+   0.523,
+   0.53,
+   0.524
+  ],
+  "lufs": [
+   -21.5,
+   -21.5,
+   -21.5,
+   -21.5,
+   -21.7,
+   -21.63
+  ],
+  "peak_db": [
+   -8.03,
+   -7.76,
+   -6.5,
+   -8.75,
+   -6.5,
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -8.15,
+   -7.81,
+   -6.99,
+   -8.38,
+   -6.51,
+   -6.27
+  ],
+  "peak_db_aac": [
+   -7.96,
+   -7.23,
+   -6.38,
+   -9.02,
+   -6.75,
+   -6.67
+  ],
+  "tail_floor_db": [
+   -87.6,
+   -89.1,
+   -93.0,
+   -93.6,
+   -93.7,
+   -81.2
+  ],
+  "centroid_hz": [
+   4761,
+   4412,
+   4739,
+   3860,
+   4282,
+   3700
+  ],
+  "hf_floor_db": [
+   -38.7,
+   -59.9,
+   -42.8,
+   -41.2,
+   -46.8,
+   -47.2
+  ],
+  "source_speech_score": [
+   0.032,
+   0.018,
+   0.014,
+   0.005,
+   0.009,
+   0.032
+  ],
+  "target_lufs": -21.5,
+  "purpose": "The glass transition shattering (6 takes): a bauble bursting, ice splitting, shards tinkling off",
+  "sources": [
+   [
+    "bauble_smash_1",
+    "ice_crack_4"
+   ],
+   [
+    "bauble_smash_4",
+    "ice_crack_5"
+   ],
+   [
+    "bauble_smash_5",
+    "ice_crack_2"
+   ],
+   [
+    "bauble_smash_3",
+    "ice_crack_1"
+   ],
+   [
+    "bauble_smash_8",
+    "ice_crack_6"
+   ],
+   [
+    "bauble_smash_2",
+    "ice_crack_4"
+   ]
+  ],
+  "replaces_original": true
+ },
+ "sfx_thunder": {
+  "takes": [
+   "sfx_thunder_1.wav",
+   "sfx_thunder_2.wav",
+   "sfx_thunder_3.wav"
+  ],
+  "ogg": [
+   "sfx_thunder_1.ogg",
+   "sfx_thunder_2.ogg",
+   "sfx_thunder_3.ogg"
+  ],
+  "aac": [
+   "sfx_thunder_1.aac",
+   "sfx_thunder_2.aac",
+   "sfx_thunder_3.aac"
+  ],
+  "seconds": [
+   1.82,
+   1.877,
+   1.803
+  ],
+  "lufs": [
+   -23.6,
+   -23.59,
+   -23.5
+  ],
+  "peak_db": [
+   -6.5,
+   -6.5,
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.41,
+   -6.4,
+   -6.4
+  ],
+  "peak_db_aac": [
+   -6.5,
+   -6.4,
+   -6.39
+  ],
+  "tail_floor_db": [
+   -70.5,
+   -83.5,
+   -75.9
+  ],
+  "centroid_hz": [
+   152,
+   185,
+   217
+  ],
+  "hf_floor_db": [
+   -108.6,
+   -108.4,
+   -110.0
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "target_lufs": -23.5,
+  "purpose": "NOG BOMB storm / big landings: a whip crack splitting the sky, the rumble rolling off, bells rattling",
+  "sources": [
+   "whip_4",
+   "whip_8",
+   "whip_6"
+  ],
+  "replaces_original": true
+ },
+ "sfx_land_snow": {
+  "takes": [
+   "sfx_land_snow_1.wav",
+   "sfx_land_snow_2.wav",
+   "sfx_land_snow_3.wav",
+   "sfx_land_snow_4.wav"
+  ],
+  "ogg": [
+   "sfx_land_snow_1.ogg",
+   "sfx_land_snow_2.ogg",
+   "sfx_land_snow_3.ogg",
+   "sfx_land_snow_4.ogg"
+  ],
+  "aac": [
+   "sfx_land_snow_1.aac",
+   "sfx_land_snow_2.aac",
+   "sfx_land_snow_3.aac",
+   "sfx_land_snow_4.aac"
+  ],
+  "seconds": [
+   0.168,
+   0.172,
+   0.174,
+   0.172
+  ],
+  "lufs": [
+   -29.5,
+   -29.5,
+   -29.51,
+   -29.5
+  ],
+  "peak_db": [
+   -10.09,
+   -12.17,
+   -10.48,
+   -9.19
+  ],
+  "peak_db_ogg": [
+   -9.79,
+   -12.25,
+   -10.47,
+   -9.04
+  ],
+  "peak_db_aac": [
+   -10.02,
+   -11.26,
+   -10.51,
+   -8.96
+  ],
+  "tail_floor_db": [
+   -93.3,
+   -93.8,
+   -92.2,
+   -92.5
+  ],
+  "centroid_hz": [
+   734,
+   785,
+   556,
+   390
+  ],
+  "hf_floor_db": [
+   -66.4,
+   -58.0,
+   -62.4,
+   -64.3
+  ],
+  "source_speech_score": [
+   0.016,
+   0.008,
+   0.003,
+   0.01
+  ],
+  "target_lufs": -29.5,
+  "purpose": "L5 10 (snow cap) lands, and every column: a boot into snow, a soft body",
+  "sources": [
+   "snow_crunch_3",
+   "snow_crunch_8",
+   "snow_crunch_2",
+   "snow_crunch_5"
+  ],
+  "replaces_original": true
+ },
+ "sfx_land_wood": {
+  "takes": [
+   "sfx_land_wood_1.wav",
+   "sfx_land_wood_2.wav",
+   "sfx_land_wood_3.wav"
+  ],
+  "ogg": [
+   "sfx_land_wood_1.ogg",
+   "sfx_land_wood_2.ogg",
+   "sfx_land_wood_3.ogg"
+  ],
+  "aac": [
+   "sfx_land_wood_1.aac",
+   "sfx_land_wood_2.aac",
+   "sfx_land_wood_3.aac"
+  ],
+  "seconds": [
+   0.114,
+   0.113,
+   0.113
+  ],
+  "lufs": [
+   -31.0,
+   -31.01,
+   -31.01
+  ],
+  "peak_db": [
+   -11.17,
+   -13.56,
+   -12.74
+  ],
+  "peak_db_ogg": [
+   -11.18,
+   -13.58,
+   -12.78
+  ],
+  "peak_db_aac": [
+   -10.13,
+   -11.68,
+   -12.49
+  ],
+  "tail_floor_db": [
+   -92.9,
+   -90.5,
+   -140.0
+  ],
+  "centroid_hz": [
+   236,
+   219,
+   259
+  ],
+  "hf_floor_db": [
+   -103.5,
+   -106.9,
+   -91.9
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "target_lufs": -31,
+  "purpose": "L2 K (doodle) lands: a knuckle on a wooden toy block",
+  "sources": [
+   "wood_knock_2",
+   "wood_knock_1",
+   "wood_knock_8"
+  ],
+  "replaces_original": true
+ },
+ "sfx_land_glass": {
+  "takes": [
+   "sfx_land_glass_1.wav",
+   "sfx_land_glass_2.wav",
+   "sfx_land_glass_3.wav"
+  ],
+  "ogg": [
+   "sfx_land_glass_1.ogg",
+   "sfx_land_glass_2.ogg",
+   "sfx_land_glass_3.ogg"
+  ],
+  "aac": [
+   "sfx_land_glass_1.aac",
+   "sfx_land_glass_2.aac",
+   "sfx_land_glass_3.aac"
+  ],
+  "seconds": [
+   0.21,
+   0.21,
+   0.21
+  ],
+  "lufs": [
+   -29.01,
+   -29.01,
+   -29.02
+  ],
+  "peak_db": [
+   -12.05,
+   -12.58,
+   -12.37
+  ],
+  "peak_db_ogg": [
+   -12.03,
+   -12.42,
+   -12.19
+  ],
+  "peak_db_aac": [
+   -8.49,
+   -12.17,
+   -12.37
+  ],
+  "tail_floor_db": [
+   -98.3,
+   -91.2,
+   -94.5
+  ],
+  "centroid_hz": [
+   629,
+   510,
+   532
+  ],
+  "hf_floor_db": [
+   -80.3,
+   -80.0,
+   -72.4
+  ],
+  "source_speech_score": [
+   0.0,
+   0.005,
+   0.003
+  ],
+  "target_lufs": -29,
+  "purpose": "H2 Hooch, L4 J (ice) and the Bong land: a heavy glass bottle set down",
+  "sources": [
+   "bottle_set_1",
+   "bottle_set_7",
+   "bottle_set_6"
+  ],
+  "replaces_original": true
+ },
+ "sfx_land_cloth": {
+  "takes": [
+   "sfx_land_cloth_1.wav",
+   "sfx_land_cloth_2.wav",
+   "sfx_land_cloth_3.wav"
+  ],
+  "ogg": [
+   "sfx_land_cloth_1.ogg",
+   "sfx_land_cloth_2.ogg",
+   "sfx_land_cloth_3.ogg"
+  ],
+  "aac": [
+   "sfx_land_cloth_1.aac",
+   "sfx_land_cloth_2.aac",
+   "sfx_land_cloth_3.aac"
+  ],
+  "seconds": [
+   0.132,
+   0.134,
+   0.133
+  ],
+  "lufs": [
+   -31.5,
+   -31.51,
+   -31.5
+  ],
+  "peak_db": [
+   -16.83,
+   -11.07,
+   -12.48
+  ],
+  "peak_db_ogg": [
+   -17.37,
+   -11.14,
+   -12.22
+  ],
+  "peak_db_aac": [
+   -16.89,
+   -11.08,
+   -12.5
+  ],
+  "tail_floor_db": [
+   -90.4,
+   -96.8,
+   -140.0
+  ],
+  "centroid_hz": [
+   157,
+   402,
+   580
+  ],
+  "hf_floor_db": [
+   -95.9,
+   -82.8,
+   -75.8
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "target_lufs": -31.5,
+  "purpose": "L3 Q (green fur) lands: a stuffed stocking flopping down",
+  "sources": [
+   "stocking_3",
+   "stocking_1",
+   "stocking_4"
+  ],
+  "replaces_original": true
+ },
+ "sfx_land_metal": {
+  "takes": [
+   "sfx_land_metal_1.wav",
+   "sfx_land_metal_2.wav",
+   "sfx_land_metal_3.wav"
+  ],
+  "ogg": [
+   "sfx_land_metal_1.ogg",
+   "sfx_land_metal_2.ogg",
+   "sfx_land_metal_3.ogg"
+  ],
+  "aac": [
+   "sfx_land_metal_1.aac",
+   "sfx_land_metal_2.aac",
+   "sfx_land_metal_3.aac"
+  ],
+  "seconds": [
+   0.172,
+   0.13,
+   0.134
+  ],
+  "lufs": [
+   -26.14,
+   -26.53,
+   -26.0
+  ],
+  "peak_db": [
+   -6.5,
+   -6.5,
+   -6.6
+  ],
+  "peak_db_ogg": [
+   -6.61,
+   -7.05,
+   -6.78
+  ],
+  "peak_db_aac": [
+   -6.56,
+   -6.73,
+   -7.17
+  ],
+  "tail_floor_db": [
+   -90.7,
+   -93.1,
+   -87.5
+  ],
+  "centroid_hz": [
+   4042,
+   4968,
+   4818
+  ],
+  "hf_floor_db": [
+   -43.1,
+   -52.0,
+   -44.0
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "target_lufs": -26,
+  "purpose": "The Lighter lands: its chrome lid snapping shut",
+  "sources": [
+   "lighter_shut_1",
+   "lighter_shut_4",
+   "lighter_shut_6"
+  ],
+  "replaces_original": true
+ },
+ "sfx_land_card": {
+  "takes": [
+   "sfx_land_card_1.wav",
+   "sfx_land_card_2.wav"
+  ],
+  "ogg": [
+   "sfx_land_card_1.ogg",
+   "sfx_land_card_2.ogg"
+  ],
+  "aac": [
+   "sfx_land_card_1.aac",
+   "sfx_land_card_2.aac"
+  ],
+  "seconds": [
+   0.182,
+   0.192
+  ],
+  "lufs": [
+   -27.84,
+   -26.19
+  ],
+  "peak_db": [
+   -6.5,
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.48,
+   -6.71
+  ],
+  "peak_db_aac": [
+   -6.47,
+   -6.53
+  ],
+  "tail_floor_db": [
+   -83.4,
+   -94.9
+  ],
+  "centroid_hz": [
+   1010,
+   944
+  ],
+  "hf_floor_db": [
+   -78.3,
+   -49.7
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0
+  ],
+  "target_lufs": -26,
+  "purpose": "Crackers land: a paper cracker tossed on the table",
+  "sources": [
+   "paper_drop_1",
+   "paper_drop_2"
+  ],
+  "replaces_original": true
+ },
+ "sfx_land_soft": {
+  "takes": [
+   "sfx_land_soft_1.wav",
+   "sfx_land_soft_2.wav",
+   "sfx_land_soft_3.wav"
+  ],
+  "ogg": [
+   "sfx_land_soft_1.ogg",
+   "sfx_land_soft_2.ogg",
+   "sfx_land_soft_3.ogg"
+  ],
+  "aac": [
+   "sfx_land_soft_1.aac",
+   "sfx_land_soft_2.aac",
+   "sfx_land_soft_3.aac"
+  ],
+  "seconds": [
+   0.132,
+   0.134,
+   0.133
+  ],
+  "lufs": [
+   -25.5,
+   -25.5,
+   -25.5
+  ],
+  "peak_db": [
+   -10.02,
+   -8.89,
+   -8.14
+  ],
+  "peak_db_ogg": [
+   -10.0,
+   -9.02,
+   -8.19
+  ],
+  "peak_db_aac": [
+   -10.28,
+   -8.93,
+   -8.13
+  ],
+  "tail_floor_db": [
+   -140.0,
+   -91.2,
+   -140.0
+  ],
+  "centroid_hz": [
+   443,
+   492,
+   476
+  ],
+  "hf_floor_db": [
+   -95.1,
+   -95.4,
+   -77.4
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.011
+  ],
+  "target_lufs": -25.5,
+  "purpose": "H4 Spiked Nog lands: a full ceramic mug thunked down",
+  "sources": [
+   "mug_set_7",
+   "mug_set_3",
+   "mug_set_8"
+  ],
+  "replaces_original": true
+ },
+ "sfx_land_can": {
+  "takes": [
+   "sfx_land_can_1.wav",
+   "sfx_land_can_2.wav",
+   "sfx_land_can_3.wav"
+  ],
+  "ogg": [
+   "sfx_land_can_1.ogg",
+   "sfx_land_can_2.ogg",
+   "sfx_land_can_3.ogg"
+  ],
+  "aac": [
+   "sfx_land_can_1.aac",
+   "sfx_land_can_2.aac",
+   "sfx_land_can_3.aac"
+  ],
+  "seconds": [
+   0.286,
+   0.286,
+   0.289
+  ],
+  "lufs": [
+   -25.0,
+   -25.0,
+   -25.0
+  ],
+  "peak_db": [
+   -10.7,
+   -9.91,
+   -9.57
+  ],
+  "peak_db_ogg": [
+   -10.32,
+   -10.11,
+   -9.64
+  ],
+  "peak_db_aac": [
+   -10.46,
+   -8.02,
+   -9.6
+  ],
+  "tail_floor_db": [
+   -87.6,
+   -92.8,
+   -79.9
+  ],
+  "centroid_hz": [
+   225,
+   272,
+   291
+  ],
+  "hf_floor_db": [
+   -107.0,
+   -94.5,
+   -89.5
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "target_lufs": -25,
+  "purpose": "H3 Stash Jar lands: a heavy glass jar set down, its lid rattling",
+  "sources": [
+   "jar_set_7",
+   "jar_set_1",
+   "jar_set_6"
+  ],
+  "replaces_original": true
+ },
+ "sfx_land_chain": {
+  "takes": [
+   "sfx_land_chain_1.wav",
+   "sfx_land_chain_2.wav",
+   "sfx_land_chain_3.wav"
+  ],
+  "ogg": [
+   "sfx_land_chain_1.ogg",
+   "sfx_land_chain_2.ogg",
+   "sfx_land_chain_3.ogg"
+  ],
+  "aac": [
+   "sfx_land_chain_1.aac",
+   "sfx_land_chain_2.aac",
+   "sfx_land_chain_3.aac"
+  ],
+  "seconds": [
+   0.427,
+   0.437,
+   0.44
+  ],
+  "lufs": [
+   -27.0,
+   -27.0,
+   -27.0
+  ],
+  "peak_db": [
+   -10.6,
+   -14.28,
+   -15.2
+  ],
+  "peak_db_ogg": [
+   -10.98,
+   -14.18,
+   -15.2
+  ],
+  "peak_db_aac": [
+   -10.58,
+   -14.27,
+   -15.26
+  ],
+  "tail_floor_db": [
+   -89.6,
+   -93.1,
+   -92.5
+  ],
+  "centroid_hz": [
+   793,
+   541,
+   708
+  ],
+  "hf_floor_db": [
+   -84.5,
+   -69.0,
+   -70.5
+  ],
+  "source_speech_score": [
+   0.074,
+   0.003,
+   0.03
+  ],
+  "target_lufs": -27,
+  "purpose": "H1 Brutus lands: a hoof down and his collar chain clanking",
+  "sources": [
+   "chain_rattle_8",
+   "chain_rattle_6",
+   "chain_rattle_1"
+  ],
+  "replaces_original": true
+ },
+ "sfx_land_coin": {
+  "takes": [
+   "sfx_land_coin_1.wav",
+   "sfx_land_coin_2.wav"
+  ],
+  "ogg": [
+   "sfx_land_coin_1.ogg",
+   "sfx_land_coin_2.ogg"
+  ],
+  "aac": [
+   "sfx_land_coin_1.aac",
+   "sfx_land_coin_2.aac"
+  ],
+  "seconds": [
+   0.354,
+   0.372
+  ],
+  "lufs": [
+   -26.0,
+   -26.0
+  ],
+  "peak_db": [
+   -7.72,
+   -7.13
+  ],
+  "peak_db_ogg": [
+   -7.76,
+   -7.15
+  ],
+  "peak_db_aac": [
+   -7.73,
+   -6.31
+  ],
+  "tail_floor_db": [
+   -88.1,
+   -82.9
+  ],
+  "centroid_hz": [
+   515,
+   706
+  ],
+  "hf_floor_db": [
+   -105.8,
+   -84.7
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0
+  ],
+  "target_lufs": -26,
+  "purpose": "L1 A (gold foil) lands: a gold coin ringing on the table",
+  "sources": [
+   "coin_drop_4",
+   "coin_drop_2"
+  ],
+  "replaces_original": true
+ },
+ "sfx_land_baggie": {
+  "takes": [
+   "sfx_land_baggie_1.wav",
+   "sfx_land_baggie_2.wav",
+   "sfx_land_baggie_3.wav"
+  ],
+  "ogg": [
+   "sfx_land_baggie_1.ogg",
+   "sfx_land_baggie_2.ogg",
+   "sfx_land_baggie_3.ogg"
+  ],
+  "aac": [
+   "sfx_land_baggie_1.aac",
+   "sfx_land_baggie_2.aac",
+   "sfx_land_baggie_3.aac"
+  ],
+  "seconds": [
+   0.213,
+   0.211,
+   0.219
+  ],
+  "lufs": [
+   -27.0,
+   -27.0,
+   -27.3
+  ],
+  "peak_db": [
+   -9.44,
+   -7.11,
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -9.34,
+   -7.31,
+   -6.34
+  ],
+  "peak_db_aac": [
+   -9.53,
+   -7.44,
+   -7.12
+  ],
+  "tail_floor_db": [
+   -83.7,
+   -85.8,
+   -92.8
+  ],
+  "centroid_hz": [
+   447,
+   693,
+   2991
+  ],
+  "hf_floor_db": [
+   -78.3,
+   -77.1,
+   -54.7
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.006
+  ],
+  "target_lufs": -27,
+  "purpose": "A little zip baggie tossed down (loaded, no symbol plays it now)",
+  "sources": [
+   "baggie_6",
+   "baggie_1",
+   "baggie_4"
+  ],
+  "replaces_original": true
+ },
+ "sfx_spin": {
+  "takes": [
+   "sfx_spin.wav"
+  ],
+  "ogg": [
+   "sfx_spin.ogg"
+  ],
+  "aac": [
+   "sfx_spin.aac"
+  ],
+  "seconds": [
+   0.793
+  ],
+  "lufs": [
+   -27.0
+  ],
+  "peak_db": [
+   -14.43
+  ],
+  "peak_db_ogg": [
+   -15.13
+  ],
+  "peak_db_aac": [
+   -15.28
+  ],
+  "tail_floor_db": [
+   -90.7
+  ],
+  "centroid_hz": [
+   4560
+  ],
+  "hf_floor_db": [
+   -91.5
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -27,
+  "purpose": "Spin: a whip snapping, the sleigh bells shaken off, air, a soft D4-A4 rise",
+  "sources": [
+   "whip_4"
+  ],
+  "replaces_original": true
+ },
+ "sfx_skip": {
+  "takes": [
+   "sfx_skip.wav"
+  ],
+  "ogg": [
+   "sfx_skip.ogg"
+  ],
+  "aac": [
+   "sfx_skip.aac"
+  ],
+  "seconds": [
+   0.287
+  ],
+  "lufs": [
+   -28.01
+  ],
+  "peak_db": [
+   -14.12
+  ],
+  "peak_db_ogg": [
+   -13.96
+  ],
+  "peak_db_aac": [
+   -14.25
+  ],
+  "tail_floor_db": [
+   -95.0
+  ],
+  "centroid_hz": [
+   2174
+  ],
+  "hf_floor_db": [
+   -51.1
+  ],
+  "source_speech_score": [
+   0.015
+  ],
+  "target_lufs": -28,
+  "purpose": "Skip: a record scratch",
+  "sources": [
+   "record_scratch_2"
+  ],
+  "replaces_original": true
+ },
+ "sfx_bet": {
+  "takes": [
+   "sfx_bet.wav"
+  ],
+  "ogg": [
+   "sfx_bet.ogg"
+  ],
+  "aac": [
+   "sfx_bet.aac"
+  ],
+  "seconds": [
+   0.27
+  ],
+  "lufs": [
+   -26.0
+  ],
+  "peak_db": [
+   -8.91
+  ],
+  "peak_db_ogg": [
+   -8.78
+  ],
+  "peak_db_aac": [
+   -8.96
+  ],
+  "tail_floor_db": [
+   -83.6
+  ],
+  "centroid_hz": [
+   286
+  ],
+  "hf_floor_db": [
+   -107.8
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -26,
+  "purpose": "Bet +/- and (at half speed) each reel landing: a knuckle on a wooden block, a tiny bell",
+  "sources": [
+   "wood_knock_3"
+  ],
+  "replaces_original": true
+ },
+ "sfx_toggle": {
+  "takes": [
+   "sfx_toggle.wav"
+  ],
+  "ogg": [
+   "sfx_toggle.ogg"
+  ],
+  "aac": [
+   "sfx_toggle.aac"
+  ],
+  "seconds": [
+   0.241
+  ],
+  "lufs": [
+   -26.15
+  ],
+  "peak_db": [
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.5
+  ],
+  "peak_db_aac": [
+   -6.35
+  ],
+  "tail_floor_db": [
+   -83.7
+  ],
+  "centroid_hz": [
+   2875
+  ],
+  "hf_floor_db": [
+   -107.7
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -26,
+  "purpose": "Rapid / sound switches: a tin lid popping shut and a tiny E6 bell",
+  "sources": [
+   "tin_lid_5"
+  ],
+  "replaces_original": true
+ },
+ "sfx_ui_click": {
+  "takes": [
+   "sfx_ui_click_1.wav",
+   "sfx_ui_click_2.wav",
+   "sfx_ui_click_3.wav"
+  ],
+  "ogg": [
+   "sfx_ui_click_1.ogg",
+   "sfx_ui_click_2.ogg",
+   "sfx_ui_click_3.ogg"
+  ],
+  "aac": [
+   "sfx_ui_click_1.aac",
+   "sfx_ui_click_2.aac",
+   "sfx_ui_click_3.aac"
+  ],
+  "seconds": [
+   0.069,
+   0.071,
+   0.072
+  ],
+  "lufs": [
+   -28.61,
+   -28.74,
+   -28.09
+  ],
+  "peak_db": [
+   -6.5,
+   -6.5,
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.44,
+   -6.64,
+   -6.48
+  ],
+  "peak_db_aac": [
+   -6.63,
+   -6.55,
+   -7.47
+  ],
+  "tail_floor_db": [
+   -93.4,
+   -93.3,
+   -91.8
+  ],
+  "centroid_hz": [
+   5471,
+   5041,
+   4956
+  ],
+  "hf_floor_db": [
+   -34.6,
+   -35.8,
+   -34.3
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "target_lufs": -27,
+  "purpose": "Any button: Santa's chrome lighter lid clacking shut",
+  "sources": [
+   "lighter_shut_7",
+   "lighter_shut_5",
+   "lighter_shut_2"
+  ],
+  "replaces_original": true
+ },
+ "sfx_ui_hover": {
+  "takes": [
+   "sfx_ui_hover_1.wav",
+   "sfx_ui_hover_2.wav"
+  ],
+  "ogg": [
+   "sfx_ui_hover_1.ogg",
+   "sfx_ui_hover_2.ogg"
+  ],
+  "aac": [
+   "sfx_ui_hover_1.aac",
+   "sfx_ui_hover_2.aac"
+  ],
+  "seconds": [
+   0.038,
+   0.038
+  ],
+  "lufs": [
+   -31.0,
+   -31.02
+  ],
+  "peak_db": [
+   -12.57,
+   -12.28
+  ],
+  "peak_db_ogg": [
+   -12.58,
+   -12.28
+  ],
+  "peak_db_aac": [
+   -12.59,
+   -12.21
+  ],
+  "tail_floor_db": [
+   -140.0,
+   -140.0
+  ],
+  "centroid_hz": [
+   1761,
+   1483
+  ],
+  "hf_floor_db": [
+   -67.4,
+   -68.2
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0
+  ],
+  "target_lufs": -30.5,
+  "purpose": "Pointer arriving on a button: a faint tiny bell",
+  "sources": [
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_slider_tick": {
+  "takes": [
+   "sfx_slider_tick_1.wav",
+   "sfx_slider_tick_2.wav"
+  ],
+  "ogg": [
+   "sfx_slider_tick_1.ogg",
+   "sfx_slider_tick_2.ogg"
+  ],
+  "aac": [
+   "sfx_slider_tick_1.aac",
+   "sfx_slider_tick_2.aac"
+  ],
+  "seconds": [
+   0.047,
+   0.047
+  ],
+  "lufs": [
+   -29.06,
+   -29.02
+  ],
+  "peak_db": [
+   -8.88,
+   -9.38
+  ],
+  "peak_db_ogg": [
+   -8.88,
+   -9.35
+  ],
+  "peak_db_aac": [
+   -8.94,
+   -9.41
+  ],
+  "tail_floor_db": [
+   -82.5,
+   -83.2
+  ],
+  "centroid_hz": [
+   1204,
+   1337
+  ],
+  "hf_floor_db": [
+   -63.9,
+   -64.9
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0
+  ],
+  "target_lufs": -28.5,
+  "purpose": "Volume bar notch: a tiny bell tick",
+  "sources": [
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_swish_in": {
+  "takes": [
+   "sfx_swish_in_1.wav",
+   "sfx_swish_in_2.wav"
+  ],
+  "ogg": [
+   "sfx_swish_in_1.ogg",
+   "sfx_swish_in_2.ogg"
+  ],
+  "aac": [
+   "sfx_swish_in_1.aac",
+   "sfx_swish_in_2.aac"
+  ],
+  "seconds": [
+   0.331,
+   0.408
+  ],
+  "lufs": [
+   -27.02,
+   -27.0
+  ],
+  "peak_db": [
+   -13.96,
+   -15.17
+  ],
+  "peak_db_ogg": [
+   -13.74,
+   -15.21
+  ],
+  "peak_db_aac": [
+   -14.03,
+   -15.48
+  ],
+  "tail_floor_db": [
+   -93.8,
+   -93.5
+  ],
+  "centroid_hz": [
+   1811,
+   1703
+  ],
+  "hf_floor_db": [
+   -57.3,
+   -63.1
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0
+  ],
+  "target_lufs": -27,
+  "purpose": "Under every menu opening: a rising whoosh, bells building",
+  "sources": [
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_swish_out": {
+  "takes": [
+   "sfx_swish_out_1.wav",
+   "sfx_swish_out_2.wav"
+  ],
+  "ogg": [
+   "sfx_swish_out_1.ogg",
+   "sfx_swish_out_2.ogg"
+  ],
+  "aac": [
+   "sfx_swish_out_1.aac",
+   "sfx_swish_out_2.aac"
+  ],
+  "seconds": [
+   0.451,
+   0.398
+  ],
+  "lufs": [
+   -27.0,
+   -27.0
+  ],
+  "peak_db": [
+   -15.78,
+   -15.14
+  ],
+  "peak_db_ogg": [
+   -16.22,
+   -14.71
+  ],
+  "peak_db_aac": [
+   -16.0,
+   -14.96
+  ],
+  "tail_floor_db": [
+   -93.1,
+   -92.1
+  ],
+  "centroid_hz": [
+   1845,
+   1822
+  ],
+  "hf_floor_db": [
+   -83.1,
+   -74.1
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0
+  ],
+  "target_lufs": -27,
+  "purpose": "Under every menu closing: a falling whoosh, bells dying away",
+  "sources": [
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_menu_open": {
+  "takes": [
+   "sfx_menu_open.wav"
+  ],
+  "ogg": [
+   "sfx_menu_open.ogg"
+  ],
+  "aac": [
+   "sfx_menu_open.aac"
+  ],
+  "seconds": [
+   0.638
+  ],
+  "lufs": [
+   -24.92
+  ],
+  "peak_db": [
+   -9.49
+  ],
+  "peak_db_ogg": [
+   -9.46
+  ],
+  "peak_db_aac": [
+   -9.71
+  ],
+  "tail_floor_db": [
+   -90.0
+  ],
+  "centroid_hz": [
+   2947
+  ],
+  "hf_floor_db": [
+   -106.1
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -26,
+  "purpose": "Menu opens: a jingle bell flicked, glock A5-D6 up",
+  "sources": [
+   "jingle_tap_4"
+  ],
+  "replaces_original": true
+ },
+ "sfx_menu_close": {
+  "takes": [
+   "sfx_menu_close.wav"
+  ],
+  "ogg": [
+   "sfx_menu_close.ogg"
+  ],
+  "aac": [
+   "sfx_menu_close.aac"
+  ],
+  "seconds": [
+   0.689
+  ],
+  "lufs": [
+   -27.0
+  ],
+  "peak_db": [
+   -11.2
+  ],
+  "peak_db_ogg": [
+   -11.15
+  ],
+  "peak_db_aac": [
+   -11.35
+  ],
+  "tail_floor_db": [
+   -92.9
+  ],
+  "centroid_hz": [
+   2584
+  ],
+  "hf_floor_db": [
+   -106.6
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -27,
+  "purpose": "Menu closes: a jingle bell flicked, glock D6-A5 down",
+  "sources": [
+   "jingle_tap_4"
+  ],
+  "replaces_original": true
+ },
+ "sfx_auto_start": {
+  "takes": [
+   "sfx_auto_start.wav"
+  ],
+  "ogg": [
+   "sfx_auto_start.ogg"
+  ],
+  "aac": [
+   "sfx_auto_start.aac"
+  ],
+  "seconds": [
+   0.767
+  ],
+  "lufs": [
+   -25.0
+  ],
+  "peak_db": [
+   -8.37
+  ],
+  "peak_db_ogg": [
+   -8.21
+  ],
+  "peak_db_aac": [
+   -8.19
+  ],
+  "tail_floor_db": [
+   -91.6
+  ],
+  "centroid_hz": [
+   972
+  ],
+  "hf_floor_db": [
+   -105.4
+  ],
+  "source_speech_score": [
+   0.006
+  ],
+  "target_lufs": -25,
+  "purpose": "Autoplay on: two hooves trotting off, glock D5-A5, a jingle",
+  "sources": [
+   [
+    "hoof_stomp_6",
+    "hoof_stomp_4"
+   ]
+  ],
+  "replaces_original": true
+ },
+ "sfx_auto_stop": {
+  "takes": [
+   "sfx_auto_stop.wav"
+  ],
+  "ogg": [
+   "sfx_auto_stop.ogg"
+  ],
+  "aac": [
+   "sfx_auto_stop.aac"
+  ],
+  "seconds": [
+   0.723
+  ],
+  "lufs": [
+   -25.0
+  ],
+  "peak_db": [
+   -10.34
+  ],
+  "peak_db_ogg": [
+   -10.68
+  ],
+  "peak_db_aac": [
+   -10.35
+  ],
+  "tail_floor_db": [
+   -93.6
+  ],
+  "centroid_hz": [
+   1378
+  ],
+  "hf_floor_db": [
+   -105.9
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -25,
+  "purpose": "Autoplay off: Brutus snorting to a stop, glock A5-D5",
+  "sources": [
+   [
+    "snort_3"
+   ]
+  ],
+  "replaces_original": true
+ },
+ "sfx_hover_loop": {
+  "takes": [
+   "sfx_hover_loop.wav"
+  ],
+  "ogg": [
+   "sfx_hover_loop.ogg"
+  ],
+  "aac": [
+   "sfx_hover_loop.aac"
+  ],
+  "seconds": [
+   4.0
+  ],
+  "lufs": [
+   -25.99
+  ],
+  "peak_db": [
+   -13.64
+  ],
+  "peak_db_ogg": [
+   -14.01
+  ],
+  "peak_db_aac": [
+   -13.68
+  ],
+  "tail_floor_db": [
+   -140.0
+  ],
+  "centroid_hz": [
+   231
+  ],
+  "hf_floor_db": [
+   -108.0
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -26,
+  "purpose": "Bonus button hover: a fireplace - low roar, embers, a faint bell shimmer (seamless 4 s)",
+  "sources": [
+   "synth"
+  ],
+  "replaces_original": true,
+  "loop": true
+ },
+ "sfx_buy_confirm": {
+  "takes": [
+   "sfx_buy_confirm_1.wav"
+  ],
+  "ogg": [
+   "sfx_buy_confirm_1.ogg"
+  ],
+  "aac": [
+   "sfx_buy_confirm_1.aac"
+  ],
+  "seconds": [
+   1.201
+  ],
+  "lufs": [
+   -24.0
+  ],
+  "peak_db": [
+   -7.27
+  ],
+  "peak_db_ogg": [
+   -7.3
+  ],
+  "peak_db_aac": [
+   -7.41
+  ],
+  "tail_floor_db": [
+   -80.9
+  ],
+  "centroid_hz": [
+   2981
+  ],
+  "hf_floor_db": [
+   -104.4
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -24,
+  "purpose": "Bonus bought: a cork pulled, a fuzz D chord, glock D F# A D up, bells",
+  "sources": [
+   "cork_pop_3"
+  ],
+  "replaces_original": true
+ },
+ "sfx_fs_tick": {
+  "takes": [
+   "sfx_fs_tick_1.wav",
+   "sfx_fs_tick_2.wav"
+  ],
+  "ogg": [
+   "sfx_fs_tick_1.ogg",
+   "sfx_fs_tick_2.ogg"
+  ],
+  "aac": [
+   "sfx_fs_tick_1.aac",
+   "sfx_fs_tick_2.aac"
+  ],
+  "seconds": [
+   0.117,
+   0.117
+  ],
+  "lufs": [
+   -26.5,
+   -26.5
+  ],
+  "peak_db": [
+   -8.08,
+   -9.08
+  ],
+  "peak_db_ogg": [
+   -8.12,
+   -9.21
+  ],
+  "peak_db_aac": [
+   -8.09,
+   -9.09
+  ],
+  "tail_floor_db": [
+   -93.3,
+   -93.5
+  ],
+  "centroid_hz": [
+   6948,
+   4680
+  ],
+  "hf_floor_db": [
+   -59.2,
+   -63.6
+  ],
+  "source_speech_score": [
+   0.014,
+   0.0
+  ],
+  "target_lufs": -26.5,
+  "purpose": "Free spins counter turning over: a jingle bell flicked, glock A5/B5",
+  "sources": [
+   "jingle_tap_3",
+   "jingle_tap_4"
+  ],
+  "replaces_original": true
+ },
+ "sfx_zippo_flick": {
+  "takes": [
+   "sfx_zippo_flick_1.wav",
+   "sfx_zippo_flick_2.wav",
+   "sfx_zippo_flick_3.wav"
+  ],
+  "ogg": [
+   "sfx_zippo_flick_1.ogg",
+   "sfx_zippo_flick_2.ogg",
+   "sfx_zippo_flick_3.ogg"
+  ],
+  "aac": [
+   "sfx_zippo_flick_1.aac",
+   "sfx_zippo_flick_2.aac",
+   "sfx_zippo_flick_3.aac"
+  ],
+  "seconds": [
+   0.509,
+   0.513,
+   0.514
+  ],
+  "lufs": [
+   -22.11,
+   -22.06,
+   -22.09
+  ],
+  "peak_db": [
+   -6.5,
+   -6.5,
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.64,
+   -6.52,
+   -6.59
+  ],
+  "peak_db_aac": [
+   -6.54,
+   -6.44,
+   -6.56
+  ],
+  "tail_floor_db": [
+   -92.7,
+   -93.4,
+   -92.6
+  ],
+  "centroid_hz": [
+   986,
+   1355,
+   1039
+  ],
+  "hf_floor_db": [
+   -70.6,
+   -73.4,
+   -74.1
+  ],
+  "source_speech_score": [
+   0.015,
+   0.001,
+   0.002
+  ],
+  "target_lufs": -22,
+  "purpose": "The Lighter lands / opens: lid clicked open, wheel struck, flame catching",
+  "sources": [
+   [
+    "lighter_7",
+    "fire_whoomp_6"
+   ],
+   [
+    "lighter_1",
+    "fire_whoomp_4"
+   ],
+   [
+    "lighter_3",
+    "fire_whoomp_2"
+   ]
+  ],
+  "replaces_original": true
+ },
+ "sfx_zippo_burn": {
+  "takes": [
+   "sfx_zippo_burn_1.wav",
+   "sfx_zippo_burn_2.wav",
+   "sfx_zippo_burn_3.wav"
+  ],
+  "ogg": [
+   "sfx_zippo_burn_1.ogg",
+   "sfx_zippo_burn_2.ogg",
+   "sfx_zippo_burn_3.ogg"
+  ],
+  "aac": [
+   "sfx_zippo_burn_1.aac",
+   "sfx_zippo_burn_2.aac",
+   "sfx_zippo_burn_3.aac"
+  ],
+  "seconds": [
+   0.982,
+   0.982,
+   0.978
+  ],
+  "lufs": [
+   -21.03,
+   -21.0,
+   -21.0
+  ],
+  "peak_db": [
+   -6.5,
+   -8.92,
+   -7.07
+  ],
+  "peak_db_ogg": [
+   -6.36,
+   -8.73,
+   -6.99
+  ],
+  "peak_db_aac": [
+   -6.47,
+   -7.44,
+   -7.31
+  ],
+  "tail_floor_db": [
+   -92.4,
+   -91.2,
+   -85.2
+  ],
+  "centroid_hz": [
+   341,
+   268,
+   375
+  ],
+  "hf_floor_db": [
+   -66.5,
+   -104.7,
+   -54.1
+  ],
+  "source_speech_score": [
+   0.001,
+   0.001,
+   0.002
+  ],
+  "target_lufs": -21,
+  "purpose": "The Lighter's 3x3 burn: liquor on the fire going up with a whoomp, crackling",
+  "sources": [
+   "fire_whoomp_4",
+   "fire_whoomp_6",
+   "fire_whoomp_2"
+  ],
+  "replaces_original": true
+ },
+ "sfx_burn_clear": {
+  "takes": [
+   "sfx_burn_clear_1.wav",
+   "sfx_burn_clear_2.wav",
+   "sfx_burn_clear_3.wav"
+  ],
+  "ogg": [
+   "sfx_burn_clear_1.ogg",
+   "sfx_burn_clear_2.ogg",
+   "sfx_burn_clear_3.ogg"
+  ],
+  "aac": [
+   "sfx_burn_clear_1.aac",
+   "sfx_burn_clear_2.aac",
+   "sfx_burn_clear_3.aac"
+  ],
+  "seconds": [
+   0.527,
+   0.538,
+   0.53
+  ],
+  "lufs": [
+   -24.29,
+   -24.38,
+   -24.1
+  ],
+  "peak_db": [
+   -6.5,
+   -6.5,
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.4,
+   -6.58,
+   -6.53
+  ],
+  "peak_db_aac": [
+   -6.5,
+   -6.51,
+   -6.73
+  ],
+  "tail_floor_db": [
+   -89.2,
+   -87.4,
+   -82.8
+  ],
+  "centroid_hz": [
+   2875,
+   2728,
+   1468
+  ],
+  "hf_floor_db": [
+   -67.1,
+   -57.3,
+   -60.2
+  ],
+  "source_speech_score": [
+   0.007,
+   0.005,
+   0.0
+  ],
+  "target_lufs": -24,
+  "purpose": "Symbols burning away: a fire crackling and a soft poof",
+  "sources": [
+   "fire_crackle_6",
+   "fire_crackle_2",
+   "fire_crackle_1"
+  ],
+  "replaces_original": true
+ },
+ "sfx_scratch": {
+  "takes": [
+   "sfx_scratch_1.wav",
+   "sfx_scratch_2.wav",
+   "sfx_scratch_3.wav"
+  ],
+  "ogg": [
+   "sfx_scratch_1.ogg",
+   "sfx_scratch_2.ogg",
+   "sfx_scratch_3.ogg"
+  ],
+  "aac": [
+   "sfx_scratch_1.aac",
+   "sfx_scratch_2.aac",
+   "sfx_scratch_3.aac"
+  ],
+  "seconds": [
+   0.598,
+   0.597,
+   0.557
+  ],
+  "lufs": [
+   -24.14,
+   -24.02,
+   -24.14
+  ],
+  "peak_db": [
+   -6.5,
+   -6.5,
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.42,
+   -6.64,
+   -6.55
+  ],
+  "peak_db_aac": [
+   -6.99,
+   -6.33,
+   -6.66
+  ],
+  "tail_floor_db": [
+   -94.0,
+   -94.0,
+   -93.8
+  ],
+  "centroid_hz": [
+   5307,
+   4419,
+   5351
+  ],
+  "hf_floor_db": [
+   -53.6,
+   -52.5,
+   -52.0
+  ],
+  "source_speech_score": [
+   0.047,
+   0.027,
+   0.047
+  ],
+  "target_lufs": -24,
+  "purpose": "A Cracker being pulled: three quick rips of paper (~0.6 s)",
+  "sources": [
+   [
+    "gift_rip_2",
+    "gift_rip_4",
+    "gift_rip_3"
+   ],
+   [
+    "gift_rip_8",
+    "gift_rip_6",
+    "gift_rip_7"
+   ],
+   [
+    "gift_rip_4",
+    "gift_rip_3",
+    "gift_rip_2"
+   ]
+  ],
+  "replaces_original": true
+ },
+ "sfx_scratch_reveal": {
+  "takes": [
+   "sfx_scratch_reveal_1.wav",
+   "sfx_scratch_reveal_2.wav",
+   "sfx_scratch_reveal_3.wav"
+  ],
+  "ogg": [
+   "sfx_scratch_reveal_1.ogg",
+   "sfx_scratch_reveal_2.ogg",
+   "sfx_scratch_reveal_3.ogg"
+  ],
+  "aac": [
+   "sfx_scratch_reveal_1.aac",
+   "sfx_scratch_reveal_2.aac",
+   "sfx_scratch_reveal_3.aac"
+  ],
+  "seconds": [
+   0.702,
+   0.701,
+   0.698
+  ],
+  "lufs": [
+   -24.0,
+   -24.12,
+   -24.0
+  ],
+  "peak_db": [
+   -9.2,
+   -6.5,
+   -6.93
+  ],
+  "peak_db_ogg": [
+   -8.97,
+   -6.24,
+   -6.85
+  ],
+  "peak_db_aac": [
+   -7.97,
+   -6.62,
+   -6.39
+  ],
+  "tail_floor_db": [
+   -80.7,
+   -79.6,
+   -77.0
+  ],
+  "centroid_hz": [
+   3147,
+   2119,
+   3865
+  ],
+  "hf_floor_db": [
+   -106.7,
+   -106.8,
+   -106.1
+  ],
+  "source_speech_score": [
+   0.0,
+   0.003,
+   0.005
+  ],
+  "target_lufs": -24,
+  "purpose": "The Cracker going off: its bang, the prize tumbling out in glock notes, a jingle",
+  "sources": [
+   "cracker_snap_8",
+   "cracker_snap_3",
+   "cracker_snap_7"
+  ],
+  "replaces_original": true
+ },
+ "sfx_gold_scratch": {
+  "takes": [
+   "sfx_gold_scratch_1.wav",
+   "sfx_gold_scratch_2.wav",
+   "sfx_gold_scratch_3.wav"
+  ],
+  "ogg": [
+   "sfx_gold_scratch_1.ogg",
+   "sfx_gold_scratch_2.ogg",
+   "sfx_gold_scratch_3.ogg"
+  ],
+  "aac": [
+   "sfx_gold_scratch_1.aac",
+   "sfx_gold_scratch_2.aac",
+   "sfx_gold_scratch_3.aac"
+  ],
+  "seconds": [
+   1.13,
+   1.132,
+   1.13
+  ],
+  "lufs": [
+   -24.1,
+   -24.05,
+   -24.17
+  ],
+  "peak_db": [
+   -6.5,
+   -6.5,
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.25,
+   -6.47,
+   -6.24
+  ],
+  "peak_db_aac": [
+   -6.46,
+   -6.59,
+   -6.57
+  ],
+  "tail_floor_db": [
+   -91.6,
+   -90.5,
+   -89.8
+  ],
+  "centroid_hz": [
+   3564,
+   3347,
+   3449
+  ],
+  "hf_floor_db": [
+   -94.4,
+   -98.2,
+   -100.6
+  ],
+  "source_speech_score": [
+   0.047,
+   0.031,
+   0.037
+  ],
+  "target_lufs": -24,
+  "purpose": "A Gold Cracker: gold foil crumpling, a rip, a gold glock shimmer over a church bell D5",
+  "sources": [
+   [
+    "foil_crinkle_1",
+    "gift_rip_2"
+   ],
+   [
+    "foil_crinkle_2",
+    "gift_rip_8"
+   ],
+   [
+    "foil_crinkle_5",
+    "gift_rip_4"
+   ]
+  ],
+  "replaces_original": true
+ },
+ "sfx_pump_roll": {
+  "takes": [
+   "sfx_pump_roll_1.wav",
+   "sfx_pump_roll_2.wav",
+   "sfx_pump_roll_3.wav"
+  ],
+  "ogg": [
+   "sfx_pump_roll_1.ogg",
+   "sfx_pump_roll_2.ogg",
+   "sfx_pump_roll_3.ogg"
+  ],
+  "aac": [
+   "sfx_pump_roll_1.aac",
+   "sfx_pump_roll_2.aac",
+   "sfx_pump_roll_3.aac"
+  ],
+  "seconds": [
+   1.132,
+   1.136,
+   1.133
+  ],
+  "lufs": [
+   -24.04,
+   -24.14,
+   -24.28
+  ],
+  "peak_db": [
+   -6.5,
+   -6.5,
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.75,
+   -6.56,
+   -6.27
+  ],
+  "peak_db_aac": [
+   -7.03,
+   -6.47,
+   -6.23
+  ],
+  "tail_floor_db": [
+   -84.3,
+   -91.4,
+   -83.1
+  ],
+  "centroid_hz": [
+   1056,
+   777,
+   712
+  ],
+  "hf_floor_db": [
+   -81.7,
+   -107.5,
+   -107.9
+  ],
+  "source_speech_score": [
+   0.013,
+   0.004,
+   0.005
+  ],
+  "target_lufs": -24,
+  "purpose": "The Bong landing at the foot of its column: glass set down, the lighter at the bowl, the bowl crackling up",
+  "sources": [
+   [
+    "bottle_set_1",
+    "lighter_2",
+    "fire_crackle_6"
+   ],
+   [
+    "bottle_set_6",
+    "lighter_8",
+    "fire_crackle_3"
+   ],
+   [
+    "bottle_set_7",
+    "lighter_4",
+    "fire_crackle_1"
+   ]
+  ],
+  "replaces_original": true
+ },
+ "sfx_bong_rip": {
+  "takes": [
+   "sfx_bong_rip_1.wav",
+   "sfx_bong_rip_2.wav",
+   "sfx_bong_rip_3.wav"
+  ],
+  "ogg": [
+   "sfx_bong_rip_1.ogg",
+   "sfx_bong_rip_2.ogg",
+   "sfx_bong_rip_3.ogg"
+  ],
+  "aac": [
+   "sfx_bong_rip_1.aac",
+   "sfx_bong_rip_2.aac",
+   "sfx_bong_rip_3.aac"
+  ],
+  "seconds": [
+   1.284,
+   1.292,
+   1.29
+  ],
+  "lufs": [
+   -21.5,
+   -21.5,
+   -21.5
+  ],
+  "peak_db": [
+   -10.17,
+   -10.98,
+   -10.9
+  ],
+  "peak_db_ogg": [
+   -9.97,
+   -10.89,
+   -10.62
+  ],
+  "peak_db_aac": [
+   -10.11,
+   -11.05,
+   -11.16
+  ],
+  "tail_floor_db": [
+   -92.0,
+   -89.4,
+   -89.6
+  ],
+  "centroid_hz": [
+   337,
+   390,
+   285
+  ],
+  "hf_floor_db": [
+   -86.9,
+   -70.2,
+   -76.5
+  ],
+  "source_speech_score": [
+   0.065,
+   0.068,
+   0.079
+  ],
+  "target_lufs": -21.5,
+  "purpose": "The Bong being hit: water bubbling hard under a long draw, the chamber rumbling",
+  "sources": [
+   "bong_bubble_5",
+   "bong_bubble_8",
+   "bong_bubble_3"
+  ],
+  "replaces_original": true
+ },
+ "sfx_bong_out": {
+  "takes": [
+   "sfx_bong_out_1.wav",
+   "sfx_bong_out_2.wav"
+  ],
+  "ogg": [
+   "sfx_bong_out_1.ogg",
+   "sfx_bong_out_2.ogg"
+  ],
+  "aac": [
+   "sfx_bong_out_1.aac",
+   "sfx_bong_out_2.aac"
+  ],
+  "seconds": [
+   0.84,
+   0.84
+  ],
+  "lufs": [
+   -24.0,
+   -24.0
+  ],
+  "peak_db": [
+   -11.72,
+   -13.24
+  ],
+  "peak_db_ogg": [
+   -12.08,
+   -14.79
+  ],
+  "peak_db_aac": [
+   -12.84,
+   -12.98
+  ],
+  "tail_floor_db": [
+   -91.1,
+   -86.8
+  ],
+  "centroid_hz": [
+   2183,
+   2096
+  ],
+  "hf_floor_db": [
+   -79.7,
+   -79.3
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0
+  ],
+  "target_lufs": -24,
+  "purpose": "The hit let out: a long breath of smoke (air only), the water settling",
+  "sources": [
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_pump_regular": {
+  "takes": [
+   "sfx_pump_regular_1.wav",
+   "sfx_pump_regular_2.wav",
+   "sfx_pump_regular_3.wav"
+  ],
+  "ogg": [
+   "sfx_pump_regular_1.ogg",
+   "sfx_pump_regular_2.ogg",
+   "sfx_pump_regular_3.ogg"
+  ],
+  "aac": [
+   "sfx_pump_regular_1.aac",
+   "sfx_pump_regular_2.aac",
+   "sfx_pump_regular_3.aac"
+  ],
+  "seconds": [
+   0.679,
+   0.679,
+   0.678
+  ],
+  "lufs": [
+   -25.01,
+   -25.01,
+   -25.01
+  ],
+  "peak_db": [
+   -12.61,
+   -11.63,
+   -11.28
+  ],
+  "peak_db_ogg": [
+   -12.6,
+   -11.75,
+   -11.11
+  ],
+  "peak_db_aac": [
+   -11.8,
+   -9.83,
+   -10.73
+  ],
+  "tail_floor_db": [
+   -92.0,
+   -91.0,
+   -92.7
+  ],
+  "centroid_hz": [
+   980,
+   1134,
+   967
+  ],
+  "hf_floor_db": [
+   -105.2,
+   -105.3,
+   -105.4
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "target_lufs": -25,
+  "purpose": "Bong grade TOKE (x2/x4): glock A4 D5, a palm-muted D, a jingle",
+  "sources": [
+   "synth",
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_pump_plus": {
+  "takes": [
+   "sfx_pump_plus_1.wav",
+   "sfx_pump_plus_2.wav",
+   "sfx_pump_plus_3.wav"
+  ],
+  "ogg": [
+   "sfx_pump_plus_1.ogg",
+   "sfx_pump_plus_2.ogg",
+   "sfx_pump_plus_3.ogg"
+  ],
+  "aac": [
+   "sfx_pump_plus_1.aac",
+   "sfx_pump_plus_2.aac",
+   "sfx_pump_plus_3.aac"
+  ],
+  "seconds": [
+   0.813,
+   0.813,
+   0.812
+  ],
+  "lufs": [
+   -24.5,
+   -24.5,
+   -24.5
+  ],
+  "peak_db": [
+   -14.82,
+   -14.69,
+   -14.31
+  ],
+  "peak_db_ogg": [
+   -14.98,
+   -14.33,
+   -14.24
+  ],
+  "peak_db_aac": [
+   -14.59,
+   -14.09,
+   -14.21
+  ],
+  "tail_floor_db": [
+   -93.4,
+   -93.4,
+   -90.9
+  ],
+  "centroid_hz": [
+   1836,
+   1845,
+   1779
+  ],
+  "hf_floor_db": [
+   -106.8,
+   -106.5,
+   -104.8
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "target_lufs": -24.5,
+  "purpose": "Bong grade RIP (x8/x16): two fuzz chugs, glock D5 F#5 A5, bells",
+  "sources": [
+   "synth",
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_pump_premium": {
+  "takes": [
+   "sfx_pump_premium_1.wav",
+   "sfx_pump_premium_2.wav",
+   "sfx_pump_premium_3.wav"
+  ],
+  "ogg": [
+   "sfx_pump_premium_1.ogg",
+   "sfx_pump_premium_2.ogg",
+   "sfx_pump_premium_3.ogg"
+  ],
+  "aac": [
+   "sfx_pump_premium_1.aac",
+   "sfx_pump_premium_2.aac",
+   "sfx_pump_premium_3.aac"
+  ],
+  "seconds": [
+   1.007,
+   1.007,
+   1.007
+  ],
+  "lufs": [
+   -24.0,
+   -24.0,
+   -24.0
+  ],
+  "peak_db": [
+   -13.39,
+   -12.67,
+   -13.54
+  ],
+  "peak_db_ogg": [
+   -13.47,
+   -12.37,
+   -12.73
+  ],
+  "peak_db_aac": [
+   -12.28,
+   -12.31,
+   -13.93
+  ],
+  "tail_floor_db": [
+   -91.7,
+   -92.0,
+   -91.9
+  ],
+  "centroid_hz": [
+   1750,
+   1492,
+   1501
+  ],
+  "hf_floor_db": [
+   -104.1,
+   -103.3,
+   -102.8
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "target_lufs": -24,
+  "purpose": "Bong grade CLOUD (x32/x64): a ringing fuzz D chord, glock D F# A D, a low church bell",
+  "sources": [
+   "synth",
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_pump_fulltank": {
+  "takes": [
+   "sfx_pump_fulltank_1.wav",
+   "sfx_pump_fulltank_2.wav",
+   "sfx_pump_fulltank_3.wav"
+  ],
+  "ogg": [
+   "sfx_pump_fulltank_1.ogg",
+   "sfx_pump_fulltank_2.ogg",
+   "sfx_pump_fulltank_3.ogg"
+  ],
+  "aac": [
+   "sfx_pump_fulltank_1.aac",
+   "sfx_pump_fulltank_2.aac",
+   "sfx_pump_fulltank_3.aac"
+  ],
+  "seconds": [
+   1.408,
+   1.408,
+   1.411
+  ],
+  "lufs": [
+   -23.0,
+   -23.0,
+   -23.0
+  ],
+  "peak_db": [
+   -12.34,
+   -11.72,
+   -13.33
+  ],
+  "peak_db_ogg": [
+   -11.99,
+   -11.25,
+   -12.7
+  ],
+  "peak_db_aac": [
+   -11.39,
+   -12.45,
+   -13.68
+  ],
+  "tail_floor_db": [
+   -94.7,
+   -95.2,
+   -92.7
+  ],
+  "centroid_hz": [
+   1491,
+   1921,
+   1706
+  ],
+  "hf_floor_db": [
+   -95.0,
+   -96.7,
+   -99.7
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "target_lufs": -23,
+  "purpose": "Bong HOT BOX: a whip, three fuzz chugs ringing out, church bells D4 A4 D5, glock, sleigh bells",
+  "sources": [
+   "whip_4",
+   "whip_8",
+   "whip_6"
+  ],
+  "replaces_original": true
+ },
+ "sfx_drop_land": {
+  "takes": [
+   "sfx_drop_land_1.wav",
+   "sfx_drop_land_2.wav",
+   "sfx_drop_land_3.wav"
+  ],
+  "ogg": [
+   "sfx_drop_land_1.ogg",
+   "sfx_drop_land_2.ogg",
+   "sfx_drop_land_3.ogg"
+  ],
+  "aac": [
+   "sfx_drop_land_1.aac",
+   "sfx_drop_land_2.aac",
+   "sfx_drop_land_3.aac"
+  ],
+  "seconds": [
+   0.294,
+   0.293,
+   0.293
+  ],
+  "lufs": [
+   -24.0,
+   -24.0,
+   -24.0
+  ],
+  "peak_db": [
+   -7.44,
+   -8.13,
+   -12.31
+  ],
+  "peak_db_ogg": [
+   -7.52,
+   -8.0,
+   -12.43
+  ],
+  "peak_db_aac": [
+   -7.66,
+   -6.9,
+   -11.13
+  ],
+  "tail_floor_db": [
+   -90.7,
+   -91.9,
+   -92.1
+  ],
+  "centroid_hz": [
+   1997,
+   2787,
+   2804
+  ],
+  "hf_floor_db": [
+   -90.7,
+   -84.4,
+   -107.5
+  ],
+  "source_speech_score": [
+   0.0,
+   0.011,
+   0.002
+  ],
+  "target_lufs": -24,
+  "purpose": "An Ornament lands: a glass bauble ting in key + a glass note",
+  "sources": [
+   "bauble_tink_2",
+   "bauble_tink_4",
+   "bauble_tink_8"
+  ],
+  "replaces_original": true
+ },
+ "sfx_drop_collect": {
+  "takes": [
+   "sfx_drop_collect_1.wav",
+   "sfx_drop_collect_2.wav",
+   "sfx_drop_collect_3.wav"
+  ],
+  "ogg": [
+   "sfx_drop_collect_1.ogg",
+   "sfx_drop_collect_2.ogg",
+   "sfx_drop_collect_3.ogg"
+  ],
+  "aac": [
+   "sfx_drop_collect_1.aac",
+   "sfx_drop_collect_2.aac",
+   "sfx_drop_collect_3.aac"
+  ],
+  "seconds": [
+   0.655,
+   0.667,
+   0.643
+  ],
+  "lufs": [
+   -24.0,
+   -24.0,
+   -24.23
+  ],
+  "peak_db": [
+   -12.17,
+   -12.02,
+   -10.93
+  ],
+  "peak_db_ogg": [
+   -11.68,
+   -11.89,
+   -11.33
+  ],
+  "peak_db_aac": [
+   -12.34,
+   -12.89,
+   -10.97
+  ],
+  "tail_floor_db": [
+   -93.0,
+   -91.3,
+   -90.1
+  ],
+  "centroid_hz": [
+   1829,
+   2003,
+   1718
+  ],
+  "hf_floor_db": [
+   -78.9,
+   -78.5,
+   -70.9
+  ],
+  "source_speech_score": [
+   0.036,
+   0.012,
+   0.009
+  ],
+  "target_lufs": -24,
+  "purpose": "Ornaments collected: swept up into Santa's sack, a rising whoosh and bells, the sack thumping",
+  "sources": [
+   "sack_drop_2",
+   "sack_drop_3",
+   "sack_drop_6"
+  ],
+  "replaces_original": true
+ },
+ "sfx_gauge_refill": {
+  "takes": [
+   "sfx_gauge_refill_1.wav",
+   "sfx_gauge_refill_2.wav",
+   "sfx_gauge_refill_3.wav"
+  ],
+  "ogg": [
+   "sfx_gauge_refill_1.ogg",
+   "sfx_gauge_refill_2.ogg",
+   "sfx_gauge_refill_3.ogg"
+  ],
+  "aac": [
+   "sfx_gauge_refill_1.aac",
+   "sfx_gauge_refill_2.aac",
+   "sfx_gauge_refill_3.aac"
+  ],
+  "seconds": [
+   0.653,
+   0.652,
+   0.652
+  ],
+  "lufs": [
+   -24.0,
+   -24.0,
+   -24.0
+  ],
+  "peak_db": [
+   -11.54,
+   -9.9,
+   -12.09
+  ],
+  "peak_db_ogg": [
+   -11.77,
+   -10.19,
+   -12.0
+  ],
+  "peak_db_aac": [
+   -10.56,
+   -10.11,
+   -9.55
+  ],
+  "tail_floor_db": [
+   -92.9,
+   -93.3,
+   -93.3
+  ],
+  "centroid_hz": [
+   2718,
+   2972,
+   2829
+  ],
+  "hf_floor_db": [
+   -105.3,
+   -105.3,
+   -105.7
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "target_lufs": -24,
+  "purpose": "Stash meter back to 3: three jingles stepping up D5 F#5 A5",
+  "sources": [
+   "synth",
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_gauge_tick": {
+  "takes": [
+   "sfx_gauge_tick_1.wav",
+   "sfx_gauge_tick_2.wav",
+   "sfx_gauge_tick_3.wav"
+  ],
+  "ogg": [
+   "sfx_gauge_tick_1.ogg",
+   "sfx_gauge_tick_2.ogg",
+   "sfx_gauge_tick_3.ogg"
+  ],
+  "aac": [
+   "sfx_gauge_tick_1.aac",
+   "sfx_gauge_tick_2.aac",
+   "sfx_gauge_tick_3.aac"
+  ],
+  "seconds": [
+   0.339,
+   0.343,
+   0.345
+  ],
+  "lufs": [
+   -25.51,
+   -25.51,
+   -25.51
+  ],
+  "peak_db": [
+   -10.91,
+   -12.04,
+   -10.47
+  ],
+  "peak_db_ogg": [
+   -10.86,
+   -12.37,
+   -10.6
+  ],
+  "peak_db_aac": [
+   -10.94,
+   -12.06,
+   -10.73
+  ],
+  "tail_floor_db": [
+   -88.9,
+   -93.1,
+   -93.5
+  ],
+  "centroid_hz": [
+   227,
+   237,
+   188
+  ],
+  "hf_floor_db": [
+   -105.5,
+   -106.2,
+   -105.9
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "target_lufs": -25.5,
+  "purpose": "Stash meter loses a bar / LAST CHANCE heartbeat: a boot stamp, a low dark A3 bell",
+  "sources": [
+   "boot_heel_5",
+   "boot_heel_2",
+   "boot_heel_1"
+  ],
+  "replaces_original": true
+ },
+ "sfx_token_land": {
+  "takes": [
+   "sfx_token_land_1.wav",
+   "sfx_token_land_2.wav",
+   "sfx_token_land_3.wav"
+  ],
+  "ogg": [
+   "sfx_token_land_1.ogg",
+   "sfx_token_land_2.ogg",
+   "sfx_token_land_3.ogg"
+  ],
+  "aac": [
+   "sfx_token_land_1.aac",
+   "sfx_token_land_2.aac",
+   "sfx_token_land_3.aac"
+  ],
+  "seconds": [
+   0.698,
+   0.698,
+   0.698
+  ],
+  "lufs": [
+   -24.0,
+   -24.14,
+   -24.2
+  ],
+  "peak_db": [
+   -6.8,
+   -6.5,
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.43,
+   -6.89,
+   -6.41
+  ],
+  "peak_db_aac": [
+   -7.01,
+   -6.64,
+   -7.06
+  ],
+  "tail_floor_db": [
+   -84.8,
+   -84.8,
+   -90.1
+  ],
+  "centroid_hz": [
+   1301,
+   1188,
+   1555
+  ],
+  "hf_floor_db": [
+   -104.8,
+   -104.9,
+   -104.8
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.021
+  ],
+  "target_lufs": -24,
+  "purpose": "An FS Token lands: a heavy gold coin ringing down, glock A5 D6, bells",
+  "sources": [
+   "coin_drop_4",
+   "coin_drop_2",
+   "coin_drop_7"
+  ],
+  "replaces_original": true
+ },
+ "sfx_midnight_land": {
+  "takes": [
+   "sfx_midnight_land_1.wav",
+   "sfx_midnight_land_2.wav",
+   "sfx_midnight_land_3.wav"
+  ],
+  "ogg": [
+   "sfx_midnight_land_1.ogg",
+   "sfx_midnight_land_2.ogg",
+   "sfx_midnight_land_3.ogg"
+  ],
+  "aac": [
+   "sfx_midnight_land_1.aac",
+   "sfx_midnight_land_2.aac",
+   "sfx_midnight_land_3.aac"
+  ],
+  "seconds": [
+   0.996,
+   0.996,
+   0.999
+  ],
+  "lufs": [
+   -25.0,
+   -25.0,
+   -25.0
+  ],
+  "peak_db": [
+   -11.27,
+   -14.29,
+   -10.24
+  ],
+  "peak_db_ogg": [
+   -11.61,
+   -14.57,
+   -9.95
+  ],
+  "peak_db_aac": [
+   -8.96,
+   -9.66,
+   -8.91
+  ],
+  "tail_floor_db": [
+   -77.4,
+   -94.4,
+   -94.6
+  ],
+  "centroid_hz": [
+   188,
+   278,
+   280
+  ],
+  "hf_floor_db": [
+   -106.7,
+   -106.7,
+   -106.6
+  ],
+  "source_speech_score": [
+   0.015,
+   0.003,
+   0.074
+  ],
+  "target_lufs": -25,
+  "purpose": "An XFS Token lands: its chain clanking, a low dark B minor church bell, a thud",
+  "sources": [
+   "chain_rattle_2",
+   "chain_rattle_6",
+   "chain_rattle_8"
+  ],
+  "replaces_original": true
+ },
+ "sfx_bonus_trigger": {
+  "takes": [
+   "sfx_bonus_trigger_1.wav",
+   "sfx_bonus_trigger_2.wav",
+   "sfx_bonus_trigger_3.wav"
+  ],
+  "ogg": [
+   "sfx_bonus_trigger_1.ogg",
+   "sfx_bonus_trigger_2.ogg",
+   "sfx_bonus_trigger_3.ogg"
+  ],
+  "aac": [
+   "sfx_bonus_trigger_1.aac",
+   "sfx_bonus_trigger_2.aac",
+   "sfx_bonus_trigger_3.aac"
+  ],
+  "seconds": [
+   1.47,
+   1.47,
+   1.473
+  ],
+  "lufs": [
+   -22.0,
+   -22.0,
+   -22.0
+  ],
+  "peak_db": [
+   -9.59,
+   -8.95,
+   -10.98
+  ],
+  "peak_db_ogg": [
+   -9.45,
+   -9.6,
+   -10.94
+  ],
+  "peak_db_aac": [
+   -10.1,
+   -8.86,
+   -10.77
+  ],
+  "tail_floor_db": [
+   -91.9,
+   -88.0,
+   -94.3
+  ],
+  "centroid_hz": [
+   1803,
+   1857,
+   1608
+  ],
+  "hf_floor_db": [
+   -106.1,
+   -106.5,
+   -105.8
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "target_lufs": -22,
+  "purpose": "A bonus triggered: a whip, three fuzz chugs ringing on D, church bells, sleigh bells",
+  "sources": [
+   "whip_4",
+   "whip_8",
+   "whip_6"
+  ],
+  "replaces_original": true
+ },
+ "sfx_bonus_end": {
+  "takes": [
+   "sfx_bonus_end.wav"
+  ],
+  "ogg": [
+   "sfx_bonus_end.ogg"
+  ],
+  "aac": [
+   "sfx_bonus_end.aac"
+  ],
+  "seconds": [
+   1.559
+  ],
+  "lufs": [
+   -24.0
+  ],
+  "peak_db": [
+   -11.74
+  ],
+  "peak_db_ogg": [
+   -11.61
+  ],
+  "peak_db_aac": [
+   -11.59
+  ],
+  "tail_floor_db": [
+   -89.8
+  ],
+  "centroid_hz": [
+   860
+  ],
+  "hf_floor_db": [
+   -105.6
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -24,
+  "purpose": "SANTA'S STASH summary: the bar piano walking down onto a low D bell, the bells shaken out",
+  "sources": [
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_jp_drop": {
+  "takes": [
+   "sfx_jp_drop_1.wav"
+  ],
+  "ogg": [
+   "sfx_jp_drop_1.ogg"
+  ],
+  "aac": [
+   "sfx_jp_drop_1.aac"
+  ],
+  "seconds": [
+   1.075
+  ],
+  "lufs": [
+   -20.08
+  ],
+  "peak_db": [
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.5
+  ],
+  "peak_db_aac": [
+   -6.24
+  ],
+  "tail_floor_db": [
+   -81.7
+  ],
+  "centroid_hz": [
+   1486
+  ],
+  "hf_floor_db": [
+   -106.3
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -20,
+  "purpose": "Jackpot \"?\" coin dropping: a gold coin, glock notes tumbling, a chime D5 A5 D6, bells",
+  "sources": [
+   "coin_drop_4"
+  ],
+  "replaces_original": true
+ },
+ "sfx_jp_land": {
+  "takes": [
+   "sfx_jp_land_1.wav"
+  ],
+  "ogg": [
+   "sfx_jp_land_1.ogg"
+  ],
+  "aac": [
+   "sfx_jp_land_1.aac"
+  ],
+  "seconds": [
+   1.279
+  ],
+  "lufs": [
+   -19.19
+  ],
+  "peak_db": [
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.34
+  ],
+  "peak_db_aac": [
+   -6.64
+  ],
+  "tail_floor_db": [
+   -87.7
+  ],
+  "centroid_hz": [
+   658
+  ],
+  "hf_floor_db": [
+   -107.0
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -19,
+  "purpose": "Jackpot wheel stopping: a whip, church bells D4/A4, a glock sparkle, bells",
+  "sources": [
+   "whip_4"
+  ],
+  "replaces_original": true
+ },
+ "sfx_jp_tick_mini": {
+  "takes": [
+   "sfx_jp_tick_mini_1.wav"
+  ],
+  "ogg": [
+   "sfx_jp_tick_mini_1.ogg"
+  ],
+  "aac": [
+   "sfx_jp_tick_mini_1.aac"
+  ],
+  "seconds": [
+   0.286
+  ],
+  "lufs": [
+   -24.04
+  ],
+  "peak_db": [
+   -9.22
+  ],
+  "peak_db_ogg": [
+   -9.31
+  ],
+  "peak_db_aac": [
+   -8.73
+  ],
+  "tail_floor_db": [
+   -90.8
+  ],
+  "centroid_hz": [
+   888
+  ],
+  "hf_floor_db": [
+   -92.0
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -24,
+  "purpose": "Jackpot wheel passing MINI: one dirty glock D5 and a jingle",
+  "sources": [
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_jp_tick_minor": {
+  "takes": [
+   "sfx_jp_tick_minor_1.wav"
+  ],
+  "ogg": [
+   "sfx_jp_tick_minor_1.ogg"
+  ],
+  "aac": [
+   "sfx_jp_tick_minor_1.aac"
+  ],
+  "seconds": [
+   0.286
+  ],
+  "lufs": [
+   -24.04
+  ],
+  "peak_db": [
+   -8.55
+  ],
+  "peak_db_ogg": [
+   -8.48
+  ],
+  "peak_db_aac": [
+   -8.22
+  ],
+  "tail_floor_db": [
+   -90.5
+  ],
+  "centroid_hz": [
+   1651
+  ],
+  "hf_floor_db": [
+   -91.9
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -24,
+  "purpose": "Jackpot wheel passing MINOR: one dirty glock F#5 and a jingle",
+  "sources": [
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_jp_tick_major": {
+  "takes": [
+   "sfx_jp_tick_major_1.wav"
+  ],
+  "ogg": [
+   "sfx_jp_tick_major_1.ogg"
+  ],
+  "aac": [
+   "sfx_jp_tick_major_1.aac"
+  ],
+  "seconds": [
+   0.286
+  ],
+  "lufs": [
+   -24.04
+  ],
+  "peak_db": [
+   -8.89
+  ],
+  "peak_db_ogg": [
+   -8.82
+  ],
+  "peak_db_aac": [
+   -8.16
+  ],
+  "tail_floor_db": [
+   -90.8
+  ],
+  "centroid_hz": [
+   2773
+  ],
+  "hf_floor_db": [
+   -91.9
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -24,
+  "purpose": "Jackpot wheel passing MAJOR: one dirty glock A5 and a jingle",
+  "sources": [
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_jp_tick_grand": {
+  "takes": [
+   "sfx_jp_tick_grand_1.wav"
+  ],
+  "ogg": [
+   "sfx_jp_tick_grand_1.ogg"
+  ],
+  "aac": [
+   "sfx_jp_tick_grand_1.aac"
+  ],
+  "seconds": [
+   0.286
+  ],
+  "lufs": [
+   -24.04
+  ],
+  "peak_db": [
+   -9.8
+  ],
+  "peak_db_ogg": [
+   -9.8
+  ],
+  "peak_db_aac": [
+   -7.07
+  ],
+  "tail_floor_db": [
+   -91.7
+  ],
+  "centroid_hz": [
+   1458
+  ],
+  "hf_floor_db": [
+   -91.8
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -24,
+  "purpose": "Jackpot wheel passing GRAND: one dirty glock D6 and a jingle",
+  "sources": [
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_jp_win_mini": {
+  "takes": [
+   "sfx_jp_win_mini_1.wav"
+  ],
+  "ogg": [
+   "sfx_jp_win_mini_1.ogg"
+  ],
+  "aac": [
+   "sfx_jp_win_mini_1.aac"
+  ],
+  "seconds": [
+   1.612
+  ],
+  "lufs": [
+   -18.05
+  ],
+  "peak_db": [
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.4
+  ],
+  "peak_db_aac": [
+   -6.38
+  ],
+  "tail_floor_db": [
+   -78.5
+  ],
+  "centroid_hz": [
+   839
+  ],
+  "hf_floor_db": [
+   -107.3
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -18,
+  "purpose": "MINI jackpot: glock arpeggio, church bells, bar-piano chord, sleigh bells",
+  "sources": [
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_jp_win_minor": {
+  "takes": [
+   "sfx_jp_win_minor_1.wav"
+  ],
+  "ogg": [
+   "sfx_jp_win_minor_1.ogg"
+  ],
+  "aac": [
+   "sfx_jp_win_minor_1.aac"
+  ],
+  "seconds": [
+   2.034
+  ],
+  "lufs": [
+   -18.07
+  ],
+  "peak_db": [
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.42
+  ],
+  "peak_db_aac": [
+   -6.25
+  ],
+  "tail_floor_db": [
+   -76.5
+  ],
+  "centroid_hz": [
+   1512
+  ],
+  "hf_floor_db": [
+   -107.4
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -18,
+  "purpose": "MINOR jackpot: glock arpeggio, a fuzz D chord, church bells, sleigh bells",
+  "sources": [
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_jp_win_major": {
+  "takes": [
+   "sfx_jp_win_major_1.wav"
+  ],
+  "ogg": [
+   "sfx_jp_win_major_1.ogg"
+  ],
+  "aac": [
+   "sfx_jp_win_major_1.aac"
+  ],
+  "seconds": [
+   2.965
+  ],
+  "lufs": [
+   -18.0
+  ],
+  "peak_db": [
+   -7.12
+  ],
+  "peak_db_ogg": [
+   -6.97
+  ],
+  "peak_db_aac": [
+   -7.2
+  ],
+  "tail_floor_db": [
+   -76.6
+  ],
+  "centroid_hz": [
+   1305
+  ],
+  "hf_floor_db": [
+   -108.0
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -18,
+  "purpose": "MAJOR jackpot: a whip, a fuzz riff, two glock runs, church bells, sleigh bells",
+  "sources": [
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_jp_win_grand": {
+  "takes": [
+   "sfx_jp_win_grand_1.wav"
+  ],
+  "ogg": [
+   "sfx_jp_win_grand_1.ogg"
+  ],
+  "aac": [
+   "sfx_jp_win_grand_1.aac"
+  ],
+  "seconds": [
+   3.959
+  ],
+  "lufs": [
+   -17.0
+  ],
+  "peak_db": [
+   -6.53
+  ],
+  "peak_db_ogg": [
+   -6.66
+  ],
+  "peak_db_aac": [
+   -6.79
+  ],
+  "tail_floor_db": [
+   -74.7
+  ],
+  "centroid_hz": [
+   1431
+  ],
+  "hf_floor_db": [
+   -107.4
+  ],
+  "source_speech_score": [
+   0.0
+  ],
+  "target_lufs": -17,
+  "purpose": "GRAND jackpot: a whip, five fuzz chugs ringing out, three glock runs, church bells, sleigh bells",
+  "sources": [
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_intro_whoosh": {
+  "takes": [
+   "sfx_intro_whoosh_1.wav",
+   "sfx_intro_whoosh_2.wav",
+   "sfx_intro_whoosh_3.wav"
+  ],
+  "ogg": [
+   "sfx_intro_whoosh_1.ogg",
+   "sfx_intro_whoosh_2.ogg",
+   "sfx_intro_whoosh_3.ogg"
+  ],
+  "aac": [
+   "sfx_intro_whoosh_1.aac",
+   "sfx_intro_whoosh_2.aac",
+   "sfx_intro_whoosh_3.aac"
+  ],
+  "seconds": [
+   0.705,
+   0.733,
+   0.552
+  ],
+  "lufs": [
+   -24.0,
+   -24.0,
+   -24.0
+  ],
+  "peak_db": [
+   -10.82,
+   -10.29,
+   -12.74
+  ],
+  "peak_db_ogg": [
+   -10.69,
+   -10.05,
+   -12.36
+  ],
+  "peak_db_aac": [
+   -10.83,
+   -10.43,
+   -13.0
+  ],
+  "tail_floor_db": [
+   -91.1,
+   -93.4,
+   -92.6
+  ],
+  "centroid_hz": [
+   1032,
+   1360,
+   3248
+  ],
+  "hf_floor_db": [
+   -56.1,
+   -50.8,
+   -52.4
+  ],
+  "source_speech_score": [
+   0.022,
+   0.028,
+   0.011
+  ],
+  "target_lufs": -24,
+  "purpose": "Ident: a sleigh rushing past with its bells, panned left to right",
+  "sources": [
+   "sleigh_pass_6",
+   "sleigh_pass_2",
+   "sleigh_pass_3"
+  ],
+  "replaces_original": true
+ },
+ "sfx_intro_hit": {
+  "takes": [
+   "sfx_intro_hit_1.wav",
+   "sfx_intro_hit_2.wav"
+  ],
+  "ogg": [
+   "sfx_intro_hit_1.ogg",
+   "sfx_intro_hit_2.ogg"
+  ],
+  "aac": [
+   "sfx_intro_hit_1.aac",
+   "sfx_intro_hit_2.aac"
+  ],
+  "seconds": [
+   2.584,
+   2.586
+  ],
+  "lufs": [
+   -22.5,
+   -22.65
+  ],
+  "peak_db": [
+   -6.68,
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -6.9,
+   -6.43
+  ],
+  "peak_db_aac": [
+   -6.8,
+   -6.36
+  ],
+  "tail_floor_db": [
+   -77.0,
+   -74.2
+  ],
+  "centroid_hz": [
+   459,
+   445
+  ],
+  "hf_floor_db": [
+   -107.3,
+   -107.2
+  ],
+  "source_speech_score": [
+   0.036,
+   0.012
+  ],
+  "target_lufs": -22.5,
+  "purpose": "Ident: the wordmark landing - a sack thumped down, a low D boom, church bells, sleigh bells ringing off",
+  "sources": [
+   "sack_drop_2",
+   "sack_drop_3"
+  ],
+  "replaces_original": true
+ },
+ "sfx_intro_shimmer": {
+  "takes": [
+   "sfx_intro_shimmer_1.wav",
+   "sfx_intro_shimmer_2.wav",
+   "sfx_intro_shimmer_3.wav"
+  ],
+  "ogg": [
+   "sfx_intro_shimmer_1.ogg",
+   "sfx_intro_shimmer_2.ogg",
+   "sfx_intro_shimmer_3.ogg"
+  ],
+  "aac": [
+   "sfx_intro_shimmer_1.aac",
+   "sfx_intro_shimmer_2.aac",
+   "sfx_intro_shimmer_3.aac"
+  ],
+  "seconds": [
+   1.077,
+   1.081,
+   1.086
+  ],
+  "lufs": [
+   -26.0,
+   -26.0,
+   -26.0
+  ],
+  "peak_db": [
+   -15.0,
+   -14.61,
+   -15.99
+  ],
+  "peak_db_ogg": [
+   -14.27,
+   -14.84,
+   -15.49
+  ],
+  "peak_db_aac": [
+   -14.33,
+   -15.38,
+   -15.63
+  ],
+  "tail_floor_db": [
+   -87.4,
+   -89.5,
+   -89.3
+  ],
+  "centroid_hz": [
+   2258,
+   2578,
+   2632
+  ],
+  "hf_floor_db": [
+   -106.2,
+   -106.8,
+   -106.1
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "target_lufs": -26,
+  "purpose": "Ident: a dirty glock run in D pentatonic over the letters, little bells",
+  "sources": [
+   "synth",
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_intro_out": {
+  "takes": [
+   "sfx_intro_out_1.wav",
+   "sfx_intro_out_2.wav"
+  ],
+  "ogg": [
+   "sfx_intro_out_1.ogg",
+   "sfx_intro_out_2.ogg"
+  ],
+  "aac": [
+   "sfx_intro_out_1.aac",
+   "sfx_intro_out_2.aac"
+  ],
+  "seconds": [
+   0.859,
+   0.859
+  ],
+  "lufs": [
+   -25.01,
+   -25.01
+  ],
+  "peak_db": [
+   -12.34,
+   -12.28
+  ],
+  "peak_db_ogg": [
+   -12.41,
+   -11.87
+  ],
+  "peak_db_aac": [
+   -12.95,
+   -12.35
+  ],
+  "tail_floor_db": [
+   -92.3,
+   -97.7
+  ],
+  "centroid_hz": [
+   1570,
+   1249
+  ],
+  "hf_floor_db": [
+   -103.7,
+   -102.7
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0
+  ],
+  "target_lufs": -25,
+  "purpose": "Ident: reversed church bells and bells swelling with a rising whoosh, out to the game",
+  "sources": [
+   "synth",
+   "synth"
+  ],
+  "replaces_original": true
+ },
+ "sfx_land_brick": {
+  "takes": [
+   "sfx_land_brick_1.wav",
+   "sfx_land_brick_2.wav",
+   "sfx_land_brick_3.wav"
+  ],
+  "ogg": [
+   "sfx_land_brick_1.ogg",
+   "sfx_land_brick_2.ogg",
+   "sfx_land_brick_3.ogg"
+  ],
+  "aac": [
+   "sfx_land_brick_1.aac",
+   "sfx_land_brick_2.aac",
+   "sfx_land_brick_3.aac"
+  ],
+  "seconds": [
+   0.307,
+   0.308,
+   0.311
+  ],
+  "lufs": [
+   -24.0,
+   -24.07,
+   -24.19
+  ],
+  "peak_db": [
+   -7.44,
+   -6.5,
+   -6.5
+  ],
+  "peak_db_ogg": [
+   -7.26,
+   -6.51,
+   -6.72
+  ],
+  "peak_db_aac": [
+   -7.47,
+   -6.68,
+   -6.55
+  ],
+  "tail_floor_db": [
+   -93.5,
+   -92.5,
+   -90.8
+  ],
+  "centroid_hz": [
+   347,
+   338,
+   392
+  ],
+  "hf_floor_db": [
+   -103.0,
+   -102.8,
+   -106.5
+  ],
+  "source_speech_score": [
+   0.0,
+   0.0,
+   0.005
+  ],
+  "target_lufs": -24,
+  "purpose": "Ident letters landing / the board dropping in: a boot on the porch, a low D, a tiny jingle",
+  "sources": [
+   "boot_heel_5",
+   "boot_heel_2",
+   "boot_heel_4"
+  ],
+  "replaces_original": true
+ }
+}

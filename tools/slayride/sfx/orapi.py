@@ -1,7 +1,7 @@
-"""OpenRouter text-to-audio for the Falcos SFX pass. Key from ~/.highpeaks/openrouter-key.txt (never printed)."""
+"""OpenRouter text-to-audio for the Slay Ride SFX pass. Key from ~/.xmasslot/openrouter-key.txt (never printed)."""
 import json, os, time, urllib.request, urllib.error
 
-KEY_FILE = os.path.expanduser('~/.highpeaks/openrouter-key.txt')
+KEY_FILE = os.path.expanduser('~/.xmasslot/openrouter-key.txt')
 BASE = 'https://openrouter.ai/api/v1'
 MODEL = 'bytedance-seed/seed-audio-1-0'
 
@@ -14,7 +14,7 @@ def _req(path, body=None, timeout=240):
     data = None if body is None else json.dumps(body).encode('utf-8')
     req = urllib.request.Request(BASE + path, data=data, method='POST' if body is not None else 'GET')
     req.add_header('Authorization', 'Bearer ' + _key())
-    req.add_header('X-Title', 'Falcos sfx')
+    req.add_header('X-Title', 'Slay Ride sfx')
     if body is not None:
         req.add_header('Content-Type', 'application/json')
     return urllib.request.urlopen(req, timeout=timeout)

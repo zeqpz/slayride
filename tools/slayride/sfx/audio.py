@@ -10,7 +10,7 @@ SR = 48000
 SR0 = 24000
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
-RAW = os.path.join(ROOT, 'art', 'highpeaks', 'sfx_raw')
+RAW = os.path.join(ROOT, 'art', 'slayride', 'sfx_raw')
 
 # D major pentatonic: D E F# A B
 PENTA = [2, 4, 6, 9, 11]          # semitones above C
@@ -279,8 +279,10 @@ def events(x, sr, rel_db=-38, gap=.06, min_len=.03):
     return [(a, b, float(d[a:b].max())) for a, b in segs if b - a >= min_len * sr]
 
 
-def clean_take(x, sr, hp_hz=90, lp_hz=9000, gate_rel=-55):
+def clean_take(x, sr, hp_hz=90, lp_hz=9000, gate_rel=-55, texture=False):
     """DC + high-pass + low-pass, noise reduction from the take's own bed, gate to zero.
+    texture: a continuous sound (bubbling, a fire, wind) whose "bed" is the sound itself - no noise reduction, and the
+    gate opens on the peak alone (gate_rel under it), not on the residual bed.
     Returns (cleaned, info)."""
     x = x - x.mean(0)
     x = hp(x, hp_hz, sr)
@@ -290,14 +292,14 @@ def clean_take(x, sr, hp_hz=90, lp_hz=9000, gate_rel=-55):
     b = ev[-1][1] if ev else len(x)
     noise, bed = bed_profile(x, sr, a, b)
     pk = peak_db(x)
-    if noise is not None and bed > -92 and bed < pk - 30 and len(noise) > 512:
+    if not texture and noise is not None and bed > -92 and bed < pk - 30 and len(noise) > 512:
         y = denoise(x, sr, noise)
     else:
         y = x.copy()
     # residual bed after reduction, same windows: gate threshold 12 dB above it (or peak - 55)
     d, _, _ = win_rms(y, sr, .05, hop=int(.005 * sr))
     resid = np.percentile(d[d > -110], 10) if (d > -110).any() else -120
-    thr = max(resid + 12, peak_db(y) + gate_rel)
+    thr = peak_db(y) + gate_rel if texture else max(resid + 12, peak_db(y) + gate_rel)
     y = gate(y, sr, thr)
     return y, dict(bed=bed, resid=float(resid), thr=float(thr), peak=pk)
 

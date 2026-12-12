@@ -1,5 +1,5 @@
-"""Clean and measure every raw take: art/highpeaks/sfx_raw/clean/<name>_<take>.wav (48 kHz, cleaned, gated)
-and art/highpeaks/sfx_raw/analysis.json. A take is rejected for speech-like content, clipping or a hissy bed.
+"""Clean and measure every raw take: art/slayride/sfx_raw/clean/<name>_<take>.wav (48 kHz, cleaned, gated)
+and art/slayride/sfx_raw/analysis.json. A take is rejected for speech-like content, clipping or a hissy bed.
   python analyze.py [name ...]"""
 import os, sys, json, glob, re
 import numpy as np
@@ -10,7 +10,8 @@ import spec
 CLEAN = os.path.join(A.RAW, 'clean')
 OUT = os.path.join(A.RAW, 'analysis.json')
 # per kind: high-pass, low-pass (warmth: nothing bright gets through), gate depth under the peak
-KIND = {'foley': (90, 11500, -52), 'noisy': (150, 11000, -48), 'whoosh': (60, 11000, -50)}   # (2026-11-13: was 9000/6500/6000 - it muffled them)
+KIND = {'foley': (90, 11500, -52), 'noisy': (150, 11000, -48), 'whoosh': (60, 11000, -50),   # (2026-11-13: was 9000/6500/6000 - it muffled them)
+        'texture': (60, 11500, -50)}   # (2026-12-11) a continuous sound: no noise reduction, gated on its peak alone
 
 
 def main():
@@ -29,7 +30,7 @@ def main():
         hf = A.hf_floor(x0, A.SR0)
         x = A.up48(x0)
         hpz, lpz, gr = KIND[kind]
-        y, info = A.clean_take(x, A.SR, hpz, lpz, gr)
+        y, info = A.clean_take(x, A.SR, hpz, lpz, gr, texture=kind == 'texture')
         ev = A.events(y, A.SR, -36, gap=.08)
         A.write_wav(os.path.join(CLEAN, f'{name}_{take}.wav'), y)
         r = dict(name=name, take=take, raw_s=round(len(x0) / A.SR0, 2), raw_peak=round(A.peak_db(x0), 1), clip=clip,
@@ -41,7 +42,7 @@ def main():
         bad = []
         if clip > 4: bad.append('clipping')
         if sp > .08: bad.append('speech-like')   # real speech (macOS say) scores ~0.18-0.20
-        if r['bed'] > -50 and r['bed'] > r['raw_peak'] - 30: bad.append('noisy bed')
+        if kind != 'texture' and r['bed'] > -50 and r['bed'] > r['raw_peak'] - 30: bad.append('noisy bed')   # (a texture's bed is the sound)
         if not ev: bad.append('empty')
         r['reject'] = bad
         rep[f'{name}_{take}'] = r
