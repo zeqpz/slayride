@@ -140,10 +140,12 @@ RIGS = {
             "b_tail1": (.36, .3, .25, 60, 1.0, 16), "b_tail2": (.22, .34, .3, 55, .5, 16), "b_leash": (.8, .25, .5, 140, 2.2, 6),
             "b_bell": (.6, .2, .8, 80, 1.8, 9)},
         points={"tip": ("head", (418, 241)), "end": ("head", (476, 236)), "lips": ("head", (480, 236)),
-                "mouth": ("head", (480, 236)), "brow": ("head", (560, 140))},
+                "mouth": ("head", (480, 236)), "brow": ("head", (560, 140)),
+                # the fingertips of his raised hand: where a coin leaves it (Santa's Sacks: the toss and the shove)
+                "toss": ("hand_r", (852, 268))},
         live_fx={"ember": 46},
         clips={"idle": (240, True), "anticipation": (60, True), "win": (60, False), "big_win": (120, False),
-               "bonus": (150, False), "lose": (90, False)},
+               "bonus": (150, False), "lose": (90, False), "toss": (40, False), "shove": (75, False)},
         # where he and Brutus touch the snow: soft cool shadows (charrig.js draws them under every piece, normal blend
         # - the canvas is transparent, so a multiply would turn black): centre, size, alpha, and the bone a lifting
         # hoof's shadow follows (it shrinks and fades as the hoof leaves the snow)
@@ -495,6 +497,56 @@ def santa_pose(clip, f, n):
         lift = bump(f, 48, 56) + bump(f, 62, 69)
         R("b_leg", sc, 0, 7 * lift)
         R("b_hoof", -14 * lift)
+    elif clip == "toss":
+        # Santa's Sacks (2026-12-13): a coin flicked at the sacks off his raised hand. The wrist cocks back as he dips,
+        # the hand snaps out toward the reels with an overshoot (the coin leaves it on frame 11: TOSS_AT in the game)
+        # and hangs open a beat while his chin follows the coin; Brutus's nose follows it too
+        R("hips", 0, 0, track(f, [(0, 0), (5, -4), (11, 2), (18, 0), (40, 0)]))
+        R("chest", track(f, [(0, 0), (5, 1.6), (11, -3), (16, -2.2), (26, -.6), (34, .2), (40, 0)]))
+        R("head", track(f, [(0, 0), (5, 2.5), (11, -6), (17, -5), (27, -1.5), (34, .3), (40, 0)]))
+        sh = track(f, [(0, 0), (5, -3), (11, 6), (17, 3), (28, .5), (40, 0)])
+        R("shoulder_r", 0, 0, sh)
+        R("shoulder_l", 0, 0, .4 * sh)
+        R("hand_ik", 0, track(f, [(0, 0), (6, -34), (11, 84), (14, 98), (19, 66), (28, 12), (35, -2), (40, 0)]),
+          track(f, [(0, 0), (6, -30), (11, 46), (14, 56), (19, 34), (28, 6), (35, -1), (40, 0)]))
+        R("hand_r", track(f, [(0, 0), (6, 26), (10, -30), (13, -42), (18, -22), (27, -5), (34, .8), (40, 0)]))
+        R("fore_l", track(f, [(0, 0), (6, -3), (12, 5), (22, 1), (40, 0)]))
+        R("coat_r", track(f, [(0, 0), (6, 1), (12, -1.4), (24, 0), (40, 0)]))
+        look = track(f, [(0, 0), (9, 0), (15, 1), (26, .9), (34, 0), (40, 0)])
+        R("b_head", 7 * look, 3 * look, 3 * look)
+        brutus_breathe(math.sin(2 * math.pi * f / 20) * env1(f, n), .8)
+        w = hold(f, 10, 14, 28, 36)
+        R("b_tail1", 14 * shake(f, 4, w))
+        R("b_tail2", 8 * shake(f, 4, w, .22))
+    elif clip == "shove":
+        # Santa's Sacks: the last armful before a sack bursts. A crouch back, then both arms HEAVED at the sacks - the
+        # raised hand driven out flat, the chain arm swung across his belly - and two more shoves on top of it, a dip
+        # before each (armfuls leave on frames 15, 31 and 46: SHOVE_AT in the game), then he straightens up; Brutus
+        # barks at every one
+        push = track(f, [(0, 0), (9, -.45), (15, 1), (20, .78), (26, .68), (31, 1.02), (36, .76), (41, .68), (46, 1),
+                         (52, .72), (62, -.06), (69, .02), (75, 0)])
+        R("hips", 0, 0, track(f, [(0, 0), (9, -13), (15, 3), (20, -2), (26, -7), (31, 2), (36, -2), (41, -7), (46, 2),
+                                  (52, -2), (62, 1), (69, 0), (75, 0)]))
+        R("chest", -5.2 * push)
+        R("head", track(f, [(0, 0), (9, 5), (15, -9), (20, -7), (26, -5), (31, -9), (36, -6.5), (41, -5), (46, -9),
+                            (52, -6), (62, 1), (69, -.3), (75, 0)]))
+        R("shoulder_r", 0, 4 * max(push, 0), 8 * push)
+        R("shoulder_l", 0, 3 * max(push, 0), 6 * push)
+        R("hand_ik", 0, 96 * push, 26 * push)
+        R("hand_r", -30 * push)
+        R("fore_l", 28 * push)
+        R("arm_l", 6 * push)
+        R("hand_l", 10 * push)
+        R("belly", 0, 0, 0, 1 + .014 * max(push, 0), 1)
+        R("coat_r", -2.2 * push)
+        R("coat_l", 2.2 * push)
+        bk = bump(f, 13, 22) + bump(f, 29, 38) + bump(f, 44, 53)
+        R("b_head", 9 * bk, 7 * bk, 3 * bk)
+        R("b_body", 0, 2 * bk)
+        brutus_breathe(math.sin(2 * math.pi * f / 16) * env1(f, n, 10), 1.0)
+        w = hold(f, 10, 16, 58, 68)
+        R("b_tail1", 24 * shake(f, 4.4, w))
+        R("b_tail2", 14 * shake(f, 4.4, w, .25))
     return P
 
 
@@ -534,7 +586,7 @@ def snowman_pose(clip, f, n):
 POSES = {"santa": santa_pose, "snowman": snowman_pose}
 EMITS = {"santa": {"idle": [[14, "wisp"], [70, "wisp"], [136, "exhale"], [204, "wisp"]], "anticipation": [[20, "wisp"]],
                    "win": [[30, "wisp"]], "big_win": [[20, "laugh"], [46, "laugh"], [96, "wisp"]],
-                   "bonus": [[24, "laugh"], [114, "exhale"]], "lose": [[50, "exhale"]]},
+                   "bonus": [[24, "laugh"], [114, "exhale"]], "lose": [[50, "exhale"]], "toss": [], "shove": []},
          "snowman": {}}
 
 

@@ -6,7 +6,10 @@ Two new events. Everything else is the Falcos contract below.
   everywhere). Base / chance / nitro / free spins: right after `reveal`. FILL UP: after the spin's `fillUpLand` and
   its resolution. It never replaces the symbol in the cell.
 * `jackpotWin` `{index, type, level, mult, amount}` - the bar stopped on `level` (`mini` `minor` `major` `grand`),
-  worth `mult` x bet (10 / 50 / 250 / 2500); `amount` (hundredths of the bet) is what is paid: `mult x 100` unless
+  worth `mult` x bet (10 / 50 / 250 / 2500). **Santa's Sacks (math v2, 2026-12-13):** `level` is `mini` `minor`
+  `major` or `max` (no more `grand`), and `mult` is the sack's hidden prize, one of its amounts: MINI 5 6 8 10 12 15
+  20, MINOR 25 30 40 50 60 75 100, MAJOR 125 150 200 250 300 400 500, MAX 1000 1500 2000 2500 3500 5000
+  (`game_config.JACKPOT_PRIZES`). `amount` (hundredths of the bet) is what is paid: `mult x 100` unless
   the max win trims it. Comes after the spin's cascade, before `setWin` / `setTotalWin`; in FILL UP right after its
   `jackpotDrop`. Every `jackpotDrop` is followed by its `jackpotWin` in the same spin unless the max win was reached
   first (then the ? is simply cleared). `verify_books.py` checks all of this.

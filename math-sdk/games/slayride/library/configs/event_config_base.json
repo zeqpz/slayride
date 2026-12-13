@@ -701,8 +701,8 @@
     "jackpotWin": {
         "type": "jackpotWin",
         "level": "mini",
-        "mult": 10,
-        "amount": 1000
+        "mult": 5,
+        "amount": 500
     },
     "fillUpEnd": {
         "type": "fillUpEnd",
@@ -722,7 +722,7 @@
             {
                 "reel": 0,
                 "row": 3,
-                "value": 2
+                "value": 1
             },
             {
                 "reel": 0,
@@ -752,7 +752,7 @@
             {
                 "reel": 1,
                 "row": 4,
-                "value": 1
+                "value": 0.2
             },
             {
                 "reel": 1,
@@ -767,7 +767,7 @@
             {
                 "reel": 2,
                 "row": 2,
-                "value": 0.2
+                "value": 1
             },
             {
                 "reel": 2,
@@ -781,63 +781,58 @@
             },
             {
                 "reel": 3,
-                "row": 3,
+                "row": 2,
                 "value": 1
             },
             {
                 "reel": 3,
-                "row": 4,
-                "value": 1
+                "row": 3,
+                "value": 0.2
             },
             {
                 "reel": 3,
-                "row": 5,
-                "value": 0.2
-            },
-            {
-                "reel": 4,
-                "row": 1,
-                "value": 0.2
-            },
-            {
-                "reel": 4,
-                "row": 2,
-                "value": 0.5
-            },
-            {
-                "reel": 4,
-                "row": 3,
-                "value": 0.5
-            },
-            {
-                "reel": 4,
-                "row": 5,
-                "value": 2
-            },
-            {
-                "reel": 5,
-                "row": 1,
-                "value": 0.2
-            },
-            {
-                "reel": 5,
-                "row": 3,
-                "value": 0.2
-            },
-            {
-                "reel": 5,
                 "row": 4,
-                "value": 0.5
-            },
-            {
-                "reel": 6,
-                "row": 1,
-                "value": 4
-            },
-            {
-                "reel": 6,
-                "row": 2,
                 "value": 3
+            },
+            {
+                "reel": 3,
+                "row": 5,
+                "value": 0.2
+            },
+            {
+                "reel": 4,
+                "row": 2,
+                "value": 2.0
+            },
+            {
+                "reel": 4,
+                "row": 3,
+                "value": 2.0
+            },
+            {
+                "reel": 4,
+                "row": 5,
+                "value": 8
+            },
+            {
+                "reel": 5,
+                "row": 1,
+                "value": 0.2
+            },
+            {
+                "reel": 5,
+                "row": 2,
+                "value": 0.2
+            },
+            {
+                "reel": 5,
+                "row": 4,
+                "value": 0.5
+            },
+            {
+                "reel": 6,
+                "row": 1,
+                "value": 1
             }
         ],
         "collectors": [
@@ -857,15 +852,15 @@
                 "reel": 6,
                 "row": 4,
                 "name": "ST",
-                "value": 4
+                "value": 1
             }
         ],
-        "boardTotal": 8495.9,
-        "win": 849590
+        "boardTotal": 8496.9,
+        "win": 849690
     },
     "freeSpinEnd": {
         "type": "freeSpinEnd",
-        "amount": 850590,
+        "amount": 850190,
         "winLevel": 9
     },
     "freeSpinTrigger": {
@@ -955,15 +950,15 @@
         "positions": [
             {
                 "reel": 0,
-                "row": 2
+                "row": 4
+            },
+            {
+                "reel": 2,
+                "row": 4
             },
             {
                 "reel": 4,
-                "row": 3
-            },
-            {
-                "reel": 6,
-                "row": 4
+                "row": 5
             }
         ]
     }

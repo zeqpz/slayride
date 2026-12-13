@@ -66,10 +66,17 @@ FD_GREEN = (0.2, 0.5, 1, 2, 3)
 FD_AMBER = (5, 10, 15, 20)
 FD_RED = (50, 100, 250, 500)
 
-# Jackpots: prize (x bet) and how likely each level is once a "?" has dropped (per 1,000). Mean
-# prize 27.4x; at 1 "?" in 400 base spins the jackpots carry ~6.8% of the base game's return.
-JACKPOT_VALUES = {"mini": 10, "minor": 50, "major": 250, "grand": 2500}
-JACKPOT_LEVELS = {"mini": 860, "minor": 115, "major": 22, "grand": 3}
+# SANTA'S SACKS (owner 2026-12-12/13, docs/santa_sacks_DESIGN.md section 3): once a "?" has dropped, which sack
+# bursts (per 1,000) and the hidden prize it pays (x bet -> weight out of 100). Whole multiples of the bet, so every
+# payout stays on the 0.1x grid. Mean box 20.5x (was 27.35x at fixed 10x / 50x / 250x / 2,500x) and boxes come a
+# third more often (jackpot_drop), so the sacks return what the fixed jackpots did in every kind of spin.
+JACKPOT_PRIZES = {
+    "mini": {5: 35, 6: 25, 8: 20, 10: 12, 12: 5, 15: 2, 20: 1},                    # 7.15x
+    "minor": {25: 35, 30: 25, 40: 20, 50: 12, 60: 5, 75: 2, 100: 1},               # 35.75x
+    "major": {125: 35, 150: 25, 200: 20, 250: 12, 300: 5, 400: 2, 500: 1},         # 179.25x
+    "max": {1000: 50, 1500: 25, 2000: 15, 2500: 6, 3500: 3, 5000: 1},              # 1,480x
+}
+JACKPOT_LEVELS = {"mini": 820, "minor": 150, "major": 27, "max": 3}
 
 
 class GameConfig(Config):
@@ -125,13 +132,15 @@ class GameConfig(Config):
         # A "?" can drop onto the board on any spin (base, FUEL CHANCE, NITRO, every PREMIUM / MIDNIGHT
         # RUN free spin, every FILL UP spin). It sits over a cell (it never replaces a symbol, so the
         # cluster math is untouched); when the spin's cascade is over the MINI / MINOR / MAJOR / GRAND
-        # wheel spins and pays one fixed prize (x bet). Fixed prizes, not progressive pools: nothing
+        # wheel spins and pays one fixed prize (x bet) [2026-12-13: a hidden prize, see below]. Not progressive pools: nothing
         # links rounds. Owner: "very rarely for normal rounds, less than 5%"; mini most likely, grand
         # super rare. Prizes owner-approved 2026-11-18: 10x / 50x / 250x / 2,500x.
-        self.jackpot_values = dict(JACKPOT_VALUES)
+        # SANTA'S SACKS (2026-12-13) replaced the fixed prizes and GRAND with four sacks that pay a hidden prize
+        # from a table each (JACKPOT_PRIZES); the level names went with them: mini / minor / major / max.
+        self.jackpot_prizes = {k: dict(v) for k, v in JACKPOT_PRIZES.items()}
         self.jackpot_levels = dict(JACKPOT_LEVELS)
-        # chance of a "?" per spin, by where the spin is played
-        self.jackpot_drop = {"base": 1 / 400, "free": 1 / 20, "fillup": 1 / 60}
+        # chance of a "?" per spin, by where the spin is played (was 1/400, 1/20, 1/60)
+        self.jackpot_drop = {"base": 1 / 300, "free": 1 / 15, "fillup": 1 / 45}
         self.freespin_triggers = {self.basegame_type: {3: self.free_spins}, self.freegame_type: {}}
         self.anticipation_triggers = {self.basegame_type: 2, self.freegame_type: 99}
 
@@ -222,8 +231,13 @@ class GameConfig(Config):
             (FUEL CHANCE: ~2.2x the bonus rate); ordinary spins take up the difference."""
             q = {"wincap": 0.001, "midnight": 0.005, "premium": 0.01, "fillup": 0.03}
             q = {k: round(v * scale, 6) for k, v in q.items()}
+            # Santa's Sacks: a pool of base spins on which the MAX / MAJOR sack bursts. At the settings that is 1 base
+            # spin in 100,000 / 11,111 - too few to appear in the sims on their own (the 100,000 v1 base results had no
+            # base-spin GRAND) - and every sack shown in the base game must be able to burst there. The optimiser asks
+            # these fences for the settings' rates (game_optimization.SACK_HR); the quotas only size the pools.
+            sacks = {"sackmax": 0.002, "sackmajor": 0.003}
             zero = 0.35 if scale == 1.0 else 0.30
-            rest = round(1.0 - sum(q.values()) - zero, 6)
+            rest = round(1.0 - sum(q.values()) - sum(sacks.values()) - zero, 6)
             return [
                 Distribution(
                     # FULL TANK in the base game: a pump forced onto the reveal rolls FULL TANK; any
@@ -261,6 +275,14 @@ class GameConfig(Config):
                         "bonus": "fillup",
                     },
                 ),
+                *[
+                    Distribution(
+                        criteria=name, quota=quota,
+                        conditions={"reel_weights": {b: {"BR0": 1}}, "gp_grades": {b: gp_base}, "bonus": None,
+                                    "force_sack": name[4:]},
+                    )
+                    for name, quota in sacks.items()
+                ],
                 Distribution(
                     criteria="0", quota=zero, win_criteria=0.0,
                     conditions={"reel_weights": {b: {"BR0": 1}}, "gp_grades": {b: gp_base}, "bonus": None},

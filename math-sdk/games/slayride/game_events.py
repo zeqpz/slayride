@@ -199,7 +199,7 @@ def jackpot_drop_event(gs, r: int, c: int) -> None:
 
 
 def jackpot_win_event(gs, level: str, mult: int, amount: float) -> None:
-    """The MINI / MINOR / MAJOR / GRAND wheel stopped on `level`; it pays `mult` x bet (`amount`,
-    hundredths of the bet, is the paid amount: trimmed only by the max win)."""
+    """Santa's Sacks: the pick stopped on sack `level` (mini / minor / major / max), which bursts and pays its hidden
+    prize `mult` x bet (`amount`, hundredths of the bet, is the paid amount: trimmed only by the max win)."""
     gs.book.add_event({"index": len(gs.book.events), "type": "jackpotWin", "level": level, "mult": int(mult),
                        "amount": int(round(amount * 100))})

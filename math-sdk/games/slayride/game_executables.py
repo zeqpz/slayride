@@ -332,36 +332,44 @@ class GameExecutables(GameCalculations):
         if self.gametype == self.config.basegame_type and conds.get("force_fulltank"):
             self.plant_fulltank_pump()
         reveal_event(self)
-        drop = self.roll_jackpot_drop("free" if self.gametype == self.config.freegame_type else "base")
+        # a Santa's Sacks criteria (sackmax / sackmajor) puts a "?" on its base spin and names the sack that bursts
+        force = conds.get("force_sack") if self.gametype == self.config.basegame_type else None
+        drop = self.roll_jackpot_drop("free" if self.gametype == self.config.freegame_type else "base", force=bool(force))
         self.resolve_tumbles()
         if drop and not self.wincap_triggered:
-            self.pay_jackpot()
+            self.pay_jackpot(force)
         self.set_end_tumble_event()
         self.win_manager.update_gametype_wins(self.gametype)
 
     # ================================================================== jackpots
-    def roll_jackpot_drop(self, where: str) -> bool:
+    def roll_jackpot_drop(self, where: str, force: bool = False) -> bool:
         """Maybe drop a "?" onto the board (over a random cell). Criteria with an exact win (the max
-        win, or "0" = no win) never drop one: the prize would only make them resimulate."""
-        if self.get_current_betmode_distributions().get_win_criteria() is not None:
-            return False
-        if random.random() >= self.config.jackpot_drop[where]:
-            return False
+        win, or "0" = no win) never drop one: the prize would only make them resimulate. force: always."""
+        if not force:
+            if self.get_current_betmode_distributions().get_win_criteria() is not None:
+                return False
+            if random.random() >= self.config.jackpot_drop[where]:
+                return False
         r = random.randrange(self.config.num_reels)
         c = random.randrange(self.config.num_rows[r])
         jackpot_drop_event(self, r, c)
         self.stat(f"jackpot_drop_{where}")
         return True
 
-    def pay_jackpot(self) -> None:
-        """The MINI / MINOR / MAJOR / GRAND wheel: one level by weight, paid at once (trimmed by the max win)."""
-        level = get_random_outcome(self.config.jackpot_levels)
-        mult = self.config.jackpot_values[level]
+    def pay_jackpot(self, level: str = None) -> None:
+        """SANTA'S SACKS: one sack by weight (or the one a criteria names), and its hidden prize drawn from that
+        sack's table; paid at once (trimmed by the max win)."""
+        level = level or get_random_outcome(self.config.jackpot_levels)
+        mult = get_random_outcome(self.config.jackpot_prizes[level])
         room = max(0.0, round(self.config.wincap - self.win_manager.running_bet_win, 2))
         amount = round(min(float(mult), room), 2)
         jackpot_win_event(self, level, mult, amount)
         self.win_manager.update_spinwin(amount)
         self.record({"symbol": "jackpot", "kind": level, "gametype": self.gametype})
+        if self.gametype == self.config.basegame_type and level in ("max", "major"):
+            # the optimiser's base-spin MAX / MAJOR fences (game_optimization.SACK_HR); a book that also starts a
+            # bonus is taken by its bonus fence first
+            self.record({"symbol": f"sack{level}"})
         self.stat(f"jackpot_{level}")
         self.evaluate_wincap()
 

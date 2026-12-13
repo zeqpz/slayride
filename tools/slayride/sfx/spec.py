@@ -56,6 +56,11 @@ S = {
     'record_scratch': ('a vinyl record scratched quickly back and forth once, a short comedic zip', 8, 'foley'),
     'gate_latch':   ('an iron gate latch clacking shut, one heavy metal clack, close up', 6, 'foley'),
     'tin_lid':      ('a tin cookie box lid pressed shut, one soft metallic pop, close up', 6, 'foley'),
+    # ---- Santa's Sacks (2026-12-13): the coin Santa flicks, the coin landing in a sack, a sack swelling, the top-up ----
+    'coin_flick':   ('a thumb flicking one heavy gold coin up into the air, a sharp metallic ping that rings and warbles as the coin spins', 8, 'foley'),
+    'coin_sack':    ('one heavy gold coin dropped into a cloth sack half full of coins, a soft muffled clink and a rustle of cloth, close up', 8, 'foley'),
+    'sack_stretch': ('a heavy burlap sack being stuffed fuller, the cloth and rope stretching and creaking with a muffled jingle of coins inside, short', 6, 'noisy'),
+    'coins_stuff':  ('armfuls of gold coins shoved fast into a burlap sack, three quick heavy muffled jingling dumps with cloth rustling', 6, 'foley'),
 }
 
 

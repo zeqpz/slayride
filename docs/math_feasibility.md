@@ -1,5 +1,57 @@
 # Slay Ride - math feasibility (Stage 2 research, G2 math)
 
+## Math v2: Santa's Sacks (rebuilt 2026-12-13; not committed, not published)
+
+**Verdict: PASS.** The math was rebuilt for the hidden sack prizes in `docs/santa_sacks_DESIGN.md` sections 3 and 4. All six modes were re-simulated, optimised and checked. These are the files now in `library/publish_files/` and `library/configs/`. The v1 sections further down describe the previous files (git HEAD, 2026-12-10). Keep them for the v1 record: v2 did not re-measure the GP rates, triggers, win sizes or QA fixture ids.
+
+**What changed in the math:** each sack draws a hidden prize from its own table: MINI 5-20x, MINOR 25-100x, MAJOR 125-500x, MAX 1,000-5,000x (`game_config.JACKPOT_PRIZES`). The "?" drops 1 in 300 base spins, 1 in 15 free spins and 1 in 45 STASH spins. The sack weights are 820 / 150 / 27 / 3, and level `grand` is now `max`. Base and chance get the fences `sackmax` (1 in 100,000 spins) and `sackmajor` (1 in 11,111), so a MAX or MAJOR burst exists on a base spin. Their books are forced through `force_sack` and tagged `sack<level>` (`game_executables.pay_jackpot`). The events are the same: `jackpotWin {level, mult, amount}`, where `mult` now varies. Books: base 100,000, chance 50,000, each buy 20,000 (the same as v1).
+
+### Per-mode results [RGS] (`execute_all_tests`, fast path: sidecar SHA-256, payout hash and entry count OK in all six)
+
+| mode | cost | RTP (unrounded, from the LUT) | wins 1 in | max win odds | std (x bet) | etl10k | etl40b | prob5k | prob10k | CVaR | P(win < cost) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| base | 1 | 0.9649999969 | 2.973 | 1 in 8,000,003 | 31.25 | 0.019 | 0.658 | 0.0 | 0.0 | 419.1 | 0.953 |
+| chance | 3 | 0.9649999992 | 2.469 | 1 in 4,705,839 | 42.11 | 0.029 | 0.834 | 0.0 | 0.0 | 181.0 | 0.852 |
+| fillup | 100 | 0.9650000000 | 1.000 | 1 in 250,000 | 192.70 | 0.551 | 0.700 | 0.0 | 0.0 | 20.8 | 0.696 |
+| premium | 300 | 0.9650000000 | 1.000 | 1 in 200,008 | 507.36 | 0.600 | 0.494 | 0.0 | 0.0 | 20.9 | 0.740 |
+| nitro | 500 | 0.9650000000 | 1.250 | 1 in 200,000 | 1,117.61 | 0.600 | 0.299 | 0.009 | 0.0 | 20.2 | 0.849 |
+| midnight | 500 | 0.9650000000 | 1.000 | 1 in 200,000 | 1,050.36 | 0.600 | 0.296 | 0.006 | 0.0 | 20.0 | 0.870 |
+
+Compliance: every mode passes (RTP inside 96.00-96.70% unrounded, spread under 1e-8, max win 50,000x in every mode, every mode wins more often than 1 in 50, max win more often than 1 in 10M, the 3-star band). The closest to a limit are nitro prob5k 0.009 (limit 0.01), chance etl40b 0.834 (limit 0.9) and the buys' etl10k 0.600 (limit 0.8). From the LUTs: ids are 0..n-1, every payout is on the 0.1x grid, every weight sum is about 2^49, and the heaviest book is 1 in 52,741 in base and 1 in 8,158 in chance (the buys are capped at 1 in 2,000 by `cap_books.py`). [VB] `verify_books.py`: "all books replay cleanly" in all six modes, with every `jackpotWin.mult` one of its level's prizes. `index.json` is unchanged from v1.
+
+| file | SHA-256 | size |
+|---|---|---|
+| books_base / chance / fillup | `d9028660...3ebb4` / `489aef21...83427` / `a38e1c8d...29c7f` | 41.6 / 27.6 / 28.8 MiB |
+| books_premium / nitro / midnight | `53e5e5d9...30d74` / `0b2f30f7...a5690` / `fa39e64e...f390a` | 86.1 / 13.0 / 75.4 MiB |
+| LUT base / chance / fillup | `6b1b2fe4...0dc02` / `8b96c0a8...2e1a0` / `305d62fa...a29e2` | |
+| LUT premium / nitro / midnight | `bf84e303...02326` / `d5b40b0f...ae514` / `4a72031b...390de` | |
+
+### Santa's Sacks as played [JP] (LUT-weighted; "1 in N" = rounds per burst)
+
+**Base game.** A round has a sack burst 1 in 307. Per round: MINI 1 in 330, MINOR 1 in 1,429, MAJOR 1 in 7,391, MAX 1 in 94,632 (v1: MINI 1 in 413, MINOR 2,247, MAJOR 10,471, GRAND 1,375,037). On the base spin itself a "?" bursts a sack 1 in 565: MINI 1 in 736 (76.8%), MINOR 1 in 3,208 (17.6%), MAJOR 1 in 11,111 (5.1%), MAX 1 in 100,000 (0.6%). **Every sack can now burst on a base spin** (v1: GRAND never did). Average prize as played: MINI 7.44x, MINOR 36.82x, MAJOR 173.36x, MAX 1,476.41x (the table averages are 7.15 / 35.75 / 179.25 / 1,480).
+
+**Sacks' share of the return:** 0.0873 per bet, **9.0% of base's return**: 0.0524 from base spins and 0.0349 from triggered bonuses (v1: 0.0722, 7.5%). That is above the 7-8% the design aimed for. Nearly all of the rise is MAX bursting on base spins (0.0148 per bet, 1.5% of the return), which v1 never had. Lowering the `sackmajor` quota (for example to 1 in 30,000 spins) would bring it to about 8%. That needs a re-optimisation only, with no new sims. It was left at the design's own setting.
+
+| mode | rounds with a burst | MINI | MINOR | MAJOR | MAX | sacks' return (share of RTP) |
+|---|---|---|---|---|---|---|
+| base (per spin) | 1 in 307 | 1 in 330 | 1 in 1,429 | 1 in 7,391 | 1 in 94,632 | 0.0873 (9.0%) |
+| chance (per spin) | 1 in 73 | 1 in 90 | 1 in 285 | 1 in 5,080 | 1 in 74,851 | 0.0882 per 1x staked (9.1%) |
+| fillup (per buy) | 1 in 3 | 1 in 3 | 1 in 16 | 1 in 50 | 1 in 3,464 | 0.0883 (9.2%) |
+| premium (per buy) | 1 in 2 | 1 in 2 | 1 in 9 | 1 in 46 | 1 in 814 | 0.0450 (4.7%) |
+| nitro (per spin) | 1 in 72 | 1 in 85 | 1 in 796 | 1 in 1,000 | never | 0.0007 (0.1%) |
+| midnight (per buy) | 1 in 2 | 1 in 1 | 1 in 7 | 1 in 46 | 1 in 1,496 | 0.0286 (3.0%) |
+
+In a chance spin itself a sack bursts 1 in 91: MINI 73.6%, MINOR 25.6%, MAJOR 1 in 12,225, MAX 1 in 100,178. **NOG BOMB has no MAX:** none of its 20,000 books holds one (about 0.8 were expected at the settings, and no quota forces one), the same as v1's GRAND. Game Info says so. Average MAX prize in the buys: 1,088x (fillup), 1,311x (premium), 1,442x (midnight).
+
+QA books (v2 ids, the heaviest per kind): base spin MINI 31020 (5.6x), MINOR 26668 (32.4x), MAJOR 37713 (125.8x), MAX 54571 (1,021.6x); in a bonus from base: MAX 60774; fillup MAX 10391 (1,127.8x).
+
+### How it was built (reproduce)
+
+- From a short-path copy of `math-sdk` (robocopy without `.venv`, `library/publish_files`, `temp_multi_threaded_files`, `target`). Through the junction, `src/config/paths.py` resolves `__file__` back to the long repo path, and the sims fail on the 260-character limit ("No such file ... books_base_0_0.jsonl.zst").
+- `run.py --modes base --base 100000 --threads 8`, `--modes chance --others 50000 --threads 8`, `--modes fillup --others 20000 --threads 8`. Run `premium nitro midnight` with `--others 20000 --threads 4 --batch 625`: at 8 threads, premium hit MemoryError in zstd on this 16 GB machine.
+- `run.py --no-sims --optimize --rust-threads 6`. This also runs `cap_books.py` (buys) and `trim_chance_tail.py` (chance: etl40b 0.978 down to 0.834). **`optimization_program/Cargo.toml` is not in git** (`math-sdk/.gitignore` ignores `*.toml`), so a fresh checkout cannot build the optimiser. It was copied from an identical upstream checkout and built with `cargo build --release --offline`.
+- Checks: `execute_all_tests(GameConfig())` from the game folder; `verify_books.py --modes <mode>` one mode at a time; `jackpot_stats.py`.
+
 Run 2026-12-10. **Verdict: `[G2 research]: PASS`**. All 81 checks pass (`qa/reports/2026-12-10/G2-math.json`).
 
 Slay Ride reuses High Peaks' math unchanged: 7x5 cluster pays with tumbles, cell multipliers x1-x2048, six modes, RTP 96.50%, max win 50,000x, and MINI/MINOR/MAJOR/GRAND jackpots. Every number below was measured on the exact files in `math-sdk/games/slayride/library/publish_files/`. Nothing was re-simulated or re-optimised, and no math, reel, config or publish file was changed. The SHA-256 of all 42 files (publish files, `library/configs/*`, `games/slayride/*.py`) is identical before and after the run, and `git diff` shows nothing under `math-sdk/`.

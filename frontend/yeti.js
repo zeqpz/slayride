@@ -3,7 +3,7 @@
 
    window.Yeti = {
      mount(hostEl, { flip, headroom, base, maxFps }) -> Promise<boolean>  false when he can't be shown (no WebGL/Pixi)
-     react(name) -> boolean   "win" | "big_win" | "bonus" | "lose" | "anticipation" | "idle"
+     react(name) -> boolean   "win" | "toss" | "big_win" | "shove" | "bonus" | "lose" | "anticipation" | "idle"
                               anticipation LOOPS (he leans in, sweats, grips his board) until react()/idle() is called;
                               the others play once and ease back into the idle. A smaller reaction never cuts a bigger
                               one short (bonus > big_win > lose > win); anticipation and idle always cut in.
@@ -17,7 +17,9 @@
    charReact in index.html can call Yeti.react(kind) directly. */
 (function () {
   "use strict";
-  const RANK = { win: 1, lose: 2, big_win: 3, bonus: 4 };
+  // (toss: he flicks a coin into one of his sacks, his reaction to a win; shove: the armfuls before a sack bursts -
+  // index.html Sacks)
+  const RANK = { win: 1, toss: 1, lose: 2, big_win: 3, shove: 3, bonus: 4 };
   let rig = null, rank = 0, until = 0, mounting = null;
   const Y = (window.Yeti = {});
 
@@ -67,5 +69,6 @@
   Y.resume = () => { if (rig) rig.resume(); };               // ...until react() / idle() / resume()
   Y.only = names => { if (rig) rig.only(names); };          // QA: draw only these pieces
   Y.point = name => (rig ? rig.point(name) : null);          // QA: a bone point now (art px): tip, end, lips, mouth, brow
+  Y.clientPoint = name => (rig && rig.clientPoint ? rig.clientPoint(name) : null);   // the same point on the page (window px): "toss", the hand a coin leaves
   Y.emberAt = () => (rig ? rig.emberAt() : null);            // QA: where the ember is drawn (art px)
 })();

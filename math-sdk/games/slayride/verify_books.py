@@ -226,8 +226,8 @@ class Replay:
     def on_jackpotWin(self, e, tags):
         check(self.jp_drop, "jackpotWin without a jackpotDrop")
         check(not self.pending, "jackpotWin before the cascade finished")
-        vals = self.cfg.jackpot_values
-        check(e["level"] in vals and e["mult"] == vals[e["level"]], f"jackpot level/mult {e['level']} {e['mult']}")
+        prizes = self.cfg.jackpot_prizes    # Santa's Sacks: the prize is one of that sack's amounts
+        check(e["level"] in prizes and e["mult"] in prizes[e["level"]], f"jackpot level/mult {e['level']} {e['mult']}")
         expect = min(e["mult"] * 100, WINCAP - self.paid)
         check(e["amount"] == expect, f"jackpotWin amount {e['amount']} != {expect}")
         self.paid += e["amount"]

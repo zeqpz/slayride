@@ -1206,6 +1206,54 @@ def jp_win(level):
 
 
 # ---- the SMUKIEZ ident (runIntro: the swash, the hit, the shimmer, out; the letters landing)
+# ---- Santa's Sacks (2026-12-13: the jackpot bar is four sacks Santa flips coins into, docs/santa_sacks_DESIGN.md)
+def sack_toss():
+    # Santa's flick: a coin pinged off his thumb, a quick swish of air as it leaves, a speck of glock A6
+    cs = pick('coin_flick', .42, 3, mode='main', tune_it=True)
+    out = []
+    for i in range(3):
+        seg, key = cs[i % len(cs)]
+        w = whoosh(.3, 500, 2600, peak=.6, q=.9, lp=4500, seed=900 + i)
+        g = gr(X.glock(hz('A6'), .25, tau=.07, seed=i), seed=i, drive=1.3)
+        out.append((mix([(seg, 0, 0), (pan(w, .25, -.25), .01, -7), (g, .004, -9)], .48), dict(src=key)))
+    return out
+
+
+def sack_coin():
+    # the coin lands in a sack: a muffled clink into cloth and coins, the sack's soft thump, one small glock D5
+    # (the game rates it up by sack - D E F# A - SACK_RATE in index.html)
+    cs = pick('coin_sack', .38, 3, mode='main', lpf=6000)
+    out = []
+    for i in range(3):
+        seg, key = cs[i % len(cs)]
+        g = gr(X.glock(hz('D5'), .3, tau=.09, seed=20 + i), seed=i, drive=1.4)
+        out.append((mix([(seg, 0, 0), (thump(150, 70, .18, tau=.05), 0, -6), (g, .006, -5)], .42), dict(src=key)))
+    return out
+
+
+def sack_swell():
+    # a sack steps up a look: cloth and rope stretching round the coins, two glock notes stepping up A5 D6, bells
+    ss = pick('sack_stretch', .7, 2, mode='main', lpf=5000)
+    out = []
+    for i in range(2):
+        seg, key = ss[i % len(ss)]
+        out.append((mix([(seg, 0, 0), (gr(gchime(['A5', 'D6'], .09, .5, .18, seed=30 + i), seed=i), .12, -3),
+                         (shake(.35, 4, seed=910 + i, fall=False), .05, -9)], .8), dict(src=key)))
+    return out
+
+
+def sack_stuff():
+    # the top-up before a sack bursts: one armful of coins dumped into it (the game plays one per armful, each a
+    # little higher), a low thump under it, the bells building
+    cs = pick('coins_stuff', .75, 2, mode='each', ideal=.55, min_s=.3)
+    out = []
+    for i in range(2):
+        seg, key = cs[i % len(cs)]
+        out.append((mix([(seg, 0, 0), (thump(140, 60, .22, tau=.07), 0, -5), (shake(.45, 6, seed=920 + i, fall=False), .02, -7)], .8),
+                    dict(src=key)))
+    return out
+
+
 def intro_whoosh():
     out = []
     wins = [(.42, .3), (.46, .4), (.34, .24)]
@@ -1354,6 +1402,11 @@ SETS.update({
     'sfx_jp_win_minor': (lambda: jp_win('minor'), -18, .2, 'MINOR jackpot: glock arpeggio, a fuzz D chord, church bells, sleigh bells'),
     'sfx_jp_win_major': (lambda: jp_win('major'), -18, .25, 'MAJOR jackpot: a whip, a fuzz riff, two glock runs, church bells, sleigh bells'),
     'sfx_jp_win_grand': (lambda: jp_win('grand'), -17, .3, 'GRAND jackpot: a whip, five fuzz chugs ringing out, three glock runs, church bells, sleigh bells'),
+    # Santa's Sacks
+    'sfx_sack_toss': (sack_toss, -27, .05, "Santa flips a coin at the sacks: the coin pinged off his thumb, a swish of air, a speck of glock"),
+    'sfx_sack_coin': (sack_coin, -27, .05, 'A coin lands in a sack: a muffled clink into cloth and coins, a soft thump, glock D5 (rated up by sack)'),
+    'sfx_sack_swell': (sack_swell, -25, .08, 'A sack fills a step: cloth and rope stretching, glock A5 D6 stepping up, bells'),
+    'sfx_sack_stuff': (sack_stuff, -23, .08, 'The top-up before a sack bursts: an armful of coins dumped in, a low thump, bells building'),
     # the SMUKIEZ ident
     'sfx_intro_whoosh': (intro_whoosh, -24, .1, 'Ident: a sleigh rushing past with its bells, panned left to right'),
     'sfx_intro_hit': (intro_hit, -22.5, .25, 'Ident: the wordmark landing - a sack thumped down, a low D boom, church bells, sleigh bells ringing off'),

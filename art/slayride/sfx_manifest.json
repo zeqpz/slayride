@@ -6031,5 +6031,259 @@
    "boot_heel_4"
   ],
   "replaces_original": true
+ },
+ "sfx_sack_toss": {
+  "takes": [
+   "sfx_sack_toss_1.wav",
+   "sfx_sack_toss_2.wav",
+   "sfx_sack_toss_3.wav"
+  ],
+  "ogg": [
+   "sfx_sack_toss_1.ogg",
+   "sfx_sack_toss_2.ogg",
+   "sfx_sack_toss_3.ogg"
+  ],
+  "aac": [
+   "sfx_sack_toss_1.aac",
+   "sfx_sack_toss_2.aac",
+   "sfx_sack_toss_3.aac"
+  ],
+  "seconds": [
+   0.383,
+   0.386,
+   0.435
+  ],
+  "lufs": [
+   -27.0,
+   -27.0,
+   -27.0
+  ],
+  "peak_db": [
+   -16.95,
+   -11.4,
+   -11.7
+  ],
+  "peak_db_ogg": [
+   -16.43,
+   -11.34,
+   -11.81
+  ],
+  "peak_db_aac": [
+   -17.23,
+   -10.88,
+   -11.84
+  ],
+  "tail_floor_db": [
+   -93.3,
+   -91.2,
+   -91.8
+  ],
+  "centroid_hz": [
+   3337,
+   6006,
+   2563
+  ],
+  "hf_floor_db": [
+   -64.2,
+   -47.9,
+   -106.1
+  ],
+  "source_speech_score": [
+   0.01,
+   0.001,
+   0.005
+  ],
+  "target_lufs": -27,
+  "purpose": "Santa flips a coin at the sacks: the coin pinged off his thumb, a swish of air, a speck of glock",
+  "sources": [
+   "coin_flick_2",
+   "coin_flick_3",
+   "coin_flick_7"
+  ],
+  "replaces_original": true
+ },
+ "sfx_sack_coin": {
+  "takes": [
+   "sfx_sack_coin_1.wav",
+   "sfx_sack_coin_2.wav",
+   "sfx_sack_coin_3.wav"
+  ],
+  "ogg": [
+   "sfx_sack_coin_1.ogg",
+   "sfx_sack_coin_2.ogg",
+   "sfx_sack_coin_3.ogg"
+  ],
+  "aac": [
+   "sfx_sack_coin_1.aac",
+   "sfx_sack_coin_2.aac",
+   "sfx_sack_coin_3.aac"
+  ],
+  "seconds": [
+   0.317,
+   0.356,
+   0.354
+  ],
+  "lufs": [
+   -27.01,
+   -27.0,
+   -27.01
+  ],
+  "peak_db": [
+   -6.96,
+   -6.73,
+   -7.17
+  ],
+  "peak_db_ogg": [
+   -6.84,
+   -6.51,
+   -7.3
+  ],
+  "peak_db_aac": [
+   -6.31,
+   -6.79,
+   -7.18
+  ],
+  "tail_floor_db": [
+   -87.0,
+   -81.9,
+   -77.7
+  ],
+  "centroid_hz": [
+   916,
+   1422,
+   342
+  ],
+  "hf_floor_db": [
+   -104.2,
+   -97.6,
+   -102.2
+  ],
+  "source_speech_score": [
+   0.0,
+   0.006,
+   0.0
+  ],
+  "target_lufs": -27,
+  "purpose": "A coin lands in a sack: a muffled clink into cloth and coins, a soft thump, glock D5 (rated up by sack)",
+  "sources": [
+   "coin_sack_2",
+   "coin_sack_4",
+   "coin_sack_5"
+  ],
+  "replaces_original": true
+ },
+ "sfx_sack_swell": {
+  "takes": [
+   "sfx_sack_swell_1.wav",
+   "sfx_sack_swell_2.wav"
+  ],
+  "ogg": [
+   "sfx_sack_swell_1.ogg",
+   "sfx_sack_swell_2.ogg"
+  ],
+  "aac": [
+   "sfx_sack_swell_1.aac",
+   "sfx_sack_swell_2.aac"
+  ],
+  "seconds": [
+   0.695,
+   0.697
+  ],
+  "lufs": [
+   -25.01,
+   -25.0
+  ],
+  "peak_db": [
+   -8.23,
+   -10.39
+  ],
+  "peak_db_ogg": [
+   -8.24,
+   -10.53
+  ],
+  "peak_db_aac": [
+   -8.25,
+   -10.18
+  ],
+  "tail_floor_db": [
+   -84.3,
+   -86.8
+  ],
+  "centroid_hz": [
+   1048,
+   1039
+  ],
+  "hf_floor_db": [
+   -106.6,
+   -106.6
+  ],
+  "source_speech_score": [
+   0.024,
+   0.011
+  ],
+  "target_lufs": -25,
+  "purpose": "A sack fills a step: cloth and rope stretching, glock A5 D6 stepping up, bells",
+  "sources": [
+   "sack_stretch_3",
+   "sack_stretch_4"
+  ],
+  "replaces_original": true
+ },
+ "sfx_sack_stuff": {
+  "takes": [
+   "sfx_sack_stuff_1.wav",
+   "sfx_sack_stuff_2.wav"
+  ],
+  "ogg": [
+   "sfx_sack_stuff_1.ogg",
+   "sfx_sack_stuff_2.ogg"
+  ],
+  "aac": [
+   "sfx_sack_stuff_1.aac",
+   "sfx_sack_stuff_2.aac"
+  ],
+  "seconds": [
+   0.627,
+   0.668
+  ],
+  "lufs": [
+   -23.0,
+   -23.0
+  ],
+  "peak_db": [
+   -11.25,
+   -11.6
+  ],
+  "peak_db_ogg": [
+   -11.71,
+   -11.03
+  ],
+  "peak_db_aac": [
+   -11.54,
+   -11.6
+  ],
+  "tail_floor_db": [
+   -85.0,
+   -92.9
+  ],
+  "centroid_hz": [
+   2845,
+   2202
+  ],
+  "hf_floor_db": [
+   -59.9,
+   -48.8
+  ],
+  "source_speech_score": [
+   0.007,
+   0.003
+  ],
+  "target_lufs": -23,
+  "purpose": "The top-up before a sack bursts: an armful of coins dumped in, a low thump, bells building",
+  "sources": [
+   "coins_stuff_2",
+   "coins_stuff_1"
+  ],
+  "replaces_original": true
  }
 }

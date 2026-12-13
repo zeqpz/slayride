@@ -203,10 +203,12 @@ const RULES = (() => {
 </section>
 
 <section>
-  <h4>${t("Jackpots")}</h4>
-  <p>${t("Four fixed jackpots sit beside the board: MINI " + x(10) + ", MINOR " + x(50) + ", MAJOR " + x(250) + " and GRAND " + x(2500) + " the base bet. They are fixed prizes, not shared pools, and every round is independent.")}</p>
-  <p>${t("On any spin a ? can drop onto the board - rarely in the base game, more often in the bonuses (every free spin of SNOWED IN and NAUGHTY LIST and every SANTA’S STASH spin has its own chance). It covers a cell without changing the symbol under it. When the spin's wins and features have played out, the jackpot bar spins and stops on one jackpot, which is paid at once and added to the spin's win.")}</p>
-  <p class="fine">${t("MINI is the most likely, MINOR rarer, MAJOR rarer still and GRAND very rare. In the base game a ? pays a jackpot in about 1 spin in 400. Jackpot prizes count toward the max win of " + x(MAX_WIN) + ".")}</p>
+  <h4>${t("Santa’s Sacks")}</h4>
+  <p>${t("Four of Santa’s sacks stand by the board: MINI, MINOR, MAJOR and MAX. Each pays a hidden prize, shown only when it bursts: MINI " + x(5) + " to " + x(20) + ", MINOR " + x(25) + " to " + x(100) + ", MAJOR " + x(125) + " to " + x(500) + " and MAX " + x(1000) + " to " + x(5000) + " the base bet. In every sack the smaller prizes are the more likely. The prizes are not shared pools: every round is independent, and nothing carries over from one round to the next.")}</p>
+  <p>${t("On any spin a ? can drop onto the board - rarely in the base game, more often in the bonuses (every free spin of SNOWED IN and NAUGHTY LIST and every SANTA’S STASH spin has its own chance). It covers a cell without changing the symbol under it. When the spin's wins and features have played out, a highlight runs round the four sacks and stops on one. That sack bursts, and its prize is paid at once and added to the spin's win.")}</p>
+  <p>${t("As you play, Santa tosses coins into the sacks: into MINI when a cluster pays or a Cracker collects, into MINOR when an FS Token lands, into MAJOR when an XFS Token lands, and into MAX when two tokens of one kind land together, when a spin wins " + x(10) + " or more, or when a sack bursts. No coin is tossed on a spin that triggers a bonus.")}</p>
+  <p>${t("The coins and how full a sack looks are for show only. They do not change any prize or the chance of a sack bursting, they have no value, and they are not saved: every sack starts empty each time the game is opened. Before a sack bursts, Santa fills it up.")}</p>
+  <p class="fine">${t("MINI is the most likely, MINOR rarer, MAJOR rarer still and MAX very rare. In the base game a ? bursts a sack on about 1 spin in 565, and every sack can burst there (MAX on about 1 spin in 100,000). Counting the bonuses those spins trigger, about 1 base round in 330 bursts MINI, 1 in 1,430 MINOR, 1 in 7,400 MAJOR and 1 in 95,000 MAX. MAX does not burst on NOG BOMB spins. Sack prizes count toward the max win of " + x(MAX_WIN) + ".")}</p>
 </section>
 
 <section>

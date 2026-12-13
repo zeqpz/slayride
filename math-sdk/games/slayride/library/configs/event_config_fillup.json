@@ -181,8 +181,8 @@
     "jackpotWin": {
         "type": "jackpotWin",
         "level": "mini",
-        "mult": 10,
-        "amount": 1000
+        "mult": 5,
+        "amount": 500
     },
     "wincap": {
         "type": "wincap",

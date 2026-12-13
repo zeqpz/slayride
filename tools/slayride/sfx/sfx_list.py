@@ -82,16 +82,22 @@ EVENTS = {
     'sfx_midnight_land': ('midnightLand', 'An XFS Token lands'),
     'sfx_bonus_trigger': ('bonusTrigger', 'A bonus triggers (SNOWED IN, NAUGHTY LIST, SANTA\'S STASH)'),
     'sfx_bonus_end': ('bonusEnd', 'SANTA\'S STASH summary screen'),
-    'sfx_jp_drop': ('jpDrop', 'The jackpot "?" coin drops onto the board'),
-    'sfx_jp_land': ('jpLand', 'The jackpot wheel stops'),
-    'sfx_jp_tick_mini': ('jpTickMini', 'The jackpot wheel passing MINI'),
-    'sfx_jp_tick_minor': ('jpTickMinor', 'The jackpot wheel passing MINOR'),
-    'sfx_jp_tick_major': ('jpTickMajor', 'The jackpot wheel passing MAJOR'),
-    'sfx_jp_tick_grand': ('jpTickGrand', 'The jackpot wheel passing GRAND'),
-    'sfx_jp_win_mini': ('jpWinMini', 'MINI jackpot won (10x)'),
-    'sfx_jp_win_minor': ('jpWinMinor', 'MINOR jackpot won (50x)'),
-    'sfx_jp_win_major': ('jpWinMajor', 'MAJOR jackpot won (250x)'),
-    'sfx_jp_win_grand': ('jpWinGrand', 'GRAND jackpot won (2,500x)'),
+    # Santa's Sacks (2026-12-13): the jackpot cues keep their files and names - the "wheel" is now the pick running
+    # across the four sacks, a "jackpot won" the sack bursting - and four new cues carry the coins
+    'sfx_jp_drop': ('jpDrop', 'The "?" drops onto the board'),
+    'sfx_jp_land': ('jpLand', 'The pick stops on a sack'),
+    'sfx_jp_tick_mini': ('jpTickMini', 'The pick passing the MINI sack'),
+    'sfx_jp_tick_minor': ('jpTickMinor', 'The pick passing the MINOR sack'),
+    'sfx_jp_tick_major': ('jpTickMajor', 'The pick passing the MAJOR sack'),
+    'sfx_jp_tick_grand': ('jpTickGrand', 'The pick passing the MAX sack'),
+    'sfx_jp_win_mini': ('jpWinMini', 'The MINI sack bursts (10x)'),
+    'sfx_jp_win_minor': ('jpWinMinor', 'The MINOR sack bursts (50x)'),
+    'sfx_jp_win_major': ('jpWinMajor', 'The MAJOR sack bursts (250x)'),
+    'sfx_jp_win_grand': ('jpWinGrand', 'The MAX sack bursts (2,500x)'),
+    'sfx_sack_toss': ('sackToss', 'Santa flips a coin at a sack (a win, or a scatter that starts no bonus)'),
+    'sfx_sack_coin': ('sackCoin', 'The coin lands in the sack (higher for MINOR, MAJOR, MAX)'),
+    'sfx_sack_swell': ('sackSwell', 'A sack fills to its next look'),
+    'sfx_sack_stuff': ('sackStuff', 'Santa shoves an armful in before a sack bursts'),
     'sfx_intro_whoosh': ('introWhoosh', 'Loading screen: SMUKIEZ ident swash'),
     'sfx_intro_hit': ('introHit', 'Loading screen: SMUKIEZ wordmark lands'),
     'sfx_intro_shimmer': ('introShimmer', 'Loading screen: shimmer over the letters'),
@@ -122,6 +128,7 @@ OLD_EXTRA = {
     'sfx_jp_land': 'Synth (High Peaks): a firm low bell under a glassy sparkle',
     **{f'sfx_jp_tick_{lv}': f'Synth (High Peaks): one clean bell note {n}' for lv, n in {'mini': 'D5', 'minor': 'F#5', 'major': 'A5', 'grand': 'D6'}.items()},
     **{f'sfx_jp_win_{lv}': 'Synth (High Peaks): a clean D major bell arpeggio over a soft pad' for lv in ('mini', 'minor', 'major', 'grand')},
+    **{f'sfx_sack_{k}': "None: new with Santa's Sacks" for k in ('toss', 'coin', 'swell', 'stuff')},
 }
 
 
@@ -142,6 +149,9 @@ def main():
     before = json.load(open(os.path.join(A.RAW, 'assets_before.json')))
     after_p = os.path.join(A.RAW, 'assets_after.json')
     after = json.load(open(after_p)) if os.path.exists(after_p) else {}
+    now_p = os.path.join(A.RAW, 'assets_now.json')            # cues added since the redo: their numbers as delivered now
+    if os.path.exists(now_p):
+        after = {**{k: v for k, v in json.load(open(now_p)).items() if k not in after}, **after}
     old = old_purposes()
 
     def stat(d, stem):
@@ -155,7 +165,7 @@ def main():
         cue, ev = EVENTS.get(stem, ('?', '?'))
         sb, lb, nb = stat(before, stem)
         sa, la, na = stat(after, stem)
-        rows.append(f"| `{cue}` | {ev} | {old.get(stem, '?')} | {B.SETS[stem][3]} | {nb} | {sb} s / {lb} | {sa} s / {la} |")
+        rows.append(f"| `{cue}` | {ev} | {old.get(stem, '?')} | {B.SETS[stem][3]} | {nb or na} | {sb} s / {lb} | {sa} s / {la} |")
     head = ('# Slay Ride sound effects: the redo (2026-12-11)\n\n'
             'Every sound effect the game plays, remade for Slay Ride under the same file names, take counts and formats '
             '(`frontend/assets/<stem>[_<n>].ogg` Opus 96 kb/s + `.aac` AAC-LC 128 kb/s, 48 kHz stereo), each mastered to the '

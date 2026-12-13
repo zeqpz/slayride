@@ -728,8 +728,8 @@
     "jackpotWin": {
         "type": "jackpotWin",
         "level": "mini",
-        "mult": 10,
-        "amount": 1000
+        "mult": 5,
+        "amount": 500
     },
     "freeSpinTrigger": {
         "type": "freeSpinTrigger",
@@ -766,16 +766,16 @@
         "symbol": "BS",
         "positions": [
             {
-                "reel": 0,
-                "row": 5
+                "reel": 2,
+                "row": 4
             },
             {
                 "reel": 4,
-                "row": 3
+                "row": 2
             },
             {
-                "reel": 6,
-                "row": 5
+                "reel": 5,
+                "row": 3
             }
         ]
     },

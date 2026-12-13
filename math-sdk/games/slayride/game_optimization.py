@@ -24,7 +24,8 @@ fences in the optimiser's own order (each fence takes its books out of the pool 
 Targets (base bets)
 -------------------
     base     FILL UP 1 in 400, PREMIUM 1 in 2,700, MIDNIGHT RUN 1 in 14,000; max win 1 in 8M
-             (rtp 0.00625); ordinary winning spins ~1 in 3
+             (rtp 0.00625); a base spin bursting the MAX sack 1 in 100,000, the MAJOR sack 1 in 11,111
+             (Santa's Sacks, at the pool's mean); ordinary winning spins ~1 in 3
     chance   (3x) the bonuses and the max win 2.2x as often (5x failed etl40b), same average bonus; ordinary spins
              take the rest at hr 2.5 (their shape is set afterwards by trim_chance_tail.py)
     fillup   wincap 0.20 bb (1 in 250,000) | bigwin (>= 4,000x) 0.50 bb | fillup the rest
@@ -55,6 +56,9 @@ BONUS_AV_CAP = {"midnight": 1160.0, "premium": 500.0, "fillup": 118.0}
 CHANCE_COST = 3.0
 
 BASE_HR = {"midnight": 14000, "premium": 2700, "fillup": 400}
+# Santa's Sacks (2026-12-13): base spins on which the MAX / MAJOR sack bursts, asked at the settings' rate per spin
+# ("?" 1 in 300 base spins x MAX 3 / MAJOR 27 in 1,000), in base and FUEL CHANCE alike (a sack is per spin, not per bonus)
+SACK_HR = {"sackmax": 300 * 1000 / 3, "sackmajor": round(300 * 1000 / 27, 2)}
 BASE_CAP_HR = 8.0e6                      # max win 1 in 8M base spins (rtp 0.00625)
 BASE_HIT = 3.0                           # ordinary winning base spins ~1 in 3 (pool: 1 in 3.07)
 CHANCE_HIT = 2.5                         # FUEL CHANCE's ordinary spins (see the docstring)
@@ -66,7 +70,7 @@ NITRO_HIT = 0.80
 
 # the pool means used when no pool is on disk yet (first run before any sims)
 DEFAULT_MEAN = {"midnight": 930.0, "premium": 290.0, "fillup": 100.0, "basegame": 1.6,
-                "bigwin": 15000.0, "highwin": 6800.0}
+                "bigwin": 15000.0, "highwin": 6800.0, "sackmax": 1482.0, "sackmajor": 181.0}
 
 # base_book_scaling: how often (1 in N spins) the ordinary base spins should land a win in each
 # band above 5x once weighted (natural 7x5 pool: 5-20x 1 in 57, 20-100x 1 in 435, 100x+ 1 in
@@ -187,6 +191,11 @@ def spin_mode(game_config, mode, k, cost, base_hit):
         av = min(pool.mean(books, name), BONUS_AV_CAP[name])
         hr = BASE_HR[name] / k
         r = round(av / hr / cost, 7)
+        out[name] = cond(rtp=r, hr=hr, search_conditions={"symbol": name})
+        used += r
+    for name, hr in SACK_HR.items():
+        books = pool.take_symbol(name) if pool.ok else set()
+        r = round(pool.mean(books, name) / hr / cost, 7)
         out[name] = cond(rtp=r, hr=hr, search_conditions={"symbol": name})
         used += r
     zero = pool.take_exact(0.0) if pool.ok else set()

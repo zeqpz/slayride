@@ -5,52 +5,52 @@
         "changed": [],
         "gridMults": [
             [
-                16,
-                16,
-                16,
-                32,
-                16
-            ],
-            [
-                16,
-                16,
-                16,
-                32,
-                64
-            ],
-            [
-                64,
                 64,
                 16,
-                32,
-                16
-            ],
-            [
-                16,
-                16,
-                16,
-                32,
-                16
-            ],
-            [
-                32,
-                16,
-                1024,
-                32,
-                32
-            ],
-            [
-                16,
-                16,
-                16,
                 64,
+                16,
                 32
             ],
             [
                 128,
                 16,
+                32,
+                32,
+                16
+            ],
+            [
                 16,
-                64,
+                16,
+                32,
+                16,
+                16
+            ],
+            [
+                32,
+                16,
+                16,
+                16,
+                16
+            ],
+            [
+                16,
+                32,
+                16,
+                32,
+                16
+            ],
+            [
+                16,
+                32,
+                16,
+                32,
+                16
+            ],
+            [
+                32,
+                16,
+                16,
+                16,
                 16
             ]
         ],
@@ -64,76 +64,7 @@
                     "name": "L4"
                 },
                 {
-                    "name": "L4"
-                },
-                {
-                    "name": "L5"
-                },
-                {
-                    "name": "L5"
-                },
-                {
-                    "name": "L5"
-                },
-                {
-                    "name": "L1"
-                },
-                {
                     "name": "L3"
-                }
-            ],
-            [
-                {
-                    "name": "L2"
-                },
-                {
-                    "name": "L5"
-                },
-                {
-                    "name": "L5"
-                },
-                {
-                    "name": "L4"
-                },
-                {
-                    "name": "L4"
-                },
-                {
-                    "name": "L5"
-                },
-                {
-                    "name": "L2"
-                }
-            ],
-            [
-                {
-                    "name": "L4"
-                },
-                {
-                    "name": "L4"
-                },
-                {
-                    "name": "L5"
-                },
-                {
-                    "name": "L5"
-                },
-                {
-                    "name": "L5"
-                },
-                {
-                    "name": "L4"
-                },
-                {
-                    "name": "L4"
-                }
-            ],
-            [
-                {
-                    "name": "L2"
-                },
-                {
-                    "name": "L4"
                 },
                 {
                     "name": "L5"
@@ -153,8 +84,52 @@
             ],
             [
                 {
+                    "name": "L5"
+                },
+                {
                     "name": "L4"
                 },
+                {
+                    "name": "L5"
+                },
+                {
+                    "name": "ZP",
+                    "feature": true
+                },
+                {
+                    "name": "L5"
+                },
+                {
+                    "name": "L4"
+                },
+                {
+                    "name": "L5"
+                }
+            ],
+            [
+                {
+                    "name": "L5"
+                },
+                {
+                    "name": "L4"
+                },
+                {
+                    "name": "L5"
+                },
+                {
+                    "name": "H2"
+                },
+                {
+                    "name": "L2"
+                },
+                {
+                    "name": "L5"
+                },
+                {
+                    "name": "L4"
+                }
+            ],
+            [
                 {
                     "name": "L4"
                 },
@@ -162,73 +137,100 @@
                     "name": "L2"
                 },
                 {
+                    "name": "L5"
+                },
+                {
+                    "name": "L5"
+                },
+                {
+                    "name": "L5"
+                },
+                {
+                    "name": "L5"
+                },
+                {
+                    "name": "H4"
+                }
+            ],
+            [
+                {
+                    "name": "L4"
+                },
+                {
+                    "name": "L5"
+                },
+                {
+                    "name": "L5"
+                },
+                {
+                    "name": "L3"
+                },
+                {
+                    "name": "L5"
+                },
+                {
+                    "name": "L4"
+                },
+                {
+                    "name": "L4"
+                }
+            ],
+            [
+                {
+                    "name": "L4"
+                },
+                {
+                    "name": "L5"
+                },
+                {
+                    "name": "L5"
+                },
+                {
+                    "name": "L3"
+                },
+                {
+                    "name": "L4"
+                },
+                {
+                    "name": "GP",
+                    "feature": true
+                },
+                {
+                    "name": "L2"
+                }
+            ],
+            [
+                {
                     "name": "L1"
+                },
+                {
+                    "name": "L3"
                 },
                 {
                     "name": "H4"
                 },
                 {
-                    "name": "L5"
-                },
-                {
-                    "name": "L5"
-                }
-            ],
-            [
-                {
-                    "name": "L5"
-                },
-                {
-                    "name": "L5"
-                },
-                {
-                    "name": "L5"
-                },
-                {
-                    "name": "L5"
-                },
-                {
-                    "name": "L3"
-                },
-                {
-                    "name": "L2"
-                },
-                {
-                    "name": "L5"
-                }
-            ],
-            [
-                {
-                    "name": "L3"
-                },
-                {
-                    "name": "L5"
-                },
-                {
                     "name": "L4"
                 },
                 {
+                    "name": "H3"
+                },
+                {
+                    "name": "L1"
+                },
+                {
                     "name": "L5"
-                },
-                {
-                    "name": "L4"
-                },
-                {
-                    "name": "L5"
-                },
-                {
-                    "name": "L3"
                 }
             ]
         ],
         "paddingPositions": [
-            105,
-            181,
-            133,
-            166,
-            96,
-            174,
-            78
+            142,
+            33,
+            144,
+            52,
+            199,
+            164,
+            134
         ],
         "gameType": "basegame",
         "anticipation": [
@@ -243,12 +245,12 @@
     },
     "winInfo": {
         "type": "winInfo",
-        "totalWin": 25440,
+        "totalWin": 288000,
         "wins": [
             {
                 "symbol": "L5",
-                "kind": 10,
-                "win": 21600,
+                "kind": 14,
+                "win": 288000,
                 "positions": [
                     {
                         "reel": 0,
@@ -259,92 +261,73 @@
                         "row": 3
                     },
                     {
-                        "reel": 0,
+                        "reel": 1,
+                        "row": 2
+                    },
+                    {
+                        "reel": 2,
+                        "row": 2
+                    },
+                    {
+                        "reel": 2,
+                        "row": 5
+                    },
+                    {
+                        "reel": 3,
+                        "row": 2
+                    },
+                    {
+                        "reel": 3,
+                        "row": 3
+                    },
+                    {
+                        "reel": 3,
                         "row": 4
                     },
                     {
-                        "reel": 1,
+                        "reel": 3,
+                        "row": 5
+                    },
+                    {
+                        "reel": 4,
                         "row": 1
                     },
                     {
-                        "reel": 1,
+                        "reel": 4,
                         "row": 2
                     },
                     {
-                        "reel": 2,
-                        "row": 2
-                    },
-                    {
-                        "reel": 2,
-                        "row": 3
-                    },
-                    {
-                        "reel": 2,
+                        "reel": 4,
                         "row": 4
                     },
                     {
-                        "reel": 3,
-                        "row": 2
+                        "reel": 5,
+                        "row": 1
                     },
                     {
-                        "reel": 3,
-                        "row": 3
+                        "reel": 5,
+                        "row": 2
                     }
                 ],
                 "meta": {
-                    "clusterSize": 10,
-                    "winWithoutMult": 90,
-                    "multiplier": 240,
+                    "clusterSize": 14,
+                    "winWithoutMult": 900,
+                    "multiplier": 320,
                     "cellMults": [
-                        16,
-                        16,
-                        32,
-                        16,
                         16,
                         64,
                         16,
+                        16,
+                        16,
+                        16,
+                        16,
+                        16,
+                        16,
+                        16,
+                        32,
                         32,
                         16,
-                        16
-                    ]
-                }
-            },
-            {
-                "symbol": "L5",
-                "kind": 5,
-                "win": 3840,
-                "positions": [
-                    {
-                        "reel": 5,
-                        "row": 1
-                    },
-                    {
-                        "reel": 5,
-                        "row": 2
-                    },
-                    {
-                        "reel": 5,
-                        "row": 3
-                    },
-                    {
-                        "reel": 6,
-                        "row": 1
-                    },
-                    {
-                        "reel": 6,
-                        "row": 3
-                    }
-                ],
-                "meta": {
-                    "clusterSize": 5,
-                    "winWithoutMult": 20,
-                    "multiplier": 192,
-                    "cellMults": [
-                        16,
-                        16,
-                        16,
-                        128,
-                        16
+                        32
                     ]
                 }
             }
@@ -352,25 +335,14 @@
     },
     "updateTumbleWin": {
         "type": "updateTumbleWin",
-        "amount": 25440
+        "amount": 288000
     },
     "tumbleBoard": {
         "type": "tumbleBoard",
         "newSymbols": [
             [
                 {
-                    "name": "L5"
-                },
-                {
-                    "name": "L5"
-                },
-                {
-                    "name": "L5"
-                }
-            ],
-            [
-                {
-                    "name": "L1"
+                    "name": "L3"
                 },
                 {
                     "name": "L2"
@@ -379,26 +351,23 @@
             [
                 {
                     "name": "L3"
-                },
-                {
-                    "name": "L4"
-                },
-                {
-                    "name": "H3"
                 }
             ],
             [
                 {
-                    "name": "L2"
+                    "name": "L1"
                 },
                 {
-                    "name": "H3"
+                    "name": "L4"
                 }
             ],
-            [],
             [
                 {
-                    "name": "L4"
+                    "name": "L5"
+                },
+                {
+                    "name": "ST",
+                    "feature": true
                 },
                 {
                     "name": "L5"
@@ -409,12 +378,24 @@
             ],
             [
                 {
+                    "name": "H1"
+                },
+                {
                     "name": "L5"
                 },
                 {
-                    "name": "L4"
+                    "name": "L1"
                 }
-            ]
+            ],
+            [
+                {
+                    "name": "L3"
+                },
+                {
+                    "name": "L5"
+                }
+            ],
+            []
         ],
         "explodingSymbols": [
             {
@@ -426,14 +407,6 @@
                 "row": 3
             },
             {
-                "reel": 0,
-                "row": 4
-            },
-            {
-                "reel": 1,
-                "row": 1
-            },
-            {
                 "reel": 1,
                 "row": 2
             },
@@ -443,11 +416,7 @@
             },
             {
                 "reel": 2,
-                "row": 3
-            },
-            {
-                "reel": 2,
-                "row": 4
+                "row": 5
             },
             {
                 "reel": 3,
@@ -458,75 +427,70 @@
                 "row": 3
             },
             {
+                "reel": 3,
+                "row": 4
+            },
+            {
+                "reel": 3,
+                "row": 5
+            },
+            {
+                "reel": 4,
+                "row": 1
+            },
+            {
+                "reel": 4,
+                "row": 2
+            },
+            {
+                "reel": 4,
+                "row": 4
+            },
+            {
                 "reel": 5,
                 "row": 1
             },
             {
                 "reel": 5,
                 "row": 2
-            },
-            {
-                "reel": 5,
-                "row": 3
-            },
-            {
-                "reel": 6,
-                "row": 1
-            },
-            {
-                "reel": 6,
-                "row": 3
             }
         ]
     },
-    "setWin": {
-        "type": "setWin",
-        "amount": 43680,
-        "winLevel": 9
-    },
-    "setTotalWin": {
-        "type": "setTotalWin",
-        "amount": 43680
-    },
-    "finalWin": {
-        "type": "finalWin",
-        "amount": 43680
-    },
     "featureFire": {
         "type": "featureFire",
-        "step": 2,
+        "step": 1,
         "kind": "pump",
-        "reel": 3,
-        "row": 4,
+        "reel": 5,
+        "row": 5,
         "grade": "regular",
         "mult": 4,
         "cells": [
             {
-                "reel": 3,
+                "reel": 5,
                 "row": 1,
-                "from": 16,
-                "to": 64
-            },
-            {
-                "reel": 3,
-                "row": 2,
                 "from": 32,
                 "to": 128
             },
             {
-                "reel": 3,
-                "row": 3,
+                "reel": 5,
+                "row": 2,
                 "from": 64,
                 "to": 256
             },
             {
-                "reel": 3,
-                "row": 4,
-                "from": 256,
-                "to": 1024
+                "reel": 5,
+                "row": 3,
+                "from": 16,
+                "to": 64
             },
             {
-                "reel": 3,
+                "reel": 5,
+                "row": 4,
+                "from": 32,
+                "to": 128
+            },
+            {
+                "reel": 5,
                 "row": 5,
                 "from": 16,
                 "to": 64
@@ -534,88 +498,101 @@
         ],
         "burned": [
             {
-                "reel": 3,
+                "reel": 5,
                 "row": 1,
-                "symbol": "L4"
-            },
-            {
-                "reel": 3,
-                "row": 2,
                 "symbol": "L5"
             },
             {
-                "reel": 3,
-                "row": 3,
-                "symbol": "H4"
+                "reel": 5,
+                "row": 2,
+                "symbol": "L4"
             },
             {
-                "reel": 3,
-                "row": 5,
+                "reel": 5,
+                "row": 3,
+                "symbol": "L3"
+            },
+            {
+                "reel": 5,
+                "row": 4,
                 "symbol": "L4"
             }
         ],
         "gridMults": [
             [
-                16,
-                32,
                 64,
-                16,
-                16
-            ],
-            [
-                16,
-                32,
                 32,
                 128,
+                16,
+                32
+            ],
+            [
+                128,
+                32,
+                32,
+                32,
                 16
+            ],
+            [
+                16,
+                32,
+                32,
+                16,
+                32
             ],
             [
                 32,
                 32,
                 32,
                 32,
-                16
+                32
             ],
             [
+                32,
                 64,
+                16,
+                64,
+                16
+            ],
+            [
                 128,
                 256,
-                1024,
+                64,
+                128,
                 64
             ],
             [
+                32,
                 16,
-                64,
-                64,
-                64,
+                16,
+                16,
                 16
-            ],
-            [
-                16,
-                16,
-                32,
-                32,
-                16
-            ],
-            [
-                16,
-                128,
-                16,
-                32,
-                32
             ]
         ]
     },
+    "setWin": {
+        "type": "setWin",
+        "amount": 299520,
+        "winLevel": 9
+    },
+    "setTotalWin": {
+        "type": "setTotalWin",
+        "amount": 299520
+    },
+    "finalWin": {
+        "type": "finalWin",
+        "amount": 299520
+    },
     "jackpotDrop": {
         "type": "jackpotDrop",
-        "reel": 6,
+        "reel": 1,
         "row": 1
     },
     "jackpotWin": {
         "type": "jackpotWin",
-        "level": "minor",
-        "mult": 50,
-        "amount": 5000
+        "level": "mini",
+        "mult": 6,
+        "amount": 600
     },
     "wincap": {
         "type": "wincap",

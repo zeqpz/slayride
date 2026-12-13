@@ -1,5 +1,5 @@
 {
-    "game_id": "highpeaks",
+    "game_id": "slayride",
     "bet_modes": [
         {
             "bet_mode": "base",
@@ -102,6 +102,38 @@
                     }
                 },
                 {
+                    "name": "sackmax",
+                    "hr": "100000.0",
+                    "rtp": "0.015028",
+                    "identity_condition": {
+                        "search": [
+                            {
+                                "name": "symbol",
+                                "value": "sackmax"
+                            }
+                        ],
+                        "win_range_start": -1,
+                        "win_range_end": -1,
+                        "opposite": false
+                    }
+                },
+                {
+                    "name": "sackmajor",
+                    "hr": "11111.11",
+                    "rtp": "0.0156946",
+                    "identity_condition": {
+                        "search": [
+                            {
+                                "name": "symbol",
+                                "value": "sackmajor"
+                            }
+                        ],
+                        "win_range_start": -1,
+                        "win_range_end": -1,
+                        "opposite": false
+                    }
+                },
+                {
                     "name": "0",
                     "avg_win": "0",
                     "rtp": "0",
@@ -115,7 +147,7 @@
                 {
                     "name": "basegame",
                     "hr": "3.0",
-                    "rtp": "0.3957077",
+                    "rtp": "0.3649851",
                     "identity_condition": {
                         "search": [],
                         "win_range_start": -1,
@@ -142,7 +174,7 @@
                 {
                     "name": "midnight",
                     "hr": "8235.29411764706",
-                    "rtp": "0.0447807",
+                    "rtp": "0.0469524",
                     "identity_condition": {
                         "search": [
                             {
@@ -188,6 +220,38 @@
                     }
                 },
                 {
+                    "name": "sackmax",
+                    "hr": "100000.0",
+                    "rtp": "0.0050015",
+                    "identity_condition": {
+                        "search": [
+                            {
+                                "name": "symbol",
+                                "value": "sackmax"
+                            }
+                        ],
+                        "win_range_start": -1,
+                        "win_range_end": -1,
+                        "opposite": false
+                    }
+                },
+                {
+                    "name": "sackmajor",
+                    "hr": "11111.11",
+                    "rtp": "0.0054967",
+                    "identity_condition": {
+                        "search": [
+                            {
+                                "name": "symbol",
+                                "value": "sackmajor"
+                            }
+                        ],
+                        "win_range_start": -1,
+                        "win_range_end": -1,
+                        "opposite": false
+                    }
+                },
+                {
                     "name": "0",
                     "avg_win": "0",
                     "rtp": "0",
@@ -201,7 +265,7 @@
                 {
                     "name": "basegame",
                     "hr": "2.5",
-                    "rtp": "0.6445726",
+                    "rtp": "0.6319027",
                     "identity_condition": {
                         "search": [],
                         "win_range_start": -1,
@@ -227,7 +291,7 @@
                 },
                 {
                     "name": "bigwin",
-                    "hr": "21195.5373",
+                    "hr": "20864.1617",
                     "rtp": "0.005",
                     "identity_condition": {
                         "search": [
@@ -270,7 +334,7 @@
                 },
                 {
                     "name": "bigwin",
-                    "hr": "47127.3301",
+                    "hr": "45322.4337",
                     "rtp": "0.0011667",
                     "identity_condition": {
                         "search": [
@@ -313,7 +377,7 @@
                 },
                 {
                     "name": "bigwin",
-                    "hr": "41774.1479",
+                    "hr": "41773.0434",
                     "rtp": "0.0007",
                     "identity_condition": {
                         "search": [
@@ -330,7 +394,7 @@
                 {
                     "name": "highwin",
                     "hr": "58.8235",
-                    "rtp": "0.2541181",
+                    "rtp": "0.2541177",
                     "identity_condition": {
                         "search": [
                             {
@@ -357,7 +421,7 @@
                 {
                     "name": "nitro",
                     "hr": "1.277186",
-                    "rtp": "0.7096819",
+                    "rtp": "0.7096823",
                     "identity_condition": {
                         "search": [],
                         "win_range_start": -1,
@@ -383,7 +447,7 @@
                 },
                 {
                     "name": "bigwin",
-                    "hr": "42951.9424",
+                    "hr": "44449.1835",
                     "rtp": "0.0007",
                     "identity_condition": {
                         "search": [
@@ -400,7 +464,7 @@
                 {
                     "name": "highwin",
                     "hr": "83.3333",
-                    "rtp": "0.1623983",
+                    "rtp": "0.1623328",
                     "identity_condition": {
                         "search": [
                             {
@@ -416,7 +480,7 @@
                 {
                     "name": "midnight",
                     "hr": "x",
-                    "rtp": "0.8014017",
+                    "rtp": "0.8014672",
                     "identity_condition": {
                         "search": [],
                         "win_range_start": -1,
@@ -433,7 +497,7 @@
             "dresses": [
                 {
                     "fence": "basegame",
-                    "scale_factor": "2.4510569631691173",
+                    "scale_factor": "3.406236856084726",
                     "identity_condition_win_range": [
                         0.195,
                         0.205
@@ -442,7 +506,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.7045087417928915",
+                    "scale_factor": "0.9020339634344747",
                     "identity_condition_win_range": [
                         0.295,
                         0.305
@@ -451,7 +515,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.49819754660604604",
+                    "scale_factor": "0.6020648481169341",
                     "identity_condition_win_range": [
                         0.395,
                         0.405
@@ -460,7 +524,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.14540523972952107",
+                    "scale_factor": "0.167868709577411",
                     "identity_condition_win_range": [
                         0.495,
                         0.505
@@ -469,7 +533,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.1383306640024926",
+                    "scale_factor": "0.15357430675758105",
                     "identity_condition_win_range": [
                         0.595,
                         0.605
@@ -478,7 +542,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.03684078625398312",
+                    "scale_factor": "0.03958390251674831",
                     "identity_condition_win_range": [
                         0.695,
                         0.705
@@ -487,7 +551,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.11468955021200714",
+                    "scale_factor": "0.11990016438543065",
                     "identity_condition_win_range": [
                         0.795,
                         0.805
@@ -496,7 +560,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.018717058933594825",
+                    "scale_factor": "0.019297144837866383",
                     "identity_condition_win_range": [
                         0.895,
                         0.905
@@ -505,7 +569,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.04573654595296494",
+                    "scale_factor": "0.04603182326894068",
                     "identity_condition_win_range": [
                         0.995,
                         1.005
@@ -514,7 +578,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.016099048940553043",
+                    "scale_factor": "0.015883751484114566",
                     "identity_condition_win_range": [
                         1.095,
                         1.105
@@ -523,7 +587,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.06847499894091492",
+                    "scale_factor": "0.06623785041454644",
                     "identity_condition_win_range": [
                         1.195,
                         1.205
@@ -532,7 +596,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.005235793680793898",
+                    "scale_factor": "0.004941051332044774",
                     "identity_condition_win_range": [
                         1.295,
                         1.305
@@ -541,7 +605,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.03357344864069729",
+                    "scale_factor": "0.031371379949192174",
                     "identity_condition_win_range": [
                         1.395,
                         1.405
@@ -550,7 +614,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.010283192808276317",
+                    "scale_factor": "0.00954074952198477",
                     "identity_condition_win_range": [
                         1.495,
                         1.505
@@ -559,7 +623,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.04671318221370643",
+                    "scale_factor": "0.042490264043995064",
                     "identity_condition_win_range": [
                         1.595,
                         1.605
@@ -568,7 +632,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00365017789044044",
+                    "scale_factor": "0.003280941844455298",
                     "identity_condition_win_range": [
                         1.695,
                         1.705
@@ -577,7 +641,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.023710584557605947",
+                    "scale_factor": "0.02105534404257828",
                     "identity_condition_win_range": [
                         1.795,
                         1.805
@@ -586,7 +650,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.005079058623084077",
+                    "scale_factor": "0.004476965724537204",
                     "identity_condition_win_range": [
                         1.895,
                         1.905
@@ -595,7 +659,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.03889953624082635",
+                    "scale_factor": "0.03372613776491254",
                     "identity_condition_win_range": [
                         1.995,
                         2.005
@@ -604,7 +668,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.005185394530247239",
+                    "scale_factor": "0.004424995119560276",
                     "identity_condition_win_range": [
                         2.095,
                         2.105
@@ -613,7 +677,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.01193440744215148",
+                    "scale_factor": "0.01017027380165902",
                     "identity_condition_win_range": [
                         2.195,
                         2.205
@@ -622,7 +686,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.004203404754321809",
+                    "scale_factor": "0.0035095016292671097",
                     "identity_condition_win_range": [
                         2.295,
                         2.305
@@ -631,7 +695,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.02852775285097833",
+                    "scale_factor": "0.023883010850027725",
                     "identity_condition_win_range": [
                         2.395,
                         2.405
@@ -640,7 +704,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0022805621773309653",
+                    "scale_factor": "0.0018647525933760784",
                     "identity_condition_win_range": [
                         2.495,
                         2.505
@@ -649,7 +713,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.012455615258578863",
+                    "scale_factor": "0.010295169314493396",
                     "identity_condition_win_range": [
                         2.595,
                         2.605
@@ -658,7 +722,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.004480345568239431",
+                    "scale_factor": "0.0036542465722318724",
                     "identity_condition_win_range": [
                         2.695,
                         2.705
@@ -667,7 +731,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.010352895759863688",
+                    "scale_factor": "0.008419562663080584",
                     "identity_condition_win_range": [
                         2.795,
                         2.805
@@ -676,7 +740,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0022324848063962777",
+                    "scale_factor": "0.001773612500959525",
                     "identity_condition_win_range": [
                         2.895,
                         2.905
@@ -685,7 +749,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.01058848520850863",
+                    "scale_factor": "0.008494503142750576",
                     "identity_condition_win_range": [
                         2.995,
                         3.005
@@ -694,7 +758,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0017413426471686634",
+                    "scale_factor": "0.001397969081680374",
                     "identity_condition_win_range": [
                         3.095,
                         3.105
@@ -703,7 +767,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.01278081141487561",
+                    "scale_factor": "0.00999350966036501",
                     "identity_condition_win_range": [
                         3.195,
                         3.205
@@ -712,7 +776,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0021269090576262555",
+                    "scale_factor": "0.0016270089947204155",
                     "identity_condition_win_range": [
                         3.295,
                         3.305
@@ -721,7 +785,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.006251174145265899",
+                    "scale_factor": "0.004867125868336473",
                     "identity_condition_win_range": [
                         3.395,
                         3.405
@@ -730,7 +794,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.002130128724130621",
+                    "scale_factor": "0.0016681768183926377",
                     "identity_condition_win_range": [
                         3.495,
                         3.505
@@ -739,7 +803,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.009424553120656638",
+                    "scale_factor": "0.007264915407070965",
                     "identity_condition_win_range": [
                         3.595,
                         3.605
@@ -748,7 +812,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0012066346432073449",
+                    "scale_factor": "0.0009163136095655089",
                     "identity_condition_win_range": [
                         3.695,
                         3.705
@@ -757,7 +821,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0040694985346385725",
+                    "scale_factor": "0.0031162154690253054",
                     "identity_condition_win_range": [
                         3.795,
                         3.805
@@ -766,7 +830,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.001352035777815256",
+                    "scale_factor": "0.0010356543304066604",
                     "identity_condition_win_range": [
                         3.895,
                         3.905
@@ -775,7 +839,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.007820864141171746",
+                    "scale_factor": "0.005892094306408983",
                     "identity_condition_win_range": [
                         3.995,
                         4.005
@@ -784,7 +848,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0007231899947463344",
+                    "scale_factor": "0.000531709058557106",
                     "identity_condition_win_range": [
                         4.095,
                         4.105
@@ -793,7 +857,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.006097585870026377",
+                    "scale_factor": "0.004551543722864172",
                     "identity_condition_win_range": [
                         4.195,
                         4.205
@@ -802,7 +866,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0011737592689238059",
+                    "scale_factor": "0.0008652990899477051",
                     "identity_condition_win_range": [
                         4.295,
                         4.305
@@ -811,7 +875,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.005183103176239569",
+                    "scale_factor": "0.0038262702874679025",
                     "identity_condition_win_range": [
                         4.395,
                         4.405
@@ -820,7 +884,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0012900597593602187",
+                    "scale_factor": "0.0009596852432382567",
                     "identity_condition_win_range": [
                         4.495,
                         4.505
@@ -829,7 +893,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.002199301672159337",
+                    "scale_factor": "0.0015982972101862517",
                     "identity_condition_win_range": [
                         4.595,
                         4.605
@@ -838,7 +902,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0005280458305733767",
+                    "scale_factor": "0.00038934001167606036",
                     "identity_condition_win_range": [
                         4.695,
                         4.705
@@ -847,7 +911,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.005018166437911008",
+                    "scale_factor": "0.003639903242987442",
                     "identity_condition_win_range": [
                         4.795,
                         4.805
@@ -856,7 +920,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004167121399899126",
+                    "scale_factor": "0.0003046442253863994",
                     "identity_condition_win_range": [
                         4.895,
                         4.905
@@ -865,7 +929,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0032179055292318854",
+                    "scale_factor": "0.004185620191214594",
                     "identity_condition_win_range": [
                         4.995,
                         5.005
@@ -874,7 +938,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0019115213940265657",
+                    "scale_factor": "0.0024212242663791393",
                     "identity_condition_win_range": [
                         5.095,
                         5.105
@@ -883,7 +947,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.005568344930425213",
+                    "scale_factor": "0.007909332603505188",
                     "identity_condition_win_range": [
                         5.195,
                         5.205
@@ -892,7 +956,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0012466443874086298",
+                    "scale_factor": "0.0020983943641952538",
                     "identity_condition_win_range": [
                         5.295,
                         5.305
@@ -901,7 +965,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.003989262039707615",
+                    "scale_factor": "0.005703328271915306",
                     "identity_condition_win_range": [
                         5.395,
                         5.405
@@ -910,7 +974,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0010804251357541456",
+                    "scale_factor": "0.0015603445272221119",
                     "identity_condition_win_range": [
                         5.495,
                         5.505
@@ -919,7 +983,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.006108557498302285",
+                    "scale_factor": "0.007963137587202502",
                     "identity_condition_win_range": [
                         5.595,
                         5.605
@@ -928,7 +992,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0014544184519767348",
+                    "scale_factor": "0.0018831744294059971",
                     "identity_condition_win_range": [
                         5.695,
                         5.705
@@ -937,7 +1001,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0032828302201760584",
+                    "scale_factor": "0.004412008663179765",
                     "identity_condition_win_range": [
                         5.795,
                         5.805
@@ -946,7 +1010,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0009557606970132829",
+                    "scale_factor": "0.0012375146250382268",
                     "identity_condition_win_range": [
                         5.895,
                         5.905
@@ -955,7 +1019,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.005319016052943487",
+                    "scale_factor": "0.0102229469024897",
                     "identity_condition_win_range": [
                         5.995,
                         6.005
@@ -964,7 +1028,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0009557606970132829",
+                    "scale_factor": "0.0012375146250382268",
                     "identity_condition_win_range": [
                         6.095,
                         6.105
@@ -973,7 +1037,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0037399331622258894",
+                    "scale_factor": "0.0058647432230072485",
                     "identity_condition_win_range": [
                         6.195,
                         6.205
@@ -982,7 +1046,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0012050895744950088",
+                    "scale_factor": "0.0019369794131033115",
                     "identity_condition_win_range": [
                         6.295,
                         6.305
@@ -991,7 +1055,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.008975839589342135",
+                    "scale_factor": "0.011998511364501066",
                     "identity_condition_win_range": [
                         6.395,
                         6.405
@@ -1000,7 +1064,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0005402125678770728",
+                    "scale_factor": "0.0006994647880650847",
                     "identity_condition_win_range": [
                         6.495,
                         6.505
@@ -1009,7 +1073,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.004321700543016583",
+                    "scale_factor": "0.0055419133208233625",
                     "identity_condition_win_range": [
                         6.595,
                         6.605
@@ -1018,7 +1082,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0009557606970132829",
+                    "scale_factor": "0.0012375146250382268",
                     "identity_condition_win_range": [
                         6.695,
                         6.705
@@ -1027,7 +1091,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.004321700543016583",
+                    "scale_factor": "0.005595718304520677",
                     "identity_condition_win_range": [
                         6.795,
                         6.805
@@ -1036,7 +1100,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0007064318195315569",
+                    "scale_factor": "0.0009684897065516557",
                     "identity_condition_win_range": [
                         6.895,
                         6.905
@@ -1045,7 +1109,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.003407494658916921",
+                    "scale_factor": "0.0045196186305743935",
                     "identity_condition_win_range": [
                         6.995,
                         7.005
@@ -1054,7 +1118,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0009557606970132829",
+                    "scale_factor": "0.0012375146250382268",
                     "identity_condition_win_range": [
                         7.095,
                         7.105
@@ -1063,7 +1127,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.005111241988375381",
+                    "scale_factor": "0.006618012994769646",
                     "identity_condition_win_range": [
                         7.195,
                         7.205
@@ -1072,7 +1136,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0007064318195315569",
+                    "scale_factor": "0.0009146847228543414",
                     "identity_condition_win_range": [
                         7.295,
                         7.305
@@ -1081,7 +1145,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00253484358773088",
+                    "scale_factor": "0.0032821040055361667",
                     "identity_condition_win_range": [
                         7.395,
                         7.405
@@ -1090,7 +1154,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0007479866324451778",
+                    "scale_factor": "0.00102229469024897",
                     "identity_condition_win_range": [
                         7.495,
                         7.505
@@ -1099,7 +1163,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0035737139105714052",
+                    "scale_factor": "0.00473483856536365",
                     "identity_condition_win_range": [
                         7.595,
                         7.605
@@ -1108,7 +1172,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00045710294204983086",
+                    "scale_factor": "0.0005918548206704562",
                     "identity_condition_win_range": [
                         7.695,
                         7.705
@@ -1117,7 +1181,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0027426176522989854",
+                    "scale_factor": "0.003497323940325423",
                     "identity_condition_win_range": [
                         7.795,
                         7.805
@@ -1126,7 +1190,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00045710294204983086",
+                    "scale_factor": "0.0005918548206704562",
                     "identity_condition_win_range": [
                         7.895,
                         7.905
@@ -1135,7 +1199,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.003615268723485026",
+                    "scale_factor": "0.008285967489386387",
                     "identity_condition_win_range": [
                         7.995,
                         8.005
@@ -1144,7 +1208,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0006233221937043149",
+                    "scale_factor": "0.0007532697717623988",
                     "identity_condition_win_range": [
                         8.095,
                         8.105
@@ -1153,7 +1217,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0021608502715082913",
+                    "scale_factor": "0.0035511289240227374",
                     "identity_condition_win_range": [
                         8.195,
                         8.205
@@ -1162,7 +1226,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0006233221937043149",
+                    "scale_factor": "0.0009684897065516557",
                     "identity_condition_win_range": [
                         8.295,
                         8.305
@@ -1171,7 +1235,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.002867282091039848",
+                    "scale_factor": "0.003981568793601251",
                     "identity_condition_win_range": [
                         8.395,
                         8.405
@@ -1180,7 +1244,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004155481291362099",
+                    "scale_factor": "0.000538049836973142",
                     "identity_condition_win_range": [
                         8.495,
                         8.505
@@ -1189,7 +1253,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0016621925165448395",
+                    "scale_factor": "0.0022060043315898824",
                     "identity_condition_win_range": [
                         8.595,
                         8.605
@@ -1198,7 +1262,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004155481291362099",
+                    "scale_factor": "0.000538049836973142",
                     "identity_condition_win_range": [
                         8.695,
                         8.705
@@ -1207,7 +1271,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0017453021423720816",
+                    "scale_factor": "0.0023136142989845106",
                     "identity_condition_win_range": [
                         8.795,
                         8.805
@@ -1216,7 +1280,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0003324385033089679",
+                    "scale_factor": "0.0004304398695785136",
                     "identity_condition_win_range": [
                         8.895,
                         8.905
@@ -1225,7 +1289,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0026179532135581223",
+                    "scale_factor": "0.003389713972930795",
                     "identity_condition_win_range": [
                         8.995,
                         9.005
@@ -1234,7 +1298,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0003739933162225889",
+                    "scale_factor": "0.00048424485327582786",
                     "identity_condition_win_range": [
                         9.095,
                         9.105
@@ -1243,7 +1307,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0017037473294584605",
+                    "scale_factor": "0.0023136142989845106",
                     "identity_condition_win_range": [
                         9.195,
                         9.205
@@ -1252,7 +1316,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0003739933162225889",
+                    "scale_factor": "0.00048424485327582786",
                     "identity_condition_win_range": [
                         9.295,
                         9.305
@@ -1261,7 +1325,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0010388703228405248",
+                    "scale_factor": "0.001345124592432855",
                     "identity_condition_win_range": [
                         9.395,
                         9.405
@@ -1270,7 +1334,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004986577549634519",
+                    "scale_factor": "0.0006456598043677704",
                     "identity_condition_win_range": [
                         9.495,
                         9.505
@@ -1279,7 +1343,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00253484358773088",
+                    "scale_factor": "0.003389713972930795",
                     "identity_condition_win_range": [
                         9.595,
                         9.605
@@ -1288,7 +1352,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00016621925165448396",
+                    "scale_factor": "0.0002152199347892568",
                     "identity_condition_win_range": [
                         9.695,
                         9.705
@@ -1297,7 +1361,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0014959732648903556",
+                    "scale_factor": "0.00204458938049794",
                     "identity_condition_win_range": [
                         9.795,
                         9.805
@@ -1306,7 +1370,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00029088369039534693",
+                    "scale_factor": "0.0003766348858811994",
                     "identity_condition_win_range": [
                         9.895,
                         9.905
@@ -1315,7 +1379,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.012341779435345434",
+                    "scale_factor": "0.0041967887283905075",
                     "identity_condition_win_range": [
                         9.995,
                         10.005
@@ -1324,7 +1388,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00029088369039534693",
+                    "scale_factor": "0.0003228299021838852",
                     "identity_condition_win_range": [
                         10.095,
                         10.105
@@ -1333,7 +1397,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0032828302201760584",
+                    "scale_factor": "0.0022060043315898824",
                     "identity_condition_win_range": [
                         10.195,
                         10.205
@@ -1342,7 +1406,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0011635347615813877",
+                    "scale_factor": "0.0008070747554597131",
                     "identity_condition_win_range": [
                         10.295,
                         10.305
@@ -1351,7 +1415,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0022855147102491544",
+                    "scale_factor": "0.0017217594783140544",
                     "identity_condition_win_range": [
                         10.395,
                         10.405
@@ -1360,7 +1424,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0003324385033089679",
+                    "scale_factor": "0.0003228299021838852",
                     "identity_condition_win_range": [
                         10.495,
                         10.505
@@ -1369,7 +1433,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0009973155099269038",
+                    "scale_factor": "0.0011837096413409125",
                     "identity_condition_win_range": [
                         10.595,
                         10.605
@@ -1378,7 +1442,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004986577549634519",
+                    "scale_factor": "0.0006456598043677704",
                     "identity_condition_win_range": [
                         10.695,
                         10.705
@@ -1387,7 +1451,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0018699665811129447",
+                    "scale_factor": "0.002152199347892568",
                     "identity_condition_win_range": [
                         10.795,
                         10.805
@@ -1396,7 +1460,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00029088369039534693",
+                    "scale_factor": "0.0003228299021838852",
                     "identity_condition_win_range": [
                         10.895,
                         10.905
@@ -1405,7 +1469,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0012050895744950088",
+                    "scale_factor": "0.0014527345598274836",
                     "identity_condition_win_range": [
                         10.995,
                         11.005
@@ -1414,7 +1478,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004155481291362099",
+                    "scale_factor": "0.000538049836973142",
                     "identity_condition_win_range": [
                         11.095,
                         11.105
@@ -1423,7 +1487,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0013297540132358716",
+                    "scale_factor": "0.0016679544946167403",
                     "identity_condition_win_range": [
                         11.195,
                         11.205
@@ -1432,7 +1496,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00024932887748172595",
+                    "scale_factor": "0.0003766348858811994",
                     "identity_condition_win_range": [
                         11.295,
                         11.305
@@ -1441,7 +1505,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0010804251357541456",
+                    "scale_factor": "0.0014527345598274836",
                     "identity_condition_win_range": [
                         11.395,
                         11.405
@@ -1450,7 +1514,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00024932887748172595",
+                    "scale_factor": "0.000269024918486571",
                     "identity_condition_win_range": [
                         11.495,
                         11.505
@@ -1459,7 +1523,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0012466443874086298",
+                    "scale_factor": "0.0014527345598274836",
                     "identity_condition_win_range": [
                         11.595,
                         11.605
@@ -1468,7 +1532,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00024932887748172595",
+                    "scale_factor": "0.0003228299021838852",
                     "identity_condition_win_range": [
                         11.695,
                         11.705
@@ -1477,7 +1541,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0010804251357541456",
+                    "scale_factor": "0.0011837096413409125",
                     "identity_condition_win_range": [
                         11.795,
                         11.805
@@ -1486,7 +1550,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00024932887748172595",
+                    "scale_factor": "0.0003228299021838852",
                     "identity_condition_win_range": [
                         11.895,
                         11.905
@@ -1495,7 +1559,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0013297540132358716",
+                    "scale_factor": "0.002528834233773768",
                     "identity_condition_win_range": [
                         11.995,
                         12.005
@@ -1504,7 +1568,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00012466443874086297",
+                    "scale_factor": "0.0001614149510919426",
                     "identity_condition_win_range": [
                         12.095,
                         12.105
@@ -1513,7 +1577,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0010388703228405248",
+                    "scale_factor": "0.001345124592432855",
                     "identity_condition_win_range": [
                         12.195,
                         12.205
@@ -1522,7 +1586,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00024932887748172595",
+                    "scale_factor": "0.000269024918486571",
                     "identity_condition_win_range": [
                         12.295,
                         12.305
@@ -1531,7 +1595,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0006648770066179358",
+                    "scale_factor": "0.0009146847228543414",
                     "identity_condition_win_range": [
                         12.395,
                         12.405
@@ -1540,7 +1604,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00020777406456810494",
+                    "scale_factor": "0.0003228299021838852",
                     "identity_condition_win_range": [
                         12.495,
                         12.505
@@ -1549,7 +1613,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0009557606970132829",
+                    "scale_factor": "0.0012375146250382268",
                     "identity_condition_win_range": [
                         12.595,
                         12.605
@@ -1558,7 +1622,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00012466443874086297",
+                    "scale_factor": "0.0001614149510919426",
                     "identity_condition_win_range": [
                         12.695,
                         12.705
@@ -1567,7 +1631,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0015790828907175977",
+                    "scale_factor": "0.0019907843968006256",
                     "identity_condition_win_range": [
                         12.795,
                         12.805
@@ -1576,7 +1640,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00012466443874086297",
+                    "scale_factor": "0.0001614149510919426",
                     "identity_condition_win_range": [
                         12.895,
                         12.905
@@ -1585,7 +1649,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0007479866324451778",
+                    "scale_factor": "0.0009146847228543414",
                     "identity_condition_win_range": [
                         12.995,
                         13.005
@@ -1594,7 +1658,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00016621925165448396",
+                    "scale_factor": "0.0002152199347892568",
                     "identity_condition_win_range": [
                         13.095,
                         13.105
@@ -1603,7 +1667,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0010804251357541456",
+                    "scale_factor": "0.001345124592432855",
                     "identity_condition_win_range": [
                         13.195,
                         13.205
@@ -1612,7 +1676,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00012466443874086297",
+                    "scale_factor": "0.0001076099673946284",
                     "identity_condition_win_range": [
                         13.295,
                         13.305
@@ -1621,7 +1685,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0006648770066179358",
+                    "scale_factor": "0.0008070747554597131",
                     "identity_condition_win_range": [
                         13.395,
                         13.405
@@ -1630,7 +1694,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "8.310962582724198e-05",
+                    "scale_factor": "0.0001076099673946284",
                     "identity_condition_win_range": [
                         13.495,
                         13.505
@@ -1639,7 +1703,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0019115213940265657",
+                    "scale_factor": "0.0024212242663791393",
                     "identity_condition_win_range": [
                         13.595,
                         13.605
@@ -1648,7 +1712,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "8.310962582724198e-05",
+                    "scale_factor": "0.0001076099673946284",
                     "identity_condition_win_range": [
                         13.695,
                         13.705
@@ -1657,7 +1721,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0005817673807906939",
+                    "scale_factor": "0.0007532697717623988",
                     "identity_condition_win_range": [
                         13.795,
                         13.805
@@ -1666,7 +1730,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "8.310962582724198e-05",
+                    "scale_factor": "0.0001076099673946284",
                     "identity_condition_win_range": [
                         13.895,
                         13.905
@@ -1675,7 +1739,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.001121979948667767",
+                    "scale_factor": "0.0014527345598274836",
                     "identity_condition_win_range": [
                         13.995,
                         14.005
@@ -1684,7 +1748,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "8.310962582724198e-05",
+                    "scale_factor": "0.0001076099673946284",
                     "identity_condition_win_range": [
                         14.095,
                         14.105
@@ -1693,7 +1757,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0009142058840996617",
+                    "scale_factor": "0.0011299046576435984",
                     "identity_condition_win_range": [
                         14.195,
                         14.205
@@ -1702,7 +1766,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00024932887748172595",
+                    "scale_factor": "0.0003228299021838852",
                     "identity_condition_win_range": [
                         14.295,
                         14.305
@@ -1711,7 +1775,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0012466443874086298",
+                    "scale_factor": "0.0016141495109194262",
                     "identity_condition_win_range": [
                         14.395,
                         14.405
@@ -1720,7 +1784,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00016621925165448396",
+                    "scale_factor": "0.0002152199347892568",
                     "identity_condition_win_range": [
                         14.495,
                         14.505
@@ -1729,7 +1793,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0007479866324451778",
+                    "scale_factor": "0.0009684897065516557",
                     "identity_condition_win_range": [
                         14.595,
                         14.605
@@ -1738,7 +1802,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00016621925165448396",
+                    "scale_factor": "0.0002152199347892568",
                     "identity_condition_win_range": [
                         14.695,
                         14.705
@@ -1747,7 +1811,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0005817673807906939",
+                    "scale_factor": "0.0006994647880650847",
                     "identity_condition_win_range": [
                         14.795,
                         14.805
@@ -1756,7 +1820,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "4.155481291362099e-05",
+                    "scale_factor": "5.38049836973142e-05",
                     "identity_condition_win_range": [
                         14.895,
                         14.905
@@ -1765,7 +1829,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0005817673807906939",
+                    "scale_factor": "0.00102229469024897",
                     "identity_condition_win_range": [
                         14.995,
                         15.005
@@ -1774,7 +1838,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00016621925165448396",
+                    "scale_factor": "0.0002152199347892568",
                     "identity_condition_win_range": [
                         15.095,
                         15.105
@@ -1783,7 +1847,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0009142058840996617",
+                    "scale_factor": "0.0011837096413409125",
                     "identity_condition_win_range": [
                         15.195,
                         15.205
@@ -1792,7 +1856,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00016621925165448396",
+                    "scale_factor": "0.0002152199347892568",
                     "identity_condition_win_range": [
                         15.295,
                         15.305
@@ -1801,7 +1865,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004986577549634519",
+                    "scale_factor": "0.0006456598043677704",
                     "identity_condition_win_range": [
                         15.395,
                         15.405
@@ -1810,7 +1874,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "4.155481291362099e-05",
+                    "scale_factor": "5.38049836973142e-05",
                     "identity_condition_win_range": [
                         15.495,
                         15.505
@@ -1819,7 +1883,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0005817673807906939",
+                    "scale_factor": "0.0006456598043677704",
                     "identity_condition_win_range": [
                         15.595,
                         15.605
@@ -1828,7 +1892,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "4.155481291362099e-05",
+                    "scale_factor": "5.38049836973142e-05",
                     "identity_condition_win_range": [
                         15.695,
                         15.705
@@ -1837,7 +1901,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004986577549634519",
+                    "scale_factor": "0.0006456598043677704",
                     "identity_condition_win_range": [
                         15.795,
                         15.805
@@ -1846,7 +1910,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0009142058840996617",
+                    "scale_factor": "0.0011837096413409125",
                     "identity_condition_win_range": [
                         15.995,
                         16.005
@@ -1855,7 +1919,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "4.155481291362099e-05",
+                    "scale_factor": "5.38049836973142e-05",
                     "identity_condition_win_range": [
                         16.095,
                         16.105
@@ -1864,7 +1928,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0003739933162225889",
+                    "scale_factor": "0.00048424485327582786",
                     "identity_condition_win_range": [
                         16.195,
                         16.205
@@ -1873,7 +1937,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "8.310962582724198e-05",
+                    "scale_factor": "0.0001076099673946284",
                     "identity_condition_win_range": [
                         16.295,
                         16.305
@@ -1882,7 +1946,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00045710294204983086",
+                    "scale_factor": "0.0005918548206704562",
                     "identity_condition_win_range": [
                         16.395,
                         16.405
@@ -1891,7 +1955,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00016621925165448396",
+                    "scale_factor": "0.0002152199347892568",
                     "identity_condition_win_range": [
                         16.495,
                         16.505
@@ -1900,7 +1964,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00024932887748172595",
+                    "scale_factor": "0.0003228299021838852",
                     "identity_condition_win_range": [
                         16.595,
                         16.605
@@ -1909,7 +1973,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00012466443874086297",
+                    "scale_factor": "0.0001614149510919426",
                     "identity_condition_win_range": [
                         16.695,
                         16.705
@@ -1918,7 +1982,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0005402125678770728",
+                    "scale_factor": "0.0006994647880650847",
                     "identity_condition_win_range": [
                         16.795,
                         16.805
@@ -1927,7 +1991,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "8.310962582724198e-05",
+                    "scale_factor": "0.0001076099673946284",
                     "identity_condition_win_range": [
                         16.895,
                         16.905
@@ -1936,7 +2000,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00012466443874086297",
+                    "scale_factor": "0.0001614149510919426",
                     "identity_condition_win_range": [
                         16.995,
                         17.005
@@ -1945,7 +2009,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00020777406456810494",
+                    "scale_factor": "0.000269024918486571",
                     "identity_condition_win_range": [
                         17.095,
                         17.105
@@ -1954,7 +2018,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0003739933162225889",
+                    "scale_factor": "0.0004304398695785136",
                     "identity_condition_win_range": [
                         17.195,
                         17.205
@@ -1963,7 +2027,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "8.310962582724198e-05",
+                    "scale_factor": "0.0001076099673946284",
                     "identity_condition_win_range": [
                         17.295,
                         17.305
@@ -1972,7 +2036,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004155481291362099",
+                    "scale_factor": "0.000538049836973142",
                     "identity_condition_win_range": [
                         17.395,
                         17.405
@@ -1981,7 +2045,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "4.155481291362099e-05",
+                    "scale_factor": "5.38049836973142e-05",
                     "identity_condition_win_range": [
                         17.495,
                         17.505
@@ -1990,7 +2054,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0005402125678770728",
+                    "scale_factor": "0.0006994647880650847",
                     "identity_condition_win_range": [
                         17.595,
                         17.605
@@ -1999,7 +2063,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "8.310962582724198e-05",
+                    "scale_factor": "0.0001076099673946284",
                     "identity_condition_win_range": [
                         17.695,
                         17.705
@@ -2008,7 +2072,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0003324385033089679",
+                    "scale_factor": "0.00048424485327582786",
                     "identity_condition_win_range": [
                         17.795,
                         17.805
@@ -2017,7 +2081,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00020777406456810494",
+                    "scale_factor": "0.000269024918486571",
                     "identity_condition_win_range": [
                         17.895,
                         17.905
@@ -2026,7 +2090,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0012881992003222508",
+                    "scale_factor": "0.0015603445272221119",
                     "identity_condition_win_range": [
                         17.995,
                         18.005
@@ -2035,7 +2099,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00012466443874086297",
+                    "scale_factor": "0.0001614149510919426",
                     "identity_condition_win_range": [
                         18.095,
                         18.105
@@ -2044,7 +2108,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004155481291362099",
+                    "scale_factor": "0.000538049836973142",
                     "identity_condition_win_range": [
                         18.195,
                         18.205
@@ -2053,7 +2117,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "8.310962582724198e-05",
+                    "scale_factor": "0.0001076099673946284",
                     "identity_condition_win_range": [
                         18.295,
                         18.305
@@ -2062,7 +2126,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004986577549634519",
+                    "scale_factor": "0.0006456598043677704",
                     "identity_condition_win_range": [
                         18.395,
                         18.405
@@ -2071,7 +2135,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00024932887748172595",
+                    "scale_factor": "0.000269024918486571",
                     "identity_condition_win_range": [
                         18.595,
                         18.605
@@ -2080,7 +2144,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "4.155481291362099e-05",
+                    "scale_factor": "5.38049836973142e-05",
                     "identity_condition_win_range": [
                         18.695,
                         18.705
@@ -2089,7 +2153,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00024932887748172595",
+                    "scale_factor": "0.0003228299021838852",
                     "identity_condition_win_range": [
                         18.795,
                         18.805
@@ -2098,7 +2162,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "4.155481291362099e-05",
+                    "scale_factor": "5.38049836973142e-05",
                     "identity_condition_win_range": [
                         18.895,
                         18.905
@@ -2107,7 +2171,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00029088369039534693",
+                    "scale_factor": "0.0003766348858811994",
                     "identity_condition_win_range": [
                         18.995,
                         19.005
@@ -2116,7 +2180,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "8.310962582724198e-05",
+                    "scale_factor": "0.0001076099673946284",
                     "identity_condition_win_range": [
                         19.095,
                         19.105
@@ -2125,7 +2189,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004155481291362099",
+                    "scale_factor": "0.000538049836973142",
                     "identity_condition_win_range": [
                         19.195,
                         19.205
@@ -2134,7 +2198,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "4.155481291362099e-05",
+                    "scale_factor": "5.38049836973142e-05",
                     "identity_condition_win_range": [
                         19.395,
                         19.405
@@ -2143,7 +2207,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "8.310962582724198e-05",
+                    "scale_factor": "0.0001076099673946284",
                     "identity_condition_win_range": [
                         19.495,
                         19.505
@@ -2152,7 +2216,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0003739933162225889",
+                    "scale_factor": "0.00048424485327582786",
                     "identity_condition_win_range": [
                         19.595,
                         19.605
@@ -2161,7 +2225,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "4.155481291362099e-05",
+                    "scale_factor": "5.38049836973142e-05",
                     "identity_condition_win_range": [
                         19.695,
                         19.705
@@ -2170,7 +2234,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004155481291362099",
+                    "scale_factor": "0.000538049836973142",
                     "identity_condition_win_range": [
                         19.795,
                         19.805
@@ -2179,7 +2243,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0006233221937043149",
+                    "scale_factor": "0.0012375146250382268",
                     "identity_condition_win_range": [
                         19.995,
                         20.005
@@ -2188,7 +2252,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0003118628918069538",
+                    "scale_factor": "0.000377600616357818",
                     "identity_condition_win_range": [
                         20.195,
                         20.205
@@ -2197,7 +2261,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         20.295,
                         20.305
@@ -2206,7 +2270,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004677943377104307",
+                    "scale_factor": "0.0005664009245367269",
                     "identity_condition_win_range": [
                         20.395,
                         20.405
@@ -2215,7 +2279,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         20.495,
                         20.505
@@ -2224,7 +2288,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002598857431724615",
+                    "scale_factor": "0.00031466718029818163",
                     "identity_condition_win_range": [
                         20.595,
                         20.605
@@ -2233,7 +2297,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00036384004044144613",
+                    "scale_factor": "0.00044053405241745424",
                     "identity_condition_win_range": [
                         20.795,
                         20.805
@@ -2242,7 +2306,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         20.895,
                         20.905
@@ -2251,7 +2315,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0005717486349794153",
+                    "scale_factor": "0.0006293343605963633",
                     "identity_condition_win_range": [
                         20.995,
                         21.005
@@ -2260,7 +2324,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002598857431724615",
+                    "scale_factor": "0.00031466718029818163",
                     "identity_condition_win_range": [
                         21.195,
                         21.205
@@ -2269,7 +2333,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         21.295,
                         21.305
@@ -2278,7 +2342,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002079085945379692",
+                    "scale_factor": "0.00025173374423854533",
                     "identity_condition_win_range": [
                         21.395,
                         21.405
@@ -2287,7 +2351,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         21.495,
                         21.505
@@ -2296,7 +2360,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002598857431724615",
+                    "scale_factor": "0.00031466718029818163",
                     "identity_condition_win_range": [
                         21.595,
                         21.605
@@ -2305,7 +2369,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         21.695,
                         21.705
@@ -2314,7 +2378,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0003118628918069538",
+                    "scale_factor": "0.000377600616357818",
                     "identity_condition_win_range": [
                         21.795,
                         21.805
@@ -2323,7 +2387,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002079085945379692",
+                    "scale_factor": "0.00025173374423854533",
                     "identity_condition_win_range": [
                         21.895,
                         21.905
@@ -2332,7 +2396,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0003118628918069538",
+                    "scale_factor": "0.000377600616357818",
                     "identity_condition_win_range": [
                         21.995,
                         22.005
@@ -2341,7 +2405,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         22.095,
                         22.105
@@ -2350,7 +2414,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004677943377104307",
+                    "scale_factor": "0.0005664009245367269",
                     "identity_condition_win_range": [
                         22.195,
                         22.205
@@ -2359,7 +2423,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         22.295,
                         22.305
@@ -2368,7 +2432,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00036384004044144613",
+                    "scale_factor": "0.00044053405241745424",
                     "identity_condition_win_range": [
                         22.395,
                         22.405
@@ -2377,7 +2441,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         22.495,
                         22.505
@@ -2386,7 +2450,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         22.595,
                         22.605
@@ -2395,7 +2459,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         22.695,
                         22.705
@@ -2404,7 +2468,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002598857431724615",
+                    "scale_factor": "0.00031466718029818163",
                     "identity_condition_win_range": [
                         22.795,
                         22.805
@@ -2413,7 +2477,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         22.895,
                         22.905
@@ -2422,7 +2486,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         22.995,
                         23.005
@@ -2431,7 +2495,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         23.095,
                         23.105
@@ -2440,7 +2504,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002079085945379692",
+                    "scale_factor": "0.00025173374423854533",
                     "identity_condition_win_range": [
                         23.195,
                         23.205
@@ -2449,7 +2513,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         23.295,
                         23.305
@@ -2458,7 +2522,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002598857431724615",
+                    "scale_factor": "0.00031466718029818163",
                     "identity_condition_win_range": [
                         23.395,
                         23.405
@@ -2467,7 +2531,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         23.495,
                         23.505
@@ -2476,7 +2540,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         23.595,
                         23.605
@@ -2485,7 +2549,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         23.695,
                         23.705
@@ -2494,7 +2558,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         23.795,
                         23.805
@@ -2503,7 +2567,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         23.895,
                         23.905
@@ -2512,7 +2576,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002079085945379692",
+                    "scale_factor": "0.00025173374423854533",
                     "identity_condition_win_range": [
                         23.995,
                         24.005
@@ -2521,7 +2585,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002598857431724615",
+                    "scale_factor": "0.00031466718029818163",
                     "identity_condition_win_range": [
                         24.195,
                         24.205
@@ -2530,7 +2594,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         24.295,
                         24.305
@@ -2539,7 +2603,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         24.395,
                         24.405
@@ -2548,7 +2612,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         24.495,
                         24.505
@@ -2557,7 +2621,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004677943377104307",
+                    "scale_factor": "0.0005664009245367269",
                     "identity_condition_win_range": [
                         24.595,
                         24.605
@@ -2566,7 +2630,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         24.695,
                         24.705
@@ -2575,7 +2639,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         24.795,
                         24.805
@@ -2584,7 +2648,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         24.895,
                         24.905
@@ -2593,7 +2657,16 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0005717486349794153",
+                    "scale_factor": "0.001321602157252363",
+                    "identity_condition_win_range": [
+                        24.995,
+                        25.005
+                    ],
+                    "prob": 1.0
+                },
+                {
+                    "fence": "basegame",
+                    "scale_factor": "0.000944001540894545",
                     "identity_condition_win_range": [
                         25.195,
                         25.205
@@ -2602,7 +2675,16 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "0.00012586687211927266",
+                    "identity_condition_win_range": [
+                        25.295,
+                        25.305
+                    ],
+                    "prob": 1.0
+                },
+                {
+                    "fence": "basegame",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         25.495,
                         25.505
@@ -2611,7 +2693,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00036384004044144613",
+                    "scale_factor": "0.00044053405241745424",
                     "identity_condition_win_range": [
                         25.595,
                         25.605
@@ -2620,7 +2702,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002598857431724615",
+                    "scale_factor": "0.00031466718029818163",
                     "identity_condition_win_range": [
                         25.795,
                         25.805
@@ -2629,7 +2711,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         25.895,
                         25.905
@@ -2638,7 +2720,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002079085945379692",
+                    "scale_factor": "0.00025173374423854533",
                     "identity_condition_win_range": [
                         25.995,
                         26.005
@@ -2647,7 +2729,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         26.095,
                         26.105
@@ -2656,7 +2738,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.00025173374423854533",
                     "identity_condition_win_range": [
                         26.195,
                         26.205
@@ -2665,7 +2747,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         26.295,
                         26.305
@@ -2674,7 +2756,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.000519771486344923",
+                    "scale_factor": "0.0006293343605963633",
                     "identity_condition_win_range": [
                         26.395,
                         26.405
@@ -2683,7 +2765,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         26.495,
                         26.505
@@ -2692,7 +2774,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002598857431724615",
+                    "scale_factor": "0.00031466718029818163",
                     "identity_condition_win_range": [
                         26.595,
                         26.605
@@ -2701,7 +2783,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         26.695,
                         26.705
@@ -2710,7 +2792,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0003118628918069538",
+                    "scale_factor": "0.00044053405241745424",
                     "identity_condition_win_range": [
                         26.795,
                         26.805
@@ -2719,7 +2801,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002598857431724615",
+                    "scale_factor": "0.000377600616357818",
                     "identity_condition_win_range": [
                         26.995,
                         27.005
@@ -2728,7 +2810,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         27.095,
                         27.105
@@ -2737,7 +2819,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         27.195,
                         27.205
@@ -2746,7 +2828,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         27.295,
                         27.305
@@ -2755,7 +2837,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         27.395,
                         27.405
@@ -2764,7 +2846,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         27.495,
                         27.505
@@ -2773,7 +2855,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         27.595,
                         27.605
@@ -2782,7 +2864,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         27.695,
                         27.705
@@ -2791,7 +2873,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004158171890759384",
+                    "scale_factor": "0.0005034674884770907",
                     "identity_condition_win_range": [
                         27.795,
                         27.805
@@ -2800,7 +2882,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         27.895,
                         27.905
@@ -2809,7 +2891,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002598857431724615",
+                    "scale_factor": "0.00031466718029818163",
                     "identity_condition_win_range": [
                         27.995,
                         28.005
@@ -2818,7 +2900,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         28.095,
                         28.105
@@ -2827,7 +2909,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00036384004044144613",
+                    "scale_factor": "0.00044053405241745424",
                     "identity_condition_win_range": [
                         28.195,
                         28.205
@@ -2836,7 +2918,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         28.295,
                         28.305
@@ -2845,7 +2927,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.00025173374423854533",
                     "identity_condition_win_range": [
                         28.395,
                         28.405
@@ -2854,7 +2936,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         28.495,
                         28.505
@@ -2863,16 +2945,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
-                    "identity_condition_win_range": [
-                        28.595,
-                        28.605
-                    ],
-                    "prob": 1.0
-                },
-                {
-                    "fence": "basegame",
-                    "scale_factor": "0.0002079085945379692",
+                    "scale_factor": "0.00025173374423854533",
                     "identity_condition_win_range": [
                         28.795,
                         28.805
@@ -2881,7 +2954,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         28.895,
                         28.905
@@ -2890,7 +2963,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         28.995,
                         29.005
@@ -2899,7 +2972,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         29.095,
                         29.105
@@ -2908,7 +2981,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         29.195,
                         29.205
@@ -2917,7 +2990,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         29.395,
                         29.405
@@ -2926,7 +2999,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         29.595,
                         29.605
@@ -2935,7 +3008,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         29.795,
                         29.805
@@ -2944,7 +3017,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.001321602157252363",
                     "identity_condition_win_range": [
                         29.995,
                         30.005
@@ -2953,7 +3026,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00031466718029818163",
                     "identity_condition_win_range": [
                         30.195,
                         30.205
@@ -2962,7 +3035,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         30.395,
                         30.405
@@ -2971,7 +3044,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         30.595,
                         30.605
@@ -2980,7 +3053,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         30.695,
                         30.705
@@ -2989,7 +3062,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         30.795,
                         30.805
@@ -2998,7 +3071,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         30.995,
                         31.005
@@ -3007,7 +3080,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         31.195,
                         31.205
@@ -3016,7 +3089,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         31.395,
                         31.405
@@ -3025,7 +3098,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         31.495,
                         31.505
@@ -3034,7 +3107,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         31.595,
                         31.605
@@ -3043,7 +3116,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00025173374423854533",
                     "identity_condition_win_range": [
                         31.795,
                         31.805
@@ -3052,7 +3125,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         31.995,
                         32.005
@@ -3061,7 +3134,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         32.295,
                         32.305
@@ -3070,7 +3143,16 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
+                    "identity_condition_win_range": [
+                        32.395,
+                        32.405
+                    ],
+                    "prob": 1.0
+                },
+                {
+                    "fence": "basegame",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         32.595,
                         32.605
@@ -3079,7 +3161,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         32.795,
                         32.805
@@ -3088,7 +3170,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         32.995,
                         33.005
@@ -3097,7 +3179,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0003118628918069538",
+                    "scale_factor": "0.000377600616357818",
                     "identity_condition_win_range": [
                         33.195,
                         33.205
@@ -3106,7 +3188,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         33.395,
                         33.405
@@ -3115,7 +3197,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         33.495,
                         33.505
@@ -3124,7 +3206,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         33.595,
                         33.605
@@ -3133,7 +3215,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         33.795,
                         33.805
@@ -3142,7 +3224,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         33.995,
                         34.005
@@ -3151,7 +3233,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         34.195,
                         34.205
@@ -3160,7 +3242,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         34.395,
                         34.405
@@ -3169,7 +3251,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         34.595,
                         34.605
@@ -3178,7 +3260,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002079085945379692",
+                    "scale_factor": "0.00025173374423854533",
                     "identity_condition_win_range": [
                         34.795,
                         34.805
@@ -3187,7 +3269,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         34.895,
                         34.905
@@ -3196,7 +3278,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         34.995,
                         35.005
@@ -3205,7 +3287,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         35.395,
                         35.405
@@ -3214,7 +3296,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         35.595,
                         35.605
@@ -3223,7 +3305,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002598857431724615",
+                    "scale_factor": "0.00031466718029818163",
                     "identity_condition_win_range": [
                         35.995,
                         36.005
@@ -3232,7 +3314,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         36.095,
                         36.105
@@ -3241,7 +3323,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         36.195,
                         36.205
@@ -3250,7 +3332,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         36.395,
                         36.405
@@ -3259,7 +3341,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         36.795,
                         36.805
@@ -3268,7 +3350,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         37.095,
                         37.105
@@ -3277,7 +3359,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         37.395,
                         37.405
@@ -3286,7 +3368,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         37.595,
                         37.605
@@ -3295,7 +3377,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         37.795,
                         37.805
@@ -3304,7 +3386,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         37.895,
                         37.905
@@ -3313,7 +3395,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         37.995,
                         38.005
@@ -3322,7 +3404,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         38.695,
                         38.705
@@ -3331,7 +3413,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         38.795,
                         38.805
@@ -3340,7 +3422,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         38.895,
                         38.905
@@ -3349,7 +3431,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         38.995,
                         39.005
@@ -3358,7 +3440,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         39.195,
                         39.205
@@ -3367,7 +3449,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         39.395,
                         39.405
@@ -3376,7 +3458,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0002079085945379692",
+                    "scale_factor": "0.00025173374423854533",
                     "identity_condition_win_range": [
                         39.595,
                         39.605
@@ -3385,7 +3467,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         39.795,
                         39.805
@@ -3394,7 +3476,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "0.0008181346687752722",
                     "identity_condition_win_range": [
                         39.995,
                         40.005
@@ -3403,7 +3485,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00031466718029818163",
                     "identity_condition_win_range": [
                         40.195,
                         40.205
@@ -3412,7 +3494,16 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "6.293343605963633e-05",
+                    "identity_condition_win_range": [
+                        40.295,
+                        40.305
+                    ],
+                    "prob": 1.0
+                },
+                {
+                    "fence": "basegame",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         40.395,
                         40.405
@@ -3421,7 +3512,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         40.795,
                         40.805
@@ -3430,7 +3521,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         40.995,
                         41.005
@@ -3439,7 +3530,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         41.195,
                         41.205
@@ -3448,7 +3539,16 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "6.293343605963633e-05",
+                    "identity_condition_win_range": [
+                        41.395,
+                        41.405
+                    ],
+                    "prob": 1.0
+                },
+                {
+                    "fence": "basegame",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         41.895,
                         41.905
@@ -3457,7 +3557,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         41.995,
                         42.005
@@ -3466,7 +3566,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         42.395,
                         42.405
@@ -3475,7 +3575,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         43.195,
                         43.205
@@ -3484,7 +3584,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         43.495,
                         43.505
@@ -3493,7 +3593,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         43.795,
                         43.805
@@ -3502,7 +3602,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         44.495,
                         44.505
@@ -3511,7 +3611,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         44.595,
                         44.605
@@ -3520,7 +3620,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         44.795,
                         44.805
@@ -3529,7 +3629,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         45.495,
                         45.505
@@ -3538,7 +3638,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         45.895,
                         45.905
@@ -3547,7 +3647,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         45.995,
                         46.005
@@ -3556,7 +3656,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         46.595,
                         46.605
@@ -3565,7 +3665,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         46.795,
                         46.805
@@ -3574,7 +3674,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         47.995,
                         48.005
@@ -3583,7 +3683,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         48.395,
                         48.405
@@ -3592,7 +3692,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         48.595,
                         48.605
@@ -3601,7 +3701,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         49.095,
                         49.105
@@ -3610,7 +3710,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         49.495,
                         49.505
@@ -3619,7 +3719,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         49.795,
                         49.805
@@ -3628,7 +3728,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0019751316481107077",
+                    "scale_factor": "0.000377600616357818",
                     "identity_condition_win_range": [
                         49.995,
                         50.005
@@ -3637,7 +3737,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         50.095,
                         50.105
@@ -3646,7 +3746,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0004158171890759384",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         50.195,
                         50.205
@@ -3655,16 +3755,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
-                    "identity_condition_win_range": [
-                        50.295,
-                        50.305
-                    ],
-                    "prob": 1.0
-                },
-                {
-                    "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         50.395,
                         50.405
@@ -3673,7 +3764,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         50.495,
                         50.505
@@ -3682,7 +3773,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         51.095,
                         51.105
@@ -3691,16 +3782,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
-                    "identity_condition_win_range": [
-                        51.195,
-                        51.205
-                    ],
-                    "prob": 1.0
-                },
-                {
-                    "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         51.595,
                         51.605
@@ -3709,7 +3791,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         51.695,
                         51.705
@@ -3718,16 +3800,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
-                    "identity_condition_win_range": [
-                        51.795,
-                        51.805
-                    ],
-                    "prob": 1.0
-                },
-                {
-                    "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         51.895,
                         51.905
@@ -3736,7 +3809,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         51.995,
                         52.005
@@ -3745,7 +3818,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         52.295,
                         52.305
@@ -3754,7 +3827,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         52.395,
                         52.405
@@ -3763,7 +3836,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         52.495,
                         52.505
@@ -3772,7 +3845,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001559314459034769",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         52.995,
                         53.005
@@ -3781,7 +3854,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         53.095,
                         53.105
@@ -3790,7 +3863,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         53.195,
                         53.205
@@ -3799,7 +3872,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         53.495,
                         53.505
@@ -3808,7 +3881,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         53.795,
                         53.805
@@ -3817,7 +3890,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         53.895,
                         53.905
@@ -3826,7 +3899,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         53.995,
                         54.005
@@ -3835,7 +3908,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         54.395,
                         54.405
@@ -3844,7 +3917,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         54.595,
                         54.605
@@ -3853,7 +3926,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         55.195,
                         55.205
@@ -3862,7 +3935,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         55.395,
                         55.405
@@ -3871,7 +3944,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         55.995,
                         56.005
@@ -3880,7 +3953,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         56.395,
                         56.405
@@ -3889,7 +3962,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         57.395,
                         57.405
@@ -3898,7 +3971,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         57.795,
                         57.805
@@ -3907,7 +3980,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         58.395,
                         58.405
@@ -3916,7 +3989,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         58.595,
                         58.605
@@ -3925,7 +3998,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         58.795,
                         58.805
@@ -3934,7 +4007,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         58.995,
                         59.005
@@ -3943,7 +4016,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         59.395,
                         59.405
@@ -3952,7 +4025,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         59.595,
                         59.605
@@ -3961,7 +4034,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         59.995,
                         60.005
@@ -3970,7 +4043,16 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "6.293343605963633e-05",
+                    "identity_condition_win_range": [
+                        60.295,
+                        60.305
+                    ],
+                    "prob": 1.0
+                },
+                {
+                    "fence": "basegame",
+                    "scale_factor": "0.000188800308178909",
                     "identity_condition_win_range": [
                         60.395,
                         60.405
@@ -3979,7 +4061,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         61.795,
                         61.805
@@ -3988,7 +4070,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         61.995,
                         62.005
@@ -3997,7 +4079,16 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "6.293343605963633e-05",
+                    "identity_condition_win_range": [
+                        63.995,
+                        64.005
+                    ],
+                    "prob": 1.0
+                },
+                {
+                    "fence": "basegame",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         64.395,
                         64.405
@@ -4006,7 +4097,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         64.795,
                         64.805
@@ -4015,7 +4106,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         65.395,
                         65.405
@@ -4024,7 +4115,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         65.795,
                         65.805
@@ -4033,7 +4124,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         65.995,
                         66.005
@@ -4042,7 +4133,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         66.395,
                         66.405
@@ -4051,7 +4142,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         67.095,
                         67.105
@@ -4060,7 +4151,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         67.195,
                         67.205
@@ -4069,7 +4160,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         68.295,
                         68.305
@@ -4078,7 +4169,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         70.395,
                         70.405
@@ -4087,7 +4178,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         70.895,
                         70.905
@@ -4096,7 +4187,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         71.595,
                         71.605
@@ -4105,7 +4196,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         71.995,
                         72.005
@@ -4114,7 +4205,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         72.395,
                         72.405
@@ -4123,7 +4214,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         73.995,
                         74.005
@@ -4132,7 +4223,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         74.795,
                         74.805
@@ -4141,7 +4232,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         76.795,
                         76.805
@@ -4150,7 +4241,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         76.895,
                         76.905
@@ -4159,7 +4250,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         79.395,
                         79.405
@@ -4168,7 +4259,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         79.795,
                         79.805
@@ -4177,7 +4268,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         79.995,
                         80.005
@@ -4186,7 +4277,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.0001039542972689846",
+                    "scale_factor": "0.00012586687211927266",
                     "identity_condition_win_range": [
                         80.995,
                         81.005
@@ -4195,7 +4286,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         82.395,
                         82.405
@@ -4204,7 +4295,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         82.595,
                         82.605
@@ -4213,7 +4304,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         84.695,
                         84.705
@@ -4222,7 +4313,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         84.995,
                         85.005
@@ -4231,7 +4322,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         85.195,
                         85.205
@@ -4240,7 +4331,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         86.195,
                         86.205
@@ -4249,7 +4340,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         90.195,
                         90.205
@@ -4258,7 +4349,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         90.595,
                         90.605
@@ -4267,7 +4358,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         92.195,
                         92.205
@@ -4276,7 +4367,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         94.595,
                         94.605
@@ -4285,7 +4376,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "5.19771486344923e-05",
+                    "scale_factor": "6.293343605963633e-05",
                     "identity_condition_win_range": [
                         99.195,
                         99.205
@@ -4294,7 +4385,16 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "6.293343605963633e-05",
+                    "identity_condition_win_range": [
+                        99.995,
+                        100.005
+                    ],
+                    "prob": 1.0
+                },
+                {
+                    "fence": "basegame",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         104.395,
                         104.405
@@ -4303,7 +4403,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         105.495,
                         105.505
@@ -4312,7 +4412,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         107.195,
                         107.205
@@ -4321,7 +4421,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         111.695,
                         111.705
@@ -4330,7 +4430,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         122.395,
                         122.405
@@ -4339,7 +4439,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         125.795,
                         125.805
@@ -4348,7 +4448,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         132.595,
                         132.605
@@ -4357,7 +4457,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         136.795,
                         136.805
@@ -4366,7 +4466,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         141.795,
                         141.805
@@ -4375,7 +4475,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         151.895,
                         151.905
@@ -4384,7 +4484,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         155.395,
                         155.405
@@ -4393,7 +4493,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         157.295,
                         157.305
@@ -4402,7 +4502,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         161.995,
                         162.005
@@ -4411,7 +4511,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         169.995,
                         170.005
@@ -4420,7 +4520,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         171.295,
                         171.305
@@ -4429,7 +4529,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         179.995,
                         180.005
@@ -4438,7 +4538,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         189.195,
                         189.205
@@ -4447,7 +4547,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         198.195,
                         198.205
@@ -4456,7 +4556,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         200.395,
                         200.405
@@ -4465,7 +4565,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         223.795,
                         223.805
@@ -4474,7 +4574,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         242.995,
                         243.005
@@ -4483,43 +4583,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.000758606484320415",
-                    "identity_condition_win_range": [
-                        249.995,
-                        250.005
-                    ],
-                    "prob": 1.0
-                },
-                {
-                    "fence": "basegame",
-                    "scale_factor": "0.00021674470980583287",
-                    "identity_condition_win_range": [
-                        250.195,
-                        250.205
-                    ],
-                    "prob": 1.0
-                },
-                {
-                    "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
-                    "identity_condition_win_range": [
-                        250.795,
-                        250.805
-                    ],
-                    "prob": 1.0
-                },
-                {
-                    "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
-                    "identity_condition_win_range": [
-                        251.195,
-                        251.205
-                    ],
-                    "prob": 1.0
-                },
-                {
-                    "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         251.995,
                         252.005
@@ -4528,16 +4592,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
-                    "identity_condition_win_range": [
-                        253.395,
-                        253.405
-                    ],
-                    "prob": 1.0
-                },
-                {
-                    "fence": "basegame",
-                    "scale_factor": "0.00021674470980583287",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         253.995,
                         254.005
@@ -4546,7 +4601,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         271.195,
                         271.205
@@ -4555,7 +4610,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         283.095,
                         283.105
@@ -4564,7 +4619,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         312.595,
                         312.605
@@ -4573,7 +4628,7 @@
                 },
                 {
                     "fence": "basegame",
-                    "scale_factor": "0.00010837235490291643",
+                    "scale_factor": "0.000204533667193818",
                     "identity_condition_win_range": [
                         429.395,
                         429.405

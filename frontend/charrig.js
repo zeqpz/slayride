@@ -682,6 +682,13 @@
       },
       // QA: where a point is (art px) in the pose now drawn, and where the ember sprite is
       point: name => pointAt(name),
+      // the same point on the page (window px), through his place on the canvas and the canvas's on the page
+      clientPoint(name) {
+        const p = pointAt(name), r = app.canvas.getBoundingClientRect();
+        if (!p || !r.width || !app.screen.width) return null;
+        const g = actor.toGlobal(p);
+        return { x: r.left + g.x * r.width / app.screen.width, y: r.top + g.y * r.height / app.screen.height };
+      },
       emberAt: () => (ember ? { x: ember.position.x, y: ember.position.y, alpha: ember.alpha } : null),
       destroy() {
         if (!alive) return;

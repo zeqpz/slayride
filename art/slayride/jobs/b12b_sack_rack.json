@@ -1,0 +1,34 @@
+[
+ {
+  "name": "sack_rack",
+  "aspect_ratio": "2:3",
+  "background": "transparent",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png",
+   "art/slayride/raw/jp_board.png"
+  ],
+  "prompt": "An empty open wooden shelf rack on a fully TRANSPARENT background, nothing else: a tall rack seen straight from the front, with two thick rough plank shelves - one across the middle and one at the bottom - held between two slim candy-cane striped posts, and a thick plank across the top carrying a heavy lumpy cap of snow with icicles, a holly sprig at each top corner and a string of coloured Christmas lights draped just under the top plank. Each shelf plank has a low lip of snow along its front edge. The rack has NO back and NO backing board: between the posts, above each shelf, there is only empty TRANSPARENT space - two big open compartments, one above the other, each wider than it is tall. The posts are slim so the compartments are as wide as possible. The shelves are completely EMPTY. Straight, level, symmetrical, filling the picture. No text, letters, numbers or signs with writing anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ },
+ {
+  "name": "sack_shelf",
+  "aspect_ratio": "3:1",
+  "background": "transparent",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png",
+   "art/slayride/raw/jp_board.png"
+  ],
+  "prompt": "One long narrow wooden shelf on a fully TRANSPARENT background, nothing else: a thick rough plank seen straight from the front, perfectly level, running almost the full width of the picture, with a low lumpy cap of snow lying along its top, small icicles hanging from its front edge, a black iron bracket under each end and a holly sprig with berries at each end. Nothing stands on the shelf. Everything above the snow is empty transparent space. Flat, straight, symmetrical, the whole shelf inside the picture with a clear margin. No text, letters or numbers anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ },
+ {
+  "name": "sack_pick",
+  "aspect_ratio": "1:1",
+  "background": "transparent",
+  "quality": "high",
+  "refs": [
+   "art/slayride/raw/santa_master_nosmoke.png"
+  ],
+  "prompt": "One comic-book starburst on a fully TRANSPARENT background, nothing else: a ring of ragged pointed rays - warm gold and cream with red-orange tips, hard black ink outlines, hatching along one side of every ray - bursting outward from the middle like the flash behind a prize, with a few small four-point sparkles between the ray tips. The MIDDLE of the burst - a circle about 40% of the picture's width - is completely EMPTY and transparent (a hollow ring of rays). The WHOLE burst, every ray tip and sparkle included, fits INSIDE the picture with a clear transparent margin on all four sides: nothing touches or is cut off by the edge of the picture. Round and even all the way round. No text, letters or numbers anywhere.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation)."
+ }
+]
