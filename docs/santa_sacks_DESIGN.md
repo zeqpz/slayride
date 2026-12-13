@@ -3,8 +3,9 @@
 Status (2026-12-13): built and checked, game and math. The game side (art, sound, Santa's clips, game code) is
 in section 10. On "Rebuild now" the math was rebuilt as math v2: hidden prizes, all six modes at 96.50%, every
 Engine check passing. Its results and the measured odds are in `docs/math_feasibility.md`. Game Info gives the
-prize ranges and the measured odds. Nothing is committed or published. The owner chose this version on
-2026-12-12 ("Show sacks, hidden prize") and said "Yes, build it".
+prize ranges and the measured odds. Committed as `e0d0c38`. On the owner's "Commit, push, publish" it was
+published on Engine (2026-12-13) as math v2 and front v3. Neither is approved in any jurisdiction yet. The owner
+chose this version on 2026-12-12 ("Show sacks, hidden prize") and said "Yes, build it".
 
 Santa's Sacks replace the MINI / MINOR / MAJOR / GRAND jackpot bar. Four sacks sit where the bar is. Santa flips a
 coin into a sack whenever a win or a stray scatter lands, and the sacks swell. When a mystery box lands, it spins
@@ -175,7 +176,8 @@ The box and burst keep today's sounds: `jpDrop`, `jpLand`, the four `jpTick` not
 
 ## 10. What is built (2026-12-13)
 
-Built on today's results, with no math change. Not committed, not published.
+The game side was built first on math v1's results, then moved to math v2. Both are committed (`e0d0c38`) and
+published on Engine (math v2, front v3).
 
 - **Art** (`art/slayride/jobs/b12_sacks.json`, `b12b_sack_rack.json` -> `tools/slayride/cut_sacks.py` ->
   `frontend/assets/sacks/`): four sacks x five looks, two settle frames each, a nine-frame burst each, the coin

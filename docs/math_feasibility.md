@@ -1,8 +1,8 @@
 # Slay Ride - math feasibility (Stage 2 research, G2 math)
 
-## Math v2: Santa's Sacks (rebuilt 2026-12-13; not committed, not published)
+## Math v2: Santa's Sacks (rebuilt 2026-12-13; commit `e0d0c38`, published on Engine as math v2, not approved yet)
 
-**Verdict: PASS.** The math was rebuilt for the hidden sack prizes in `docs/santa_sacks_DESIGN.md` sections 3 and 4. All six modes were re-simulated, optimised and checked. These are the files now in `library/publish_files/` and `library/configs/`. The v1 sections further down describe the previous files (git HEAD, 2026-12-10). Keep them for the v1 record: v2 did not re-measure the GP rates, triggers, win sizes or QA fixture ids.
+**Verdict: PASS.** The math was rebuilt for the hidden sack prizes in `docs/santa_sacks_DESIGN.md` sections 3 and 4. All six modes were re-simulated, optimised and checked. These are the files now in `library/publish_files/` and `library/configs/`. The v1 sections further down describe the previous files (commit `65c929f` and earlier, 2026-12-10). Keep them for the v1 record: v2 did not re-measure the GP rates, triggers, win sizes or QA fixture ids.
 
 **What changed in the math:** each sack draws a hidden prize from its own table: MINI 5-20x, MINOR 25-100x, MAJOR 125-500x, MAX 1,000-5,000x (`game_config.JACKPOT_PRIZES`). The "?" drops 1 in 300 base spins, 1 in 15 free spins and 1 in 45 STASH spins. The sack weights are 820 / 150 / 27 / 3, and level `grand` is now `max`. Base and chance get the fences `sackmax` (1 in 100,000 spins) and `sackmajor` (1 in 11,111), so a MAX or MAJOR burst exists on a base spin. Their books are forced through `force_sack` and tagged `sack<level>` (`game_executables.pay_jackpot`). The events are the same: `jackpotWin {level, mult, amount}`, where `mult` now varies. Books: base 100,000, chance 50,000, each buy 20,000 (the same as v1).
 
