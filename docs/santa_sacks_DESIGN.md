@@ -7,8 +7,9 @@ prize ranges and the measured odds. Committed as `e0d0c38`. On the owner's "Comm
 published on Engine (2026-12-13) as math v2 and front v3. Neither is approved in any jurisdiction yet. The owner
 chose this version on 2026-12-12 ("Show sacks, hidden prize") and said "Yes, build it".
 
-Since then (2026-12-14, not committed or published): the sacks ride in Santa's sleigh on top of the board on every
-screen, on a redrawn frame, and Santa flicks each coin straight up off his thumb with hands drawn for it (section 11).
+Since then (2026-12-14): the sacks ride in Santa's sleigh on top of the board on every screen, on a redrawn frame,
+and Santa flicks each coin straight up off his thumb with hands drawn for it (section 11). On the owner's "Commit,
+push, publish" it was committed as `e250b66` and published on Engine as front v4 (math stays v2). Not approved yet.
 
 Santa's Sacks replace the MINI / MINOR / MAJOR / GRAND jackpot bar. Four sacks sit where the bar is. Santa flips a
 coin into a sack whenever a win or a stray scatter lands, and the sacks swell. When a mystery box lands, it spins
@@ -279,5 +280,10 @@ the coin's path), on the local test server:
 | The rig's toss frames drawn from the export (`qa_rig.py`, which now shows swapped drawings by face) | Pass |
 | Console errors | None |
 
-Not checked: a real phone, and the look on Engine (nothing uploaded).
+Published (2026-12-14) as front v4 from `e250b66`: 12 files uploaded and verified, the two stands' pictures
+deleted from Engine, and the scratch area equal to the commit (980/980). v4 loads in Engine's launcher, upright
+and at Desktop 1200x675, with the sleigh, the sacks on top and Santa beside the board. Not approved in any
+jurisdiction yet.
+
+Not checked: a real phone.
 
