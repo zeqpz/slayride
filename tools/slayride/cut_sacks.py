@@ -1,7 +1,7 @@
 """Cut the Santa's Sacks art (art/slayride/jobs/b12_sacks.json, b12b_sack_rack.json) into the game's assets.
 
     .venv/Scripts/python.exe tools/slayride/cut_sacks.py [piece ...]   (through a short path to the repo: it
-                                          imports cv2; pieces: sacks coin pick label rack shelf - none = all)
+                                          imports cv2; pieces: sacks coin pick label - none = all)
 
 SANTA'S SACKS (owner, 2026-12-12: "we want a mini minor major max pot like before but we want them like santa bags and
 everytime you get a fs / xfs or line santa tosses a coin into it and the bag slowly fills up"; docs/santa_sacks_DESIGN.md).
@@ -19,9 +19,8 @@ coin that strays over a cell's edge stays with its own frame), stood on one grou
                   along its path here, faded in while it flies fast (an animated CSS blur stalls: cut_b10.py)
    pick.webp      the highlight that hops from sack to sack: the drawn burst twice, the second turned half a ray and a
                   little smaller - flipped between, it flickers like a hand-drawn flash
-   rack.webp      the shelf rack the sacks stand in beside the board, the reels' backing boards (board_bg.webp) behind
-                  its two shelves; shelf.webp the snowy plank they stand on above the board (upright and squarer
-                  screens), laid across the top of the frame - its brackets taken off
+   (the rack and the plank they stood on - rack.webp, shelf.webp - are gone: since 2026-12-14 they ride in Santa's
+   sleigh, the frame's top, tools/slayride/install_sleigh_frames.py)
    ../jackpot/max.webp   the MAX lettering (the top sack; GRAND until the math is rebuilt)
 It prints SACK_GEO, the numbers index.html lays them out with.
 """
@@ -274,58 +273,8 @@ def pick():
     save(sheet, "pick.webp", 82)
 
 
-def rack():
-    im = trimmed("sack_rack.png")
-    W = 600
-    im = im.resize((W, round(im.height * W / im.width)), Image.LANCZOS)
-    H = im.height
-    A = np.array(im.getchannel("A")) > 128
-    mid = A[:, int(W * .42):int(W * .58)].mean(1) > .5            # down the middle: the planks
-    planks = [r for r in runs(mid) if r[1] - r[0] > 12]
-    gaps = [(planks[i][1], planks[i + 1][0]) for i in range(len(planks) - 1)]
-    assert len(gaps) == 2, (planks, gaps)
-    rowm = A[(gaps[0][0] + gaps[0][1]) // 2 - 6:(gaps[0][0] + gaps[0][1]) // 2 + 6].mean(0) > .5
-    posts = [r for r in runs(rowm) if r[1] - r[0] > 8]
-    assert len(posts) >= 2, posts
-    lp, rp = posts[0], posts[-1]
-    # the reels' own backing boards behind the shelves, from inside the top plank to inside the bottom shelf, post
-    # centre to post centre (the rack's own art covers its edges)
-    bg = Image.open(os.path.join(ROOT, "frontend", "assets", "board_bg.webp")).convert("RGB")
-    bx0, bx1 = (lp[0] + lp[1]) // 2, (rp[0] + rp[1]) // 2
-    by0, by1 = (planks[0][0] + planks[0][1]) // 2, (planks[2][0] + planks[2][1]) // 2
-    k = (bx1 - bx0) / (bg.width * .46)
-    bgs = bg.resize((round(bg.width * k), round(bg.height * k)), Image.LANCZOS)
-    tile = Image.new("RGB", (bx1 - bx0, by1 - by0))
-    for y in range(0, tile.height, bgs.height):
-        tile.paste(bgs.crop((40, 0, 40 + tile.width, bgs.height)), (0, y))
-    out = Image.new("RGBA", (W, H))
-    out.paste(tile, (bx0, by0))
-    out.alpha_composite(im)
-    save(out, "rack.webp", 86)
-    return {"w": W, "h": H, "x": [round(lp[1] / W, 4), round(rp[0] / W, 4)],
-            "floor": [round(gaps[0][1] / H, 4), round(gaps[1][1] / H, 4)], "ceil": [round(gaps[0][0] / H, 4), round(gaps[1][0] / H, 4)]}
-
-
-def shelf():
-    im = trimmed("sack_shelf.png")
-    W = 1000
-    im = im.resize((W, round(im.height * W / im.width)), Image.LANCZOS)
-    A = np.array(im.getchannel("A")) > 128
-    mid = A[:, int(W * .3):int(W * .7)].mean(1) > .6
-    top, bot = runs(mid)[0]                                       # the snow's top line, the plank's bottom edge
-    # Its two iron brackets come off: above the board the plank lies across the top of the frame, and brackets
-    # hanging in the air under it read as nothing. They are the big pieces under the plank's ends; the icicles stay.
-    a = np.array(im)
-    under = (a[bot + 2:, :, 3] > 24).astype(np.uint8)
-    n, lab, stats, _ = cv2.connectedComponentsWithStats(under, connectivity=8)
-    for i in range(1, n):
-        x0, x1 = stats[i, cv2.CC_STAT_LEFT], stats[i, cv2.CC_STAT_LEFT] + stats[i, cv2.CC_STAT_WIDTH]
-        if stats[i, cv2.CC_STAT_AREA] > 900 and (x0 < W * .14 or x1 > W * .86):
-            a[bot + 2:][lab == i] = 0
-    im = Image.fromarray(a, "RGBA")
-    im = im.crop((0, 0, W, im.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()[3]))
-    save(im, "shelf.webp", 86)
-    return {"w": W, "h": im.height, "top": round(top / im.height, 4), "bottom": round(bot / im.height, 4)}
+# (the rack beside the board and the plank above it - rack(), shelf() - went on 2026-12-14: the sacks ride in Santa's
+# sleigh on the frame's top on every screen now, tools/slayride/install_sleigh_frames.py)
 
 
 def label():
@@ -339,13 +288,11 @@ def label():
 
 
 if __name__ == "__main__":
-    only = sys.argv[1:]                                            # e.g. "shelf rack": just those pieces
+    only = sys.argv[1:]                                            # e.g. "coin pick": just those pieces
     if only:
         for name in only:
-            print(name, {"sacks": sacks, "coin": coin, "pick": pick, "label": label, "rack": rack, "shelf": shelf}[name]())
+            print(name, {"sacks": sacks, "coin": coin, "pick": pick, "label": label}[name]())
         sys.exit(0)
     geo = {"cell": [CW, CH, PAD], "burstCell": [BW, BH], "coin": COIN, "sacks": sacks()}
     coin(); pick(); label()
-    geo["rack"] = rack()
-    geo["shelf"] = shelf()
     print("SACK_GEO =", json.dumps(geo))

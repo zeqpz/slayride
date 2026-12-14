@@ -121,6 +121,10 @@ RIGS = {
             ("sleeve_l", "santa", "sleeve_l", "body"),
             ("head", "santa", "head", ("stack", "head", [("beard", "beard"), ("hat", "hat"), ("pompom", "pompom")])),
             ("fore_r", "santa", "fore_r", ("stack", "fore_r", [("hand_r", "hand_r")])),
+            # his coin-flip hands (cut_hands.py, 2026-12-14): the same forearm and watch, laid exactly over fore_r, shown
+            # in its place on the toss's frames (faces, below)
+            ("fore_r_hold", "santa", "fore_r_hold", ("stack", "fore_r", [("hand_r", "hand_r")])),
+            ("fore_r_flick", "santa", "fore_r_flick", ("stack", "fore_r", [("hand_r", "hand_r")])),
             ("b_body", "brutus", "body", ("stack", "b_body", [("b_root", "b_root"), ("b_chest", "b_chest"),
                                                                ("b_leg", "b_leg"), ("b_hoof", "b_hoof"),
                                                                ("b_head", "b_ruff")])),
@@ -141,8 +145,13 @@ RIGS = {
             "b_bell": (.6, .2, .8, 80, 1.8, 9)},
         points={"tip": ("head", (418, 241)), "end": ("head", (476, 236)), "lips": ("head", (480, 236)),
                 "mouth": ("head", (480, 236)), "brow": ("head", (560, 140)),
-                # the fingertips of his raised hand: where a coin leaves it (Santa's Sacks: the toss and the shove)
-                "toss": ("hand_r", (852, 268))},
+                # where a coin leaves his raised hand (Santa's Sacks: the toss and the shove): the coin balanced on his
+                # thumbnail in the "hold" hand (cut_hands.py prints it)
+                "toss": ("hand_r", (883, 311))},
+        # drawings swapped frame by frame (charrig.js shows a part with a face only on the frames whose face it is): the
+        # raised forearm as drawn, the fist with a coin on its thumb, the thumb just flicked up (santa_face)
+        faces=["neutral", "hold", "flick"],
+        part_face={"fore_r": "neutral", "fore_r_hold": "hold", "fore_r_flick": "flick"},
         live_fx={"ember": 46},
         clips={"idle": (240, True), "anticipation": (60, True), "win": (60, False), "big_win": (120, False),
                "bonus": (150, False), "lose": (90, False), "toss": (40, False), "shove": (75, False)},
@@ -271,6 +280,14 @@ def shake(f, hz, env, phase=0.0):   # a shake at hz (30 fps frames), scaled by e
 # head turned CCW nods his chin down, CW lifts it; his beckoning hand (hand_r) CCW curls toward him, CW points at the
 # reels; the hanging forearm (fore_l) CCW swings the fist in toward his belly. Brutus faces +x: b_head CCW lifts his
 # nose, b_leg CCW swings the hoof forward.
+def santa_face(clip, f):
+    """Which of the rig's faces (RIGS faces) a frame shows: the toss shows the coin on his thumb up to the flick on frame
+    11, then the flicked hand until he lets the hand down (frame 24); every other frame his own drawing."""
+    if clip == "toss":
+        return "hold" if f < 11 else "flick" if f < 24 else "neutral"
+    return "neutral"
+
+
 def santa_pose(clip, f, n):
     P = {}
 
@@ -498,22 +515,26 @@ def santa_pose(clip, f, n):
         R("b_leg", sc, 0, 7 * lift)
         R("b_hoof", -14 * lift)
     elif clip == "toss":
-        # Santa's Sacks (2026-12-13): a coin flicked at the sacks off his raised hand. The wrist cocks back as he dips,
-        # the hand snaps out toward the reels with an overshoot (the coin leaves it on frame 11: TOSS_AT in the game)
-        # and hangs open a beat while his chin follows the coin; Brutus's nose follows it too
-        R("hips", 0, 0, track(f, [(0, 0), (5, -4), (11, 2), (18, 0), (40, 0)]))
-        R("chest", track(f, [(0, 0), (5, 1.6), (11, -3), (16, -2.2), (26, -.6), (34, .2), (40, 0)]))
-        R("head", track(f, [(0, 0), (5, 2.5), (11, -6), (17, -5), (27, -1.5), (34, .3), (40, 0)]))
-        sh = track(f, [(0, 0), (5, -3), (11, 6), (17, 3), (28, .5), (40, 0)])
+        # Santa's Sacks (owner, 2026-12-14: "he tosses the coin straight up ... his hand holding the coin then flicking it
+        # with his fingers"): the sacks ride in the sleigh on top of the board, so the coin goes UP. He shows the coin on
+        # his thumbnail (the "hold" hand), dips, drives the fist straight up and flicks it off his thumb on frame 11
+        # (TOSS_AT in the game; the "flick" hand from there), the arm carried on up a touch as his chin lifts to follow
+        # the coin; he holds the look a beat, then lets the hand down into his own pose. Brutus's nose follows it too.
+        R("hips", 0, 0, track(f, [(0, 0), (6, -5), (11, 2), (16, 1), (24, 0), (40, 0)]))
+        R("chest", track(f, [(0, 0), (6, 1.4), (11, -2), (16, -2.4), (26, -1), (34, 0), (40, 0)]),
+          0, track(f, [(0, 0), (6, -3), (11, 3), (16, 2), (28, .5), (40, 0)]))
+        R("head", track(f, [(0, 0), (6, 2), (11, -5), (15, -9), (24, -8), (31, -3), (37, .4), (40, 0)]))
+        sh = track(f, [(0, 0), (6, -4), (11, 8), (14, 9), (22, 6), (30, 1.5), (40, 0)])
         R("shoulder_r", 0, 0, sh)
-        R("shoulder_l", 0, 0, .4 * sh)
-        R("hand_ik", 0, track(f, [(0, 0), (6, -34), (11, 84), (14, 98), (19, 66), (28, 12), (35, -2), (40, 0)]),
-          track(f, [(0, 0), (6, -30), (11, 46), (14, 56), (19, 34), (28, 6), (35, -1), (40, 0)]))
-        R("hand_r", track(f, [(0, 0), (6, 26), (10, -30), (13, -42), (18, -22), (27, -5), (34, .8), (40, 0)]))
-        R("fore_l", track(f, [(0, 0), (6, -3), (12, 5), (22, 1), (40, 0)]))
+        R("shoulder_l", 0, 0, .35 * sh)
+        R("hand_ik", 0, track(f, [(0, 0), (6, -8), (11, 6), (14, 8), (22, 6), (30, 2), (40, 0)]),
+          track(f, [(0, 0), (6, -32), (10, 70), (11, 96), (13, 108), (16, 100), (22, 86), (30, 26), (36, 2), (40, 0)]))
+        # the wrist cocks back as he dips (the fist tips toward him) and snaps straight with the flick
+        R("hand_r", track(f, [(0, 0), (6, 14), (10, -4), (12, -9), (16, -5), (24, -3), (32, 0), (40, 0)]))
+        R("fore_l", track(f, [(0, 0), (6, -3), (12, 4), (22, 1), (40, 0)]))
         R("coat_r", track(f, [(0, 0), (6, 1), (12, -1.4), (24, 0), (40, 0)]))
         look = track(f, [(0, 0), (9, 0), (15, 1), (26, .9), (34, 0), (40, 0)])
-        R("b_head", 7 * look, 3 * look, 3 * look)
+        R("b_head", 9 * look, 3 * look, 4 * look)
         brutus_breathe(math.sin(2 * math.pi * f / 20) * env1(f, n), .8)
         w = hold(f, 10, 14, 28, 36)
         R("b_tail1", 14 * shake(f, 4, w))
@@ -1077,6 +1098,9 @@ def main():
     names = [b[0] for b in R["bones"] if b[0] in used]
     geo = bytearray()
     recs = [mesh_record(R, ob, tex, box, names, geo) for tex, ob, box in parts]
+    for rec in recs:                            # a swapped drawing: shown only on the frames whose face it is
+        if rec["tex"] in R.get("part_face", {}):
+            rec["face"] = R["part_face"][rec["tex"]]
     open(os.path.join(dst, "geo.bin"), "wb").write(bytes(geo))
     for _, ob, _ in parts:                      # the meshes need not evaluate while the springs are simulated
         ob.hide_viewport = True
@@ -1090,7 +1114,9 @@ def main():
         frames = key_clip(arm_ob, R, rig_name, clip, n, loop)
         simulate_springs(arm_ob, R, frames, loop)
         err = export_clip(arm_ob, R, frames, dst, clip, names)
-        clips[clip] = {"frames": frames, "loop": loop, "face": [0] * frames, "fx": [[] for _ in range(frames)],
+        faces = R.get("faces", ["neutral"])
+        clips[clip] = {"frames": frames, "loop": loop, "face": [faces.index(santa_face(clip, f)) if rig_name == "santa" else 0 for f in range(frames)],
+                       "fx": [[] for _ in range(frames)],
                        "ember": [ember(clip, f, n) for f in range(frames)], "emit": EMITS[rig_name].get(clip, [])}
         print(f"CLIP {clip:13s} frames {frames:3d}  int16 error <= {err:.3f} px", flush=True)
         if "render" in stages:
@@ -1103,7 +1129,7 @@ def main():
     W, H = R["art"]
     meta = {"version": 2, "generator": "tools/slayride/chars/char_rig.py (Blender 4.2)", "fps": FPS, "art": [W, H],
             "cx": W / 2, "ground_y": R["ground"], "top_y": R["top"], "rest_height": R["ground"] - R["top"],
-            "bones": names, "parts": recs, "faces": ["neutral"], "fx": [], "fx_add": ["ember"],
+            "bones": names, "parts": recs, "faces": R.get("faces", ["neutral"]), "fx": [], "fx_add": ["ember"],
             "fx_px": dict(R["live_fx"]), "live_fx": list(R["live_fx"]), "shadow_tint": 0x2a0c14,
             "points": {k: {"bone": b, "at": list(at)} for k, (b, at) in R["points"].items()},
             "idle": {"rate": 1.0, "cut": 8}, "hold": [c for c in ("anticipation", "play") if c in R["clips"]],

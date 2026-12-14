@@ -114,3 +114,8 @@
 {"name": "sack_shelf", "file": "art\\slayride\\raw\\sack_shelf.png", "size": [1536, 512], "mode": "RGBA", "cost": 0.042361, "model": "openai/gpt-image-2.6-sunburst", "secs": 28.7, "t": "2026-12-13 01:09:11"}
 {"name": "sack_rack", "file": "art\\slayride\\raw\\sack_rack.png", "size": [1024, 1536], "mode": "RGBA", "cost": 0.067846, "model": "openai/gpt-image-2.6-sunburst", "secs": 40.2, "t": "2026-12-13 01:09:23"}
 {"name": "sack_pick", "file": "art\\slayride\\raw\\sack_pick.v2.png", "size": [1024, 1024], "mode": "RGBA", "cost": 0.066853, "model": "openai/gpt-image-2.6-sunburst", "secs": 42.6, "t": "2026-12-13 01:09:24"}
+{"name": "frame_wide_sleigh", "file": "art\\slayride\\raw\\frame_wide_sleigh.png", "size": [1536, 1024], "mode": "RGBA", "cost": 0.069201, "model": "openai/gpt-image-2.6-sunburst", "secs": 37.2, "t": "2026-12-14 01:20:37"}
+{"name": "santa_flick_hand", "file": "art\\slayride\\raw\\santa_flick_hand.png", "size": [1536, 1024], "mode": "RGBA", "cost": 0.071659, "model": "openai/gpt-image-2.6-sunburst", "secs": 37.0, "t": "2026-12-14 01:20:37"}
+{"name": "frame_sq_sleigh", "file": "art\\slayride\\raw\\frame_sq_sleigh.png", "size": [1024, 1024], "mode": "RGBA", "cost": 0.07659, "model": "openai/gpt-image-2.6-sunburst", "secs": 43.3, "t": "2026-12-14 01:20:42"}
+{"name": "frame_wide_sleigh_c", "file": "art\\slayride\\raw\\frame_wide_sleigh_c.png", "size": [1536, 1024], "mode": "RGBA", "cost": 0.068396, "model": "openai/gpt-image-2.6-sunburst", "secs": 35.0, "t": "2026-12-14 01:30:20"}
+{"name": "frame_wide_sleigh_b", "file": "art\\slayride\\raw\\frame_wide_sleigh_b.png", "size": [1536, 1024], "mode": "RGBA", "cost": 0.068471, "model": "openai/gpt-image-2.6-sunburst", "secs": 35.6, "t": "2026-12-14 01:30:20"}

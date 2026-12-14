@@ -31,7 +31,8 @@ def load(rig):
         bi = np.frombuffer(geo, np.uint8, 4 * n, p["o_bi"]).reshape(n, 4)
         bw = np.frombuffer(geo, np.uint8, 4 * n, p["o_bw"]).reshape(n, 4) / 255.0
         tex = np.asarray(Image.open(os.path.join(CHARS, rig, "parts_rig", p["tex"] + ".png")).convert("RGBA"))
-        parts.append(dict(pos=pos, uv=uv, idx=idx, bi=bi, bw=bw, tex=tex))
+        parts.append(dict(pos=pos, uv=uv, idx=idx, bi=bi, bw=bw, tex=tex,
+                          face=man.get("faces", []).index(p["face"]) if p.get("face") else -1))
     clips = {}
     nb = len(man["bones"])
     for c, C in man["clips"].items():
@@ -43,6 +44,13 @@ def load(rig):
         else:
             clips[c] = np.fromfile(os.path.join(d, c + ".bin"), np.float32).reshape(C["frames"], nb, 6)
     return man, parts, clips
+
+
+def shown(man, parts, clip, f):
+    """The parts a frame shows, as charrig.js picks them: a drawing swapped by face (Santa's coin-flip hands) only on
+    the frames whose face it is."""
+    fi = man["clips"][clip]["face"][min(f, man["clips"][clip]["frames"] - 1)]
+    return [p for p in parts if p["face"] < 0 or p["face"] == fi]
 
 
 def draw(man, parts, M, scale):
@@ -87,7 +95,7 @@ def joints(rig, man, parts, clips, clip, every, scale, cols=6):
     frames = list(range(0, man["clips"][clip]["frames"], every))
     if frames[-1] != man["clips"][clip]["frames"] - 1:
         frames.append(man["clips"][clip]["frames"] - 1)
-    full = [draw_pad(man, parts, clips[clip][f], pad) for f in frames]
+    full = [draw_pad(man, shown(man, parts, clip, f), clips[clip][f], pad) for f in frames]
     paths = []
     for name, (x0, y0, x1, y1) in JOINTS[rig]:
         cells = []
@@ -133,7 +141,7 @@ def main():
     else:
         picks = [(x.split(":")[0], int(x.split(":")[1])) for x in a[1:] if ":" in x] or [("idle", 0)]
         out = os.path.join(qa, "_export.png")
-    tiles = [draw(man, parts, clips[c][f], scale) for c, f in picks]
+    tiles = [draw(man, shown(man, parts, c, f), clips[c][f], scale) for c, f in picks]
     cols = min(len(tiles), 8)
     rows = (len(tiles) + cols - 1) // cols
     h, w = tiles[0].shape[:2]

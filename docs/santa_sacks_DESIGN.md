@@ -7,6 +7,9 @@ prize ranges and the measured odds. Committed as `e0d0c38`. On the owner's "Comm
 published on Engine (2026-12-13) as math v2 and front v3. Neither is approved in any jurisdiction yet. The owner
 chose this version on 2026-12-12 ("Show sacks, hidden prize") and said "Yes, build it".
 
+Since then (2026-12-14, not committed or published): the sacks ride in Santa's sleigh on top of the board on every
+screen, on a redrawn frame, and Santa flicks each coin straight up off his thumb with hands drawn for it (section 11).
+
 Santa's Sacks replace the MINI / MINOR / MAJOR / GRAND jackpot bar. Four sacks sit where the bar is. Santa flips a
 coin into a sack whenever a win or a stray scatter lands, and the sacks swell. When a mystery box lands, it spins
 across the sacks, stops on one, and that sack bursts and pays a hidden prize.
@@ -117,9 +120,11 @@ side of the sacks (section 5) works on today's results, because the event format
   its result in the notice as today and changes no sack.
 - **Coins to reach "stuffed":** MINI 25, MINOR 35, MAJOR 40, MAX 20. At the measured rates that is about 65, 120,
   240 and 600 base spins. The looks change at 1 coin, 35%, 70% and 100%. These are display settings, free to tune.
-- **Toss:** Santa's toss plays beside the win, never after it, and adds no time to a spin. At most three coins fly
-  at once; more land as one handful. In turbo, rapid spins and skip, coins land at once with no flight. On phones,
-  where Santa is not drawn, the coin flies from the win or the scatter itself.
+- **Where they stand (2026-12-14):** in Santa's sleigh on top of the board, on every screen (section 11).
+- **Toss:** Santa's toss plays beside the win, never after it, and adds no time to a spin. He flicks the coin
+  straight up off his thumb; it crosses over at the top of its arc and drops straight down into the sack. At most
+  three coins fly at once; more land as one handful. In turbo, rapid spins and skip, coins land at once with no
+  flight. Where Santa is not drawn, the coin goes up from the win or the scatter itself.
 - **Top-up before a burst.** The chosen sack is raised to at least: half for its two lowest amounts, full for the
   next two, stuffed for the rest. It never goes down. So a sack never pays from empty, and a fat prize bursts from
   a fat sack, also in Bet Replay.
@@ -181,10 +186,11 @@ published on Engine (math v2, front v3).
 
 - **Art** (`art/slayride/jobs/b12_sacks.json`, `b12b_sack_rack.json` -> `tools/slayride/cut_sacks.py` ->
   `frontend/assets/sacks/`): four sacks x five looks, two settle frames each, a nine-frame burst each, the coin
-  (eight frames and a blurred streak), the highlight, the MAX lettering, and two stands: a two-shelf rack beside
-  the board (wide screens) and a snowy plank across the top of the frame (upright and squarer screens).
-- **Santa** (`tools/slayride/chars/char_rig.py`): a one-hand `toss` and a two-hand `shove` clip. He is drawn on wide
-  desktop screens only; everywhere else the coin flies from the win or the scatter itself.
+  (eight frames and a blurred streak), the highlight and the MAX lettering. (The two stands built first, a rack
+  beside the board and a plank above it, were replaced on 2026-12-14 by the sleigh on the frame: section 11.)
+- **Santa** (`tools/slayride/chars/char_rig.py`): a one-hand `toss` and a two-hand `shove` clip. He is drawn on
+  landscape windows with room beside the board; everywhere else the coin flies from the win or the scatter itself.
+  (The toss was redone on 2026-12-14: section 11.)
 - **Sound** (`tools/slayride/sfx`): `sackToss`, `sackCoin`, `sackSwell`, `sackStuff`, ten files, listed in
   `docs/sfx_redo.md`. The pick and the burst use the jackpot cues.
 - **Game** (`frontend/index.html`, the `Sacks` module; `frontend/rules.js`): as sections 2 and 5 describe. The
@@ -222,4 +228,56 @@ fill the sack to "stuffed". The rule is the same code path, but no such book was
 
 One change from section 5: a scatter tosses its coin once, when it first lands, not again each time it falls
 further in a cascade.
+
+## 11. The sleigh on top of the board (2026-12-14)
+
+The owner: "We want the bags to be sitting ontop of the board on all screens so he tosses the coin straight up
+generate a seperate art for his hands of his hand holding the coin then flicking it with his fingers instead of
+just using the same hand image , remake the board outline and make something that makes sense for the bags to be
+sitting ontop".
+
+- **The frame** (`art/slayride/jobs/b13_sleigh_frame.json` -> `tools/slayride/install_sleigh_frames.py` ->
+  `frontend/assets/frame_{wide,sq}.webp` + `.json`): the candy-cane posts, chain and bottom beam stay; the top
+  border is redrawn as the side of Santa's sleigh, in red lacquer with gold trim and filigree, snow on the rim,
+  gold scroll curls rising at both corners, and its load bed left empty. The wide frame (landscape windows) has the
+  logo plaque standing up in the middle of the side and two sacks either side of it. It was redrawn once with a
+  slimmer side panel (`frame_wide_sleigh_b`), so the reels lose about 6% of their height on a landscape screen
+  rather than 9%. The squarer frame (upright and squarer windows) has the plaque on the side's face and the four
+  sacks in a row along the rim. The installer finds the opening, the plaque and the rim line and writes each sack's
+  slot into the frame's json and the page's `--skw` / `--skx-*` / `--sky-*`.
+- **The sacks** sit in the board (`#jpBar` covers the board's box with no stacking context of its own), under the
+  frame picture, so the sleigh's side hides their feet (9% of a sack's cell). Each nameplate is nailed to the side
+  just under the rim, over the frame. The picked sack hops up out of the bed onto the rim, in front of the side, and
+  bursts there; the fresh sack drops back into the bed. The rack (`rack.webp`), the plank (`shelf.webp`), their CSS,
+  the side-rail placement and the chimney dodge (`clearChimney`) are gone.
+- **Santa's hands** (`art/slayride/raw/santa_flick_hand.png` -> `tools/slayride/chars/cut_hands.py` ->
+  `parts/fore_r_hold.png`, `fore_r_flick.png`): two drawings of his raised forearm, the fist with a coin balanced on
+  its thumbnail and the thumb just snapped up, each fitted to the rig's forearm by its gold watch so the wrist and
+  sleeve never jump. The rig swaps them in by face (rig.json `faces`: neutral, hold, flick; charrig.js already shows a
+  part only on its face's frames): `hold` up to frame 11, `flick` to frame 23, then his own hand.
+- **The toss clip** (40 frames): he dips, drives the fist straight up, flicks the coin off his thumb on frame 11
+  (`TOSS_AT`), carries the arm on up a touch while his chin follows the coin, holds the look, and lets the hand
+  down. The coin leaves from the coin drawn on his thumb (the rig's `toss` point).
+- **The coin's path:** straight up, across at the top of its arc and straight down into the sack's mouth (its height
+  on a parabola, its way across eased in and out), and no higher than the window. From Santa it flies higher and a
+  little slower.
+- **A side effect:** the wide frame's board is narrower, so at 1024x768 there is now room beside the board, and
+  Santa and the bonus counter's side rail show there too (before, that size had neither).
+- **Cost:** five pictures, $0.354 in all (`art/slayride/cost_log.jsonl`).
+
+Checked with `tools/slayride/qa/sacks_shots.py`, which gained a `flight` step (Chrome's screencast of one toss and
+the coin's path), on the local test server:
+
+| Check | Result |
+|---|---|
+| 1600x900, 1024x768, phone upright (390x844) and sideways (844x390): sacks at rest and at four fills, in the sleigh | Pass |
+| Santa's toss at 1600x900 (screencast): coin on his thumb, the dip, the fist up, the flick, the coin straight up, over and into MINI / MINOR | Pass |
+| A coin from a cell where he is not drawn (phone upright and sideways): straight up from the cell and down into MAJOR / MAX | Pass |
+| The pick, top-up, burst and fresh sack: MAX at 1600x900, MINOR on the phone upright; MAJOR with reduced motion | Pass |
+| Bet Replay base 54571 (MAX x1000) at 1024x768: three tosses and the shove from Santa, the round pays $1,021.60 | Pass |
+| 26 real spins (20 at 1600x900, 6 with reduced motion) | Pass |
+| The rig's toss frames drawn from the export (`qa_rig.py`, which now shows swapped drawings by face) | Pass |
+| Console errors | None |
+
+Not checked: a real phone, and the look on Engine (nothing uploaded).
 

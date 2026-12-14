@@ -6,6 +6,9 @@ while the real game plays. The mock RGS must be running on :8755.
     rest          the game at rest: the whole window and a close-up of the sack bar
     fill          sacks at four different fills (a few, half, full, stuffed): close-up
     toss          one coin tossed into each sack in turn: the window, mid-flight
+    flight[:lvl]  one coin (default minor) followed through its whole flight - Santa's hold, flick and the coin going
+                  straight up, over and down into the sack: Chrome's screencast of it (<size>_flight_cast.png, a
+                  frame every ~90 ms) and its path (every screen refresh) drawn on a shot (<size>_flight_path.png)
     pick:<level>  the "?" sequence for mini | minor | major | grand: the pick, the top-up, the burst, the fresh sack
     spins:<n>     n real base spins through the spin button; prints the coins each one put in the sacks
     turbo:<n>     the same with rapid spins on
@@ -60,8 +63,10 @@ def main():
 
         def shot(step, close=False, pad=.35):
             path = os.path.join(out, f"{size}{'p' if phone else ''}_{step}_{n[0]}.png"); n[0] += 1
-            if close:
-                r = pg.evaluate("(() => { const r = document.getElementById('jpBar').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
+            if close:                                # the sacks and their nameplates (they ride on the board's top)
+                r = pg.evaluate("""(() => { const rs = [...document.querySelectorAll('#jpBar .sk, #jpBar .sktag')].map(e => e.getBoundingClientRect());
+                  const l = Math.min(...rs.map(r => r.left)), t = Math.min(...rs.map(r => r.top));
+                  return [l, t, Math.max(...rs.map(r => r.right)) - l, Math.max(...rs.map(r => r.bottom)) - t]; })()""")
                 x0, y0 = max(0, r[0] - r[2] * pad), max(0, r[1] - r[3] * pad)
                 x1, y1 = min(w, r[0] + r[2] * (1 + pad)), min(h, r[1] + r[3] * (1 + pad))
                 pg.screenshot(path=path, clip={"x": x0, "y": y0, "width": x1 - x0, "height": y1 - y0}, scale="css" if w >= 700 else "device")
@@ -148,7 +153,7 @@ def main():
                 print("layout:", pg.evaluate("""(() => { const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); };
                     return JSON.stringify({ rail: document.documentElement.classList.contains('railside'), mob: !!window.MOBILE,
                       fit: getComputedStyle(document.documentElement).getPropertyValue('--fit'), bar: R($('jpBar')), board: R($('board')),
-                      sack: R(document.querySelector('#jpBar .sk.mini .skart')), tag: R(document.querySelector('#jpBar .sk.mini .sktag')) }); })()"""))
+                      sack: R(document.querySelector('#jpBar .sk.mini .skart')), tag: R(document.querySelector('#jpBar .sktag.mini')) }); })()"""))
             elif name == "fill":
                 pg.evaluate("""(async () => { const want = { mini: 2, minor: 13, major: 28, max: 20 }, c = Sacks.count();
                     const was = $('turbo').checked; $('turbo').checked = true;
@@ -162,6 +167,77 @@ def main():
                     shot("toss")
                     time.sleep(1.4)
                 print("toss:", pg.evaluate("JSON.stringify({ santa: window.__tossed, count: Sacks.count(), coinsLeft: document.querySelectorAll('.skcoin').length })"))
+            elif name == "flight":
+                lvl = arg or "minor"
+                # a screenshot of this page takes long enough that stills land late: the flight is filmed by Chrome's own
+                # screencast instead (CDP, every frame it paints, timestamped), and a contact sheet made of it
+                cast = []
+                cdp = ctx.new_cdp_session(pg)
+                def on_frame(e):
+                    cast.append((e["metadata"]["timestamp"], e["data"]))
+                    try:
+                        cdp.send("Page.screencastFrameAck", {"sessionId": e["sessionId"]})
+                    except Exception:
+                        pass
+                cdp.on("Page.screencastFrame", on_frame)
+                cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 80, "everyNthFrame": 1})
+                pg.wait_for_timeout(300)
+                t0 = time.monotonic()
+                tw = time.time()
+                pg.evaluate("""(() => { window.__path = []; window.__hand = null; const t0 = performance.now();
+                  window.__tossed = Sacks.toss('%s', { cell: cellEls[5][3] });
+                  const f = () => {
+                    const t = performance.now() - t0, c = document.querySelector('.skcoin');
+                    if (c && c.style.visibility !== 'hidden') {
+                      const m = /translate3d\\(([-\\d.]+)px,\\s*([-\\d.]+)px/.exec(c.style.transform);
+                      if (m) __path.push([Math.round(t), +m[1], +m[2]]);
+                    }
+                    if (!__hand && t > 330 && window.Yeti && Yeti.clientPoint) __hand = Yeti.clientPoint('toss');
+                    if (t < 2200) requestAnimationFrame(f);
+                  };
+                  requestAnimationFrame(f); })()""" % lvl)
+                pg.wait_for_timeout(2400)              # (Playwright's wait: the screencast's frames come in meanwhile)
+                cdp.send("Page.stopScreencast")
+                import base64, io
+                from PIL import Image
+                frames = [(t - tw, Image.open(io.BytesIO(base64.b64decode(d))).convert("RGB")) for t, d in cast]
+                frames = [f for f in frames if -.05 <= f[0] <= 1.6]
+                if frames:                          # a contact sheet: about every 90 ms, each frame's time on it
+                    pick, last = [], -1
+                    for t, im in frames:
+                        if t - last >= .09:
+                            pick.append((t, im)); last = t
+                    pick = pick[:18]
+                    cw = 480; chh = round(cw * h / w)
+                    sheet = Image.new("RGB", (cw * 6, chh * ((len(pick) + 5) // 6)))
+                    from PIL import ImageDraw
+                    for i, (t, im) in enumerate(pick):
+                        tile = im.resize((cw, chh))
+                        ImageDraw.Draw(tile).text((6, 4), "%d ms" % round(t * 1000), fill=(255, 255, 0))
+                        sheet.paste(tile, ((i % 6) * cw, (i // 6) * chh))
+                    sheet.save(os.path.join(out, f"{size}{'p' if phone else ''}_flight_cast.png"))
+                    for t, im in pick:
+                        im.save(os.path.join(out, f"{size}{'p' if phone else ''}_flight_{round(t * 1000):04d}ms.jpg"), quality=88)
+                print("flight: screencast frames", len(cast), "in the window", len(frames))
+                info = json.loads(pg.evaluate("JSON.stringify({ santa: window.__tossed, hand: window.__hand, path: window.__path, count: Sacks.count() })"))
+                bg = shot("flight")
+                from PIL import Image, ImageDraw
+                im = Image.open(bg).convert("RGB")
+                k = im.width / w
+                d = ImageDraw.Draw(im)
+                pts = [(x * k, y * k) for _, x, y in info["path"]]
+                if len(pts) > 1:
+                    d.line(pts, fill=(255, 230, 40), width=max(2, int(3 * k)))
+                    for i, (x, y) in enumerate(pts[::6]):
+                        d.ellipse((x - 3 * k, y - 3 * k, x + 3 * k, y + 3 * k), outline=(20, 20, 20), fill=(255, 230, 40))
+                if info["hand"]:
+                    hx, hy = info["hand"]["x"] * k, info["hand"]["y"] * k
+                    d.ellipse((hx - 7 * k, hy - 7 * k, hx + 7 * k, hy + 7 * k), outline=(0, 255, 255), width=max(2, int(3 * k)))
+                im.save(os.path.join(out, f"{size}{'p' if phone else ''}_flight_path.png"))
+                p0, p1 = (info["path"][0], info["path"][-1]) if info["path"] else (None, None)
+                top = min(info["path"], key=lambda q: q[2]) if info["path"] else None
+                print("flight:", json.dumps({"santa": info["santa"], "hand": info["hand"], "first": p0, "apex": top, "last": p1,
+                                              "frames": len(info["path"]), "count": info["count"]}))
             elif name == "pick":
                 amount = {"mini": 1000, "minor": 5000, "major": 25000, "grand": 250000, "max": 250000}[arg]
                 pg.evaluate("""(() => { window.__jp = 'running'; window.__t0 = performance.now(); state.jpCell = cellEls[3][2];
