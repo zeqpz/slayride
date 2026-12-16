@@ -521,11 +521,31 @@
       }
     };
     let shown = null, onlySet = null;
+    // (rig v3) a clip's "mix": on some frames another face is laid over the one shown, at an alpha - the toss dissolves
+    // his own hand into the fist holding the coin and back. The alpha is eased between Blender's frames like the bones.
+    const faceAlpha = (C, i, k) => {
+      const n = C.frames;
+      i = C.loop ? ((i % n) + n) % n : Math.max(0, Math.min(n - 1, i));
+      const m = C.mix[i];
+      return m && m[0] === k ? m[1] : C.face[i] === k ? 1 : 0;
+    };
+    const MIX = [0, 0];
+    const mixAt = (C, f, fi) => {
+      const m = C.mix && C.mix[fi];
+      if (!m) return null;
+      const i = Math.floor(f), t = f - i, a0 = faceAlpha(C, i, m[0]);
+      MIX[0] = m[0]; MIX[1] = a0 + (faceAlpha(C, i + 1, m[0]) - a0) * t;
+      return MIX;
+    };
     const show = (clip, f, glow) => {
       const C = man.clips[clip];
       const fi = Math.max(0, Math.min(C.frames - 1, Math.round(f) % C.frames));
-      const face = C.face[fi];
-      for (const q of parts) q.mesh.visible = !q.hidden && (q.face < 0 || q.face === face);
+      const face = C.face[fi], mix = mixAt(C, f, fi);
+      for (const q of parts) {
+        const on = q.face < 0 || q.face === face, over = !on && !!mix && q.face === mix[0] && mix[1] > .004;
+        q.mesh.visible = !q.hidden && (on || over);
+        q.mesh.alpha = over ? mix[1] : 1;
+      }
       skin();
       drawFx(C, f);
       fxLayer.visible = liveLayer.visible = !onlySet;

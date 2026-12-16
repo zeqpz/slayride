@@ -2,45 +2,54 @@
 frontend/charrig.js plays (rig.json + geo.bin + <clip>.bin: every piece a skinned mesh, every bone a 2D affine per
 frame at 30 fps, eased on a Catmull-Rom curve at the screen's own rate).
 
-  blender -b --python tools/slayride/chars/char_rig.py -- <santa|snowman> [build] [export] [render]
+  blender -b --python tools/slayride/chars/char_rig.py -- <santa|snowman> [build] [export] [render] [clips=a,b]
 -> art/slayride/chars/<rig>/rig_build/rig/ (rig.json, geo.bin, <clip>.bin), parts_rig/<tex>.png (the textures the
    packer reads), qa/ (Blender renders only with "render"; tools/slayride/chars/qa_rig.py draws the export itself)
 
-The pieces come from cut_parts.py. "santa" is Santa and Brutus in ONE rig (one canvas, one set of reactions): Brutus
-mirrored and scaled in front of Santa's legs, so with the game's flip (the rig stands right of the board) Santa
-beckons toward the reels and Brutus snarls at them. In the rig's own space +x is toward the reels.
+"santa" is Santa and Brutus in ONE rig (one canvas, one set of reactions): Brutus mirrored and scaled in front of
+Santa's legs, so with the game's flip (the rig stands right of the board) Santa beckons toward the reels and Brutus
+snarls at them. In the rig's own space +x is toward the reels.
 
-How it moves (v2, 2026-12-10: owner, "Make the animations for santa way better ... the splicing for santa is bad")
-  * the skeleton is a Blender armature in the drawing's plane (art px / 100 -> metres, X right, Z up); every bone's
-    roll is set so its local Z faces the camera, so one rotation channel turns a piece in the picture's plane
-  * the pieces are grid meshes over their pictures, weighted by FIELDS (cut_parts.py fields.npz) layered over a base
-    bone: the body bends at the knees, belly, shoulders, sleeves and coat flaps; the head is rigid but its beard and hat
-    tip bend; Brutus's leg, tail and leash bend. A piece laid over the body (the left sleeve over its forearm) takes
-    the same weights as the body under it, so the two never part. Rigid where a piece must not shear: the face,
-    hands, rings, watch, chain links, Brutus's head.
-  * Santa's beckoning arm is a real IK chain: Blender's IK constraint on the forearm (chain 2, locked to the
-    picture's plane, the upper arm stiff) reaching for a keyed wrist target; the hand bends at the wrist on its own
+v3 (2026-12-16, owner: "the animations should be smoother animated with deform slightly instead of splitting parts up
+we need to connect the nodes and stretch the image ... so theres no gaps inbetween body parts etc then work on making
+the animations look smoother / more realistic / and appealing", and "Split up santa's fingers to make some of them move
+dynamically")
+  * ONE mesh wherever the drawing is one piece (cut_v3.py): Santa's hat, head, beard, coat, legs and boots are one
+    grid mesh over the master; Brutus's head, antlers, ruff, body, legs and tail another. Every joint is a BAND of
+    blended weights (smooth weight fields, quarter-res, from cut_v3.py, plus inline ramps here), so a bone that moves
+    bends and stretches the picture like rubber across the band instead of parting it. A head turn is shared by the
+    neck (38%) and the head, so the collar and beard take the bend, not a seam.
+  * a layer that really lies over another (the hanging arm over the coat, the beckoning forearm, each finger over the
+    hand, Brutus's leash over his chest) is ROOTED in the one under it: its weights blend into the under layer's own
+    weights ("@body", "@fore_r") across its root, so at the root the two are the same function and move as one -
+    nothing can open there - and what it uncovers when it swings is filled in the under layer (cut_v3.py).
+  * the beckoning hand's fingers are four layers with three bones each (knuckle, middle, tip) and the thumb two bones
+    in the hand: a curl turns each joint toward his palm and foreshortens the outer two (the finger folds toward
+    him), compounding down the finger; the beckon curls them one after another, the index leading. The coin-flip
+    drawings (cut_hands.py) stay for the toss, cross-dissolved in and out (clip "mix"), their thumb on its own bone.
   * primary motion is keyed per frame from pose-to-pose tracks (Catmull-Rom through an animator's keys: anticipation,
-    overshoot, settle) plus breathing and shakes; SECONDARY motion is SIMULATED: the beard, hat tip, pom-pom, the
-    three links of the hanging chain, both coat flaps, the belly, Brutus's tail (two links), leash and bell are damped
-    springs driven by their pivot's real acceleration and their parent's turn, read back from Blender's evaluated pose
-    (IK included) every frame, one spring at a time down each chain (loops: three cycles, the last kept, so the seam is
-    periodic; one-shots start and end on the rest pose). His feet never leave the ground (root at the ground line).
-  * live effects hang off bone points (rig.json "points"): the cigar's ember and tip, his lips - the smoke itself is
-    the Blender fluid-sim clips (smokefx.js / santa_smoke.py), emitted on the frames listed in each clip's "emit"
-  * clips are stored as int16 (rig.json clips_q: the scale of the 2x2 part and of the shift) - half the bytes
+    overshoot, settle, overlap - the parts of the body arrive one after another) plus breathing (an asymmetric breath:
+    a quicker in, a longer out, the belly a beat behind the chest) and weight shifts through the hips; SECONDARY
+    motion is SIMULATED: the beard, hat tip, pom-pom, chain links, coat flaps, belly, fingertips, Brutus's tail,
+    ears, leash and bell are damped springs driven by their pivot's real acceleration and their parent's turn, read
+    back from Blender's evaluated pose (IK included) every frame, one spring at a time down each chain (loops: three
+    cycles, the last kept, so the seam is periodic; one-shots start and end on the rest pose).
+  * Santa's beckoning arm is an IK chain: Blender's IK constraint on the forearm (chain 2, the upper arm stiff)
+    reaching for a keyed wrist target. His feet never leave the ground (root at the ground line).
+  * live effects hang off bone points (rig.json "points"); the cigar smoke is the Blender fluid-sim clips
+    (santa_smoke.py), emitted on the frames in each clip's "emit"; clips are int16 (rig.json clips_q)
 """
 import json, math, os, struct, sys
 
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 CHARS = os.path.join(ROOT, "art", "slayride", "chars")
 FPS = 30
-CELL = 22                      # mesh grid cell, art px
+CELL = 22                      # default mesh grid cell, art px (a part may set its own)
 QA, QT = 1 / 16384, 1 / 8      # int16 clip quantisation: 2x2 part, shift (px)
 
 # ------------------------------------------------------------------ the rigs (art px: x right, y down)
@@ -66,7 +75,84 @@ def foot(x, y, w, h, a, core, bone=None):
     return [spot, line]
 
 
-Y = lambda a, b: ("y", a, b)   # an inline weight field: 0 above y=a, 1 below y=b (eased)
+# inline weight fields, all in the SOURCE drawing's px (Brutus's own px for his pieces):
+#   ("y", a, b)              0 above y=a, 1 below y=b (eased; a > b turns it over)
+#   ("ax", A, B, d0, d1)     along the line A->B: 0 at d0 px from A, 1 at d1 px (eased)
+#   ("dist", C, d0, d1)      0 within d0 px of C, 1 beyond d1
+#   ("mul", f, g, ...)       the product;  ("k", s, f): s x f;  "name": a field from cut_v3.py's fields.npz
+Y = lambda a, b: ("y", a, b)
+
+_V3 = os.path.join(CHARS, "santa", "parts_v3", "parts.json")
+_HAND = json.load(open(_V3)) if os.path.exists(_V3) else {}
+FINGERS = ("f_index", "f_middle", "f_ring", "f_pinky")          # the index leads
+FJ = {f: [tuple(p) for p in _HAND.get("fingers", {}).get(f, [(0, 0)] * 4)] for f in FINGERS}
+TJ = [tuple(p) for p in _HAND.get("thumb", [(0, 0)] * 3)]
+
+
+def _seg_len(a, b, c):         # the distance from a to c's foot on the line a->b
+    ux, uy = b[0] - a[0], b[1] - a[1]
+    n = math.hypot(ux, uy) or 1.0
+    return ((c[0] - a[0]) * ux + (c[1] - a[1]) * uy) / n
+
+
+def finger_bones():
+    out = []
+    for f in FINGERS:
+        j = FJ[f]
+        out += [(f + "1", j[0], j[1], "hand_r"), (f + "2", j[1], j[2], f + "1"), (f + "3", j[2], j[3], f + "2")]
+    return out
+
+
+def finger_weights(f):
+    """A finger: its knuckle bone, bending into the middle and tip bones across bands at its joints, and rooted on the
+    hand's own weights below its knuckle (the ring and the knuckle move with the hand, then the finger takes over)."""
+    m, p, d, t = FJ[f]
+    lp, ld = _seg_len(m, t, p), _seg_len(m, t, d)
+    return ("stack", f + "1", [(f + "2", ("ax", m, t, lp - 8, lp + 8)), (f + "3", ("ax", m, t, ld - 7, ld + 7)),
+                               ("@fore_r", ("ax", m, t, 16, -6))])
+
+
+# Santa's body: chest, then each region's bone pulling its vertices by its field, painted in order (later on top)
+W_BODY = ("stack", "chest", [("hips", Y(780, 860)), ("root", Y(1200, 1316)), ("coat_l", "coat_l"), ("coat_r", "coat_r"),
+                             ("belly", "belly"), ("shoulder_l", "shoulder_l"), ("shoulder_r", "shoulder_r"),
+                             ("arm_l", "arm_l"), ("arm_r", "arm_r"), ("neck", "neck"), ("head", "head"),
+                             ("beard", "beard"), ("hat", "hat"), ("pompom", "pompom")])
+# the hanging arm, one piece from the shoulder to the chain's end: the body's own weights at the shoulder, then the upper
+# arm, the elbow bending through the fur cuff, the wrist, the fist's grip and the chain's three links
+W_ARM_L = ("stack", "arm_l", [("fore_l", Y(566, 650)), ("hand_l", Y(856, 900)), ("grip_l", "grip_l"),
+                              ("chain_l1", Y(994, 1014)), ("chain_l2", Y(1088, 1104)), ("chain_l3", Y(1186, 1204)),
+                              ("@body", Y(520, 380))])
+# the wrist: the watch's top edge is the joint (it runs from (782, 459) to (916, 432)); the hand takes over across a band
+# along it (8 px into the watch to 16 px up the palm), so the heel of the hand turns with the hand, the watch with the
+# forearm (a flat band at y 396-428 cut through the palm's pinky side and sheared it at every wrist turn)
+WRIST = ("ax", (849, 447), (829, 349), -8, 16)
+# the beckoning forearm and hand: rooted in the fur cuff (the body's weights there), the wrist under the watch, the thumb
+W_FORE_R = ("stack", "fore_r", [("hand_r", WRIST),
+                                ("thumb1", ("mul", "thumb", ("ax", TJ[0], TJ[2], 2, 24))),
+                                ("thumb2", ("mul", "thumb", ("ax", TJ[0], TJ[2], 54, 86))),
+                                ("@body", Y(548, 614))])
+# the coin-flip hands: the same forearm and wrist, their thumb (and the coin on it, or the flick's lines) on thumb_t
+W_HOLD = ("stack", "fore_r", [("hand_r", WRIST),
+                              ("thumb_t", ("mul", ("poly", [(846, 258), (940, 258), (946, 300), (944, 350), (928, 372),
+                                                            (896, 352), (872, 326), (846, 312)], 5),
+                                           ("dist", (930, 366), 12, 40))),
+                              ("@body", Y(548, 614))])
+W_FLICK = ("stack", "fore_r", [("hand_r", WRIST),
+                               ("thumb_t", ("mul", ("poly", [(900, 300), (912, 262), (936, 246), (972, 204), (1004, 214),
+                                                             (1000, 262), (962, 296), (950, 340), (932, 374), (906, 360)], 5),
+                                            ("dist", (920, 372), 12, 40))),
+                               ("@body", Y(548, 614))])
+W_B_BODY = ("stack", "b_body", [("b_root", "b_root"), ("b_chest", "b_chest"), ("b_leg", "b_leg"), ("b_hoof", "b_hoof"),
+                                ("b_head", "b_head"), ("b_ear_n", "b_ear_n"), ("b_ear_f", "b_ear_f"),
+                                ("b_tail1", "b_tail1"), ("b_tail2", "b_tail2")])
+# the leash: its top on the body at the collar ring, its foot on the body on the snow, the chain and bell between
+W_B_LEASH = ("stack", "b_body", [("b_leash", "b_leash"), ("b_bell", "b_bell"),
+                                 ("@b_body", Y(660, 612)), ("@b_body", Y(930, 972))])
+
+
+def P(tex, char, sub, piece, w, cell, face=None):
+    return dict(tex=tex, src=(char, sub, piece), w=w, cell=cell, face=face)
+
 
 RIGS = {
     "santa": dict(
@@ -77,7 +163,7 @@ RIGS = {
             ("hips", (512, 960), (512, 830), "root"),
             ("belly", (452, 720), (452, 600), "hips"),
             ("chest", (512, 820), (512, 430), "hips"),
-            ("neck", (540, 430), (540, 335), "chest"),
+            ("neck", (540, 440), (540, 335), "chest"),
             ("head", (540, 335), (565, 120), "neck"),
             ("beard", (520, 270), (480, 470), "head"),
             ("hat", (610, 40), (730, 132), "head"),
@@ -86,101 +172,89 @@ RIGS = {
             ("arm_l", (200, 340), (104, 600), "shoulder_l"),
             ("fore_l", (104, 600), (82, 872), "arm_l"),
             ("hand_l", (82, 872), (66, 990), "fore_l"),
+            ("grip_l", (100, 908), (40, 968), "hand_l"),
             ("chain_l1", (64, 995), (52, 1095), "hand_l"),
             ("chain_l2", (52, 1095), (40, 1195), "chain_l1"),
             ("chain_l3", (40, 1195), (30, 1300), "chain_l2"),
             ("shoulder_r", (600, 420), (700, 340), "chest"),
             ("arm_r", (700, 340), (856, 616), "shoulder_r"),
-            ("fore_r", (856, 616), (846, 414), "arm_r"),
-            ("hand_r", (846, 414), (852, 250), "fore_r"),
-            ("hand_ik", (846, 414), (846, 360), "chest"),
+            ("fore_r", (856, 616), (849, 447), "arm_r"),
+            ("hand_r", (849, 447), (852, 250), "fore_r"),
+            ("hand_ik", (849, 447), (849, 393), "chest"),
+        ] + finger_bones() + [
+            ("thumb1", TJ[0], TJ[1], "hand_r"),
+            ("thumb2", TJ[1], TJ[2], "thumb1"),
+            ("thumb_t", (924, 364), (924, 300), "hand_r"),
             ("coat_l", (236, 700), (170, 1300), "hips"),
             ("coat_r", (690, 600), (880, 1290), "hips"),
             ("b_root", bt(760, 990), bt(760, 900), "root"),
             ("b_body", bt(1000, 700), bt(560, 560), "b_root"),
             ("b_chest", bt(450, 650), bt(450, 520), "b_body"),
             ("b_head", bt(520, 480), bt(300, 330), "b_body"),
+            ("b_ear_n", bt(286, 352), bt(244, 300), "b_head"),
+            ("b_ear_f", bt(596, 318), bt(645, 266), "b_head"),
             ("b_leg", bt(320, 660), bt(300, 900), "b_body"),
             ("b_hoof", bt(300, 900), bt(280, 990), "b_leg"),
-            ("b_tail1", bt(1150, 470), bt(1200, 420), "b_body"),
+            ("b_tail1", bt(1150, 478), bt(1200, 420), "b_body"),
             ("b_tail2", bt(1200, 420), bt(1250, 370), "b_tail1"),
             ("b_leash", bt(540, 760), bt(546, 900), "b_body"),
             ("b_bell", bt(478, 600), bt(478, 740), "b_body"),
         ],
         ik={"fore_r": dict(target="hand_ik", chain=2, stiff={"arm_r": .72})},
-        # tex, src char, src piece, weights: ("stack", base bone, [(bone, field name or inline field), ...]) - each
-        # overlay pulls the vertex toward its bone by the field's value there (painted in order, later on top)
+        # the layers, back to front: tex, source (char, folder, piece), weights, mesh cell (art px), face
         parts=[
-            ("body", "santa", "body", ("stack", "chest", [("hips", Y(780, 860)), ("root", Y(1200, 1316)),
-                                                          ("coat_l", "coat_l"), ("coat_r", "coat_r"),
-                                                          ("belly", "belly"), ("shoulder_l", "shoulder_l"),
-                                                          ("shoulder_r", "shoulder_r"), ("arm_l", "arm_l"),
-                                                          ("arm_r", "arm_r")])),
-            ("chain_l", "santa", "chain_l", ("stack", "chain_l1", [("chain_l2", "chain_l2"), ("chain_l3", "chain_l3")])),
-            ("fore_l", "santa", "fore_l", ("stack", "fore_l", [("hand_l", "hand_l")])),
-            ("sleeve_l", "santa", "sleeve_l", "body"),
-            ("head", "santa", "head", ("stack", "head", [("beard", "beard"), ("hat", "hat"), ("pompom", "pompom")])),
-            ("fore_r", "santa", "fore_r", ("stack", "fore_r", [("hand_r", "hand_r")])),
-            # his coin-flip hands (cut_hands.py, 2026-12-14): the same forearm and watch, laid exactly over fore_r, shown
-            # in its place on the toss's frames (faces, below)
-            ("fore_r_hold", "santa", "fore_r_hold", ("stack", "fore_r", [("hand_r", "hand_r")])),
-            ("fore_r_flick", "santa", "fore_r_flick", ("stack", "fore_r", [("hand_r", "hand_r")])),
-            ("b_body", "brutus", "body", ("stack", "b_body", [("b_root", "b_root"), ("b_chest", "b_chest"),
-                                                               ("b_leg", "b_leg"), ("b_hoof", "b_hoof"),
-                                                               ("b_head", "b_ruff")])),
-            ("b_tail", "brutus", "tail", ("stack", "b_body", [("b_tail1", "b_tail1"), ("b_tail2", "b_tail2")])),
-            ("b_leash", "brutus", "leash", ("stack", "b_body", [("b_head", "b_ruff"), ("b_leash", "b_leash"),
-                                                                 ("b_root", "b_leash_end"),
-                                                                 ("b_bell", "b_bell")])),
-            ("b_head", "brutus", "head", ("rigid", "b_head")),
+            P("body", "santa", "parts_v3", "body", W_BODY, 20),
+            P("arm_l", "santa", "parts_v3", "arm_l", W_ARM_L, 15),
+            P("fore_r", "santa", "parts_v3", "fore_r", W_FORE_R, 12, "neutral"),
+            P("f_pinky", "santa", "parts_v3", "f_pinky", finger_weights("f_pinky"), 6, "neutral"),
+            P("f_ring", "santa", "parts_v3", "f_ring", finger_weights("f_ring"), 6, "neutral"),
+            P("f_middle", "santa", "parts_v3", "f_middle", finger_weights("f_middle"), 6, "neutral"),
+            P("f_index", "santa", "parts_v3", "f_index", finger_weights("f_index"), 6, "neutral"),
+            # his coin-flip hands (cut_hands.py, 2026-12-14): laid exactly over fore_r, shown on the toss's frames
+            P("fore_r_hold", "santa", "parts", "fore_r_hold", W_HOLD, 13, "hold"),
+            P("fore_r_flick", "santa", "parts", "fore_r_flick", W_FLICK, 13, "flick"),
+            P("b_body", "brutus", "parts_v3", "body", W_B_BODY, 18),
+            P("b_leash", "brutus", "parts_v3", "leash", W_B_LEASH, 10),
         ],
         # bone: (natural period s, damping ratio, how much it keeps its world angle, lever px, drive gain, soft limit
         # deg); "y" springs move instead of turn (the belly's bounce: period, damping, gain, limit px)
         springs={
-            "beard": (.42, .34, .12, 150, .7, 7), "hat": (.6, .26, .28, 120, 1.0, 12), "pompom": (.5, .2, .5, 90, 1.0, 18),
-            "chain_l1": (.95, .4, .85, 100, .8, 30), "chain_l2": (.8, .4, .85, 100, .55, 24),
-            "chain_l3": (.7, .42, .85, 105, .5, 24),
-            "coat_l": (.75, .3, .35, 420, 7.0, 4), "coat_r": (.8, .3, .35, 520, 7.0, 4), "belly": ("y", .34, .24, .9, 8),
-            "b_tail1": (.36, .3, .25, 60, 1.0, 16), "b_tail2": (.22, .34, .3, 55, .5, 16), "b_leash": (.8, .25, .5, 140, 2.2, 6),
-            "b_bell": (.6, .2, .8, 80, 1.8, 9)},
+            "beard": (.46, .36, .1, 150, .55, 5), "hat": (.6, .28, .28, 120, .9, 10), "pompom": (.5, .22, .5, 90, 1.0, 15),
+            "chain_l1": (.95, .4, .85, 100, .8, 28), "chain_l2": (.8, .42, .85, 100, .55, 22),
+            "chain_l3": (.7, .44, .85, 105, .5, 22),
+            "coat_l": (.75, .32, .35, 420, 7.0, 4), "coat_r": (.8, .32, .35, 520, 7.0, 4), "belly": ("y", .34, .26, .9, 7),
+            "f_index3": (.16, .42, 0, 34, .22, 7), "f_middle3": (.16, .42, 0, 34, .22, 7),
+            "f_ring3": (.16, .42, 0, 34, .22, 7), "f_pinky3": (.16, .42, 0, 30, .22, 7),
+            "thumb2": (.18, .42, 0, 40, .2, 6),
+            "b_ear_n": (.3, .24, .15, 40, 1.1, 16), "b_ear_f": (.32, .24, .15, 40, 1.1, 16),
+            "b_tail1": (.36, .3, .25, 60, 1.0, 16), "b_tail2": (.22, .34, .3, 55, .5, 16), "b_leash": (.8, .28, .5, 140, 2.0, 5),
+            "b_bell": (.6, .22, .8, 80, 1.6, 8)},
         points={"tip": ("head", (418, 241)), "end": ("head", (476, 236)), "lips": ("head", (480, 236)),
                 "mouth": ("head", (480, 236)), "brow": ("head", (560, 140)),
                 # where a coin leaves his raised hand (Santa's Sacks: the toss and the shove): the coin balanced on his
-                # thumbnail in the "hold" hand (cut_hands.py prints it)
-                "toss": ("hand_r", (883, 311))},
-        # drawings swapped frame by frame (charrig.js shows a part with a face only on the frames whose face it is): the
-        # raised forearm as drawn, the fist with a coin on its thumb, the thumb just flicked up (santa_face)
+                # thumbnail in the "hold" hand (cut_hands.py prints it) - on the toss thumb, so it is where the coin is
+                # drawn as the thumb cocks (that bone only moves in the toss; elsewhere it is the hand)
+                "toss": ("thumb_t", (883, 311))},
+        # drawings swapped frame by frame (charrig.js shows a part with a face only on the frames whose face it is, and
+        # a clip's "mix" lays one face over another, fading): the raised hand as drawn (palm and four fingers), the fist
+        # with a coin on its thumb, the thumb just flicked up (santa_face)
         faces=["neutral", "hold", "flick"],
-        part_face={"fore_r": "neutral", "fore_r_hold": "hold", "fore_r_flick": "flick"},
         live_fx={"ember": 46},
         clips={"idle": (240, True), "anticipation": (60, True), "win": (60, False), "big_win": (120, False),
                "bonus": (150, False), "lose": (90, False), "toss": (40, False), "shove": (75, False)},
-        # where he and Brutus touch the snow: soft cool shadows (charrig.js draws them under every piece, normal blend
-        # - the canvas is transparent, so a multiply would turn black): centre, size, alpha, and the bone a lifting
-        # hoof's shadow follows (it shrinks and fades as the hoof leaves the snow)
-        # His and Brutus's contact with the snow (2026-12-10: with the sleigh gone from the plates they stood on open
-        # lilac-white snow and floated): soft spots in the snow's own cool lilac-blue (charrig.js draws them normally,
-        # under every piece, tinted by the scene's light), centred a few px under each sole and hoof so their lower
-        # half shows, each a soft spot plus a denser, thinner core right at the contact line, and one faint pool under
-        # the pair. Brutus's pawing hoof's spots follow his hoof bone, shrinking and fading as it lifts. (The hoof on
-        # Santa's boot has none.) Spans measured on the rest frame: boots x 46-309 and 617-870, hooves ~552, 903, 1142.
+        # His and Brutus's contact with the snow (2026-12-10): soft spots in the snow's own cool lilac-blue (charrig.js
+        # draws them normally, under every piece, tinted by the scene's light), centred a few px under each sole and
+        # hoof, each a soft spot plus a denser, thinner core right at the contact line, and one faint pool under the
+        # pair. Brutus's pawing hoof's spots follow his hoof bone, shrinking and fading as it lifts.
         contact=dict(tint="#5b5898", spots=[dict(at=[640, 1534], w=1300, h=70, a=.3)]
                      + foot(180, 1522, 340, 34, .62, .8) + foot(745, 1521, 300, 30, .55, .78)
                      + foot(552, 1529, 130, 22, .7, .72) + foot(903, 1532, 130, 22, .7, .72)
                      + foot(round(bt(278, 988)[0], 1), 1527, 134, 22, .7, .72, "b_hoof")),
-        # Santa's own Mantaflow puffs (tools/slayride/chars/santa_smoke.py): soft, wispy, small at his lips. Each clip
-        # climbs straight up from its emitter, so the player leans it out of his mouth on his facing side (rot, radians:
-        # - tips its top toward -x here) and drifts it away from his face (dx, dy: art px over the puff's life, eased
-        # out); h: drawn height (art px, his face is ~250 wide); grow: its size at the lips, swelling to full over the
-        # first third of its life; a: opacity (a breath, not a lump); delay: ms after the emit. Laugh huffs are short
-        # and come out flatter (he is doubled over).
+        # Santa's own Mantaflow puffs (tools/slayride/chars/santa_smoke.py): see charrig.js simPuff
         smoke={"load": ["santa_exhale_a", "santa_exhale_b", "santa_puff"],
                "exhale": [dict(clip="santa_exhale_a", at="mouth", h=290, rot=-.55, dx=-120, dy=-60, a=.88, grow=.3),
                           dict(clip="santa_exhale_b", at="mouth", h=230, rot=-.3, dx=-80, dy=-90, delay=480, a=.8, grow=.35)],
                "laugh": [dict(clip="santa_puff", at="mouth", h=200, rot=-.9, dx=-90, dy=-20, a=.9, grow=.4)],
-               # the cigar's own thread (the shared wisps, one picked per puff): they used to climb straight up from the
-               # tip, in front of his glasses and hat brim - lean them out and away the same way, each sheet turned so
-               # its drift goes off his face (flip: wisp_a and wisp_c drift toward +x as drawn)
                "wisp": {"pick": [dict(clip="wisp_a", at="tip", h=300, rot=-.3, dx=-70, dy=-30, flip=True, a=.9, grow=.5),
                                  dict(clip="wisp_b", at="tip", h=300, rot=-.3, dx=-60, dy=-30, flip=False, a=.9, grow=.5),
                                  dict(clip="wisp_c", at="tip", h=280, rot=-.3, dx=-70, dy=-30, flip=True, a=.9, grow=.5)]},
@@ -239,6 +313,13 @@ def wave(f, n, cycles, phase=0.0):
     return math.sin(2 * math.pi * (cycles * f / n + phase))
 
 
+def breath(f, n, cycles, phase=0.0):
+    """One breath -1 (out) .. 1 (in), repeating `cycles` times over n frames: the in-breath takes 40% of it and the
+    long out-breath the rest, each half eased (C1 everywhere, so it loops without a hitch)."""
+    u = (cycles * f / n + phase) % 1.0
+    return -math.cos(math.pi * u / .4) if u < .4 else math.cos(math.pi * (u - .4) / .6)
+
+
 def env1(f, n, edge=8):        # one-shots: everything fades in and out of the rest pose
     return ease(f / edge) * ease((n - 1 - f) / edge)
 
@@ -274,18 +355,37 @@ def shake(f, hz, env, phase=0.0):   # a shake at hz (30 fps frames), scaled by e
     return math.sin(2 * math.pi * (hz * f / FPS + phase)) * env
 
 
+def lagged(fn, f, lag):        # the same curve a few frames later (overlap: the next part arrives after the last)
+    return fn(f - lag)
+
+
 # Every channel: bone -> (rot deg CCW, dx px right, dy px UP, sx, sy); channels ADD up (scales multiply), so breathing,
 # a gesture and a shake can be laid over each other. IK targets use dx/dy only.
 # Directions in the rig (before the game's flip): +x toward the reels. Santa faces a little to -x as drawn, so his
 # head turned CCW nods his chin down, CW lifts it; his beckoning hand (hand_r) CCW curls toward him, CW points at the
-# reels; the hanging forearm (fore_l) CCW swings the fist in toward his belly. Brutus faces +x: b_head CCW lifts his
-# nose, b_leg CCW swings the hoof forward.
+# reels; his fingers point up and toward him as drawn, so a finger turned CCW curls in toward his palm and CW opens out
+# toward the reels; his thumb CW jabs at the reels, CCW folds over his fingers; the hanging forearm (fore_l) CCW swings
+# the fist in toward his belly. Brutus faces +x: b_head CCW lifts his nose, b_leg CCW swings the hoof forward, an ear
+# CCW lies back along his head.
 def santa_face(clip, f):
-    """Which of the rig's faces (RIGS faces) a frame shows: the toss shows the coin on his thumb up to the flick on frame
-    11, then the flicked hand until he lets the hand down (frame 24); every other frame his own drawing."""
+    """(face, mix) for a frame: which of the rig's faces (RIGS faces) it shows, and another laid over it at an alpha.
+    The toss dissolves from his own hand into the fist with the coin on its thumb over its first three frames, shows
+    it up to the flick on frame 11, then the flicked hand, and dissolves back into his own hand from frame 24 (whose
+    fingers are curling in under the first dissolve and opening out of the second)."""
     if clip == "toss":
-        return "hold" if f < 11 else "flick" if f < 24 else "neutral"
-    return "neutral"
+        if f < 3:
+            return "neutral", ("hold", (.1, .45, .82)[f])
+        if f < 11:
+            return "hold", None
+        if f < 24:
+            return "flick", None
+        if f < 28:
+            return "neutral", ("flick", (.82, .56, .3, .1)[f - 24])
+    return "neutral", None
+
+
+FCURL = {1: (6.0, 2.0, .02, .01), 2: (12.0, 5.0, .09, .04), 3: (14.0, 6.0, .10, .05)}   # rot m, q (deg); shorten m, q
+SPLAY = {"f_index": -4.0, "f_middle": -1.4, "f_ring": 1.4, "f_pinky": 4.0}
 
 
 def santa_pose(clip, f, n):
@@ -295,61 +395,117 @@ def santa_pose(clip, f, n):
         q = P.get(b, (0.0, 0.0, 0.0, 1.0, 1.0))
         P[b] = (q[0] + r, q[1] + x, q[2] + y, q[3] * sx, q[4] * sy)
 
-    def breathe(br, k=1.0):        # one breath value -1..1: chest and belly fill, shoulders and head rise
-        R("chest", 0, 0, 1.6 * br * k, 1 + .004 * br * k, 1 + .011 * br * k)
-        R("belly", 0, 0, .6 * br * k, 1 + .016 * br * k, 1 + .010 * br * k)
-        R("shoulder_l", 0, 0, 2.6 * br * k)
-        R("shoulder_r", 0, 0, 2.6 * br * k)
-        R("head", -.5 * br * k, 0, 1.2 * br * k)
+    def finger(name, c, splay=0.0):
+        """c: 0 as drawn, +1 curled in toward his palm (each joint turns in, the outer two foreshorten), ~1.1 a fist (a
+        drawn finger closes no further: at 1.38 the tips crumpled across their joint bands),
+        -1 opened straight out toward the reels. Smooth in c (no kink as it passes the drawing)."""
+        for seg in (1, 2, 3):
+            m, q, sm, sq = FCURL[seg]
+            r = m * c + q * c * c + (splay * SPLAY[name] if seg == 1 else 0.0)
+            R(f"{name}{seg}", r, 0, 0, 1, 1 - (sm * c + sq * c * c))
+
+    def hand(curl, lags=(0, 1, 2, 3), splay=0.0):
+        """All four fingers on one curve `curl(frame)`, each that many frames behind the index."""
+        for name, lag in zip(FINGERS, lags):
+            finger(name, curl(f - lag), splay)
+
+    def thumb(t):
+        """t > 0 tucks it in toward the fingers, t < 0 jabs it out at the reels. Softly held to a short range (tanh): the
+        thumb is drawn on the palm, behind the fingers, so tucked far it slid under the index, and jabbed far it left
+        the index's outline behind it."""
+        t = .32 * math.tanh(t / .32) if t > 0 else .62 * math.tanh(t / .62)
+        R("thumb1", 9 * t)
+        R("thumb2", 11.5 * t)
+
+    def breathe(br, k=1.0, lag_br=None):
+        """One breath (-1..1): the chest fills and rises, the shoulders lift, the head rides up; the belly a beat
+        behind (lag_br: the same breath a few frames later)."""
+        bl = br if lag_br is None else lag_br
+        R("chest", 0, 0, 1.8 * br * k, 1 + .005 * br * k, 1 + .012 * br * k)
+        R("belly", 0, 0, .7 * bl * k, 1 + .018 * bl * k, 1 + .010 * bl * k)
+        R("shoulder_l", 0, 0, 2.8 * br * k)
+        R("shoulder_r", 0, 0, 2.8 * br * k)
+        R("head", -.5 * br * k, 0, 1.0 * br * k)
 
     def brutus_breathe(bb, k=1.0):
         R("b_chest", 0, 0, 1.6 * bb * k, 1 + .012 * bb * k, 1 + .022 * bb * k)
         R("b_body", 0, 0, .9 * bb * k)
 
+    def beckon(t0):
+        """One "come here": the fingers open toward the reels, snap in, open, snap in again, and settle - a curve in
+        frames from t0 (0 outside it)."""
+        return lambda g: track(g, [(t0, 0), (t0 + 4, -.55), (t0 + 8, 1.0), (t0 + 11, .8), (t0 + 15, -.5), (t0 + 19, 1.0),
+                                   (t0 + 22, .78), (t0 + 30, -.12), (t0 + 36, 0)])
+
+    def drum(t0, amp=.5):
+        """An impatient drum: pinky, ring, middle, index tapping in, 3 frames apart."""
+        for k, name in enumerate(("f_pinky", "f_ring", "f_middle", "f_index")):
+            a = t0 + 3 * k
+            finger(name, amp * (bump(f, a, a + 7) - .25 * bump(f, a + 6, a + 12)))
+
     if clip == "idle":
-        L = n
-        breathe(wave(f, n, 3))
-        ws = wave(f, n, 1, .1)                                   # a slow weight shift, the chest answering it
-        R("hips", .5 * ws, 3 * ws)
-        R("chest", -.9 * ws)
-        R("head", 1.0 * ws + .8 * wave(f, n, 2, .3))
+        # a slow swagger: three breaths a loop, his weight drifting from one hip to the other with his chest and head
+        # following a beat apart; a "come here" (16-52); a glance at the reels (60-90); a long pull on the cigar and
+        # the smoke blown out the side (86-190); an impatient drum of the fingers (150-172); "come here" again
+        # (184-220). Brutus breathes, looks round, flicks his tail, twitches an ear, snarls (138-176) and paws the snow.
+        br, br2 = breath(f, n, 3), breath(f - 7, n, 3)
+        breathe(br, 1.0, br2)
+        ws = wave(f, n, 1, .1)
+        R("hips", .6 * ws, 3.4 * ws, -.8 * abs(ws))
+        R("chest", -1.0 * wave(f, n, 1, .16))
+        R("head", 1.1 * wave(f, n, 1, .23) + .7 * wave(f, n, 2, .3), .8 * wave(f, n, 1, .2))
+        R("shoulder_l", 0, 0, -1.2 * ws)
+        R("shoulder_r", 0, 0, 1.2 * ws)
         # the cigar: a dip, a long pull (ember up, chest and shoulders rise, chin up), a hold, then the breath out to
         # his side - head tipped, chest settling below rest - and back
         pull = track(f, [(0, 0), (86, 0), (94, -.25), (118, 1), (130, 1.04), (150, -.35), (176, .05), (190, 0), (239, 0)])
         R("chest", 0, 0, 3.2 * pull, 1, 1 + .02 * pull)
         R("belly", 0, 0, 1.0 * pull, 1 + .012 * pull, 1 + .008 * pull)
-        R("shoulder_l", 0, 0, 5.5 * pull)
-        R("shoulder_r", 0, 0, 5.5 * pull)
-        R("head", -4.0 * max(0.0, pull) + 1.6 * max(0.0, -pull), 0, 2.2 * pull)
+        R("shoulder_l", 0, 0, 5.0 * pull)
+        R("shoulder_r", 0, 0, 5.0 * pull)
+        R("head", -3.6 * max(0.0, pull) + 1.4 * max(0.0, -pull), 0, 2.0 * pull)
         blow = track(f, [(0, 0), (128, 0), (138, 1), (160, 1.05), (184, 0), (239, 0)])
-        R("head", 3.0 * blow, -5 * blow, -1 * blow)
+        R("head", 2.6 * blow, -5 * blow, -1 * blow)
         R("chest", .8 * blow)
-        # "come here": the hand opens a touch, curls in twice (the wrist leads, the forearm follows), and again later
-        R("hand_r", track(f, [(0, 0), (16, 0), (22, -5), (31, 19), (37, 3), (45, 20), (54, -2), (62, 0),
-                               (184, 0), (190, -4), (200, 17), (208, 1), (216, 15), (226, -2), (236, 0), (239, 0)]))
-        bik = track(f, [(0, 0), (18, 0), (32, 1), (38, .25), (46, 1), (58, 0), (186, 0), (201, 1), (209, .3),
-                        (217, .9), (230, 0), (239, 0)])
-        R("hand_ik", 0, -17 * bik, -7 * bik)
+        # "come here" twice: the fingers curl one after another (the index leading), the wrist a frame ahead of them,
+        # the forearm drawing in a little after each curl (it follows the hand)
+        for t0 in (16, 184):
+            bk = beckon(t0)
+            hand(bk, (0, 2, 3, 4))
+            R("hand_r", 6 * bk(f + 1))
+            pull_in = max(0.0, bk(f - 2))
+            R("hand_ik", 0, -9 * pull_in, -3 * pull_in)
         R("hand_r", 1.2 * wave(f, n, 2, .6))
+        # fingers drum, impatient, after the smoke; and the hand is never quite still (a breath in the fingers)
+        drum(150)
+        for k, name in enumerate(FINGERS):
+            finger(name, .07 * wave(f, n, 2, .07 * k))
+        thumb(.12 * wave(f, n, 1, .4) - .25 * bump(f, 196, 214))
         # a glance down at the reels between pulls (chin down, head forward), then back
         look = track(f, [(0, 0), (60, 0), (70, 1), (82, 1), (90, 0), (239, 0)])
         R("head", 2.2 * look, 4 * look)
         R("chest", -.8 * look)
-        # the hanging arm sways with his weight; the chain follows on its own
+        # the hanging arm sways with his weight, a beat behind it; the fist eases and grips; the chain follows itself
         R("arm_l", .5 * wave(f, n, 1, .25))
         R("fore_l", 1.6 * wave(f, n, 1, .32) + .6 * wave(f, n, 3, .1))
         R("hand_l", 2.0 * wave(f, n, 2, .45))
+        g = .5 + .5 * wave(f, n, 2, .1)
+        R("grip_l", -1.5 * g, 0, 0, 1 - .02 * g, 1 - .02 * g)
         R("coat_r", .5 * wave(f, n, 1, .35))
         R("coat_l", -.4 * wave(f, n, 1, .3))
-        # Brutus: breathing, a look round, a snarl at the reels, a paw scrape, a tail flick
+        # Brutus
         brutus_breathe(wave(f, n, 5))
         R("b_head", 1.4 * wave(f, n, 2, .15) + .6 * wave(f, n, 3, .4))
         sn = track(f, [(0, 0), (138, 0), (142, -.3), (147, 1), (158, 1.05), (167, .2), (176, 0), (239, 0)])
         R("b_head", 6 * sn, 11 * sn, 3 * sn, 1 + .02 * sn, 1 - .015 * sn)
         R("b_body", -.8 * sn, 3 * sn)
         R("b_chest", 0, 2 * sn, 2 * sn)
+        R("b_ear_n", 16 * sn)
+        R("b_ear_f", 12 * sn)
         jerk = shake(f, 3.2, bump(f, 52, 70))
         R("b_head", 4 * jerk)
+        R("b_ear_n", -18 * bump(f, 100, 107) + 7 * bump(f, 106, 113))         # an ear flicks at a fly
+        R("b_ear_f", -16 * bump(f, 214, 221) + 6 * bump(f, 220, 227))
         sc = track(f, [(0, 0), (190, 0), (196, 7), (204, -13), (210, 5), (218, -13), (226, 3), (234, 0), (239, 0)])
         lift = bump(f, 190, 199) + bump(f, 206, 214) + bump(f, 222, 232)
         R("b_leg", sc, 0, 7 * lift)
@@ -359,65 +515,83 @@ def santa_pose(clip, f, n):
         R("b_tail2", 10 * shake(f, 3.6, hold(f, 26, 30, 52, 60), .2))
     elif clip == "anticipation":
         # he leans in on the reels and stays there: chest over, head forward and down, shoulders up, the beckoning
-        # hand drawn in and rolling its fingers, the hanging hand worrying the chain; Brutus crouched and growling
-        lean = 1.0
+        # hand drawn in, its fingers drumming twice a loop; the hanging hand worrying the chain; Brutus crouched,
+        # ears pinned, growling
         R("hips", -.6, 2, -3)
-        R("chest", -3.6 * lean, 2, -1)
-        R("head", 4.0 + .7 * wave(f, n, 1, .2), 10, -4)
+        R("chest", -3.6, 2, -1)
+        R("head", 3.6 + .7 * wave(f, n, 1, .2), 9, -4)
         R("shoulder_l", 0, 0, 4.5)
         R("shoulder_r", 0, 2, 5.5)
-        breathe(wave(f, n, 2), .8)
+        breathe(breath(f, n, 2), .8, breath(f - 5, n, 2))
         R("hand_ik", 0, -10 + 2 * wave(f, n, 1, .1), -12 + 2 * wave(f, n, 1, .35))
-        R("hand_r", 8 + 3 * wave(f, n, 4))
+        R("hand_r", 6 + 2.5 * wave(f, n, 2))
+        for k, name in enumerate(FINGERS):
+            finger(name, .3 + .05 * wave(f, n, 1, .1 * k))
+        drum(10, .55)
+        drum(38, .55)
+        thumb(.25 + .1 * wave(f, n, 1))
         R("fore_l", 4 + .8 * wave(f, n, 2, .2))
         R("hand_l", 4 * wave(f, n, 3, .1))
+        gr = .6 + .4 * wave(f, n, 3, .3)
+        R("grip_l", -2.5 * gr, 0, 0, 1 - .03 * gr, 1 - .03 * gr)
         R("coat_r", -.6)
         R("b_body", -1.4, 4, -6)
         brutus_breathe(wave(f, n, 4), 1.2)                       # panting
         R("b_head", -5 + .9 * wave(f, n, 9), 8, -5)               # head low, nose at the reels, a growl's tremble
+        R("b_ear_n", 14 + 2 * wave(f, n, 3))
+        R("b_ear_f", 11 + 2 * wave(f, n, 3, .2))
         R("b_tail1", -9 + 3 * wave(f, n, 3))
         R("b_tail2", -6 + 2 * wave(f, n, 3, .2))
     elif clip == "win":
-        # a dip, the chin snaps up, a thumb jabbed at the reels with an overshoot, two little nods - "that's right" -
-        # and he settles; Brutus barks and wags
+        # "that's right": a dip (anticipation), the chin snaps up and the fist is jabbed at the reels with the thumb
+        # out - the arm arriving after the head, the fingers closing after the arm - an overshoot, two little nods with
+        # the fist bobbing a beat behind them, and he settles, the fingers opening one after another; Brutus barks
         R("hips", 0, 0, track(f, [(0, 0), (5, -5), (10, 1.5), (16, 0), (60, 0)]))
-        R("head", track(f, [(0, 0), (5, 3), (11, -9), (16, -7.5), (26, -8), (30, -4), (34, -8), (38, -4.5), (44, -7),
+        R("head", track(f, [(0, 0), (5, 3), (11, -8), (16, -6.5), (26, -7), (30, -3.5), (34, -7), (38, -4), (44, -6),
                             (52, -.5), (57, .4), (60, 0)]))
         R("chest", track(f, [(0, 0), (5, -.8), (11, 1.8), (20, 1.2), (44, 1), (56, -.2), (60, 0)]))
         sh = track(f, [(0, 0), (5, -3), (11, 5), (18, 3), (44, 2.5), (54, -.5), (60, 0)])
         R("shoulder_l", 0, 0, sh)
         R("shoulder_r", 0, 0, sh)
-        jx = track(f, [(0, 0), (8, -6), (15, 52), (19, 58), (24, 44), (28, 47), (31, 52), (34, 44), (37, 50), (42, 44),
-                       (52, -3), (57, 1), (60, 0)])
-        jy = track(f, [(0, 0), (8, -6), (15, 24), (19, 27), (24, 20), (42, 20), (52, -2), (57, .5), (60, 0)])
-        R("hand_ik", 0, jx, jy)
-        R("hand_r", track(f, [(0, 0), (8, 6), (15, -17), (19, -21), (24, -13), (31, -16), (37, -14), (42, -13),
-                              (52, 3), (57, -.5), (60, 0)]))
+        nod = track(f, [(0, 0), (28, 0), (31, 1), (35, 0), (38, 1), (42, 0), (60, 0)])
+        jx = track(f, [(0, 0), (7, -6), (14, 52), (18, 58), (23, 46), (44, 46), (52, -3), (57, 1), (60, 0)])
+        jy = track(f, [(0, 0), (7, -6), (14, 24), (18, 27), (23, 20), (44, 20), (52, -2), (57, .5), (60, 0)])
+        R("hand_ik", 0, jx + 3 * nod, jy - 4 * nod)
+        R("hand_r", track(f, [(0, 0), (8, 6), (15, -17), (19, -21), (24, -13), (44, -14), (52, 3), (57, -.5), (60, 0)]))
+        fist = lambda g: track(g, [(0, 0), (5, .3), (9, .35), (14, 1.12), (17, 1.0), (44, 1.03), (51, -.2), (56, .06), (60, 0)])
+        hand(fist, (0, 1, 2, 3))
+        thumb(track(f, [(0, 0), (6, .35), (12, -1.15), (15, -.95), (44, -1.0), (51, .15), (56, -.04), (60, 0)]))
         R("fore_l", track(f, [(0, 0), (6, 2), (12, -5), (20, -2), (44, -1.5), (54, .5), (60, 0)]))
+        g = hold(f, 8, 14, 44, 54)
+        R("grip_l", -2 * g, 0, 0, 1 - .03 * g, 1 - .03 * g)
         R("coat_r", track(f, [(0, 0), (6, .8), (12, -1.2), (24, 0), (60, 0)]))
         bark = track(f, [(0, 0), (6, 0), (9, -.4), (13, 1), (18, .7), (24, 1), (30, 0), (60, 0)])
         R("b_head", 8 * bark, 10 * bark, 4 * bark)
         R("b_body", 0, 2 * bark)
+        R("b_ear_n", 10 * max(0.0, bark))
+        R("b_ear_f", 8 * max(0.0, bark))
         brutus_breathe(math.sin(2 * math.pi * f / 20) * env1(f, n), .8)
         w = hold(f, 6, 10, 44, 56)
         R("b_tail1", 24 * shake(f, 4, w))
         R("b_tail2", 14 * shake(f, 4, w, .22))
     elif clip == "big_win":
         # the belly laugh: a breath in, the head thrown back, then "ho-ho-ho" - shoulders shaking, belly bouncing,
-        # a dip at every burst - one hand clutching his gut and patting it, the other waving it off; it winds down
+        # a dip at every burst - the hanging fist clutching his gut and squeezing the chain on the bursts, the other
+        # hand waving it off with its fingers fluttering; it winds down. Brutus barks along.
         e = env1(f, n, 10)
         laugh = hold(f, 14, 22, 88, 104)
         burst = bump(f, 18, 34) + .9 * bump(f, 42, 58) + .8 * bump(f, 66, 84)
         ho = math.sin(2 * math.pi * 5.2 * f / FPS)               # the laugh's pulse, ~5 a second
+        hol = math.sin(2 * math.pi * 5.2 * (f - 1.5) / FPS)      # ... the belly and arms a beat behind
         R("chest", track(f, [(0, 0), (9, -.6), (17, 3.2), (30, 2.4), (52, 2.8), (76, 2.2), (96, .5), (110, -.3), (120, 0)])
           + 1.0 * ho * laugh, 0, 0, 1, 1 + .02 * hold(f, 0, 10, 14, 24))
-        R("head", track(f, [(0, 0), (9, 2.5), (17, -13), (24, -10.5), (32, -12), (46, -9.5), (54, -12.5), (70, -9),
-                            (78, -11.5), (94, -4), (104, 1.5), (111, -.5), (120, 0)]) + 1.8 * ho * laugh, 0,
+        R("head", track(f, [(0, 0), (9, 2.5), (17, -11), (24, -9), (32, -10.5), (46, -8.5), (54, -11), (70, -8),
+                            (78, -10), (94, -3.5), (104, 1.4), (111, -.5), (120, 0)]) + 1.6 * ho * laugh, 0,
           2.5 * ho * laugh)
         sh = 6.0 * (ho * .5 + .5) * laugh * (1 + .6 * burst) + track(f, [(0, 0), (9, 6), (17, 9), (40, 6), (90, 5),
                                                                         (104, 0), (120, 0)])
         R("shoulder_l", 0, 0, sh)
-        R("shoulder_r", 0, 0, sh + 1.5 * ho * laugh)
+        R("shoulder_r", 0, 0, sh + 1.5 * hol * laugh)
         R("belly", 0, 0, 5 * math.sin(2 * math.pi * 5.2 * f / FPS - .9) * laugh, 1 + .02 * laugh * (.5 + .5 * ho),
           1 - .012 * laugh * ho)
         R("hips", 0, 0, -7 * burst - 2 * laugh)
@@ -425,16 +599,25 @@ def santa_pose(clip, f, n):
           + 3.5 * math.sin(2 * math.pi * 2.6 * f / FPS) * hold(f, 30, 36, 92, 100))
         R("hand_l", track(f, [(0, 0), (12, 0), (22, 14), (100, 12), (112, 0), (120, 0)]))
         R("arm_l", track(f, [(0, 0), (20, 3), (100, 3), (112, 0), (120, 0)]))
+        sq = hold(f, 16, 22, 96, 106) * (.6 + .4 * min(1.0, burst))
+        R("grip_l", -4 * sq, 0, 0, 1 - .05 * sq, 1 - .045 * sq)
         ix = track(f, [(0, 0), (9, -10), (18, 26), (26, 18), (90, 14), (104, -2), (112, 0), (120, 0)])
         iy = track(f, [(0, 0), (9, -8), (18, 46), (26, 36), (90, 30), (104, -3), (112, 0), (120, 0)])
-        R("hand_ik", 0, ix + 4 * ho * laugh, iy + 5 * ho * laugh)
+        R("hand_ik", 0, ix + 4 * hol * laugh, iy + 5 * hol * laugh)
+        wv = hold(f, 30, 38, 80, 92)
         R("hand_r", track(f, [(0, 0), (9, 8), (18, -12), (28, -6), (90, -6), (104, 2), (120, 0)])
-          + 9 * math.sin(2 * math.pi * 1.9 * f / FPS) * hold(f, 30, 38, 80, 92))
-        R("coat_r", 1.2 * ho * laugh)
-        R("coat_l", -1.0 * ho * laugh)
-        # Brutus loses it too: barks on the bursts, bouncing, tail going, a scrape
+          + 9 * math.sin(2 * math.pi * 1.9 * f / FPS) * wv)
+        open_ = hold(f, 10, 18, 92, 104)
+        for k, name in enumerate(FINGERS):
+            c = -.45 * open_ + .42 * math.sin(2 * math.pi * 1.9 * (f - 2 - 1.6 * k) / FPS) * wv
+            finger(name, c + .12 * bump(f, 104, 114), .9 * open_)
+        thumb(-.45 * open_ + .1 * math.sin(2 * math.pi * 1.9 * (f - 1) / FPS) * wv)
+        R("coat_r", 1.2 * hol * laugh)
+        R("coat_l", -1.0 * hol * laugh)
         bk = bump(f, 20, 30) + bump(f, 46, 56) + bump(f, 70, 80)
         R("b_head", 9 * bk + 2 * shake(f, 5, laugh), 6 * bk, 3 * bk)
+        R("b_ear_n", 9 * bk)
+        R("b_ear_f", 7 * bk)
         R("b_body", 0, 0, 3 * abs(math.sin(2 * math.pi * 2.6 * f / FPS)) * laugh)
         brutus_breathe(math.sin(2 * math.pi * f / 15) * e, 1.0)
         w = hold(f, 12, 18, 100, 112)
@@ -445,24 +628,28 @@ def santa_pose(clip, f, n):
         R("b_leg", sc, 0, 7 * lift)
         R("b_hoof", -14 * lift)
     elif clip == "bonus":
-        # the wildest: a deep crouch, then he EXPLODES - head back roaring, the fist punched high toward the reels,
-        # the chain arm flung out - three fist pumps with the chain whirling, and down to a satisfied breath out
+        # the wildest: a deep crouch, the hand closing into a fist, then he EXPLODES - head back roaring, the fist
+        # punched high toward the reels, the chain arm flung out and its fist clenched - three fist pumps with the chain
+        # whirling, and down to a satisfied breath out, the fist opening a finger at a time
         R("hips", 0, 0, track(f, [(0, 0), (12, -15), (16, -16), (22, 5), (28, 0), (34, -7), (40, 0), (58, -7), (64, 0),
                                   (82, -7), (88, 0), (110, -2), (124, 1), (134, 0), (150, 0)]))
         R("chest", track(f, [(0, 0), (12, -4.5), (16, -5), (22, 5.5), (30, 4), (108, 3.5), (122, -.8), (132, .3), (150, 0)])
           + 1.6 * math.sin(2 * math.pi * (f - 22) / 24) * hold(f, 24, 30, 100, 108))
-        R("head", track(f, [(0, 0), (12, 5), (16, 6), (22, -15), (28, -12), (34, -15.5), (46, -11), (58, -15.5),
-                            (70, -11), (82, -15.5), (96, -11), (110, -6), (122, 2), (132, -.6), (142, 0), (150, 0)]))
+        R("head", track(f, [(0, 0), (12, 5), (16, 6), (23, -12.5), (29, -10), (35, -13), (47, -9.5), (59, -13),
+                            (71, -9.5), (83, -13), (97, -9.5), (110, -5), (122, 2), (132, -.6), (142, 0), (150, 0)]))
         sh = track(f, [(0, 0), (12, -5), (16, -5), (22, 12), (28, 9), (34, 12), (46, 8), (58, 12), (70, 8), (82, 12),
                        (96, 8), (110, 2), (124, -1), (134, 0), (150, 0)])
         R("shoulder_l", 0, 0, sh)
         R("shoulder_r", 0, 3 * hold(f, 18, 24, 100, 112), sh + 3)
         px = track(f, [(0, 0), (12, -14), (16, -16), (22, 46), (26, 52), (30, 44), (110, 40), (122, -4), (130, 1), (150, 0)])
-        py = track(f, [(0, 0), (12, -34), (16, -36), (22, 60), (26, 70), (30, 58), (34, 74), (44, 36), (58, 74),
-                       (68, 36), (82, 74), (94, 40), (110, 34), (122, -4), (130, 1), (150, 0)])
+        py = track(f, [(0, 0), (12, -34), (16, -36), (22, 60), (26, 70), (30, 58), (35, 74), (45, 36), (59, 74),
+                       (69, 36), (83, 74), (95, 40), (110, 34), (122, -4), (130, 1), (150, 0)])
         R("hand_ik", 0, px, py)
-        R("hand_r", track(f, [(0, 0), (12, 12), (16, 13), (22, -16), (28, -10), (34, -18), (46, -8), (58, -18), (68, -8),
-                              (82, -18), (94, -8), (110, -6), (122, 3), (132, 0), (150, 0)]))
+        R("hand_r", track(f, [(0, 0), (12, 12), (16, 13), (23, -16), (29, -10), (35, -18), (47, -8), (59, -18), (69, -8),
+                              (83, -18), (95, -8), (110, -6), (122, 3), (132, 0), (150, 0)]))
+        fist = lambda g: track(g, [(0, 0), (6, .5), (12, 1.1), (16, 1.15), (108, 1.1), (117, -.3), (123, .1), (130, 0), (150, 0)])
+        hand(fist, (0, 1, 2, 3))
+        thumb(track(f, [(0, 0), (8, .3), (14, .85), (108, .8), (116, -.35), (124, .06), (130, 0), (150, 0)]))
         R("arm_l", track(f, [(0, 0), (12, 2), (22, -4), (30, -3), (108, -3), (122, 0), (150, 0)]))
         # (the chain arm's shake on the pumps runs at the pumps' own 1.25 Hz, half a beat behind - at 1.55 Hz it sat on
         # the chain's own swing and whirled it up past level, a gold chain floating like a rope in water)
@@ -470,15 +657,19 @@ def santa_pose(clip, f, n):
           + 5 * math.sin(2 * math.pi * 1.25 * (f - 30) / FPS) * hold(f, 26, 34, 96, 108))
         R("hand_l", track(f, [(0, 0), (12, 6), (22, -8), (108, -6), (122, 0), (150, 0)])
           + 3 * math.sin(2 * math.pi * 1.25 * (f - 33) / FPS) * hold(f, 26, 34, 96, 108))
+        g = hold(f, 6, 14, 108, 120)
+        R("grip_l", -4 * g, 0, 0, 1 - .05 * g, 1 - .045 * g)
         R("belly", 0, 0, 0, 1 + .012 * hold(f, 22, 28, 100, 110), 1)
         R("coat_r", track(f, [(0, 0), (12, 1.5), (22, -2.5), (40, -1), (110, -1), (124, 0), (150, 0)]))
         R("coat_l", track(f, [(0, 0), (12, -1.5), (22, 2.5), (40, 1), (110, 1), (124, 0), (150, 0)]))
-        # Brutus rears up at the explosion and barks on every pump, tail going wild, a paw scrape
+        # Brutus rears up at the explosion and barks on every pump, tail going wild, ears flying, a paw scrape
         rear = track(f, [(0, 0), (14, -.3), (22, 1), (30, .8), (100, .7), (116, 0), (150, 0)])
         R("b_body", 2.5 * rear, 0, 6 * rear)
         R("b_chest", 0, 2 * rear, 6 * rear)
         pump = bump(f, 28, 40) + bump(f, 52, 64) + bump(f, 76, 88)
         R("b_head", 10 * rear + 7 * pump, 8 * pump, 3 * pump)
+        R("b_ear_n", 8 * pump - 6 * hold(f, 4, 10, 14, 20))
+        R("b_ear_f", 6 * pump - 5 * hold(f, 4, 10, 14, 20))
         brutus_breathe(math.sin(2 * math.pi * f / 14) * env1(f, n, 10), 1.1)
         w = hold(f, 18, 24, 120, 136)
         R("b_tail1", 28 * shake(f, 4.8, w))
@@ -488,11 +679,14 @@ def santa_pose(clip, f, n):
         R("b_leg", sc, 0, 7 * lift)
         R("b_hoof", -14 * lift)
     elif clip == "lose":
-        # a scowl (chin down, head pulled back), a big shrug with the hand flipped open, it drops, a flick of the wrist
-        # at the reels - brushing them off - a breath of smoke out the side, a slow shake of the head; Brutus snarls
-        R("head", track(f, [(0, 0), (6, 5.5), (12, 4.5), (18, -2), (24, -4), (34, -3), (42, 3), (48, 4), (56, 3), (90, 0)])
-          + 3.2 * math.sin(2 * math.pi * 2.1 * (f - 56) / FPS) * hold(f, 56, 60, 72, 82), track(f, [(0, 0), (8, -6), (40, -4), (60, 0), (90, 0)]))
-        R("chest", track(f, [(0, 0), (8, 1.4), (22, .4), (40, 1), (60, .3), (90, 0)]), 0, track(f, [(0, 0), (8, -3), (20, 2), (36, -2), (60, 0), (90, 0)]))
+        # a scowl (chin down, head pulled back), a big shrug with the hand flipped open and its fingers spread, it
+        # drops, then a flick of the wrist at the reels - the fingers flicking out after it, pinky first: shoo - a
+        # breath of smoke out the side, a slow shake of the head; Brutus snarls, ears back, tail down
+        R("head", track(f, [(0, 0), (6, 5), (12, 4.2), (18, -2), (24, -3.6), (34, -2.8), (42, 2.8), (48, 3.6), (56, 2.8), (90, 0)])
+          + 3.0 * math.sin(2 * math.pi * 2.1 * (f - 56) / FPS) * hold(f, 56, 60, 72, 82),
+          track(f, [(0, 0), (8, -6), (40, -4), (60, 0), (90, 0)]))
+        R("chest", track(f, [(0, 0), (8, 1.4), (22, .4), (40, 1), (60, .3), (90, 0)]), 0,
+          track(f, [(0, 0), (8, -3), (20, 2), (36, -2), (60, 0), (90, 0)]))
         sh = track(f, [(0, 0), (8, -4), (14, 4), (21, 14), (26, 12), (32, 12.5), (38, -3), (43, 1), (48, 0), (90, 0)])
         R("shoulder_l", 0, 0, sh)
         R("shoulder_r", 0, 0, sh)
@@ -501,6 +695,11 @@ def santa_pose(clip, f, n):
           track(f, [(0, 0), (12, -6), (22, 10), (32, 9), (40, -2), (48, 4), (62, 0), (90, 0)]))
         R("hand_r", track(f, [(0, 0), (12, 4), (22, -18), (32, -16), (40, 2), (45, 12), (48, -24), (51, -14), (58, 1),
                               (66, -.5), (90, 0)]))
+        shoo = lambda g: track(g, [(0, 0), (12, .3), (22, -.9), (32, -.85), (40, .25), (45, .7), (49, -1.0), (53, -.75),
+                                   (60, .12), (67, -.04), (90, 0)])
+        spread = hold(f, 14, 22, 32, 40) + .7 * hold(f, 47, 50, 54, 62)
+        hand(shoo, (1.5, 1, .5, 0), spread)                     # (the flick runs pinky first)
+        thumb(track(f, [(0, 0), (12, .2), (22, -.7), (32, -.6), (40, .2), (46, .3), (50, -.5), (58, 0), (90, 0)]))
         R("fore_l", track(f, [(0, 0), (12, 2), (22, -7), (32, -6), (40, 1), (48, 0), (90, 0)]))
         R("hand_l", track(f, [(0, 0), (22, -6), (36, 0), (90, 0)]))
         R("coat_r", track(f, [(0, 0), (22, .8), (38, -.8), (50, 0), (90, 0)]))
@@ -508,6 +707,8 @@ def santa_pose(clip, f, n):
         sn = track(f, [(0, 0), (14, 0), (18, -.4), (23, 1), (32, 1.05), (40, .2), (48, 0), (90, 0)])
         R("b_head", 5 * sn - 3 * hold(f, 44, 52, 80, 90), 12 * sn, 2 * sn)
         R("b_body", -.8 * sn, 3 * sn)
+        R("b_ear_n", 15 * hold(f, 14, 22, 70, 86))
+        R("b_ear_f", 12 * hold(f, 14, 22, 70, 86))
         R("b_tail1", -10 * hold(f, 6, 14, 76, 88))
         R("b_tail2", -7 * hold(f, 6, 14, 76, 88))
         sc = track(f, [(0, 0), (48, 0), (53, 7), (60, -13), (66, 5), (73, -13), (80, 2), (86, 0), (90, 0)])
@@ -516,58 +717,82 @@ def santa_pose(clip, f, n):
         R("b_hoof", -14 * lift)
     elif clip == "toss":
         # Santa's Sacks (owner, 2026-12-14: "he tosses the coin straight up ... his hand holding the coin then flicking it
-        # with his fingers"): the sacks ride in the sleigh on top of the board, so the coin goes UP. He shows the coin on
-        # his thumbnail (the "hold" hand), dips, drives the fist straight up and flicks it off his thumb on frame 11
-        # (TOSS_AT in the game; the "flick" hand from there), the arm carried on up a touch as his chin lifts to follow
-        # the coin; he holds the look a beat, then lets the hand down into his own pose. Brutus's nose follows it too.
+        # with his fingers"): his fingers curl in as the fist with the coin dissolves over them; he dips, the wrist cocks
+        # and the thumb loads under the coin, he drives the fist up and the thumb snaps the coin off on frame 11
+        # (TOSS_AT in the game; the flicked hand from there, its thumb whipping past and settling); the arm carries on
+        # up as his chin lifts to follow the coin; he holds the look a beat, then lets the hand down into his own,
+        # whose fingers open out of the dissolve one after another. Brutus's nose follows the coin too.
         R("hips", 0, 0, track(f, [(0, 0), (6, -5), (11, 2), (16, 1), (24, 0), (40, 0)]))
         R("chest", track(f, [(0, 0), (6, 1.4), (11, -2), (16, -2.4), (26, -1), (34, 0), (40, 0)]),
           0, track(f, [(0, 0), (6, -3), (11, 3), (16, 2), (28, .5), (40, 0)]))
-        R("head", track(f, [(0, 0), (6, 2), (11, -5), (15, -9), (24, -8), (31, -3), (37, .4), (40, 0)]))
+        R("head", track(f, [(0, 0), (6, 2), (11, -4.5), (15, -8.5), (24, -7.5), (31, -3), (37, .4), (40, 0)]))
         sh = track(f, [(0, 0), (6, -4), (11, 8), (14, 9), (22, 6), (30, 1.5), (40, 0)])
         R("shoulder_r", 0, 0, sh)
         R("shoulder_l", 0, 0, .35 * sh)
         R("hand_ik", 0, track(f, [(0, 0), (6, -8), (11, 6), (14, 8), (22, 6), (30, 2), (40, 0)]),
           track(f, [(0, 0), (6, -32), (10, 70), (11, 96), (13, 108), (16, 100), (22, 86), (30, 26), (36, 2), (40, 0)]))
-        # the wrist cocks back as he dips (the fist tips toward him) and snaps straight with the flick
         R("hand_r", track(f, [(0, 0), (6, 14), (10, -4), (12, -9), (16, -5), (24, -3), (32, 0), (40, 0)]))
+        # the toss thumb: loads (CCW, under the coin) as he dips, and on the flick drawing starts where the loaded
+        # thumb was, whips past its drawn angle and settles
+        R("thumb_t", track(f, [(0, 0), (3, 0), (7, 5), (10, 9), (11, 13), (12, -9), (14, 4.5), (16, -2.2), (19, .8), (23, 0), (40, 0)]))
+        # his own hand under the dissolves: curling toward a fist as the coin hand comes in, opening out after
+        own = lambda g: track(g, [(0, .0), (3, .75), (22, .75), (24, .7), (30, -.18), (35, .05), (40, 0)])
+        hand(own, (0, 1, 2, 3))
+        thumb(track(f, [(0, 0), (3, .5), (23, .5), (29, -.15), (34, .03), (40, 0)]))
         R("fore_l", track(f, [(0, 0), (6, -3), (12, 4), (22, 1), (40, 0)]))
+        g = hold(f, 4, 9, 14, 22)
+        R("grip_l", -2 * g, 0, 0, 1 - .03 * g, 1 - .03 * g)
         R("coat_r", track(f, [(0, 0), (6, 1), (12, -1.4), (24, 0), (40, 0)]))
         look = track(f, [(0, 0), (9, 0), (15, 1), (26, .9), (34, 0), (40, 0)])
         R("b_head", 9 * look, 3 * look, 4 * look)
+        R("b_ear_n", -6 * look)
         brutus_breathe(math.sin(2 * math.pi * f / 20) * env1(f, n), .8)
         w = hold(f, 10, 14, 28, 36)
         R("b_tail1", 14 * shake(f, 4, w))
         R("b_tail2", 8 * shake(f, 4, w, .22))
     elif clip == "shove":
-        # Santa's Sacks: the last armful before a sack bursts. A crouch back, then both arms HEAVED at the sacks - the
-        # raised hand driven out flat, the chain arm swung across his belly - and two more shoves on top of it, a dip
-        # before each (armfuls leave on frames 15, 31 and 46: SHOVE_AT in the game), then he straightens up; Brutus
-        # barks at every one
+        # Santa's Sacks: the last armfuls before a sack bursts. A crouch back, the raised hand grabbing (fingers
+        # closing), then HEAVED at the sacks - the hand flung open flat, fingers spread, the chain arm swung across his
+        # belly - and two more on top of it, a grab and a dip before each (armfuls leave on frames 15, 31 and 46:
+        # SHOVE_AT in the game), then he straightens up; Brutus barks at every one
         push = track(f, [(0, 0), (9, -.45), (15, 1), (20, .78), (26, .68), (31, 1.02), (36, .76), (41, .68), (46, 1),
                          (52, .72), (62, -.06), (69, .02), (75, 0)])
         R("hips", 0, 0, track(f, [(0, 0), (9, -13), (15, 3), (20, -2), (26, -7), (31, 2), (36, -2), (41, -7), (46, 2),
                                   (52, -2), (62, 1), (69, 0), (75, 0)]))
         R("chest", -5.2 * push)
-        R("head", track(f, [(0, 0), (9, 5), (15, -9), (20, -7), (26, -5), (31, -9), (36, -6.5), (41, -5), (46, -9),
-                            (52, -6), (62, 1), (69, -.3), (75, 0)]))
+        R("head", track(f, [(0, 0), (9, 4.5), (15, -8), (20, -6.5), (26, -4.5), (31, -8), (36, -6), (41, -4.5), (46, -8),
+                            (52, -5.5), (62, 1), (69, -.3), (75, 0)]))
         R("shoulder_r", 0, 4 * max(push, 0), 8 * push)
         R("shoulder_l", 0, 3 * max(push, 0), 6 * push)
         R("hand_ik", 0, 96 * push, 26 * push)
         R("hand_r", -30 * push)
+        grab = lambda g: track(g, [(0, 0), (5, .45), (9, .95), (13, -.1), (15, -1.0), (19, -.8), (23, .35), (26, .9),
+                                   (29, -.15), (31, -1.0), (35, -.8), (38, .35), (41, .9), (44, -.15), (46, -1.0),
+                                   (50, -.8), (58, .18), (64, -.08), (70, 0), (75, 0)])
+        hand(grab, (0, .7, 1.4, 2), .7 * max(0.0, push))
+        thumb(.45 * grab(f - 1))
         R("fore_l", 28 * push)
         R("arm_l", 6 * push)
         R("hand_l", 10 * push)
+        g = max(0.0, push)
+        R("grip_l", -3 * g, 0, 0, 1 - .04 * g, 1 - .04 * g)
         R("belly", 0, 0, 0, 1 + .014 * max(push, 0), 1)
         R("coat_r", -2.2 * push)
         R("coat_l", 2.2 * push)
         bk = bump(f, 13, 22) + bump(f, 29, 38) + bump(f, 44, 53)
         R("b_head", 9 * bk, 7 * bk, 3 * bk)
+        R("b_ear_n", 8 * bk)
+        R("b_ear_f", 6 * bk)
         R("b_body", 0, 2 * bk)
         brutus_breathe(math.sin(2 * math.pi * f / 16) * env1(f, n, 10), 1.0)
         w = hold(f, 10, 16, 58, 68)
         R("b_tail1", 24 * shake(f, 4.4, w))
         R("b_tail2", 14 * shake(f, 4.4, w, .25))
+    # a head turn is shared by the neck (it bends the collar and beard) and the head
+    if "head" in P:
+        r, x, y, sx, sy = P["head"]
+        P["neck"] = (.38 * r, .45 * x, .45 * y, 1.0, 1.0)
+        P["head"] = (.62 * r, .55 * x, .55 * y, sx, sy)
     return P
 
 
@@ -683,9 +908,10 @@ def build_armature(R):
     return ob
 
 
-def piece_texture(rig_name, tex, src_char, piece, mirror):
+def piece_texture(rig_name, tex, src, mirror):
     """The picture a piece is drawn from (the packer reads parts_rig/<tex>.png): Brutus's are mirrored."""
-    from_dir = os.path.join(CHARS, src_char, "parts")
+    char, sub, piece = src
+    from_dir = os.path.join(CHARS, char, sub)
     meta = json.load(open(os.path.join(from_dir, "parts.json")))
     box = meta["parts"][piece]["box"]
     img = bpy.data.images.load(os.path.join(from_dir, piece + ".png"))
@@ -713,25 +939,66 @@ def seg_dist(px, py, ax, ay, bx, by):
 
 BONE = {}
 FIELDS = {}
+PARTS = {}                     # tex -> part spec (for "@tex" roots)
 
 
-def fields(char):
-    if char not in FIELDS:
-        p = os.path.join(CHARS, char, "parts", "fields.npz")
-        meta = json.load(open(os.path.join(CHARS, char, "parts", "parts.json")))
-        FIELDS[char] = ({k: v.astype(np.float32) / 255 for k, v in np.load(p).items()} if os.path.exists(p) else {},
-                        meta.get("fields", {}).get("scale", 4))
-    return FIELDS[char]
+def fields(char, sub="parts_v3"):
+    key = (char, sub)
+    if key not in FIELDS:
+        p = os.path.join(CHARS, char, sub, "fields.npz")
+        if not os.path.exists(p):
+            p = os.path.join(CHARS, char, "parts", "fields.npz")
+            sub = "parts"
+        meta = json.load(open(os.path.join(CHARS, char, sub, "parts.json")))
+        FIELDS[key] = ({k: v.astype(np.float32) / 255 for k, v in np.load(p).items()} if os.path.exists(p) else {},
+                       meta.get("fields", {}).get("scale", 4))
+    return FIELDS[key]
+
+
+def smooth01(v, a, b):
+    if a == b:
+        return 1.0 if v >= a else 0.0
+    u = max(0.0, min(1.0, (v - a) / (b - a)))
+    return u * u * (3 - 2 * u)
+
+
+def in_poly(x, y, poly):
+    inside = False
+    n = len(poly)
+    for i in range(n):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % n]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            inside = not inside
+    return inside
 
 
 def field_at(char, spec, x, y):
-    """A weight field's value at rig px (x, y): a named field of the source drawing (sampled bilinear, Brutus's
-    through his mirror and scale) or an inline ("y", a, b) ramp in rig px."""
+    """A weight field's value at SOURCE px (x, y) (Brutus's own px for his pieces)."""
     if isinstance(spec, tuple):
-        u = max(0.0, min(1.0, (y - spec[1]) / (spec[2] - spec[1])))
-        return u * u * (3 - 2 * u)
-    if char == "brutus":
-        x, y = bt_inv(x, y)
+        k = spec[0]
+        if k == "y":
+            return smooth01(y, spec[1], spec[2])
+        if k == "ax":
+            (ax, ay), (bx, by), d0, d1 = spec[1:]
+            n = math.hypot(bx - ax, by - ay) or 1.0
+            return smooth01(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / n, d0, d1)
+        if k == "dist":
+            (cx, cy), d0, d1 = spec[1:]
+            return smooth01(math.hypot(x - cx, y - cy), d0, d1)
+        if k == "poly":                         # inside a polygon, feathered `spec[2]` px across its edge
+            poly, fe = spec[1], spec[2]
+            d = min(seg_dist(x, y, *poly[i], *poly[(i + 1) % len(poly)]) for i in range(len(poly)))
+            sd = d if in_poly(x, y, poly) else -d
+            return smooth01(sd, -fe, fe)
+        if k == "mul":
+            v = 1.0
+            for s in spec[1:]:
+                v *= field_at(char, s, x, y)
+            return v
+        if k == "k":
+            return spec[1] * field_at(char, spec[2], x, y)
+        raise ValueError(spec)
     F, s = fields(char)
     a = F[spec]
     fx, fy = x / s - .5, y / s - .5
@@ -743,27 +1010,40 @@ def field_at(char, spec, x, y):
 
 
 def stack_weights(char, spec, x, y):
+    """A vertex's weights at RIG px (x, y): the base bone, then each overlay pulling it toward its bone (or toward the
+    weights another layer has right there: "@tex", the root of a layer laid over another) by its field."""
     _, base, overlays = spec
+    sx, sy = bt_inv(x, y) if char == "brutus" else (x, y)
     w = {base: 1.0}
     for bone, fs in overlays:
-        f = field_at(char, fs, x, y)
+        f = field_at(char, fs, sx, sy)
         if f <= 0:
             continue
         w = {b: v * (1 - f) for b, v in w.items()}
-        w[bone] = w.get(bone, 0.0) + f
+        if bone.startswith("@"):
+            other = PARTS[bone[1:]]
+            for b, v in stack_weights(other["src"][0], other["w"], x, y).items():
+                w[b] = w.get(b, 0.0) + f * v
+        else:
+            w[bone] = w.get(bone, 0.0) + f
     return w
 
 
-def build_part(R, rig_name, arm_ob, idx, tex, src_char, piece, weights):
+WSTAT = {"dropped": 0.0, "where": None}
+
+
+def build_part(R, rig_name, arm_ob, idx, part):
+    src_char = part["src"][0]
     brutus = src_char == "brutus"
-    img, box, px, w, h = piece_texture(rig_name, tex, src_char, piece, brutus)
+    tex, weights, cell = part["tex"], part["w"], part.get("cell") or CELL
+    img, box, px, w, h = piece_texture(rig_name, tex, part["src"], brutus)
     bx, by, bw, bh = box
     if brutus:                                  # box in the rig's canvas: mirrored about Brutus's width, scaled, placed
         x0, y0 = bt(bx + bw, by)
         cbox = [x0, y0, bw * BRUTUS_S, bh * BRUTUS_S]
     else:
         cbox = [float(bx), float(by), float(bw), float(bh)]
-    nx, ny = max(1, math.ceil(cbox[2] / CELL)), max(1, math.ceil(cbox[3] / CELL))
+    nx, ny = max(1, math.ceil(cbox[2] / cell)), max(1, math.ceil(cbox[3] / cell))
     A = px[::-1, :, 3]                          # alpha, top row first
 
     def cell_has_ink(cx, cy):
@@ -791,9 +1071,6 @@ def build_part(R, rig_name, arm_ob, idx, tex, src_char, piece, weights):
             uvl.data[li].uv = uvs[me.loops[li].vertex_index]
     ob = bpy.data.objects.new(tex, me)
     bpy.context.scene.collection.objects.link(ob)
-    # weights
-    if weights == "body":                       # a piece laid over the body bends exactly as the body under it
-        weights = next(p[3] for p in R["parts"] if p[0] == "body")
     kind, spec = weights[0], weights[1]
     groups = {}
 
@@ -805,7 +1082,11 @@ def build_part(R, rig_name, arm_ob, idx, tex, src_char, piece, weights):
         x = v.co.x * 100 + R["art"][0] / 2
         y = R["art"][1] / 2 - v.co.z * 100
         if kind == "stack":
-            for b, wv in stack_weights(src_char, weights, x, y).items():
+            ws = stack_weights(src_char, weights, x, y)
+            top = sorted(ws.values(), reverse=True)
+            if len(top) > 4 and top[4] > WSTAT["dropped"]:
+                WSTAT["dropped"], WSTAT["where"] = top[4], (tex, round(x), round(y))
+            for b, wv in ws.items():
                 if wv > .004:
                     g(b).add([v.index], wv, "REPLACE")
             continue
@@ -883,10 +1164,24 @@ def camera(R, px_h=720):
 # ------------------------------------------------------------------ animation
 
 KEYED = {}
+ZERO = (0.0, 0.0, 0.0, 1.0, 1.0)
+
+
+def _fcurve(act, path, idx, vals, group):
+    fc = act.fcurves.find(path, index=idx)
+    if fc is None:
+        fc = act.fcurves.new(path, index=idx, action_group=group)
+        fc.keyframe_points.add(len(vals))
+    co = np.empty(2 * len(vals), np.float32)
+    co[0::2] = np.arange(1, len(vals) + 1)
+    co[1::2] = vals
+    fc.keyframe_points.foreach_set("co", co)
+    fc.update()
+    return fc
 
 
 def key_clip(arm_ob, R, rig_name, clip, n, loop):
-    """Primary motion from the tracks, keyed every frame (frames 1..n)."""
+    """Primary motion from the tracks, keyed every frame (frames 1..n), written straight into the action's curves."""
     pose = POSES[rig_name]
     arm_ob.animation_data_clear()
     for pb in arm_ob.pose.bones:
@@ -894,17 +1189,24 @@ def key_clip(arm_ob, R, rig_name, clip, n, loop):
     frames = n if loop else n + 1
     KEYED.clear()
     for f in range(frames):
-        P = pose(clip, f % n if loop else f, n)
-        KEYED[f] = P
-        for pb in arm_ob.pose.bones:
-            r, dx, dy, sx, sy = P.get(pb.name, (0.0, 0.0, 0.0, 1.0, 1.0))
-            pb.rotation_euler = (0, 0, math.radians(r))
-            # a translation in screen px (right, up) into the bone's rest frame
-            rest = pb.bone.matrix_local.to_3x3()
-            pb.location = rest.inverted() @ Vector((dx / 100, 0, dy / 100))
-            pb.scale = (sx, sy, 1)
-            for path in ("rotation_euler", "location", "scale"):
-                pb.keyframe_insert(path, frame=f + 1)
+        KEYED[f] = pose(clip, f % n if loop else f, n)
+    act = bpy.data.actions.new(f"{rig_name}_{clip}")
+    arm_ob.animation_data_create()
+    arm_ob.animation_data.action = act
+    for pb in arm_ob.pose.bones:
+        rest_inv = pb.bone.matrix_local.to_3x3().inverted()
+        rot, loc, scl = np.zeros(frames), np.zeros((frames, 3)), np.ones((frames, 2))
+        for f in range(frames):
+            r, dx, dy, sx, sy = KEYED[f].get(pb.name, ZERO)
+            rot[f] = math.radians(r)
+            loc[f] = rest_inv @ Vector((dx / 100, 0, dy / 100))     # a shift in screen px into the bone's rest frame
+            scl[f] = (sx, sy)
+        base = f'pose.bones["{pb.name}"].'
+        _fcurve(act, base + "rotation_euler", 2, rot, pb.name)
+        for i in range(3):
+            _fcurve(act, base + "location", i, loc[:, i], pb.name)
+        for i in range(2):
+            _fcurve(act, base + "scale", i, scl[:, i], pb.name)
     return frames
 
 
@@ -916,14 +1218,18 @@ def bone_state(arm_ob, name):
     return Vector((head.x, head.z)) * 100, math.atan2(d.z, d.x)
 
 
-def simulate_springs(arm_ob, R, frames, loop):
+SPRING_STAT = {}
+
+
+def simulate_springs(arm_ob, R, frames, loop, clip):
     """Secondary motion: each spring bone a damped oscillator on top of its keyed pose - a pendulum (turns) driven by
     its pivot's acceleration and its parent's turn, or a bounce ("y": moves up and down) driven by its pivot's vertical
     acceleration - read back from the evaluated pose (IK and every spring above it in the chain included), one bone at
-    a time down the hierarchy, and written back as keys. 4 substeps a frame."""
+    a time down the hierarchy, and written back into its curves. 4 substeps a frame."""
     if not R["springs"]:
         return
     sc = bpy.context.scene
+    act = arm_ob.animation_data.action
     order = [b[0] for b in R["bones"] if b[0] in R["springs"]]
     SUB = 4
     for b in order:
@@ -975,18 +1281,22 @@ def simulate_springs(arm_ob, R, frames, loop):
                     av += (-k * (a - target) - c * av + drive + wall) / SUB
                     a += av / SUB
                 out[i] = lim * math.tanh(a / lim)
-        for i in range(n):
-            if ymode:
-                r, dx, dy, sx, sy = KEYED[i].get(b, (0.0, 0.0, 0.0, 1.0, 1.0))
-                rest = pb.bone.matrix_local.to_3x3()
-                pb.location = rest.inverted() @ Vector((dx / 100, 0, (dy + out[i]) / 100))
-                pb.keyframe_insert("location", frame=i + 1)
-            else:
-                r = KEYED[i].get(b, (0.0,))[0]
-                pb.rotation_euler = (0, 0, math.radians(r) + out[i])
-                pb.keyframe_insert("rotation_euler", frame=i + 1)
-        print(f"  spring {b:9s} peak {max(abs(v) for v in out) * (1 if ymode else 57.3):6.2f}{' px' if ymode else ' deg'}",
-              flush=True)
+        base = f'pose.bones["{b}"].'
+        if ymode:
+            rest_inv = pb.bone.matrix_local.to_3x3().inverted()
+            loc = np.zeros((n, 3))
+            for i in range(n):
+                r, dx, dy, sx, sy = KEYED[i].get(b, ZERO)
+                loc[i] = rest_inv @ Vector((dx / 100, 0, (dy + out[i]) / 100))
+            for j in range(3):
+                _fcurve(act, base + "location", j, loc[:, j], b)
+        else:
+            rot = np.array([math.radians(KEYED[i].get(b, ZERO)[0]) + out[i] for i in range(n)])
+            _fcurve(act, base + "rotation_euler", 2, rot, b)
+        o = np.array(out) * (1 if ymode else 57.2958)
+        # jitter: the largest frame-to-frame change of the spring's own velocity (deg or px per frame^2)
+        j2 = np.abs(np.diff(o, 2)).max() if n > 3 else 0.0
+        SPRING_STAT.setdefault(b, []).append((clip, float(np.abs(o).max()), float(j2)))
 
 
 # ------------------------------------------------------------------ export / render
@@ -1066,13 +1376,25 @@ def render_qa(arm_ob, clip, frames, qa_dir, picks):
     return out
 
 
+def as_part(p):
+    """A part spec: a dict (v3) or the v1/v2 tuple (tex, char, piece, weights) read from <char>/parts/."""
+    if isinstance(p, dict):
+        return p
+    tex, char, piece, w = p
+    return dict(tex=tex, src=(char, "parts", piece), w=w, cell=CELL, face=None)
+
+
 def main():
+    import time
+    t_start = time.time()
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     rig_name = argv[0] if argv else "santa"
     stages = set(argv[1:]) or {"build", "export"}
     only = next((a.split("=")[1].split(",") for a in argv if a.startswith("clips=")), None)
     R = RIGS[rig_name]
+    R["parts"] = [as_part(p) for p in R["parts"]]
     BONE.update({b[0]: (b[1], b[2]) for b in R["bones"]})
+    PARTS.update({p["tex"]: p for p in R["parts"]})
     base = os.path.join(CHARS, rig_name)
     dst = os.path.join(base, "rig_build", "rig")
     qa_dir = os.path.join(base, "qa")
@@ -1080,11 +1402,13 @@ def main():
     reset()
     arm_ob = build_armature(R)
     parts = []
-    for i, (tex, src_char, piece, weights) in enumerate(R["parts"]):
-        ob, box = build_part(R, rig_name, arm_ob, i, tex, src_char, piece, weights)
-        parts.append((tex, ob, box))
+    for i, part in enumerate(R["parts"]):
+        ob, box = build_part(R, rig_name, arm_ob, i, part)
+        parts.append((part["tex"], ob, box))
+    print(f"MESH built in {time.time() - t_start:.1f} s; the most weight a 4-bone vertex lost: {WSTAT['dropped']:.3f} at "
+          f"{WSTAT['where']}", flush=True)
     camera(R)
-    # export only the bones something hangs on: a vertex weight or an fx point
+    # export only the bones something hangs on: a vertex weight, an fx point or a contact spot
     used = set(b for _, b in R["points"].values())
     for _, ob, _ in parts:
         gi = {g.index: g.name for g in ob.vertex_groups}
@@ -1098,27 +1422,31 @@ def main():
     names = [b[0] for b in R["bones"] if b[0] in used]
     geo = bytearray()
     recs = [mesh_record(R, ob, tex, box, names, geo) for tex, ob, box in parts]
-    for rec in recs:                            # a swapped drawing: shown only on the frames whose face it is
-        if rec["tex"] in R.get("part_face", {}):
-            rec["face"] = R["part_face"][rec["tex"]]
+    for rec, part in zip(recs, R["parts"]):     # a swapped drawing: shown only on the frames whose face it is
+        if part.get("face"):
+            rec["face"] = part["face"]
     open(os.path.join(dst, "geo.bin"), "wb").write(bytes(geo))
     for _, ob, _ in parts:                      # the meshes need not evaluate while the springs are simulated
         ob.hide_viewport = True
     old = json.load(open(os.path.join(dst, "rig.json"))) if only and os.path.exists(os.path.join(dst, "rig.json")) else None
     clips = {}
     shots = []
+    faces = R.get("faces", ["neutral"])
     for clip, (n, loop) in R["clips"].items():
         if only and clip not in only and old and clip in old["clips"] and old["bones"] == names:
             clips[clip] = old["clips"][clip]
             continue
+        t0 = time.time()
         frames = key_clip(arm_ob, R, rig_name, clip, n, loop)
-        simulate_springs(arm_ob, R, frames, loop)
+        simulate_springs(arm_ob, R, frames, loop, clip)
         err = export_clip(arm_ob, R, frames, dst, clip, names)
-        faces = R.get("faces", ["neutral"])
-        clips[clip] = {"frames": frames, "loop": loop, "face": [faces.index(santa_face(clip, f)) if rig_name == "santa" else 0 for f in range(frames)],
+        fm = [santa_face(clip, f) if rig_name == "santa" else ("neutral", None) for f in range(frames)]
+        clips[clip] = {"frames": frames, "loop": loop, "face": [faces.index(a) for a, _ in fm],
                        "fx": [[] for _ in range(frames)],
                        "ember": [ember(clip, f, n) for f in range(frames)], "emit": EMITS[rig_name].get(clip, [])}
-        print(f"CLIP {clip:13s} frames {frames:3d}  int16 error <= {err:.3f} px", flush=True)
+        if any(m for _, m in fm):               # a face laid over the shown one, at an alpha (charrig.js: a dissolve)
+            clips[clip]["mix"] = [[faces.index(m[0]), m[1]] if m else None for _, m in fm]
+        print(f"CLIP {clip:13s} frames {frames:3d}  int16 error <= {err:.3f} px  ({time.time() - t0:.1f} s)", flush=True)
         if "render" in stages:
             for _, ob, _ in parts:
                 ob.hide_viewport = False
@@ -1126,10 +1454,12 @@ def main():
             shots += render_qa(arm_ob, clip, frames, qa_dir, list(range(0, frames, step))[:6])
             for _, ob, _ in parts:
                 ob.hide_viewport = True
+    for b, rows in SPRING_STAT.items():
+        print(f"  spring {b:10s} " + "  ".join(f"{c}:{pk:5.1f}/{j:4.2f}" for c, pk, j in rows), flush=True)
     W, H = R["art"]
-    meta = {"version": 2, "generator": "tools/slayride/chars/char_rig.py (Blender 4.2)", "fps": FPS, "art": [W, H],
+    meta = {"version": 3, "generator": "tools/slayride/chars/char_rig.py (Blender 4.2)", "fps": FPS, "art": [W, H],
             "cx": W / 2, "ground_y": R["ground"], "top_y": R["top"], "rest_height": R["ground"] - R["top"],
-            "bones": names, "parts": recs, "faces": R.get("faces", ["neutral"]), "fx": [], "fx_add": ["ember"],
+            "bones": names, "parts": recs, "faces": faces, "fx": [], "fx_add": ["ember"],
             "fx_px": dict(R["live_fx"]), "live_fx": list(R["live_fx"]), "shadow_tint": 0x2a0c14,
             "points": {k: {"bone": b, "at": list(at)} for k, (b, at) in R["points"].items()},
             "idle": {"rate": 1.0, "cut": 8}, "hold": [c for c in ("anticipation", "play") if c in R["clips"]],
@@ -1145,8 +1475,11 @@ def main():
     if shots:
         json.dump(shots, open(os.path.join(qa_dir, "shots.json"), "w"))
     verts = sum(r["verts"] for r in recs)
-    print("EXPORT", dst, "bones", len(names), "of", len(R["bones"]), "parts", len(recs), "verts", verts, "geo", len(geo),
-          flush=True)
+    tris = sum(r["tris"] for r in recs)
+    print("EXPORT", dst, "bones", len(names), "of", len(R["bones"]), "parts", len(recs), "verts", verts, "tris", tris,
+          "geo", len(geo), f"({time.time() - t_start:.0f} s)", flush=True)
+    for r in recs:
+        print(f"  part {r['name']:13s} verts {r['verts']:5d} tris {r['tris']:5d}", flush=True)
 
 
 main()

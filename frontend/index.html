@@ -365,6 +365,17 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .bonusintro .bnum.landed .bfig { animation: bland .55s cubic-bezier(.2, 1.4, .3, 1); }
   .bonusintro.up .bfs { animation: bneon 1s steps(1) 1.9s both; }
   .bonusintro.up .bhow { animation: brise .6s cubic-bezier(.2, 1, .3, 1) 1.35s both; }
+  /* (owner, 2026-12-16: "more cinematic") set in the ice letters, YOU WON and FREE SPINS come in a letter at a
+     time: each one dropping out of a blur, overshooting and settling, with a flash of light as it lands */
+  .bonusintro.up .byou:has(.gword), .bonusintro.up .bfs:has(.gword) { animation: none; }
+  .bonusintro.up .byou .gword img { animation: bletter .52s cubic-bezier(.2, 1.25, .3, 1) calc(.72s + var(--i, 0) * .045s) both; }
+  .bonusintro.up .bfs .gword img { animation: bletter .56s cubic-bezier(.2, 1.25, .3, 1) calc(1.75s + var(--i, 0) * .05s) both; }
+  @keyframes bletter {
+    0%   { opacity: 0; transform: translateY(-70%) scale(1.9) rotate(-9deg); filter: blur(7px) brightness(2.4); }
+    45%  { opacity: 1; transform: translateY(7%) scale(.92) rotate(1.5deg); filter: blur(0) brightness(1.6); }
+    72%  { transform: translateY(-2%) scale(1.03) rotate(-.4deg); filter: brightness(1.15); }
+    100% { opacity: 1; transform: none; filter: none; }
+  }
   @keyframes bslam { 0% { scale: 2.5; } 42% { scale: .9; } 66% { scale: 1.05; } 100% { scale: 1; } }
   @keyframes bneon { 0% { opacity: 0; } 12% { opacity: 1; } 18% { opacity: .2; } 25% { opacity: 1; } 32% { opacity: .45; } 40%, 100% { opacity: 1; } }
   @keyframes bpop { 0% { scale: .3; opacity: 0; } 65% { scale: 1.12; opacity: 1; } 100% { scale: 1; opacity: 1; } }
@@ -382,7 +393,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .bonusintro.x .bfs { color: #8FB0FF; text-shadow: 0 4px 0 rgba(0,0,0,.8), 0 0 24px rgba(91, 140, 255, .75); }
   @media (prefers-reduced-motion: reduce) {
     .bonusintro, .bonusintro .wall, .bonusintro .inner { transition: none !important; animation: none !important; }
-    .bonusintro .blogo, .bonusintro .byou, .bonusintro .bnum, .bonusintro .bfig, .bonusintro .bfs, .bonusintro .bhow, .bonusintro .brays { animation: none !important; }
+    .bonusintro .blogo, .bonusintro .byou, .bonusintro .bnum, .bonusintro .bfig, .bonusintro .bfs, .bonusintro .bhow, .bonusintro .brays, .bonusintro .gword img { animation: none !important; }
   }
   /* ---------- total win ---------- */
   /* A win worth celebrating pops up OVER the board rather than on a screen of its own: the
@@ -401,6 +412,21 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     background: radial-gradient(ellipse 48vmax 34vmax at var(--cx, 50%) var(--cy, 50%), rgba(0,0,0,.66), rgba(0,0,0,0) 72%);
   }
   .totalwin.on { opacity: 1; }
+  /* (2026-12-16) widescreen for the big moments (cineBars): the bars close in, and fade with the screen they belong to */
+  .cine { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+  .cine i { position: absolute; left: 0; right: 0; height: 10.5vh; background: #040206; transition: transform .75s cubic-bezier(.16, .84, .24, 1); }
+  .cine i::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: rgba(255, 214, 120, .35); }
+  .cine i:first-child { top: 0; transform: translateY(-102%); }
+  .cine i:first-child::after { bottom: 0; }
+  .cine i:last-child { bottom: 0; transform: translateY(102%); }
+  .cine i:last-child::after { top: 0; }
+  .cine.on i { transform: none; }
+  @media (max-aspect-ratio: 1/1) { .cine i { height: 6vh; } }   /* (a phone held upright has no height to spare) */
+  /* the ring of light a headline's slam sends out (headFx): light, not a picture */
+  .totalwin .twring { position: absolute; left: 50%; top: 56%; width: 70%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; z-index: -1;
+    background: radial-gradient(circle, transparent 50%, rgba(var(--rc, 255, 220, 140), .55) 58%, rgba(255, 255, 255, .95) 61%, rgba(var(--rc, 255, 220, 140), .5) 64%, transparent 71%);
+    mix-blend-mode: screen; animation: twring .7s cubic-bezier(.12, .7, .3, 1) forwards; }
+  @keyframes twring { from { transform: scale(.12); opacity: 1; } 70% { opacity: .55; } to { transform: scale(3.4); opacity: 0; } }
   .totalwin .twin {
     position: absolute; left: var(--cx, 50%); top: var(--cy, 50%); translate: -50% -50%;
     display: flex; flex-direction: column; align-items: center;
@@ -1659,11 +1685,14 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     position: absolute; left: 6%; width: 88%; bottom: 6%; height: calc(88% * 2.1);
     background: center bottom / 100% 100% no-repeat; opacity: 0; pointer-events: none; transform-origin: 50% 100%;
   }
+  /* (owner, 2026-12-16: "we want the blur for the icons to be smoother") it grows with the tile's speed (y = t^2: the
+     speed rises linearly, so the streak eases in), and at contact it does not blink out: it runs down into the tile
+     over the squash, shrinking and fading, while the sharp icon comes back (boardgl.js dims the icon by the streak) */
   @keyframes smearDrop {
-    0%    { opacity: 0; transform: scaleY(.25); }
-    57.5% { opacity: var(--blur, 1); transform: scaleY(calc(.25 + .85 * var(--blur, 1))); }
-    58%   { opacity: 0; transform: scaleY(.25); }
-    100%  { opacity: 0; transform: scaleY(.25); }
+    0%    { opacity: 0; transform: scaleY(.25); animation-timing-function: cubic-bezier(.4, 0, .8, .6); }
+    57.5% { opacity: var(--blur, 1); transform: scaleY(calc(.25 + .85 * var(--blur, 1))); animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
+    66%   { opacity: 0; transform: scaleY(.22); }
+    100%  { opacity: 0; transform: scaleY(.22); }
   }
   @keyframes smearOut {
     0%   { opacity: 0; transform: scaleY(.25); }
@@ -3765,6 +3794,20 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .blizz, .tfx { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 90; pointer-events: none; }
   .snowveil { position: fixed; inset: 0; z-index: 90; pointer-events: none; background: #E8E5F6 url("assets/trans/snow.webp") center / cover no-repeat; }
   .swipe { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
+  /* (2026-12-16) the NAUGHTY LIST's scroll and the STASH's present (Trans.list, Trans.wrap): drawn pieces moved for real;
+     the torn halves are canvases cut once (Trans.tearPieces); the flash along the tear is light (CSS) */
+  .ltrans { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
+  .ltrans .ldim { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 48%, rgba(20, 6, 26, .45), rgba(8, 2, 12, .86) 75%); opacity: 0; }
+  .ltrans .lscroll { position: absolute; will-change: transform; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .6)); }
+  .ltrans .lsc { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .ltrans .lsc.zb { opacity: 0; }
+  .ltrans .tear, .ltrans .tp { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .ltrans .tp { will-change: transform, opacity; }
+  .ltrans .tp.mb { opacity: 0; }
+  .ltrans .tflash { position: absolute; left: 30%; width: 40%; top: -10%; height: 120%; opacity: 0;
+    background: radial-gradient(ellipse 30% 60% at 50% 50%, rgba(255, 250, 230, .95), rgba(255, 200, 120, .35) 45%, transparent 75%); mix-blend-mode: screen; }
+  .ltrans .wsheet { position: absolute; inset: 0; background: url("assets/trans/wrap.webp") center / cover no-repeat; will-change: transform; }
+  .ltrans .wsheet.mb { background-image: url("assets/trans/wrap_mbv.webp"); opacity: 0; }
   .swipe .swb { position: absolute; will-change: transform; }
   .swipe .swc { position: absolute; inset: 0; overflow: hidden; }
   .swipe .swf { position: absolute; top: 0; bottom: 0; background-repeat: no-repeat; }
@@ -4099,8 +4142,11 @@ const TEMPO_FAST = .3;   // was .4: a losing Rapid spin with a drop took 2.5-4.3
 // its every hold, wait and CSS animation runs at BONUS_PACE (Rapid and Skip still hurry it, at their own pace).
 // PREMIUM and MIDNIGHT RUN play at the base game's pace (owner, 2026-11-17: "the 2nd and 3rd bonus keep those at a
 // normal pace"). The symbols' own Blender clips keep their speed, as always (rigPlay).
-const BONUS_PACE = 1.4;   // was 1.7 (owner, 2026-11-17: "the first bonus feels a tad bit to slow speed it up a little bit")
-const tempo = () => (state.skip || $("turbo").checked) ? TEMPO_FAST : state.bonus === "fillup" ? BONUS_PACE : 1;
+const BONUS_PACE = 1.2;   // was 1.7, then 1.4 (owner, 2026-11-17: "the first bonus feels a tad bit to slow speed it up a little bit")
+// (owner, 2026-12-16: "we want the gameplay to be a little faster") every hold, wait and CSS animation of a normal spin
+// runs at BASE_PACE of the time it was tuned to - the same clock as Rapid's, so nothing is dropped, it is only quicker
+const BASE_PACE = .82;
+const tempo = () => (state.skip || $("turbo").checked) ? TEMPO_FAST : state.bonus === "fillup" ? BONUS_PACE : BASE_PACE;
 // The Multi's whole show - the can spraying its value on, the blow-out and its neighbours' pops,
 // the value landing - plays this many times faster than it was first timed (owner, 2026-10-22:
 // "speed the pop up time for the multiplier up by 1.5x"). The CSS reads it as --multi-rate.
@@ -5037,7 +5083,7 @@ function warmBursts() {
 // average. One small picture per symbol, one per idle moment, made in main memory (no GPU readback)
 // and handed to CSS as a blob URL; .smear shows it under the tile in step with its speed.
 const SMEARS = {}, smearPics = [];
-const SMEAR = { trail: 1.1, gain: 1.6, res: 1.5 };   // trail: its length as a share of the icon's height (.smear is 1 + trail tall)
+const SMEAR = { trail: 1.25, gain: 2.4, res: 1.5 };   // trail: its length as a share of the icon's height (.smear is 1 + trail tall)
 function makeSmear(img) {
   return new Promise((resolve, reject) => {
     const c0 = cellEls[0] && cellEls[0][0];
@@ -5048,23 +5094,31 @@ function makeSmear(img) {
     const s = Math.min(W / img.naturalWidth, CH / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
     g.drawImage(img, (W - w) / 2, L + (CH - h) / 2, w, h);   // the icon as the cell contains it, at the foot of the trail
     const a = g.getImageData(0, 0, W, H).data, out = g.createImageData(W, H), o = out.data;
-    // down each column, prefix sums of the premultiplied pixel (P) and of its row times it (Q): the
-    // ramp's weights, L+1 on the row itself down to 1 on the row L below, then come out of two of each
-    const P = new Float64Array(4 * (H + 1)), Q = new Float64Array(4 * (H + 1)), norm = (L + 1) * (L + 2) / 2;
+    // (2026-12-16) Down each column, on premultiplied pixels: an exponential trail running UP from the icon - each row
+    // the icon's past positions, weighted e^(-d/tau), so it fades away smoothly instead of ending in a line - then a
+    // short two-way exponential smoothing (both edges soft, the icon's own body smeared a little along its fall: the
+    // blurred icon the sharp one fades into while it is fast). Both are one pass up and one down: O(rows).
+    const kT = Math.exp(-3 / Math.max(1, L)), kS = Math.exp(-1 / Math.max(1, CH * .045));
+    const col = new Float64Array(4 * H), tmp = new Float64Array(4 * H);
     for (let x = 0; x < W; x++) {
       for (let y = 0; y < H; y++) {
-        const i = (y * W + x) * 4, al = a[i + 3] / 255, j = y * 4, k = j + 4;
-        for (let ch = 0; ch < 4; ch++) {
-          const v = ch < 3 ? a[i + ch] * al : a[i + 3];
-          P[k + ch] = P[j + ch] + v; Q[k + ch] = Q[j + ch] + y * v;
-        }
+        const i = (y * W + x) * 4, al = a[i + 3] / 255, j = y * 4;
+        col[j] = a[i] * al; col[j + 1] = a[i + 1] * al; col[j + 2] = a[i + 2] * al; col[j + 3] = a[i + 3];
+      }
+      // the trail: from the bottom up, each row = (1 - kT) * itself + kT * the row below it (already trailed)
+      for (let ch = 0; ch < 4; ch++) { let acc = 0; for (let y = H - 1; y >= 0; y--) { acc = (1 - kT) * col[y * 4 + ch] + kT * acc; tmp[y * 4 + ch] = acc; } }
+      // the soft edges: the same filter once each way, short
+      for (let ch = 0; ch < 4; ch++) {
+        let acc = tmp[ch];
+        for (let y = 0; y < H; y++) { acc = (1 - kS) * tmp[y * 4 + ch] + kS * acc; col[y * 4 + ch] = acc; }
+        acc = col[(H - 1) * 4 + ch];
+        for (let y = H - 1; y >= 0; y--) { acc = (1 - kS) * col[y * 4 + ch] + kS * acc; col[y * 4 + ch] = acc; }
       }
       for (let y = 0; y < H; y++) {
-        const e = Math.min(H, y + L + 1) * 4, b = y * 4, m = L + 1 + y, i = (y * W + x) * 4;
-        const A = m * (P[e + 3] - P[b + 3]) - (Q[e + 3] - Q[b + 3]);
-        if (A <= 0) continue;
-        for (let ch = 0; ch < 3; ch++) o[i + ch] = 255 * (m * (P[e + ch] - P[b + ch]) - (Q[e + ch] - Q[b + ch])) / A;
-        o[i + 3] = Math.min(255, A / norm * SMEAR.gain);
+        const j = y * 4, A = col[j + 3], i = (y * W + x) * 4;
+        if (A <= .5) continue;
+        o[i] = Math.min(255, 255 * col[j] / A); o[i + 1] = Math.min(255, 255 * col[j + 1] / A); o[i + 2] = Math.min(255, 255 * col[j + 2] / A);
+        o[i + 3] = Math.min(255, A * SMEAR.gain);
       }
     }
     g.putImageData(out, 0, 0);
@@ -7426,11 +7480,12 @@ const Scene = (() => {
     const p = PLATES[name];
     // (quiet: a transition of its own already covers the change.) Otherwise a blizzard buries the screen and the
     // scene changes under the snow (owner, 2026-12-10: "snow covering the screen")
-    if (!quiet) await new Promise(r => Trans.snow(r, { ms: 1300 }));
+    if (!quiet) await new Promise(r => Trans.snow(r, { ms: 1700 }));
     const a = el();
     now = name;
     if (window.SkyFX) SkyFX.scene(name);   // the hut smoke and windows rest on a bonus plate; clouds, spindrift and snow go on
     if (window.Layers) { Layers.scene(name); if (window.Yeti) Yeti.mood(Layers.mood(name)); }   // the layers rest under the plate; the yeti takes its light
+    { const rk = $("yetiRock"); if (rk) rk.src = driftUrl(name); }   // the drift he stands in: this scene's own snow
     if (p) {
       a.style.setProperty("--alt", `url("${p.url}")`);
       a.style.setProperty("--altpatch", `url("${p.patch}")`);   // its building lettering hidden while playing
@@ -7484,7 +7539,7 @@ const Trans = (() => {
   const PUFFS = [[6, 98, 394, 264], [400, 174, 400, 175], [800, 99, 400, 258], [4, 532, 396, 182], [400, 455, 400, 271], [800, 466, 400, 252]];   // puffs.webp: six clouds of driven powder, their lobes on the left, their tails blown off to the right
   const FLAKES = [[14, 3, 114, 125], [142, 6, 108, 120], [260, 3, 116, 125], [389, 4, 114, 123], [11, 132, 111, 118], [140, 135, 106, 112], [261, 133, 114, 116], [391, 135, 111, 112],
     [10, 259, 115, 107], [133, 266, 115, 93], [258, 259, 119, 100], [385, 268, 121, 94], [18, 396, 94, 80], [135, 403, 109, 71], [267, 391, 96, 90], [394, 396, 103, 83]];   // flakes.webp: 0-3 crystals, 4-7 fluffy flakes, 8-11 clumps, 12-15 chunks
-  const PICS = { snow: ["snow", "puffs", "flakes"], fillup: ["wrap", "cane", "flakes"], midnight: ["list", "cane", "flakes"], crack: ["crack"] };
+  const PICS = { snow: ["snow", "puffs", "flakes"], fillup: ["wrap", "cane", "flakes"], midnight: ["list", "cane", "flakes", "scroll", "scroll_zb"], crack: ["crack"] };
   PICS.premium = PICS.leave = PICS.snow;
   const warm = {}, pic = {};
   function prime(key, wait = 0) {
@@ -7715,6 +7770,331 @@ const Trans = (() => {
     };
     requestAnimationFrame(frame);
   }
+  // ---- the PILE (owner, 2026-12-16: "more script made / dynamic ... more like each flake of snow is piling up one at
+  // a time instead of just a screen overlaying it"): drawn flakes and clumps fall with the wind and LAND - each one
+  // stamped where it lands and the drawn snow filled in under it - so the screen is buried from the bottom up, a
+  // flake at a time, faster and faster; big flakes right in front of the camera streak past out of focus (their
+  // blurred copies made once). The change happens under the snow, then a gust tears the pile off the far side in drawn
+  // powder clouds and flying clumps. The pile is its own canvas: each piece drawn onto it once, never redrawn.
+  const blurred = new Map();   // a flake's out-of-focus copy (drawn once, on first use)
+  function nearFlake(F, k) {
+    let c = blurred.get(k);
+    if (!c) {
+      const r = FLAKES[k], pad = 14;
+      c = document.createElement("canvas"); c.width = r[2] + 2 * pad; c.height = r[3] + 2 * pad;
+      const x = c.getContext("2d");
+      x.filter = "blur(5px)";
+      x.drawImage(bright(F), r[0], r[1], r[2], r[3], pad, pad, r[2], r[3]);
+      blurred.set(k, c);
+    }
+    return c;
+  }
+  function pile(under, opts) {
+    return prime("snow", 350).then(() => pileNow(under, opts));
+  }
+  function pileNow(under, { dir = 1, ms = 1900, sound = true } = {}) {
+    const S = pic.snow, PF = pic.puffs, FL = pic.flakes;
+    if (REDUCED_MOTION || !FL) return snowNow(under, { dir, ms, sound });
+    return new Promise(done => {
+      const fire = once(under);
+      const { cv, g, W, H, dpr } = stage("blizz");
+      const T = ms * pace(), C = T * .62, R0 = T * .67;   // it piles up until C, lies until R0, then the gust takes it
+      const pc = document.createElement("canvas"); pc.width = cv.width; pc.height = cv.height;
+      const pg = pc.getContext("2d");
+      pg.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // the snow inside the pile: the drawn white-out, fitted to cover the screen and never moving
+      let fill = "#E9E6F7";
+      if (S) {
+        const pat = pg.createPattern(S, "no-repeat"), k = Math.max(W / S.width, H / S.height);
+        if (pat && pat.setTransform) { pat.setTransform(new DOMMatrix([k, 0, 0, k, (W - S.width * k) / 2, (H - S.height * k) / 2])); fill = pat; }
+      }
+      pg.fillStyle = fill;
+      // The pile's surface: a height per column (css px up from the bottom). Drawn snowflakes fall and LAND: each one
+      // is stamped where it comes down with the snow filled in under it, so the surface is the flakes themselves, a
+      // lacy heap rising a flake at a time. Enough of them are sent - aimed at the lowest spots - to keep its schedule.
+      const CW = 6, NC = Math.ceil(W / CW) + 2, TOP = H + 40, U = Math.max(.7, Math.min(1.6, Math.sqrt(W * H) / 900)) * (MOB ? .9 : 1);
+      const h = new Float32Array(NC);
+      const plan = t => TOP * Math.pow(Math.min(1, t / C), 1.3);
+      const col = x => Math.max(0, Math.min(NC - 1, Math.round(x / CW)));
+      const lowAt = (x0, x1) => { let m = 1e9; for (let c = col(x0); c <= col(x1); c++) m = Math.min(m, h[c]); return m; };
+      const AREA = s => s * s * .42, SLOPE = .5;   // (a mound's sides: px across per px down)
+      let mean = 0, aimed = 0;
+      const fl = [], MAXF = MOB ? 220 : 520;
+      const make = (x, y, s, o) => Object.assign({ x, y, s, vx: 0, vy: 0, near: false, land: true, a: .97, fa: 1, k: (Math.random() * 8) | 0,
+        r: rnd(0, 6.3), vr: rnd(-2.5, 2.5), w0: rnd(0, 6.3) }, o);
+      // a flake sent to land on the lowest of a few spots: it may already be in the air (faded in), the sky is full of them
+      const sendAimed = () => {
+        let best = 1e9, xl = 0;
+        const s = rnd(26, 58) * U;
+        for (let i = 0; i < 4; i++) { const x = rnd(-.02, 1.02) * W, m = lowAt(x - s * .3, x + s * .3); if (m < best) { best = m; xl = x; } }
+        const ly = H - best, vy = H * rnd(.95, 1.35), vx = vy * rnd(.12, .24), y = Math.max(-s, ly - H * rnd(.18, .6)), tf = (ly - y) / vy;
+        fl.push(make(xl - vx * tf, y, s, { vx, vy, aim: true, fa: y > 0 ? 0 : 1 }));
+        aimed += AREA(s);
+      };
+      const sendLoose = () => {
+        const z = Math.random(), near = z > .955, s = (near ? rnd(70, 120) : rnd(10, 34)) * U, vy = H * (near ? rnd(1.6, 2.2) : rnd(.8, 1.3));
+        fl.push(make(rnd(-.25, 1.02) * W, -s, s, { vx: vy * rnd(.12, .26), vy, near, land: !near, a: near ? .45 : .9 }));
+      };
+      // a flake comes to rest: the snow under it filled down to the foot of the screen, then the flake on top
+      const land = p => {
+        const s = p.s, yc = H - lowAt(p.x - s * .25, p.x + s * .25) - s * .08, F = bright(FL), r = FLAKES[p.k], hh = s * r[3] / r[2];
+        // (under it a mound, not a column: its sides slope away at the snow's own angle, so the heap has no straight walls)
+        const y0 = yc + s * .06, half = s * .3, run = (H - y0) * SLOPE;
+        pg.beginPath(); pg.moveTo(p.x - half, y0); pg.lineTo(p.x + half, y0); pg.lineTo(p.x + half + run, H + 2); pg.lineTo(p.x - half - run, H + 2); pg.closePath(); pg.fill();
+        pg.save(); pg.translate(p.x, yc); pg.rotate(p.r);
+        pg.drawImage(F, r[0], r[1], r[2], r[3], -s / 2, -hh / 2, s, hh);
+        pg.restore();
+        const top = H - yc + s * .3, ym = H - y0;
+        for (let c = col(p.x - half - run); c <= col(p.x + half + run); c++) {
+          const dx = Math.abs(c * CW - p.x), v = dx < s * .46 ? top - s * .3 * (dx / (s * .46)) ** 2 : ym - Math.max(0, dx - half) / SLOPE;
+          if (v > h[c]) h[c] = v;
+        }
+        if (p.aim) aimed -= AREA(s);
+      };
+      if (sound) sfx("snowWhoosh");
+      later(C + 16, fire);
+      later(R0, () => { if (sound) sfx("swishOut", .9); });
+      // the soft thump of the snow settling, higher as it piles up
+      if (sound) for (let i = 1; i <= 4; i++) later(C * (.2 + i * .18), () => sfx("landSnow", .85 + i * .1, { vol: .3 + i * .06 }));
+      // the gust: its edge leaning with the wind and rippling, powder clouds riding it, lumps torn off it
+      const edge = (X, y, t) => X + (.5 - y / H) * .2 * W + W * (.03 * Math.sin(y / H * 6.5 + t * .0045) + .018 * Math.sin(y / H * 15 - t * .008));
+      const tail = t => { const v = Math.max(0, Math.min(1, (t - R0) / (T - R0))); return W * (-.45 + 1.84 * Math.pow(v, 1.45)); };
+      const nP = MOB ? 8 : 12;
+      const puffs = Array.from({ length: nP }, (_, i) => {
+        const k = (Math.random() * 6) | 0, r = PUFFS[k], ph = H * rnd(.24, .38);
+        return { k, y: ((i + rnd(-.35, .35)) / (nP - 1)) * H * 1.08 - H * .04, ph, pw: ph * r[2] / r[3], w0: rnd(0, 6.3), sp: rnd(.7, 1.4) };
+      });
+      const torn = [];
+      let t0 = 0, last = 0, over = false, buried = false;
+      const finish = () => { if (over) return; over = true; fire(); cv.remove(); done(); };
+      later(T + 150, finish);
+      const frame = now => {
+        if (over) return;
+        if (!t0) t0 = last = now;
+        const t = now - t0, dt = Math.min(.05, (now - last) / 1000);
+        last = now;
+        if (t >= T) { finish(); return; }
+        const piling = t < R0;
+        // ---- the snow in the air: aimed flakes to keep the schedule (what the next quarter second needs), loose ones
+        // everywhere (fewer once the gust comes)
+        if (piling && !buried) { const want = Math.max(0, plan(t + 260) - mean) * W; while (aimed < want && fl.length < MAXF) sendAimed(); }
+        const loose = (MOB ? 70 : 150) * (piling ? 1 : Math.max(0, 1 - (t - R0) / (T - R0) * 1.6));
+        for (let n = loose * dt + Math.random(); n >= 1 && fl.length < MAXF + 60; n--) sendLoose();
+        for (let i = fl.length - 1; i >= 0; i--) {
+          const p = fl[i];
+          p.vx += Math.sin(t * .004 + p.w0) * 50 * dt;
+          p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.fa = Math.min(1, p.fa + dt * 12);
+          if (p.land && piling && !buried && p.x > -p.s && p.x < W + p.s && p.y >= H - h[col(p.x)] - p.s * .12) { land(p); fl.splice(i, 1); continue; }
+          if (p.x > W + 140 || p.y > H + 140) { if (p.aim) aimed -= AREA(p.s); fl.splice(i, 1); }
+        }
+        if (piling && !buried) {
+          let sum = 0;
+          // the last of it: whatever is still low is filled (the screen is all but buried by then, under flying snow)
+          const floor = t > C * .9 ? plan(t) - H * .06 : -1;
+          for (let c = 0; c < NC; c++) { if (h[c] < floor) { pg.fillRect(c * CW - 1, H - floor, CW + 2, floor + 2); h[c] = floor; } sum += h[c]; }
+          mean = sum / NC;
+          if (t >= C) { buried = true; pg.fillRect(0, 0, W, H); }
+        }
+        // ---- the frame
+        g.setTransform(dir * dpr, 0, 0, dpr, dir < 0 ? cv.width : 0, 0);   // (right to left: the same snow, mirrored)
+        g.clearRect(0, 0, W, H);
+        if (piling) g.drawImage(pc, 0, 0, W, H);
+        else {
+          const X = tail(t);
+          g.save(); g.beginPath();
+          g.moveTo(W + 20, -20);
+          for (let y = -20; y <= H + 20; y += 18) g.lineTo(edge(X, y, t), y);
+          g.lineTo(W + 20, H + 20); g.closePath(); g.clip();
+          g.drawImage(pc, 0, 0, W, H);
+          g.restore();
+          if (PF) for (const p of puffs) {
+            const e = edge(X, p.y, t), x = e - p.pw * .3;
+            if (x > W || x + p.pw < 0) continue;
+            const r = PUFFS[p.k], wob = Math.sin(t * .0032 * p.sp + p.w0);
+            g.drawImage(PF, r[0], r[1], r[2], r[3], x + wob * p.pw * .03, p.y - p.ph / 2 + wob * p.ph * .05, p.pw, p.ph);
+          }
+          for (let n = (MOB ? 50 : 130) * dt + Math.random(); n >= 1 && X > -W * .1 && X < W * 1.1; n--) {
+            const y = Math.random() * H, v = W * rnd(1.1, 2);
+            torn.push({ x: edge(X, y, t), y, vx: v, vy: rnd(-200, 120), s: rnd(16, 40) * U, k: Math.random() < .5 ? 12 + ((Math.random() * 4) | 0) : (Math.random() * 8) | 0,
+              r: rnd(0, 6.3), vr: rnd(-6, 6), a: .95 });
+          }
+          for (let i = torn.length - 1; i >= 0; i--) {
+            const p = torn[i];
+            p.vy += 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+            if (p.x > W + 80 || p.y > H + 80) { torn.splice(i, 1); continue; }
+            drawFlake(g, FL, p);
+          }
+        }
+        for (const p of fl) {
+          if (p.near) {   // out of focus, right in front of the camera: its blurred copy, a little stretched along its flight
+            const B = nearFlake(FL, p.k), w = p.s, hh = w * B.height / B.width;
+            g.save(); g.translate(p.x, p.y); g.rotate(Math.atan2(p.vy, p.vx)); g.scale(1.35, 1); g.rotate(p.r);
+            g.globalAlpha = p.a; g.drawImage(B, -w / 2, -hh / 2, w, hh); g.restore();
+            continue;
+          }
+          // a flake you can read as a flake: barely streaked, turning as it falls
+          const a0 = p.a; p.a = a0 * p.fa;
+          const r = FLAKES[p.k], hh = p.s * r[3] / r[2], F = bright(FL);
+          g.save(); g.translate(p.x, p.y); g.rotate(Math.atan2(p.vy, p.vx)); g.scale(1.12, .97); g.rotate(p.r - Math.atan2(p.vy, p.vx));
+          g.globalAlpha = p.a; g.drawImage(F, r[0], r[1], r[2], r[3], -p.s / 2, -hh / 2, p.s, hh); g.restore();
+          p.a = a0;
+        }
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+  }
+
+  // ---- a sheet of paper TORN apart (the naughty list, the gift wrap): the screen-sized sheet is cut along a jagged tear
+  // down its middle into two pieces (each cut and edged once), shown exactly where the sheet was, then flung off either
+  // side - each crossfading into a copy of itself smeared along its flight as it picks up speed - while the screen
+  // under them kicks in.
+  function tearPieces(im, W, H) {
+    const dpr = MOB ? 1 : Math.min(1.25, devicePixelRatio || 1), cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+    const k = Math.max(W / im.width, H / im.height), ox = (W - im.width * k) / 2, oy = (H - im.height * k) / 2;
+    const pts = [];
+    let x = W * rnd(.5, .56);
+    for (let y = -12; y < H + 30; y += rnd(12, 28)) { pts.push([x, y]); x += rnd(-.022, .016) * W; x = Math.max(W * .38, Math.min(W * .62, x)); }
+    const make = (side, smear) => {
+      const c = document.createElement("canvas"); c.width = smear ? Math.round(W / 2) : cw; c.height = smear ? Math.round(H / 2) : ch;
+      c.setAttribute("aria-hidden", "true");
+      const g = c.getContext("2d"), s = c.width / W;
+      g.setTransform(s, 0, 0, s, 0, 0);
+      const cut = () => {
+        g.beginPath(); g.moveTo(side < 0 ? -40 : W + 40, -40);
+        for (const [px, py] of pts) g.lineTo(px, py);
+        g.lineTo(side < 0 ? -40 : W + 40, H + 40); g.closePath();
+      };
+      const draw = dx => {
+        g.save(); g.translate(dx, 0); cut(); g.clip(); g.drawImage(im, ox, oy, im.width * k, im.height * k);
+        // the torn edge: the paper's pale fibres along the cut, and the shadow of the curl just inside them
+        g.lineJoin = "round"; g.beginPath(); pts.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py)));
+        g.strokeStyle = "rgba(60,30,10,.35)"; g.lineWidth = 16; g.stroke();
+        g.strokeStyle = "rgba(255,248,230,.97)"; g.lineWidth = 7; g.stroke();
+        g.restore();
+      };
+      if (!smear) draw(0);
+      else { const n = 9; for (let i = 0; i < n; i++) { g.globalAlpha = 1 / (i + 1); draw(-side * i * W * .022); } }   // an even average of the piece trailing back along its flight
+      return c;
+    };
+    return { L: make(-1, false), R: make(1, false), Ls: MOB ? null : make(-1, true), Rs: MOB ? null : make(1, true) };
+  }
+  function tearOpen(w, im, { P, dir = 1, sound = true, flash = true } = {}) {
+    const W = innerWidth, H = innerHeight, pc = tearPieces(im, W, H);
+    const box = document.createElement("div"); box.className = "tear";
+    const put = (c, cls) => { if (!c) return null; c.className = cls; box.appendChild(c); return c; };
+    const L = put(pc.L, "tp"), R = put(pc.R, "tp"), Ls = put(pc.Ls, "tp mb"), Rs = put(pc.Rs, "tp mb");
+    w.appendChild(box);
+    return {
+      fling() {
+        const ms = 620 * P, o = { duration: ms, fill: "both" };
+        if (sound) { sfx("scratch", 1.15, { vol: .9 }); sfx("introHit", 1, { vol: .7 }); }
+        const go = (el, side) => el && anim(el, [
+          { transform: "translate(0,0) rotate(0deg)", easing: "cubic-bezier(.5,0,.85,.35)" },
+          { transform: `translate(${side * W * .012}px, ${-H * .008}px) rotate(${side * dir * .6}deg)`, offset: .12, easing: "cubic-bezier(.45,0,.9,.5)" },
+          { transform: `translate(${side * W * 1.05}px, ${H * .12}px) rotate(${side * dir * 16}deg)` }], o);
+        go(L, -1); go(R, 1); go(Ls, -1); go(Rs, 1);
+        for (const el of [Ls, Rs]) if (el) anim(el, [{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: .8, offset: .6 }, { opacity: .8 }], o);
+        for (const el of [L, R]) if (el && Ls) anim(el, [{ opacity: 1 }, { opacity: 1, offset: .42 }, { opacity: 0, offset: .72 }, { opacity: 0 }], o);
+        if (flash) {
+          const f = document.createElement("i"); f.className = "tflash"; w.appendChild(f);
+          anim(f, [{ opacity: 0 }, { opacity: .95, offset: .12 }, { opacity: 0 }], { duration: 380 * P, fill: "both" });
+        }
+        // the screen under it kicks in as the paper goes: pushed out at us, then settling (the camera's own scale)
+        const app = $("app");
+        if (app) anim(app, [{ scale: 1.16, easing: "cubic-bezier(.2,.9,.25,1.1)" }, { scale: .985, offset: .62, easing: "cubic-bezier(.45,0,.55,1)" }, { scale: 1 }], { duration: 760 * P });
+        if (typeof Cam !== "undefined" && Cam.quake) later(60, () => Cam.quake(.35));
+        return new Promise(r => later(ms + 30, r));
+      },
+    };
+  }
+
+  // ---- the NAUGHTY LIST (owner, 2026-12-16: "the naughty list pops up on screen not taking up the whole screen but a
+  // realistic size then the camera zooms into it with blur very quickly then pops out into the bonus screen with a
+  // aesthetic dramatic animation"): the drawn scroll pops up over the darkened game, the size of a real scroll, and
+  // hangs there swaying; the camera RUSHES into it (the scroll's zoom-smeared copy faded in while it is fast, the game
+  // behind pushed in with it); the screen is the list's paper - the change happens behind it - and the paper tears
+  // apart down the middle, its halves flung off either side as the new screen kicks in.
+  function list(under, opts) {
+    return prime("midnight", 400).then(() => listNow(under, opts));
+  }
+  function listNow(under, { dir = 1, sound = true } = {}) {
+    return new Promise(done => {
+      const fire = once(under), P = pace(), W = innerWidth, H = innerHeight;
+      const paper = pic.list, sc = pic.scroll, zb = pic.scroll_zb;
+      if (REDUCED_MOTION || !paper || !sc) { swipeNow(under, { face: "list", dir, sound }).then(done); return; }
+      const w = layer("ltrans");
+      const dim = document.createElement("i"); dim.className = "ldim"; w.appendChild(dim);
+      const box = document.createElement("div"); box.className = "lscroll"; w.appendChild(box);
+      const a = sc.cloneNode(); a.className = "lsc"; a.alt = ""; box.appendChild(a);
+      const b = zb ? zb.cloneNode() : null; if (b) { b.className = "lsc zb"; b.alt = ""; box.appendChild(b); }
+      // the size of a real scroll held up in front of you: two thirds of the screen's height
+      const ar = sc.naturalHeight / sc.naturalWidth, sh = Math.min(H * .68, W * .78 * ar), sw = sh / ar;
+      const FX = .5, FY = .3;   // where the camera dives in (tools/slayride/trans_v3.py FOCUS)
+      Object.assign(box.style, { width: sw + "px", height: sh + "px", left: (W - sw) / 2 + "px", top: (H - sh) / 2 + H * .015 + "px", transformOrigin: `${FX * 100}% ${FY * 100}%` });
+      const tIn = 460 * P, hold = 430 * P, rush = 330 * P;
+      let push = null;
+      if (sound) { sfx("swishIn"); later(tIn * .55, () => sfx("landCloth", 1, { vol: .8 })); }
+      anim(dim, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 * P, fill: "both" });
+      anim(box, [
+        { transform: `translateY(${H * .62}px) rotate(${-18 * dir}deg) scale(.3)`, opacity: 0, easing: "cubic-bezier(.18,.9,.32,1.18)" },
+        { transform: `translateY(${-H * .025}px) rotate(${3.5 * dir}deg) scale(1.07)`, opacity: 1, offset: .6, easing: "cubic-bezier(.4,0,.5,1)" },
+        { transform: `translateY(${H * .006}px) rotate(${-1.6 * dir}deg) scale(.99)`, opacity: 1, offset: .82, easing: "cubic-bezier(.4,0,.5,1)" },
+        { transform: `translateY(0) rotate(${-.6 * dir}deg) scale(1)`, opacity: 1 }], { duration: tIn, fill: "both" });
+      later(tIn, () => anim(box, [{ transform: `rotate(${-.6 * dir}deg) scale(1)` }, { transform: `rotate(${.9 * dir}deg) scale(1.025)` }], { duration: hold, easing: "cubic-bezier(.45,0,.55,1)", fill: "both" }));
+      // the rush: the paper under the focus fills the screen many times over
+      later(tIn + hold, () => {
+        if (sound) sfx("introWhoosh", 1.15, { vol: .9 });
+        const k = Math.max(W / sw, H / sh) * 4.2;
+        anim(box, [{ transform: `rotate(${.9 * dir}deg) scale(1.025)`, easing: "cubic-bezier(.7,0,.95,.55)" }, { transform: `rotate(0deg) scale(${k})` }], { duration: rush, fill: "both" });
+        if (b) anim(b, [{ opacity: 0 }, { opacity: .9, offset: .3 }, { opacity: 1 }], { duration: rush, fill: "both" });
+        const app = $("app");
+        if (app) push = anim(app, [{ scale: 1, easing: "cubic-bezier(.7,0,.95,.55)" }, { scale: 1.3 }], { duration: rush, fill: "both" });
+      });
+      // at the bottom of the dive: the list's paper, sharp; the new screen behind it; then it tears apart
+      later(tIn + hold + rush, () => {
+        const t = tearOpen(w, paper, { P, dir, sound });
+        const pieces = w.querySelector(".tear");
+        anim(pieces, [{ opacity: 0 }, { opacity: 1 }], { duration: 90 * P, fill: "both" }).finished.catch(() => {}).then(() => {
+          box.remove(); dim.remove();
+          if (push && push.cancel) push.cancel();   // (behind the paper: the game back to its own size)
+          fire();
+          later(170 * P, () => t.fling().then(() => { w.remove(); done(); }));
+        });
+      });
+    });
+  }
+
+  // ---- SANTA'S STASH: the gift wrap DROPS onto the screen from above (smeared down its fall while it is fast), lands
+  // with a thump and a squash, and is ripped open down the middle - the bonus unwrapped under it
+  function wrap(under, opts) {
+    return prime("fillup", 400).then(() => wrapNow(under, opts));
+  }
+  function wrapNow(under, { dir = 1, sound = true } = {}) {
+    return new Promise(done => {
+      const fire = once(under), P = pace(), W = innerWidth, H = innerHeight, paper = pic.wrap;
+      if (REDUCED_MOTION || !paper) { swipeNow(under, { face: "wrap", dir, sound }).then(done); return; }
+      const w = layer("ltrans");
+      const sheet = document.createElement("i"); sheet.className = "wsheet"; sheet.style.transformOrigin = "50% 100%"; w.appendChild(sheet);
+      const smear = document.createElement("i"); smear.className = "wsheet mb"; sheet.appendChild(smear);
+      const fall = 430 * P, settle = 300 * P;
+      if (sound) sfx("swishIn", .9);
+      anim(sheet, [
+        { transform: "translateY(-104%) scale(1, 1.06)", easing: "cubic-bezier(.5,0,.9,.4)" },
+        { transform: "translateY(0) scale(1.03, .955)", offset: .74, easing: "cubic-bezier(.2,.7,.4,1)" },
+        { transform: "translateY(-1.6%) scale(.99, 1.015)", offset: .88, easing: "cubic-bezier(.5,0,.6,1)" },
+        { transform: "translateY(0) scale(1)" }], { duration: fall + settle * .6, fill: "both" });
+      anim(smear, [{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0, offset: .76 }, { opacity: 0 }], { duration: fall + settle * .6, fill: "both" });
+      later((fall + settle * .6) * .74, () => { if (sound) sfx("landCloth", .9, { vol: 1 }); if (typeof Cam !== "undefined" && Cam.quake) Cam.quake(.5); });
+      later(fall + settle, () => {
+        const t = tearOpen(w, paper, { P, dir, sound });
+        sheet.remove();
+        fire();
+        later(120 * P, () => t.fling().then(() => { w.remove(); done(); }));
+      });
+    });
+  }
+
   // The base game arriving: the board drops in - Santa's sacks riding in the sleigh on its top - and lands with a thud,
   // the HUD slides up, and the characters slide in from their side.
   function baseIn() {
@@ -7727,17 +8107,17 @@ const Trans = (() => {
     if (chars && !chars.hidden) anim(chars, [{ translate: "60vw 0" }, { translate: "0 0" }], { duration: 700, delay: 300, easing: "cubic-bezier(.2,1.1,.4,1)", fill: "backwards" });
   }
   // A bonus's way in to its screen and out of it again (under: what changes behind it - its screen put up, or taken
-  // down and the bonus's board shown). SANTA'S STASH is gift-wrapped, the NAUGHTY LIST is the list swiped across the
-  // other way, SNOWED IN is buried in snow. Out goes back the way it came.
+  // down and the bonus's board shown). (2026-12-16) SANTA'S STASH is a present dropped on the screen and ripped open,
+  // the NAUGHTY LIST pops up and the camera dives into it, SNOWED IN is buried a flake at a time. Out goes the same way.
   const BONUS_WAY = {
-    fillup: (under, dir) => swipe(under, { face: "wrap", dir }),
-    midnight: (under, dir) => swipe(under, { face: "list", dir: -dir }),
-    premium: (under, dir) => snow(under, { dir, ms: 1550 }),
+    fillup: (under, dir) => wrap(under, { dir }),
+    midnight: (under, dir) => list(under, { dir: -dir }),
+    premium: (under, dir) => pile(under, { dir, ms: 2100 }),
   };
   const bonusIn = (kind, under) => (BONUS_WAY[kind] || BONUS_WAY.premium)(under, 1);
   const bonusOut = (kind, under) => (BONUS_WAY[kind] || BONUS_WAY.premium)(under, -1);
   // Leaving a bonus: a blizzard blows in from the other side and the base game is there when it has gone
-  const leave = under => snow(under, { dir: -1, ms: 1700 });
+  const leave = under => pile(under, { dir: -1, ms: 2000 });
 
   // ---- NOG BOMB: the screen's glass cracks from the impact and falls out
   function crack() {
@@ -7862,7 +8242,7 @@ const Trans = (() => {
   })();
   // desktops: every transition's pictures decoded and kept once the game is up (phones: just before each)
   if (!window.MOBILE) { prime("snow"); setTimeout(() => { for (const k of Object.keys(PICS)) prime(k); }, 6000); }
-  return { snow, swipe, baseIn, bonusIn, bonusOut, leave, crack, later, prime };
+  return { snow: pile, blizzard: snow, swipe, list, wrap, baseIn, bonusIn, bonusOut, leave, crack, later, prime };
 })();
 
 
@@ -9646,7 +10026,13 @@ let yetiOn = null;
 // (owner, 2026-11-26: "back the foreground rock up so it's not covering so much of our character": it came up to his
 // shins; now its caps reach his boot tops and no higher)
 // (Slay Ride) Santa and Brutus stand on the lounge floor: no rock pile in front of them
-const YETI_ROCK = null;
+// (owner, 2026-12-16: "we want santa to obviously be foreground and we want it to blend with the snow and make it look
+// like his feet or somewhat sunk into the snow") the scenes are drawn round where he stands (tools/slayride/scene_v3.py)
+// and a drift of each scene's own snow lies over his boots and Brutus's paws: the near layer. Its width in his box's
+// widths, its height over its width, its left edge from his box's left (in box widths), and how far above his foot
+// line its top comes (in box heights: its crest - about half way down it - covers his soles and the lower boot).
+const YETI_ROCK = { w: 1.1, aspect: 1 / 3, left: -.037, up: .19 };
+const driftUrl = scene => `assets/scene/layers/drift_${scene || "normal"}.webp`;
 // the rig's standing width over its height (Santa with Brutus at his feet: tools/slayride/chars/char_rig.py, art 1260 x
 // 1536, 1521 tall); he may be a little wider than the room beside the frame (CHAR_SPILL): Brutus's nose tucks under it
 const CHAR_ASPECT = 1260 / 1521, CHAR_SPILL = 1.22;
@@ -9680,12 +10066,12 @@ function placeYeti() {
       // shins and its snow bank fading into the snow floor below.
       let rock = $("yetiRock");
       if (!rock && far && YETI_ROCK) {
-        rock = Object.assign(document.createElement("img"), { id: "yetiRock", className: "lyfront yetirock", alt: "", decoding: "async", src: "assets/scene/layers/yeti_rock.webp" });
+        rock = Object.assign(document.createElement("img"), { id: "yetiRock", className: "lyfront yetirock", alt: "", decoding: "async", src: driftUrl(typeof Scene !== "undefined" ? Scene.now : "normal") });
         far.appendChild(rock);
       }
       if (rock && YETI_ROCK) {
         const rw = yw * YETI_ROCK.w, rh = rw * YETI_ROCK.aspect;
-        Object.assign(rock.style, { width: rw.toFixed(1) + "px", height: rh.toFixed(1) + "px", left: (yl + yw / 2 - rw * YETI_ROCK.cx).toFixed(1) + "px",
+        Object.assign(rock.style, { width: rw.toFixed(1) + "px", height: rh.toFixed(1) + "px", left: (yl + yw * YETI_ROCK.left).toFixed(1) + "px",
           top: (f.bottom - yh * YETI_ROCK.up).toFixed(1) + "px" });
       }
     }
@@ -9909,7 +10295,7 @@ function assetUrls() {
   for (const n of "YOUWNFRESPI") urls.add("assets/glacier/" + n + ".webp");   // YOU WON, FREE SPINS
   for (const n of "ABCDGHJKLMQTVXZ") urls.add("assets/glacier/" + n + ".webp");   // the rest (LATER_PIC): STASH TOTAL, LAST CHANCE...
   urls.add("assets/last_chance.webp");
-  for (const n of ["puffs", "flakes", "snow", "cane", "list", "wrap", "crack"]) urls.add("assets/trans/" + n + ".webp");   // (drawn on canvases or set by the script: not in the stylesheet)
+  for (const n of ["puffs", "flakes", "snow", "cane", "list", "wrap", "crack", "scroll", "scroll_zb"]) urls.add("assets/trans/" + n + ".webp");   // (drawn on canvases or set by the script: not in the stylesheet)
   // the win screen's lettering, named rather than read off WIN_TIERS: that list is declared
   // further down the file than this screen runs
   for (const n of ["total_win", "big_win", "mega_win", "xtreme_win"]) urls.add("assets/" + n + ".webp");
@@ -10227,10 +10613,10 @@ function tvGlitch(el, { strength = 1, every = [1300, 3600], burst = [120, 320] }
 function glacierWord(text) {
   const t = String(text).toUpperCase().trim();
   if (!t || /[^A-Z0-9 ]/.test(t)) return null;
-  let html = "";
-  for (const ch of t) {
+  let html = "", i = 0;
+  for (const ch of t) {   // (--i: each letter's place, for an entrance that runs through them one at a time)
     if (ch === " ") html += `<i class="sp"></i>`;
-    else html += `<img src="assets/${/[0-9]/.test(ch) ? "num" : "glacier"}/${ch}.webp" alt="${ch}" draggable="false">`;
+    else html += `<img src="assets/${/[0-9]/.test(ch) ? "num" : "glacier"}/${ch}.webp" alt="${ch}" draggable="false" style="--i:${i++}">`;
   }
   return `<span class="gword" style="--n:${t.length}" role="img" aria-label="${t}">${html}</span>`;
 }
@@ -10326,6 +10712,15 @@ const HEAD_FX = [
   { scale: 1.14, sparks: 40, reach: 1.4, knock: 1.5, flash: .42, surge: 1,   glow: "91, 140, 255", colors: ["#BFD3FF", "#5B8CFF", "#FF7A1A", "#ffffff"] },
   { scale: 1.08, sparks: 34, reach: 1.3, knock: 1.1, flash: .3,  surge: .85, glow: "245, 197, 24", colors: ["#FFE58A", "#FFA640", "#ffffff", "#5B8CFF"] },
 ];
+// the letterbox: two black bars closing in over the screen (a big win, a bonus's opening): once per screen
+function cineBars(wrap) {
+  if (!wrap || REDUCED_MOTION || wrap.querySelector(":scope > .cine")) return;
+  const c = document.createElement("div");
+  c.className = "cine"; c.setAttribute("aria-hidden", "true");
+  c.innerHTML = "<i></i><i></i>";
+  wrap.insertBefore(c, wrap.querySelector(":scope > .inner, :scope > .twin") || wrap.firstChild);   // over the backdrop, under the lettering
+  restyle(c); c.classList.add("on");
+}
 function headFx(wrap, head, lvl) {
   const f = HEAD_FX[lvl] || HEAD_FX[0];
   head.style.setProperty("--lvl", lvl);
@@ -10334,6 +10729,14 @@ function headFx(wrap, head, lvl) {
   const art = head.querySelector(".twlogo.on"), sheen = head.querySelector(".twsheen");
   if (art && sheen) sheen.style.setProperty("--art", `url("${art.getAttribute("src")}")`);
   if (REDUCED_MOTION) return;
+  // (owner, 2026-12-16: "we want text and animations to be more cinematic / exciting and appealing") a big win goes
+  // widescreen - black bars close in from the top and bottom as its first headline lands - and every tier's slam
+  // sends a ring of light out from the lettering
+  cineBars(wrap);
+  const ring = document.createElement("i");
+  ring.className = "twring"; ring.style.setProperty("--rc", f.glow);
+  head.appendChild(ring);
+  ring.addEventListener("animationend", () => ring.remove(), { once: true });
   if (window.SceneFX) SceneFX.surge();
   Cam.headline(lvl);   // the scene behind is knocked back by the slam, then creeps in while it counts
   sparkBurst(head, { n: f.sparks, reach: f.reach, colors: f.colors, size: 1 + lvl * .12 });
@@ -10863,6 +11266,7 @@ function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", und
         `<div class="bcont">${T(TOUCH ? "Tap to continue" : "Click or press Space to continue")}</div>` +
       `</div></div>`;
     document.body.appendChild(wrap);
+    setTimeout(() => cineBars(wrap), 380);   // widescreen as it opens (owner, 2026-12-16: "more cinematic")
     const stack = wrap.querySelector(".bstack");
     const fit = () => stack.style.setProperty("--fit", Math.min(1, wrap.clientHeight * .94 / stack.offsetHeight).toFixed(3));
     fit();

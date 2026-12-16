@@ -420,7 +420,9 @@
         c.spr.x = b.w / 2 + ((bx[0] + m.icon[0] / 2) * 10 - rw / 2 + ctr[0]) * sR;
         c.spr.y = b.h / 2 + ((bx[1] + m.icon[1] / 2) * 10 - rh / 2 + ctr[1]) * sR;
         c.spr.width = bx[2] * 10 * sR; c.spr.height = bx[3] * 10 * sR;
-        c.spr.alpha = c.op * c.ico;
+        // while its motion blur shows, the sharp icon gives way to it (the streak's foot is the icon smeared along its
+        // fall): a tile at full speed reads as a blur, and comes back sharp as it lands (owner, 2026-12-16)
+        c.spr.alpha = c.op * c.ico * (1 - .55 * Math.min(1, c.smop));
         c.spr.visible = true;
         c.sh.texture = tex;
         c.sh.x = c.spr.x + b.w * .025; c.sh.y = c.spr.y + b.h * .035;

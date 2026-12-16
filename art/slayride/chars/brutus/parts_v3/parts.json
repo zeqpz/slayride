@@ -1,0 +1,46 @@
+{
+ "art": [
+  1536,
+  1024
+ ],
+ "order": [
+  "body",
+  "leash"
+ ],
+ "parts": {
+  "body": {
+   "box": [
+    113,
+    3,
+    1264,
+    1017
+   ]
+  },
+  "leash": {
+   "box": [
+    427,
+    568,
+    202,
+    437
+   ]
+  }
+ },
+ "version": 3,
+ "fields": {
+  "names": [
+   "b_root",
+   "b_chest",
+   "b_leg",
+   "b_hoof",
+   "b_leash",
+   "b_leash_end",
+   "b_bell",
+   "b_head",
+   "b_tail1",
+   "b_tail2",
+   "b_ear_n",
+   "b_ear_f"
+  ],
+  "scale": 4
+ }
+}
