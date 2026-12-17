@@ -39,6 +39,11 @@ Santa's live rig (v3, 2026-12-16, `tools/slayride/chars/char_rig.py` + `cut_v3.p
 connected mesh deformed by blended bone weights, so joints bend and stretch with no gaps between parts; the beckoning
 hand has four three-bone fingers and a two-bone thumb that curl one after another. The toss keeps its drawn coin-hold
 and flick hands, dissolved in and out. Toss release frame 11 and shove armfuls 15/31/46 are unchanged.
+The raised arm's fur cuff (2026-12-17) is its own rigid layer, `cuff_r`, that moves with the upper arm, drawn over the
+body and under the forearm (the forearm and both toss hands hang from it). Under it the coat has a drawn hanging sleeve
+and only a light pull from the arm (`arm_r_coat`, at most 0.35), and the elbow rises with the wrist so the upper arm
+hardly swings. The coat under the arm used to stretch up to 17x in the toss and turn inside out; it is now at most 1.7x
+in every clip (numbers and pictures in `art/slayride/work/santa_armpit/`).
 
 ## 9. Technical limits
 Masters: symbols 512 (1024 high/scatter/feature), backgrounds 3840x2160 + 2160x3840. Transparent output keyed from flat
@@ -73,3 +78,27 @@ Drawn art, moved by script (`Trans` in index.html, pictures in `assets/trans/`, 
   and tears open the same way.
 - Big wins and bonus intros go widescreen (black bars, `cineBars`), each headline slam sends out a ring of light, and
   the intro's ice letters drop in one at a time.
+
+## 12. The coin's flight and the scene's small lives (2026-12-17)
+- Santa's flicked coin (`Sacks` in index.html, `send`/`step`) flies as a real throw: a parabola under constant
+  gravity, fitted so it leaves his thumb fast, peaks high over the board (it may pass over the sacks and the title, up
+  to the window's top) and drops into its sack. It tumbles through the 8 frames of `sacks/coin.webp` by its spin rate,
+  grows as it comes toward the camera at the top of its arc and shrinks into the sack, and the smeared copy
+  (`coin_mb.webp`) turns to the direction it flies. A short gold trail and a few sparks follow it on a canvas, a star
+  glints at the top of the arc and as it lands. The spray from a sack keeps its own physics.
+- The base scene's clouds are the plate's own (`tools/slayride/scene_live.py`): the two banks and the wisp are cut
+  off the sky, the rings are drawn on underneath them (unwrapped round the rings' centre and mirrored in), and
+  `skyfx.js` draws them back moving. Each bank is drawn in narrow vertical strips that do not move where it goes behind
+  its pines and move more toward its free end, so it stretches, rolls back and its tails ripple. The wisp and a smaller
+  flipped copy cross the sky behind them. They sit on a canvas masked to the sky (`skymask.webp`), behind the pines and
+  the cabin. The bonus skies get the same wisp inked in their own cloud colours (`cloud_wb.webp`, navy ink, lilac and
+  cream) in place of the old flat cartoon cloud.
+- Lights go OUT as well as up: `scene_cut.py` also cuts each light's unlit look (the bulb's glass dark, the panes and
+  lantern glass dimmed, the neon tube dead), and a plain canvas over the glow paints it as the light drops. The bulbs go
+  truly dark between chases and twinkles, the panes dim as the fire sinks, a lantern gutters, the neon dies in its
+  stutters. Now and then someone inside walks past the big window (a soft head-and-shoulders shadow on the panes only;
+  `?walk=1` sends one past every 5 s to check it).
+- Meltwater swells on ten icicle tips and falls (inked drops). Now and then a clump of snow slides off a pine bough and
+  breaks into powder as it falls. Tips and boughs are listed in `scene_live.py` (`DRIPS`, `BOUGHS`) and saved in
+  `layers.json`.
+- Phones (MOBILE) keep the flat plate: none of this runs there.

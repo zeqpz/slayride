@@ -6,11 +6,13 @@ v2 (cut_parts.py) cut Santa into a body, a head, two forearms, a sleeve and a ch
 and leash: separate meshes that parted at every joint. v3 keeps a picture in ONE piece wherever the drawing is one
 piece, so char_rig.py can bend it like rubber across a band of blended weights:
 
-  santa   body      hat, head, beard, coat, legs, boots and the right sleeve with its fur cuff: the master itself, except
-                    under the two layers that really lie over it (filled: the redrawn base under the hanging forearm and
-                    its chain, fur grown into the cuff and lapel under the beckoning forearm)
+  santa   body      hat, head, beard, coat, legs and boots: the master itself, except under the layers that really lie
+                    over it (filled: the redrawn base under the hanging forearm and its chain and under the beckoning
+                    arm's fur cuff - its upper sleeve; fur grown into the lapel under the beckoning forearm)
           arm_l     the hanging arm as one piece: sleeve, fur cuff, tattooed forearm, fist and chain (its shoulder moves
                     exactly as the body under it - char_rig.py "@body")
+          cuff_r    the beckoning arm's fur cuff round his elbow (and the fur grown into it under the forearm): rigid on
+                    the upper arm, it slides over the coat as the arm rises instead of stretching it (2026-12-16)
           fore_r    the beckoning forearm, watch, back of the hand and thumb, with the fingers cut out of it and the
                     knuckle side of where they were filled with the hand's own skin (a finger that moves shows hand
                     behind it, never a hole), the web between thumb and index kept and an ink edge down the thumb's
@@ -60,6 +62,15 @@ WEB_POLY = [(904, 396), (884, 340), (872, 312), (892, 296), (900, 330), (902, 37
 KNUCKLE_POLY = [(722, 464), (786, 428), (818, 410), (866, 398), (905, 378), (944, 360), (980, 700), (700, 700)]
 PALM_CORE = [(768, 436), (796, 420), (826, 410), (856, 400), (884, 388), (910, 382), (930, 420), (936, 470),
              (930, 640), (780, 640), (766, 500)]
+# the beckoning arm's fur cuff (2026-12-16, owner: "Fix the coat stretch under santa's raised arm"): the ring of fur round
+# his elbow, a little outside its drawn edge (the red sleeve and coat beside it are cut off by colour). In the body it
+# pulled the coat under it like rubber whenever the arm rose (x17 a triangle in the toss); as its own layer it slides over
+# the coat, and under it the body shows the base's sleeve - the upper arm, drawn.
+CUFF_POLY = [(770, 392), (830, 386), (904, 378), (962, 390), (1022, 426), (1036, 560), (1024, 708), (944, 750), (836, 744),
+             (756, 730), (712, 650), (722, 470), (748, 424)]
+# the coat the raised arm hitches up with it (char_rig.py "arm_r" on the body, at most ARM_R_COAT): round the elbow, gone
+# ~330 px from it, off the shirt and belly (left of x 600-680)
+ARM_R_COAT = .35
 
 
 def ramp(v, a, b):
@@ -214,6 +225,51 @@ def save_layers(name, layers, order, fields, master):
     return meta
 
 
+def cuff_cut(body, base):
+    """The beckoning arm's fur cuff in `body` (the master, the fur grown in under the forearm): the solid fur inside
+    CUFF_POLY that is not the red of the sleeve and coat beside it, grown 4 px through anything not red to take its tufts
+    and ink. Returns it and the body with the base under it: all base, 3 px past the cuff's edge (its outline leaves
+    nothing behind in the air or on the coat when it moves) - except where the cut runs through fur (the shoulder's and
+    the lapel's fur meet the cuff's at its top-left): there that fur carries on 8 px in under the cuff, fading into the
+    base, so the base's red never shows through the cut's feathered edge at rest."""
+    R, G, B = [body[..., i].astype(np.int32) for i in range(3)]
+    red = (R > 100) & (R - G > 50) & (R - B > 35)
+    pm = cp.poly_mask(body.shape, CUFF_POLY)
+    cand = (body[..., 3] > 128) & ~red & pm
+    core = cv2.morphologyEx(cand.astype(np.uint8), cv2.MORPH_OPEN, cp.disk(3)) > 0
+    n, lab, st, _ = cv2.connectedComponentsWithStats(core.astype(np.uint8), connectivity=8)
+    core = cp.fill_holes(lab == 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])))
+    near_poly = cv2.dilate(pm.astype(np.uint8), cp.disk(14)) > 0
+    cuff = core.copy()
+    for _ in range(4):
+        cuff = (cv2.dilate(cuff.astype(np.uint8), cp.disk(1)) > 0) & (body[..., 3] > 8) & ~red & near_poly
+    cuff = cp.fill_holes(cv2.morphologyEx(cuff.astype(np.uint8), cv2.MORPH_CLOSE, cp.disk(1)) > 0)
+    lum = body[..., :3].astype(np.float32).mean(-1)
+    fur_out = (body[..., 3] > 128) & ~red & ~cuff & (lum < 110)
+    fur_out = cv2.morphologyEx(fur_out.astype(np.uint8), cv2.MORPH_OPEN, cp.disk(3)) > 0      # fur, not ink lines
+    fur_out &= cv2.dilate(cuff.astype(np.uint8), cp.disk(6)) > 0
+    near = np.clip(cp.soft(cv2.dilate(fur_out.astype(np.uint8), cp.disk(10)) > 0, 4), 0, 1)
+    t_in = cp.soft(cv2.erode(cuff.astype(np.uint8), cp.disk(8)) > 0, 3)
+    t = np.clip(cp.soft(cv2.dilate(cuff.astype(np.uint8), cp.disk(3)) > 0, cp.FEATHER) * (1 - near * (1 - t_in)), 0, 1)
+    # The base's sleeve under it, but only inside a smooth line ~8 px in from the cuff's edge, or where it carries on the
+    # coat beside the cuff: drawn out to the cuff's tufts it showed at rest as a red smear in the air under the cuff, and
+    # uncovered as a ragged red edge. Where that line cuts the base's sleeve, the cut is inked like the drawing's own edges.
+    inner = cv2.morphologyEx(cuff.astype(np.uint8), cv2.MORPH_CLOSE, cp.disk(12))
+    inner = cp.soft(cv2.erode(inner, cp.disk(8)) > 0, 4) > .5
+    coat = (body[..., 3] > 128) & ~cuff
+    allow = np.clip(cp.soft(inner | (cv2.dilate(coat.astype(np.uint8), cp.disk(10)) > 0), 1.0), 0, 1)
+    under = base.copy()
+    under[..., 3] = (base[..., 3] * allow).astype(np.uint8)
+    out = cp.lerp_rgba(body, under, t)
+    a = out[..., 3] / 255.0
+    cut = (a > .5) & (cv2.dilate(((a < .5) & (base[..., 3] > 128)).astype(np.uint8), cp.disk(2)) > 0) & (t > .5)
+    ink = cp.soft(cut, .7)[..., None] * .85
+    out[..., :3] = (out[..., :3] * (1 - ink) + 14 * ink).astype(np.uint8)
+    print(f"  cuff: {int(cuff.sum())} px; the shoulder's fur carried in under it along {int((fur_out & ~cuff).sum())} px; "
+          f"the base's sleeve cut and inked along {int(cut.sum())} px")
+    return cuff, out
+
+
 # ---------------------------------------------------------------------------------------------- Santa
 
 def santa():
@@ -355,9 +411,17 @@ def santa():
         body[drop[lab2]] = 0
         print(f"  body: {int(drop.sum())} loose scraps of fill dropped")
 
-    layers = {"body": body, "arm_l": layer_from(master, m_arm), "fore_r": palm}
+    # ---- the fur cuff round the beckoning elbow, off the body onto its own layer (with the fur grown into it under the
+    # forearm above), and under it the base's sleeve: the coat no longer stretches when the arm rises, the cuff slides
+    # over it
+    cuff, under_cuff = cuff_cut(body, base)
+    cuff_layer = body.copy()
+    cuff_layer[..., 3] = (np.clip(cp.soft(cuff, cp.FEATHER), 0, 1) * body[..., 3]).astype(np.uint8)
+    body = under_cuff
+
+    layers = {"body": body, "arm_l": layer_from(master, m_arm), "cuff_r": cuff_layer, "fore_r": palm}
     layers.update(flayers)
-    order = ["body", "arm_l", "fore_r"] + FINGER_ORDER
+    order = ["body", "arm_l", "cuff_r", "fore_r"] + FINGER_ORDER
 
     # ---- weight fields (art px; char_rig.py stacks them)
     fields = {}
@@ -375,6 +439,12 @@ def santa():
     fields["beard"] = nfield(master.shape, [("poly", [(300, 300), (420, 292), (520, 300), (640, 296), (740, 300),
                                                          (720, 420), (610, 492), (320, 492)], 18), ("y", 300, 450)], drawn) * .55
     fields["thumb"] = nsoft(cp.poly_mask(master.shape, THUMB["poly"]) & m_fore_r, 3, drawn)
+    # the coat round the raised arm (its upper sleeve, under the cuff, and the coat below it) hitched up a little as the
+    # elbow rises: a wide, gentle pull, so no band of it has to take the whole lift (the cuff itself is rigid on arm_r)
+    # (no cut-off above the elbow: the collar is the neck's and the head's, painted over it in char_rig.py, and a ramp
+    # there crushed the sleeve's top under the hand to a sliver whenever the arm rose)
+    xx = np.mgrid[0:H, 0:W][1].astype(np.float32)
+    fields["arm_r_coat"] = ARM_R_COAT * (1 - ramp(np.hypot(xx - 870, yy - 580), 70, 330)) * ramp(xx, 600, 680)
     # the fist's fingers round the chain (a squeeze in the big moments)
     fields["grip_l"] = nfield(master.shape, [("poly", [(0, 910), (60, 896), (128, 900), (136, 960), (112, 1004),
                                                         (40, 1006), (0, 990)], 6)], drawn)

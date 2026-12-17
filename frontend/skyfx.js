@@ -15,6 +15,19 @@
 //     plate's own lit pixels (tools/slayride/scene_cut.py -> lights.webp) and SCREENED over it, so it only ever
 //     brightens what is drawn as lit - never a blob floating off the art
 //   * EMBERS: a few sparks now and then from the chimney's flue (the smoke itself is layers.js's: Blender clips)
+//   * THE CLOUDS (base scene, 2026-12-17, owner: "the clouds moving"): the plate's own two cloud banks and its wisp,
+//     lifted off the sky (tools/slayride/scene_live.py: the rings drawn on under them). Each bank is drawn in vertical
+//     strips that do not move where it goes behind its pines and drift more and more toward its free end, with the
+//     wind - so a bank stretches, rolls back and its tails ripple, and always meets the part still in the plate; the
+//     wisp and a smaller copy cross the sky behind them. On a canvas layers.js lends us, masked to the sky
+//     (skymask.webp), so they pass behind the pines and the cabin
+//   * LIGHTS GOING OUT (2026-12-17, owner: "the house window lights flickering, the christmas lights ... flickering"):
+//     a screen can only brighten, so over the glow a plain canvas (shade) paints each light's UNLIT look
+//     (scene_cut.py) as it drops: the string's bulbs go truly dark between chases and twinkles, the panes dim when the
+//     fire sinks, a lantern gutters, the neon tube dies in its stutters; now and then someone inside crosses the big
+//     window (a soft shadow over the panes)
+//   * MELTWATER and POWDER: a drop swells on an icicle's tip and falls; now and then a clump of snow slides off a
+//     bough and breaks into powder on the way down
 //   * the bonus scenes' own weather (High Peaks' kit): clouds crossing, a blizzard's fog, northern lights and stars,
 //     a storm's lightning and powder
 //
@@ -28,7 +41,7 @@
 //   SkyFX.start(host)     once, with #bgwall
 //   SkyFX.layout()        after a re-fit (placeScenery)
 //   SkyFX.scene(name)     "normal" | "zombie" | "midnight" | "nitro" | "stash"
-//   SkyFX.own(opts)       layers.js: { clouds, windows, lights, chimney, snow, slots: { far, glow } }
+//   SkyFX.own(opts)       layers.js: { clouds, sky, drips, boughs, windows, lights, chimney, snow, slots: { far, glow, sky } }
 (function () {
   "use strict";
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -89,12 +102,19 @@
       if (far.cv.width !== fw || far.cv.height !== fh) { far.cv.width = fw; far.cv.height = fh; }
       far.scale = fw / PW;
     }
+    // the clouds: the plate's shown size (a little more on a sharp screen)
+    if (CL.cv) {
+      const k = Math.min(window.devicePixelRatio || 1, 1.25), cw = Math.max(1, Math.round(rect.w * k)), chh = Math.max(1, Math.round(rect.h * k));
+      if (CL.cv.width !== cw || CL.cv.height !== chh) { CL.cv.width = cw; CL.cv.height = chh; }
+      CL.scale = cw / PW;
+    }
     // the lights: their own box of the plate, at about the screen's own resolution (soft light, no need for more)
     if (glow.cv && glow.box) {
       const k = rect.w / PW * Math.min(window.devicePixelRatio || 1, 1.25), [gx, gy, gw, gh] = glow.box;
       const cw = Math.max(1, Math.round(gw * k)), chh = Math.max(1, Math.round(gh * k));
       if (glow.cv.width !== cw || glow.cv.height !== chh) { glow.cv.width = cw; glow.cv.height = chh; }
       glow.scale = cw / gw;
+      if (shade.cv && (shade.cv.width !== cw || shade.cv.height !== chh)) { shade.cv.width = cw; shade.cv.height = chh; }
     }
     if (RM) draw(performance.now(), 0);
   }
@@ -110,18 +130,20 @@
   //   AVALANCHE       a storm: fast dark clouds, LIGHTNING forking out of them and lighting the sky, powder boiling
   const SKYCFG = {
     normal:   { speed: 1,   alpha: .92, tint: null,             wind: [0, 26, 7000],    fall: 1 },
-    zombie:   { speed: 1.5, alpha: .8,  tint: ["#EDE7F8", .55], wind: [150, 90, 2700],  fall: 1.3 },
-    midnight: { speed: .85, alpha: .5,  tint: ["#5A6DB8", .8],  wind: [0, 20, 8000],    fall: .9 },
-    nitro:    { speed: 2.8, alpha: .85, tint: ["#5E2A84", .82], wind: [-280, 90, 1900], fall: 1.15 },
+    zombie:   { speed: 1.5, alpha: .9,  tint: ["#CFE2FF", .25], wind: [150, 90, 2700],  fall: 1.3 },
+    midnight: { speed: .85, alpha: .85, tint: ["#B8B2EA", .22], wind: [0, 20, 8000],    fall: .9 },
+    nitro:    { speed: 2.8, alpha: .9,  tint: null,             wind: [-280, 90, 1900], fall: 1.15 },
     // SANTA'S STASH (2026-12-10, its own plate): a still, warm night - slow clouds, a light steady fall
-    stash:    { speed: .9,  alpha: .8,  tint: ["#F3D9B8", .35], wind: [20, 24, 7500],   fall: .95 },
+    stash:    { speed: .9,  alpha: .9,  tint: null,             wind: [20, 24, 7500],   fall: .95 },
   };
   const tints = {};
   const stars = [], bolts = [], dust = [], fog = [], birds = [];
   let nextBolt = 1800, nextShoot = 5000, shoot = null, nextDust = 0, nextBirds = 9000, auroraTex = null;
+  // (2026-12-17: the plate's own drawn wisp, inked in the bonus skies' cloud colours - scene_live.py's cloud_wb; its top is cut by the picture's edge, so it
+  // rides along the top; it was High Peaks' flat cartoon cloud)
   function newCloud(anywhere) {
     const farc = Math.random() < .45;   // the far ones are smaller, slower, fainter
-    return { x: anywhere ? rand(-400, PW) : -520, y: rand(SKY[0], SKY[1] * (farc ? .7 : 1)), v: rand(38, 86) * (farc ? .55 : 1), k: rand(.7, 1.25) * (farc ? .6 : 1), far: farc, flip: Math.random() < .5 };
+    return { x: anywhere ? rand(-400, PW) : -700, y: rand(-30, 6), v: rand(48, 96) * (farc ? .6 : 1), k: rand(.85, 1.3) * (farc ? .75 : 1), far: farc, flip: Math.random() < .5 };
   }
   // a sprite washed with a colour (a cloud for a night sky, for a storm), made once
   function tinted(name, tint) {
@@ -299,14 +321,71 @@
   const NQ = 5, PC = [], PH_ = [];
   for (let q = 0; q < NQ; q++) { PC.push(new Path2D()); PH_.push(new Path2D()); }
 
+  // ---------------------------------------------------------------- the base scene's clouds (see the top)
+  const CL = { cv: null, g: null, scale: 1, banks: [], wisp: null, wisps: [], dirty: false };
+  const smooth = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+  function skyJob(t, dt) {
+    const c = CL.g, s = t / 1000;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, CL.cv.width, CL.cv.height);
+    c.setTransform(CL.scale, 0, 0, CL.scale, 0, 0);
+    CL.dirty = true;
+    // the wisps, far off: right to left with the wind the banks' tails stream in, behind the banks
+    const W = CL.wisp;
+    if (W && ok(W.img)) {
+      const [, wy, ww, wh] = W.rect;
+      for (const w of CL.wisps) {
+        w.x += w.v * dt;
+        if (w.x + ww * w.k < -80) w.x = PW + rand(60, 900);
+        const y = wy + 5 * Math.sin(s * .35 + w.ph);
+        c.save(); c.translate(w.x + (w.flip ? ww * w.k : 0), y); if (w.flip) c.scale(-1, 1);
+        c.drawImage(W.img, 0, 0, ww * w.k, wh * w.k); c.restore();
+      }
+    }
+    // the banks: the wind's push (plate px; + is to the right), slow swells with a quicker breath on them
+    const D = 96 * Math.sin(s * .1745 + .8) + 30 * Math.sin(s * .5027 + 2.1) + 12 * Math.sin(s * 1.31 + .3);
+    for (const b of CL.banks) {
+      if (!ok(b.img)) continue;
+      const [rx, ry, rw, rh] = b.rect, S = 14;
+      const wgt = x => smooth(b.side === "left" ? (x - b.anchor) / b.ramp : (b.anchor - x) / b.ramp);
+      const at = x => x + D * wgt(x);
+      for (let x0 = rx; x0 < rx + rw; x0 += S) {
+        const x1 = Math.min(rx + rw, x0 + S), q = wgt((x0 + x1) / 2);
+        // its tails ripple: a wave running out along them, growing toward the free end
+        const dy = q * Math.sqrt(q) * (8 * Math.sin(x0 / 190 - s * 1.15 + b.ph) + 3 * Math.sin(x0 / 70 - s * 2.3));
+        const d0 = at(x0), d1 = at(x1);
+        c.drawImage(b.img, x0 - rx, 0, x1 - x0, rh, d0, ry + dy, d1 - d0 + .7, rh);
+      }
+    }
+  }
+
   // ---------------------------------------------------------------- the canvases layers.js lends us
   const far = { cv: null, g: null, scale: 1, mask: null };     // the far band, behind the near things (masked)
   const glow = { cv: null, g: null, scale: 1, box: null };     // the lights, screened over the plate
+  const shade = { cv: null, g: null };                           // the lights' unlit looks, painted over the glow (same box)
+  const SHADE = { unlit: 1, dim: 1, off: 1 };
+  let DRIPS = [], BOUGHS = [];
   let L = null;                                                  // the light maps: { img, sprites, fire, lamps, ... }
   let CH = null;                                                 // the chimney (layers.json): { flue: [x, y] }
 
-  function own({ clouds: c, windows, lights, chimney, snow, slots } = {}) {
+  function own({ clouds: c, sky, drips, boughs, windows, lights, chimney, snow, slots } = {}) {
     layered = !!c;
+    if (Array.isArray(drips)) DRIPS = drips.map(([x, y], i) => ({ x, y, t0: rand(-6000, 0), grow: rand(2600, 5200), i }));
+    if (Array.isArray(boughs)) BOUGHS = boughs;
+    if (sky && sky.banks && slots && slots.sky && !MOB && !CL.cv) {
+      CL.cv = document.createElement("canvas");
+      const m = `url("${LB + sky.mask}")`;
+      Object.assign(CL.cv.style, { position: "absolute", left: "0", top: "0", width: "100%", height: "100%", display: "block",
+        maskImage: m, webkitMaskImage: m, maskSize: "100% 100%", webkitMaskSize: "100% 100%", maskRepeat: "no-repeat", webkitMaskRepeat: "no-repeat" });
+      slots.sky.appendChild(CL.cv);
+      CL.g = CL.cv.getContext("2d");
+      const img = src => { const im = new Image(); im.decoding = "async"; im.src = LB + src; return im; };
+      CL.banks = Object.values(sky.banks).map((b, i) => Object.assign({ img: img(b.src), ph: i * 2.3 }, b));
+      if (sky.wisp) {
+        CL.wisp = { img: img(sky.wisp.src), rect: sky.wisp.rect };
+        CL.wisps = [{ x: sky.wisp.rect[0], v: -58, k: 1, flip: false, ph: 0 }, { x: sky.wisp.rect[0] + 2500, v: -76, k: .74, flip: true, ph: 2 }];
+      }
+      if (RM) [...CL.banks, CL.wisp].forEach(o => o && o.img.addEventListener("load", () => draw(performance.now(), 0), { once: true }));
+    }
     if (Array.isArray(windows)) WINDOWS = windows;
     if (chimney && chimney.flue) CH = chimney;
     if (slots && slots.far && !MOB && snow && snow.mask && !far.cv) {
@@ -327,6 +406,7 @@
       for (const s of L.sprites) if (s.of) s.base = by[s.of];
       L.glints = L.sprites.filter(s => s.kind === "glass").map(s => ({ s, sheen: L.sprites.find(q => q.of === s.name && q.kind === "sheen"), next: rand(2500, 7000), t0: -1e9 }));
       L.bulbs = L.sprites.filter(s => s.kind === "bulb").length;
+      L.walkPane = by.win_big || null;
       if (slots && slots.glow && !MOB) {
         // one box round every light map (the canvas covers only that much of the plate)
         let x0 = PW, y0 = PH, x1 = 0, y1 = 0;
@@ -339,6 +419,13 @@
           mixBlendMode: "screen" });
         slots.glow.appendChild(glow.cv);
         glow.g = glow.cv.getContext("2d");
+        // (over it, the lights going out: plain paint, so the glow cannot lift a dark bulb or a shadow back up)
+        if (L.sprites.some(s => SHADE[s.kind])) {
+          shade.cv = document.createElement("canvas");
+          Object.assign(shade.cv.style, { position: "absolute", display: "block", left: pc(x0, PW), top: pc(y0, PH), width: pc(x1 - x0, PW), height: pc(y1 - y0, PH) });
+          slots.glow.appendChild(shade.cv);
+          shade.g = shade.cv.getContext("2d");
+        }
       }
       img.addEventListener("load", () => { if (RM) draw(performance.now(), 0); }, { once: true });
     }
@@ -431,7 +518,7 @@
     const lv = { neon: neonAt(t) };
     ctx.setTransform(sc, 0, 0, sc, -ox * sc, -oy * sc);
     for (const sp of L.sprites) {
-      if (sp.kind === "glass" || sp.kind === "sheen") continue;
+      if (sp.kind === "glass" || sp.kind === "sheen" || SHADE[sp.kind]) continue;
       if (cheap && (sp.kind === "bloom" || sp.kind === "neon")) continue;   // a phone: the lit shapes themselves only
       let a = lightLevel(sp, t, s, lv);
       if (cheap) a *= .55;
@@ -451,6 +538,136 @@
       star(ctx, sx, sy, 46 * Math.sin(Math.PI * u), u * .7, Math.min(1, e * 1.3));
     }
     ctx.globalAlpha = 1;
+  }
+
+  // How far each light is out now (0 lit .. 1 its unlit look at full): it follows the same curves as the glow
+  function shadeLevel(sp, t, s, lv) {
+    const k = sp.base;
+    if (!k) return 0;
+    switch (k.kind) {
+      case "bulb": { const f = bulbAt(s, k.seq, L.bulbs); return clamp((.42 - f) / .3, 0, 1) * .92; }
+      case "fire": { const off = (k.name.charCodeAt(4) || 0) % 7 * .045; return clamp((.5 - fireAt(s - off)) / .4, 0, 1) * .55; }
+      case "lamp": return clamp((.5 - lampAt(s, k.group === "lamp1" ? 1 : 0)) / .35, 0, 1) * .7;
+      case "neon": return clamp((.62 - lv.neon) / .55, 0, 1) * .95;
+      default: return 0;
+    }
+  }
+  // someone inside, crossing the big window now and then: a soft upright shadow over its panes (only on the panes:
+  // the pane map's own alpha, through a little canvas)
+  const WALKTEST = /[?&]walk=1/.test(location.search);           // (a check: ?walk=1 sends someone past every 5 s)
+  let walker = null, nextWalk = WALKTEST ? 3000 : 9000, walkCv = null;
+  function drawWalker(t, ctx, sc, ox, oy) {
+    const big = L.walkPane;
+    if (!big || RM) return;
+    if (!walker && t > nextWalk) {
+      const dir = Math.random() < .5 ? 1 : -1;
+      walker = { t0: t, ms: rand(2600, 4200), dir, k: rand(.9, 1.15), pause: Math.random() < .35 ? rand(.35, .65) : -1 };
+      nextWalk = t + (WALKTEST ? 5000 : rand(16000, 34000));
+    }
+    if (!walker) return;
+    let u = (t - walker.t0) / walker.ms;
+    if (u >= 1) { walker = null; return; }
+    if (walker.pause > 0) {                                     // stops at the window a moment, then goes on
+      const p = walker.pause, hold = .25;
+      u = u < p ? u / p * p : u < p + hold ? p : p + (u - p - hold) / (1 - p - hold) * (1 - p);
+    }
+    const [x, y, w, h] = big.rect, [ax, ay, aw, ah] = big.at;
+    const cw = Math.max(1, Math.round(w * sc)), chh = Math.max(1, Math.round(h * sc));
+    if (!walkCv) walkCv = document.createElement("canvas");
+    if (walkCv.width !== cw || walkCv.height !== chh) { walkCv.width = cw; walkCv.height = chh; }
+    const wg = walkCv.getContext("2d");
+    wg.setTransform(1, 0, 0, 1, 0, 0); wg.globalCompositeOperation = "source-over"; wg.clearRect(0, 0, cw, chh);
+    const fx = (walker.dir > 0 ? -.25 + 1.5 * u : 1.25 - 1.5 * u) * cw, bob = Math.sin(u * 22) * chh * .012;
+    const R = chh * .34 * walker.k, a = Math.sin(Math.PI * Math.min(1, u * 1.15)) ** .5;
+    const body = wg.createRadialGradient(fx, chh * .95 + bob, R * .2, fx, chh * .95 + bob, R * 1.5);
+    body.addColorStop(0, `rgba(38, 12, 5, ${.8 * a})`); body.addColorStop(.6, `rgba(38, 12, 5, ${.68 * a})`); body.addColorStop(1, "rgba(38, 12, 5, 0)");
+    wg.fillStyle = body; wg.beginPath(); wg.ellipse(fx, chh * .95 + bob, R * .75, R * 1.55, 0, 0, 6.2832); wg.fill();
+    const head = wg.createRadialGradient(fx, chh * .38 + bob, 1, fx, chh * .38 + bob, R * .42);
+    head.addColorStop(0, `rgba(38, 12, 5, ${.8 * a})`); head.addColorStop(.6, `rgba(38, 12, 5, ${.66 * a})`); head.addColorStop(1, "rgba(38, 12, 5, 0)");
+    wg.fillStyle = head; wg.beginPath(); wg.arc(fx, chh * .38 + bob, R * .42, 0, 6.2832); wg.fill();
+    wg.globalCompositeOperation = "destination-in";
+    wg.drawImage(L.img, ax, ay, aw, ah, 0, 0, cw, chh);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+    ctx.drawImage(walkCv, (x - ox) * sc, (y - oy) * sc);
+  }
+  function drawShade(t, ctx, sc, ox, oy) {
+    if (!L || !ok(L.img)) return;
+    const s = t / 1000, img = L.img, lv = { neon: neonAt(t) };
+    ctx.setTransform(sc, 0, 0, sc, -ox * sc, -oy * sc);
+    for (const sp of L.sprites) {
+      if (!SHADE[sp.kind]) continue;
+      const a = shadeLevel(sp, t, s, lv);
+      if (a < .02) continue;
+      const [ax, ay, aw, ah] = sp.at, [x, y, w, h] = sp.rect;
+      ctx.globalAlpha = Math.min(1, a);
+      ctx.drawImage(img, ax, ay, aw, ah, x, y, w, h);
+    }
+    ctx.globalAlpha = 1;
+    drawWalker(t, ctx, sc, ox, oy);
+  }
+
+  // meltwater: a drop swells on an icicle's tip, lets go, falls and is gone
+  const drops = [];
+  function drawDrips(t, dt) {
+    if (!DRIPS.length || RM || MOB) return;
+    g.save(); g.lineJoin = "round";
+    for (const d of DRIPS) {
+      const u = (t - d.t0) / d.grow;
+      if (u >= 1) {
+        drops.push({ x: d.x, y: d.y + 6, vy: 30, r: 4.2 + (d.i % 3) * .5, life: 0 });
+        d.t0 = t + rand(1500, 9000); d.grow = rand(2600, 5200);
+        continue;
+      }
+      if (u < 0) continue;
+      const r = 4.6 * Math.min(1, u * 1.2) ** .7, sag = r * (1 + .6 * u * u);   // swells, then sags before it lets go
+      bead(d.x, d.y + sag * .45, r, sag, 1);
+    }
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const p = drops[i];
+      p.vy += 1500 * dt; p.y += p.vy * dt; p.life += dt;
+      if (p.life > .55) { drops.splice(i, 1); continue; }
+      const st = Math.min(2.6, 1 + p.vy / 500);                 // stretched by its speed
+      bead(p.x, p.y, p.r * .9, p.r * .9 * st, Math.min(1, (.55 - p.life) / .15));
+    }
+    g.restore();
+  }
+  function bead(x, y, r, hgt, a) {
+    g.globalAlpha = a;
+    g.beginPath();
+    g.moveTo(x, y - hgt * 1.1);
+    g.bezierCurveTo(x + r * .35, y - hgt * .45, x + r, y - r * .1, x + r, y + r * .25);
+    g.arc(x, y + r * .25, r, 0, Math.PI);
+    g.bezierCurveTo(x - r, y - r * .1, x - r * .35, y - hgt * .45, x, y - hgt * 1.1);
+    g.fillStyle = "rgba(214, 232, 255, .92)"; g.fill();
+    g.lineWidth = 1.7; g.strokeStyle = "#1B2A4A"; g.stroke();
+    g.fillStyle = "#ffffff"; g.beginPath(); g.arc(x - r * .35, y, r * .28, 0, 6.2832); g.fill();
+    g.globalAlpha = 1;
+  }
+
+  // powder off the boughs: now and then a clump slides off a bough's tip and breaks up as it falls
+  const puffs = [];
+  let nextPuff = 7000;
+  function drawPuffs(t, dt, w) {
+    if (!BOUGHS.length || RM || MOB) return;
+    if (t > nextPuff) {
+      const [bx, by] = BOUGHS[Math.floor(Math.random() * BOUGHS.length)], side = bx < PW / 2 ? 1 : -1;
+      for (let k = 0, n = 6 + Math.floor(Math.random() * 5); k < n; k++)
+        puffs.push({ x: bx + rand(-14, 14), y: by + rand(-8, 6), vx: side * rand(10, 60), vy: rand(-20, 30), r: rand(5, 11), t0: t + k * rand(10, 40), life: rand(1100, 1900) });
+      nextPuff = t + rand(6000, 15000);
+    }
+    g.save();
+    for (let i = puffs.length - 1; i >= 0; i--) {
+      const p = puffs[i], u = (t - p.t0) / p.life;
+      if (u >= 1) { puffs.splice(i, 1); continue; }
+      if (u < 0) continue;
+      p.vy += 520 * dt * (1 - u * .6); p.vx += (w * .5 - p.vx) * dt * .8;   // falls, slowed as it breaks up; the wind takes it
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      const R = p.r * (1 + 2.6 * u), a = (u < .15 ? u / .15 : 1) * (1 - u) ** 1.4;
+      const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, R);
+      gr.addColorStop(0, `rgba(255, 252, 248, ${(.95 * a).toFixed(3)})`); gr.addColorStop(.55, `rgba(236, 240, 255, ${(.55 * a).toFixed(3)})`); gr.addColorStop(1, "rgba(220, 228, 255, 0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, R, 0, 6.2832); g.fill();
+    }
+    g.restore();
   }
 
   // embers: now and then a spark or two out of the flue, rising on the heat, drifting with the smoke, dying
@@ -503,6 +720,10 @@
     const gg = glow.g;
     gg.setTransform(1, 0, 0, 1, 0, 0); gg.clearRect(0, 0, glow.cv.width, glow.cv.height);
     drawLights(t, gg, glow.scale, glow.box[0], glow.box[1], false);
+    if (shade.g) {
+      shade.g.setTransform(1, 0, 0, 1, 0, 0); shade.g.clearRect(0, 0, shade.cv.width, shade.cv.height);
+      drawShade(t, shade.g, glow.scale, glow.box[0], glow.box[1]);
+    }
     glowDirty = true;
   }
   function farJob(t, w, gk, C, n) {
@@ -589,14 +810,19 @@
       }
     } else if (bolts.length) bolts.length = 0;
 
-    // ---- clouds, always crossing (on the layered base scene they are the plate's own, under layers.js)
-    const cloud = tinted("cloud", C.tint);
+    // ---- clouds, always crossing (on the layered base scene they are the plate's own, on their own canvas: skyJob)
+    const cloud = tinted("layers/cloud_wb", C.tint);
     if (!(layered && base) && cloud) {
       for (const c of clouds) {
         c.x += c.v * C.speed * dt;
-        if (c.x > PW + 520) Object.assign(c, newCloud(false));
-        sprite(cloud, c.x, c.y, 200 * c.k, { alpha: C.alpha * (c.far ? .6 : 1), flip: c.flip });
+        if (c.x > PW + 700) Object.assign(c, newCloud(false));
+        const side = clamp(Math.min(c.x, PW - c.x) / (PW * .17), 0, 1);   // thinning out over the trees at the sides
+        if (side > .01) sprite(cloud, c.x, c.y, 150 * c.k, { alpha: C.alpha * (c.far ? .75 : 1) * side * side * (3 - 2 * side), flip: c.flip, anchorY: 0 });
       }
+    }
+    if (CL.g) {
+      if (base) skyJob(t, dt);
+      else if (CL.dirty) { CL.g.setTransform(1, 0, 0, 1, 0, 0); CL.g.clearRect(0, 0, CL.cv.width, CL.cv.height); CL.dirty = false; }
     }
 
     // ---- the storm's lightning itself, over the clouds it comes out of
@@ -644,7 +870,11 @@
         drawLights(t, g, scale, 0, 0, true);
         g.setTransform(scale, 0, 0, scale, 0, 0);
       }
-    } else if (glowDirty && glow.g) { glow.g.setTransform(1, 0, 0, 1, 0, 0); glow.g.clearRect(0, 0, glow.cv.width, glow.cv.height); glowDirty = false; }
+    } else if (glowDirty && glow.g) {
+      glow.g.setTransform(1, 0, 0, 1, 0, 0); glow.g.clearRect(0, 0, glow.cv.width, glow.cv.height);
+      if (shade.g) { shade.g.setTransform(1, 0, 0, 1, 0, 0); shade.g.clearRect(0, 0, shade.cv.width, shade.cv.height); }
+      glowDirty = false;
+    }
 
     if (base) {
       // the windows' old glow - only where there are no light maps (High Peaks' plate)
@@ -709,7 +939,8 @@
       }
     }
     snowBand(g, 1, t, dt, w, gk, C, count(1));
-    if (base) drawEmbers(t, dt, w);
+    if (base) { drawEmbers(t, dt, w); drawDrips(t, dt); drawPuffs(t, dt, w); }
+    else if (drops.length || puffs.length) { drops.length = 0; puffs.length = 0; }
     snowBand(g, 2, t, dt, w, gk, C, count(2));
     g.globalAlpha = 1;
   }
@@ -736,9 +967,9 @@
     root.appendChild(cv);
     host.appendChild(root);
     g = cv.getContext("2d");
-    pic("cloud");
+    pic("cloud"); pic("layers/cloud_wb");
     sprites();
-    for (let i = 0; i < 8; i++) clouds.push(newCloud(true));
+    for (let i = 0; i < 4; i++) clouds.push(newCloud(true));
     for (let i = 0; i < 44; i++) stars.push({ x: rand(0, PW), y: rand(10, PH * .24), r: rand(5, 13), sp: rand(.8, 2.6), ph: rand(0, 6.28) });
     for (let i = 0; i < 4; i++) fog.push({ x: rand(-800, PW), y: rand(PH * .2, PH * .31), w: rand(1300, 2100), v: rand(55, 110), a: rand(.16, .28) });
     seedSnow();

@@ -10,6 +10,9 @@ being repainted) and never paints over it:
                        every bulb of the string lights, the roof's neon tube, the firelit snow, the glass of the
                        bottles), plus a soft bloom of each: skyfx.js screens them over the plate and flickers them, so
                        a light only ever brightens what is drawn as lit - never a blob floating off the art
+                       (2026-12-17) and each light's UNLIT look - the bulb's glass dark, the panes and lantern
+                       glass dimmed, the neon tube dead - drawn over the plate in plain paint when it goes out
+                       (kinds unlit / dim / off: a screen can only brighten)
   snowmask.webp        where the FAR snow may show: the sky, the far hills and the far snowfield, not the cabin, the
                        near pines, the foreground drifts or bottles (skyfx.js masks its far band with it)
 
@@ -180,6 +183,19 @@ def light_map(im, box, test, grow=2, soft=.8):
     return np.dstack([rgb, m * 255]).astype(np.uint8), [x0, y0, x1 - x0, y1 - y0]
 
 
+def unlit(rgba, mul, keep_hue=0.0, grow=0):
+    """A light gone out: the same lit shape (its alpha) painted dark - the plate's own pixels scaled toward black by
+    `mul` (r, g, b), keeping `keep_hue` of their own colour against their grey (a dark bulb still shows its glass)."""
+    a = rgba.astype(np.float32)
+    rgb, al = a[..., :3], a[..., 3]
+    grey = rgb.mean(-1, keepdims=True)
+    base = grey + (rgb - grey) * keep_hue if keep_hue else rgb
+    out = np.clip(base * np.array(mul, np.float32), 0, 255)
+    if grow:
+        al = np.maximum(al, dilate(al / 255, grow) * 255 * .8)
+    return np.dstack([out, al]).astype(np.uint8)
+
+
 def bloom(rgba, sigma, scale, tint=None, gain=1.0):
     """A soft glow round a light map: its lit colour spread by a gaussian (in plate px), kept at `scale` (it is blurry:
     a quarter of the plate's resolution is plenty). Padded by 3 sigma."""
@@ -299,9 +315,11 @@ def lights(im, dbg=None):
     for name, box in WINDOWS:
         rgba, rect = light_map(im, box, warm_mask)
         with_bloom(name, "fire", rgba, rect, 16, .25, keep=.5, group="fire")
+        put(name + "_dim", "dim", unlit(rgba, (.34, .2, .12)), rect, .5, of=name)
     for i, (name, box) in enumerate(LANTERNS):
         rgba, rect = light_map(im, box, lambda a: warm_mask(a) * np.clip((a.astype(np.float32).max(-1) - 190) / 50, 0, 1), grow=1)
         with_bloom(name, "lamp", rgba, rect, 12, .25, keep=.5, gain=1.2, group="lamp" + str(i))
+        put(name + "_dim", "dim", unlit(rgba, (.3, .2, .12)), rect, .5, of=name)
     # the firelit snow in front of the cabin breathes with the fire
     rgba, rect = light_map(im, SNOWLIT, snowlit_test, grow=0, soft=2.0)
     put("snowlit", "fire", rgba, rect, .25, group="fire", gain=.7)
@@ -309,6 +327,7 @@ def lights(im, dbg=None):
     for i, box in enumerate(NEON):
         rgba, rect = light_map(im, box, neon_test, grow=1, soft=.8)
         with_bloom("neon" + str(i), "neon", rgba, rect, 9, .25, keep=.5, tint=(255, 70, 90), gain=1.0)
+        put("neon%d_off" % i, "off", unlit(rgba, (.4, .14, .17), grow=1), rect, .5, of="neon" + str(i))
     # the string lights: each bulb's own glass and a halo in its own colour
     bl = bulbs(im, dbg)
     for i, b in enumerate(bl):
@@ -318,6 +337,8 @@ def lights(im, dbg=None):
         rgba = np.dstack([rgb, m * 255]).astype(np.uint8)
         rect = [b["box"][0], b["box"][1], rgba.shape[1], rgba.shape[0]]
         put("bulb%02d" % i, "bulb", rgba, rect, 1.0, seq=i, col=b["col"])
+        dark = np.dstack([np.asarray(im.crop(b["box"])), (m * 255).astype(np.uint8)])
+        put("bulb%02d_unlit" % i, "unlit", unlit(dark, (.36, .36, .4), keep_hue=.55), rect, 1.0, of="bulb%02d" % i)
         bb, pad = bloom(rgba, 8, .5, b["col"], 1.0)
         put("bulb%02d_bloom" % i, "bloom", bb, [rect[0] - pad, rect[1] - pad, rgba.shape[1] + 2 * pad, rgba.shape[0] + 2 * pad], .5,
             of="bulb%02d" % i)

@@ -6,6 +6,7 @@
  "order": [
   "body",
   "arm_l",
+  "cuff_r",
   "fore_r",
   "f_pinky",
   "f_ring",
@@ -17,7 +18,7 @@
    "box": [
     2,
     2,
-    1022,
+    1019,
     1534
    ]
   },
@@ -27,6 +28,14 @@
     283,
     297,
     1007
+   ]
+  },
+  "cuff_r": {
+   "box": [
+    702,
+    376,
+    322,
+    372
    ]
   },
   "fore_r": {
@@ -86,6 +95,7 @@
    "head",
    "beard",
    "thumb",
+   "arm_r_coat",
    "grip_l"
   ],
   "scale": 4

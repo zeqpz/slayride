@@ -131,3 +131,6 @@
 {"name": "s3_zombie_b", "file": "art\\slayride\\raw\\s3_zombie_b.png", "size": [3840, 2160], "mode": "RGB", "cost": 0.112408, "model": "openai/gpt-image-2.6-sunburst", "secs": 54.3, "t": "2026-12-16 16:31:10"}
 {"name": "s3_list_scroll", "file": "art\\slayride\\raw\\s3_list_scroll.png", "size": [1024, 1536], "mode": "RGBA", "cost": 0.05264, "model": "openai/gpt-image-2.6-sunburst", "secs": 42.7, "t": "2026-12-16 16:32:02"}
 {"name": "s3_santa_drift", "file": "art\\slayride\\raw\\s3_santa_drift.png", "size": [1536, 512], "mode": "RGBA", "cost": 0.027201, "model": "openai/gpt-image-2.6-sunburst", "secs": 30.7, "t": "2026-12-16 16:33:29"}
+{"name": "s4_cloud_wisp", "error": "HTTP 401: {\"error\":{\"message\":\"API key expired.\",\"code\":401,\"metadata\":{\"headers\":{\"WWW-Authenticate\":\"Bearer error=\\\"invalid_token\\\", error_description=\\\"API key expired\\\"\"}}}}", "secs": 1.6}
+{"name": "s4_cloud_puff", "error": "IncompleteRead(167 bytes read)", "secs": 1.8}
+{"name": "s4_cloud_bank", "error": "HTTP 401: {\"error\":{\"message\":\"API key expired.\",\"code\":401,\"metadata\":{\"headers\":{\"WWW-Authenticate\":\"Bearer error=\\\"invalid_token\\\", error_description=\\\"API key expired\\\"\"}}}}", "secs": 1.9}

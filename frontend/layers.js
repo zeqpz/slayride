@@ -141,7 +141,7 @@
     // Slay Ride (2026-12-10): two canvases skyfx.js draws into, in depth - the cabin's lights screened over the back
     // (light maps cut from it: lights.webp), and the FAR snow, masked to the sky and the far field so it falls behind
     // the cabin and the near pines and behind the chimney's smoke (props, below)
-    parts.slots = { glow: el("div", "ly"), far: el("div", "ly") };
+    parts.slots = { glow: el("div", "ly"), far: el("div", "ly"), sky: cl };   // (sky: the plate's own clouds, moving - skyfx.js)
     root.appendChild(parts.slots.glow);
     root.appendChild(parts.slots.far);
 
@@ -334,7 +334,7 @@
       if (RM) for (const f of loops) f(0, true);
       // the sky's clouds and the hut's windows are ours now (skyfx keeps its own on a bonus plate); the cabin's light
       // maps, the chimney's flue (its embers) and the far snow's mask are skyfx's to draw, in the canvases we lend it
-      if (window.SkyFX && SkyFX.own) SkyFX.own({ clouds: true, windows: c.windows, lights: c.lights, chimney: c.chimney, snow: c.snow,
+      if (window.SkyFX && SkyFX.own) SkyFX.own({ clouds: true, sky: c.clouds, drips: c.drips, boughs: c.boughs, windows: c.windows, lights: c.lights, chimney: c.chimney, snow: c.snow,
                                                  slots: parts.slots || null });
       scene(mode);
       return c;

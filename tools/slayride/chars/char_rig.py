@@ -36,6 +36,12 @@ dynamically")
     cycles, the last kept, so the seam is periodic; one-shots start and end on the rest pose).
   * Santa's beckoning arm is an IK chain: Blender's IK constraint on the forearm (chain 2, the upper arm stiff)
     reaching for a keyed wrist target. His feet never leave the ground (root at the ground line).
+  * the raised arm and the coat (2026-12-16, owner: "Fix the coat stretch under santa's raised arm"): the IK alone
+    swung the 317 px upper arm round his shoulder to reach a raised fist (41 deg in the toss) and the fur cuff, part of
+    the body mesh, dragged the coat under it into a red sheet (a triangle's area x17). Now the elbow rises with the
+    wrist target (ELBOW_LIFT, ELBOW_FLARE: his upper arm points at the viewer), the cuff is a layer of its own rigid
+    on the upper arm ("cuff_r", the forearm and the coin hands rooted on it) sliding over the coat, under it the base's
+    drawn sleeve, and the coat round the arm is hitched up only gently ("arm_r_coat").
   * live effects hang off bone points (rig.json "points"); the cigar smoke is the Blender fluid-sim clips
     (santa_smoke.py), emitted on the frames in each clip's "emit"; clips are int16 (rig.json clips_q)
 """
@@ -112,11 +118,16 @@ def finger_weights(f):
                                ("@fore_r", ("ax", m, t, 16, -6))])
 
 
-# Santa's body: chest, then each region's bone pulling its vertices by its field, painted in order (later on top)
+# Santa's body: chest, then each region's bone pulling its vertices by its field, painted in order (later on top). The
+# beckoning arm's upper arm pulls the coat round it only gently ("arm_r_coat", at most .45, fading over ~330 px): its fur
+# cuff is a layer of its own that slides over the coat (2026-12-16: with the cuff in the body, the coat under it took the
+# whole lift of the elbow in a ~40 px band - x17 a triangle's area in the toss)
 W_BODY = ("stack", "chest", [("hips", Y(780, 860)), ("root", Y(1200, 1316)), ("coat_l", "coat_l"), ("coat_r", "coat_r"),
                              ("belly", "belly"), ("shoulder_l", "shoulder_l"), ("shoulder_r", "shoulder_r"),
-                             ("arm_l", "arm_l"), ("arm_r", "arm_r"), ("neck", "neck"), ("head", "head"),
+                             ("arm_l", "arm_l"), ("arm_r", "arm_r_coat"), ("neck", "neck"), ("head", "head"),
                              ("beard", "beard"), ("hat", "hat"), ("pompom", "pompom")])
+# the fur cuff round the beckoning elbow: rigid on the upper arm (it is the end of its sleeve, toward the viewer)
+W_CUFF_R = ("stack", "arm_r", [])
 # the hanging arm, one piece from the shoulder to the chain's end: the body's own weights at the shoulder, then the upper
 # arm, the elbow bending through the fur cuff, the wrist, the fist's grip and the chain's three links
 W_ARM_L = ("stack", "arm_l", [("fore_l", Y(566, 650)), ("hand_l", Y(856, 900)), ("grip_l", "grip_l"),
@@ -126,22 +137,22 @@ W_ARM_L = ("stack", "arm_l", [("fore_l", Y(566, 650)), ("hand_l", Y(856, 900)), 
 # along it (8 px into the watch to 16 px up the palm), so the heel of the hand turns with the hand, the watch with the
 # forearm (a flat band at y 396-428 cut through the palm's pinky side and sheared it at every wrist turn)
 WRIST = ("ax", (849, 447), (829, 349), -8, 16)
-# the beckoning forearm and hand: rooted in the fur cuff (the body's weights there), the wrist under the watch, the thumb
+# the beckoning forearm and hand: rooted in the fur cuff (the cuff's weights there), the wrist under the watch, the thumb
 W_FORE_R = ("stack", "fore_r", [("hand_r", WRIST),
                                 ("thumb1", ("mul", "thumb", ("ax", TJ[0], TJ[2], 2, 24))),
                                 ("thumb2", ("mul", "thumb", ("ax", TJ[0], TJ[2], 54, 86))),
-                                ("@body", Y(548, 614))])
+                                ("@cuff_r", Y(548, 614))])
 # the coin-flip hands: the same forearm and wrist, their thumb (and the coin on it, or the flick's lines) on thumb_t
 W_HOLD = ("stack", "fore_r", [("hand_r", WRIST),
                               ("thumb_t", ("mul", ("poly", [(846, 258), (940, 258), (946, 300), (944, 350), (928, 372),
                                                             (896, 352), (872, 326), (846, 312)], 5),
                                            ("dist", (930, 366), 12, 40))),
-                              ("@body", Y(548, 614))])
+                              ("@cuff_r", Y(548, 614))])
 W_FLICK = ("stack", "fore_r", [("hand_r", WRIST),
                                ("thumb_t", ("mul", ("poly", [(900, 300), (912, 262), (936, 246), (972, 204), (1004, 214),
                                                              (1000, 262), (962, 296), (950, 340), (932, 374), (906, 360)], 5),
                                             ("dist", (920, 372), 12, 40))),
-                               ("@body", Y(548, 614))])
+                               ("@cuff_r", Y(548, 614))])
 W_B_BODY = ("stack", "b_body", [("b_root", "b_root"), ("b_chest", "b_chest"), ("b_leg", "b_leg"), ("b_hoof", "b_hoof"),
                                 ("b_head", "b_head"), ("b_ear_n", "b_ear_n"), ("b_ear_f", "b_ear_f"),
                                 ("b_tail1", "b_tail1"), ("b_tail2", "b_tail2")])
@@ -205,6 +216,7 @@ RIGS = {
         parts=[
             P("body", "santa", "parts_v3", "body", W_BODY, 20),
             P("arm_l", "santa", "parts_v3", "arm_l", W_ARM_L, 15),
+            P("cuff_r", "santa", "parts_v3", "cuff_r", W_CUFF_R, 20),
             P("fore_r", "santa", "parts_v3", "fore_r", W_FORE_R, 12, "neutral"),
             P("f_pinky", "santa", "parts_v3", "f_pinky", finger_weights("f_pinky"), 6, "neutral"),
             P("f_ring", "santa", "parts_v3", "f_ring", finger_weights("f_ring"), 6, "neutral"),
@@ -385,6 +397,8 @@ def santa_face(clip, f):
 
 
 FCURL = {1: (6.0, 2.0, .02, .01), 2: (12.0, 5.0, .09, .04), 3: (14.0, 6.0, .10, .05)}   # rot m, q (deg); shorten m, q
+ELBOW_LIFT = (.6, .8)          # how far the beckoning elbow moves with the wrist target (x, y)
+ELBOW_FLARE = .3               # ... and out toward the reels per px the target rises
 SPLAY = {"f_index": -4.0, "f_middle": -1.4, "f_ring": 1.4, "f_pinky": 4.0}
 
 
@@ -788,6 +802,14 @@ def santa_pose(clip, f, n):
         w = hold(f, 10, 16, 58, 68)
         R("b_tail1", 24 * shake(f, 4.4, w))
         R("b_tail2", 14 * shake(f, 4.4, w, .25))
+    # the beckoning elbow rises and swings with the fist (2026-12-16): his upper arm points at the viewer, so a fist
+    # driven up lifts the elbow in the picture rather than swinging a 317 px upper arm round the shoulder - the IK alone
+    # did that (41 deg in the toss: the cuff flew 310 px off the coat). The upper arm moves with the wrist target by
+    # ELBOW_LIFT, flaring out a little as the fist rises (ELBOW_FLARE: the forearm leans in toward his face, the fist
+    # driven up past it); the IK turns the forearm (and a little the upper arm) for the rest.
+    if "hand_ik" in P:
+        _, dx, dy, _, _ = P["hand_ik"]
+        R("arm_r", 0, ELBOW_LIFT[0] * dx + ELBOW_FLARE * max(0.0, dy), ELBOW_LIFT[1] * dy)
     # a head turn is shared by the neck (it bends the collar and beard) and the head
     if "head" in P:
         r, x, y, sx, sy = P["head"]
