@@ -552,39 +552,83 @@
       default: return 0;
     }
   }
-  // someone inside, crossing the big window now and then: a soft upright shadow over its panes (only on the panes:
-  // the pane map's own alpha, through a little canvas)
+  // someone inside, crossing the big window now and then (owner, 2026-12-17: "should look more realistically shaped and
+  // animated"): a person's silhouette in profile, cut at the sill - head with nose and chin, neck, shoulders, the near
+  // and far arm swinging opposite in step, the body bobbing twice a stride and leaning into the walk. The stride is
+  // tied to the distance walked, so the arms stop when they stop; and when they stop they turn to face the window (the
+  // profile widens to a front view, the arms come to the sides), then turn back and walk on. Drawn solid on a little
+  // canvas, laid on the panes as one soft shadow (the fire is behind them), and only on the panes (the pane map's alpha)
   const WALKTEST = /[?&]walk=1/.test(location.search);           // (a check: ?walk=1 sends someone past every 5 s)
-  let walker = null, nextWalk = WALKTEST ? 3000 : 9000, walkCv = null;
+  let walker = null, nextWalk = WALKTEST ? 3000 : 9000, walkCv = null, figCv = null;
+  function person(c, x, top, H, dir, ph, go, face) {
+    const sw = H * (.115 + .095 * face), ww = H * (.1 + .07 * face), side = 1 - face;
+    c.save();
+    c.translate(x, top + go * H * .013 * Math.cos(2 * ph));      // up on each step's push
+    c.rotate(dir * .05 * go * side);                               // leaning into the walk
+    c.beginPath();
+    c.ellipse(dir * H * .012 * side, H * .095, H * .07, H * .088, 0, 0, 6.2832);                       // the head
+    if (side > .05) c.ellipse(dir * H * .074 * side, H * .108, H * .02 * side, H * .016, dir * .4, 0, 6.2832);   // nose
+    c.rect(-H * .034, H * .16, H * .068, H * .08);                                                     // the neck
+    c.moveTo(-sw * .42, H * .205);                                                                     // shoulders, chest, back
+    c.quadraticCurveTo(-sw, H * .212, -sw, H * .33);
+    c.lineTo(-ww, H * 1.05); c.lineTo(ww, H * 1.05); c.lineTo(sw, H * .33);
+    c.quadraticCurveTo(sw, H * .212, sw * .42, H * .205);
+    c.closePath();
+    c.fill();
+    // the arms: in profile both hang at the middle and swing opposite (one forward, one back), the forward one
+    // bending at the elbow; facing us they hang at the sides
+    c.lineCap = "round"; c.lineJoin = "round"; c.lineWidth = H * .074;
+    for (const s of [1, -1]) {
+      const a = go * side * .4 * Math.sin(ph) * s, bend = .15 + .38 * Math.max(0, a / .4);
+      const sx = s * sw * .86 * face, sy = H * .3;
+      const ex = sx + dir * Math.sin(a) * H * .21 + s * face * H * .012, ey = sy + Math.cos(a) * H * .21;
+      const hx = ex + dir * Math.sin(a + bend * side) * H * .19, hy = ey + Math.cos(a + bend * side) * H * .19;
+      c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.lineTo(hx, hy); c.stroke();
+    }
+    c.restore();
+  }
   function drawWalker(t, ctx, sc, ox, oy) {
     const big = L.walkPane;
     if (!big || RM) return;
     if (!walker && t > nextWalk) {
-      const dir = Math.random() < .5 ? 1 : -1;
-      walker = { t0: t, ms: rand(2600, 4200), dir, k: rand(.9, 1.15), pause: Math.random() < .35 ? rand(.35, .65) : -1 };
+      walker = { t0: t, ms: rand(3600, 5200), dir: Math.random() < .5 ? 1 : -1, k: rand(.94, 1.06),
+                 pause: Math.random() < .4 ? rand(.4, .6) : -1, hold: rand(.24, .34) };
       nextWalk = t + (WALKTEST ? 5000 : rand(16000, 34000));
     }
     if (!walker) return;
-    let u = (t - walker.t0) / walker.ms;
+    const W = walker, u = (t - W.t0) / W.ms;
     if (u >= 1) { walker = null; return; }
-    if (walker.pause > 0) {                                     // stops at the window a moment, then goes on
-      const p = walker.pause, hold = .25;
-      u = u < p ? u / p * p : u < p + hold ? p : p + (u - p - hold) / (1 - p - hold) * (1 - p);
+    // how far along (s, 0..1), walking or not, how far turned to the window
+    let s = u, go = 1, face = 0;
+    if (W.pause > 0) {
+      const m = 1 - W.hold, at = W.pause * m;
+      if (u < at) s = u / m;
+      else if (u < at + W.hold) {
+        s = W.pause; go = 0;
+        const v = (u - at) / W.hold, e = q => { q = clamp(q, 0, 1); return q * q * (3 - 2 * q); };
+        face = e(v / .3) * e((1 - v) / .3);
+      } else s = (u - W.hold) / m;
     }
     const [x, y, w, h] = big.rect, [ax, ay, aw, ah] = big.at;
     const cw = Math.max(1, Math.round(w * sc)), chh = Math.max(1, Math.round(h * sc));
-    if (!walkCv) walkCv = document.createElement("canvas");
-    if (walkCv.width !== cw || walkCv.height !== chh) { walkCv.width = cw; walkCv.height = chh; }
-    const wg = walkCv.getContext("2d");
+    for (const k of ["walkCv", "figCv"]) {
+      let cv = k === "walkCv" ? walkCv : figCv;
+      if (!cv) { cv = document.createElement("canvas"); if (k === "walkCv") walkCv = cv; else figCv = cv; }
+      if (cv.width !== cw || cv.height !== chh) { cv.width = cw; cv.height = chh; }
+    }
+    const H = chh * 1.25 * W.k, path = 1.5 * cw + H * .5;
+    const fx = W.dir > 0 ? -H * .25 + path * s : cw + H * .25 - path * s;
+    const ph = s * path / (H * .85) * 6.2832;                       // a stride (two steps) every .85 of their height
+    const fg = figCv.getContext("2d");
+    fg.setTransform(1, 0, 0, 1, 0, 0); fg.clearRect(0, 0, cw, chh);
+    fg.fillStyle = fg.strokeStyle = "#000";
+    person(fg, fx, chh * .17, H, W.dir, ph, go, face);
+    const wg = walkCv.getContext("2d"), OFF = cw + 400;
     wg.setTransform(1, 0, 0, 1, 0, 0); wg.globalCompositeOperation = "source-over"; wg.clearRect(0, 0, cw, chh);
-    const fx = (walker.dir > 0 ? -.25 + 1.5 * u : 1.25 - 1.5 * u) * cw, bob = Math.sin(u * 22) * chh * .012;
-    const R = chh * .34 * walker.k, a = Math.sin(Math.PI * Math.min(1, u * 1.15)) ** .5;
-    const body = wg.createRadialGradient(fx, chh * .95 + bob, R * .2, fx, chh * .95 + bob, R * 1.5);
-    body.addColorStop(0, `rgba(38, 12, 5, ${.8 * a})`); body.addColorStop(.6, `rgba(38, 12, 5, ${.68 * a})`); body.addColorStop(1, "rgba(38, 12, 5, 0)");
-    wg.fillStyle = body; wg.beginPath(); wg.ellipse(fx, chh * .95 + bob, R * .75, R * 1.55, 0, 0, 6.2832); wg.fill();
-    const head = wg.createRadialGradient(fx, chh * .38 + bob, 1, fx, chh * .38 + bob, R * .42);
-    head.addColorStop(0, `rgba(38, 12, 5, ${.8 * a})`); head.addColorStop(.6, `rgba(38, 12, 5, ${.66 * a})`); head.addColorStop(1, "rgba(38, 12, 5, 0)");
-    wg.fillStyle = head; wg.beginPath(); wg.arc(fx, chh * .38 + bob, R * .42, 0, 6.2832); wg.fill();
+    wg.save();
+    wg.shadowColor = "rgba(34, 10, 4, .8)"; wg.shadowBlur = Math.max(1.5, H * .03); wg.shadowOffsetX = OFF;
+    wg.drawImage(figCv, -OFF, 0);                                   // only its soft shadow lands on the canvas
+    wg.restore();
     wg.globalCompositeOperation = "destination-in";
     wg.drawImage(L.img, ax, ay, aw, ah, 0, 0, cw, chh);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;

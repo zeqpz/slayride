@@ -27,7 +27,8 @@
     if (rig) Y.destroy();
     if (!hostEl || !window.CharRig) return false;
     mounting = CharRig.make({ host: hostEl, base: opts.base || "assets/santa/rig/", flip: !!opts.flip,
-                              headroom: opts.headroom || 1.06, maxFps: opts.maxFps || 60, hide: opts.hide || [], ground: opts.ground || null });
+                              headroom: opts.headroom || 1.06, maxFps: opts.maxFps || 60, hide: opts.hide || [], ground: opts.ground || null,
+                              move: opts.move || null });
     try { rig = await mounting; } catch (e) { rig = null; }
     mounting = null;
     rank = 0; until = 0;

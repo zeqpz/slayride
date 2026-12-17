@@ -19,6 +19,9 @@
                arms thrown up), never shrinking him
      base      the rig's folder ("assets/santa/rig/")
      flip      mirror him (he faces a little to the viewer's left as drawn)
+     move      (2026-12-17) a piece drawn in one place shown in another, along the ground: { parts: [names], bone: a
+               prefix (contact spots on its bones go with it), spots: [the x of contact spots without a bone that go
+               with it], a: 1 or -1 (-1: turned round), b: art px } - each of its points x -> a*x + b in the art
    player = { play(clip, {hold}), idle(), length(clip), has(clip), state(), resize(), destroy(), canvas,
               pose(clip, f), resume(), only(names), point(name) }   (the last four for QA)
      play     cuts to a clip from whatever pose is showing, the two poses eased across the rig's `cut` frames; a
@@ -121,7 +124,7 @@
     return (flatCv = cv);
   };
 
-  CR.make = async function ({ host, base = "assets/santa/rig/", flip = false, headroom = 1.06, maxFps = 60, reducedMotion, hide = [], ground = null } = {}) {
+  CR.make = async function ({ host, base = "assets/santa/rig/", flip = false, headroom = 1.06, maxFps = 60, reducedMotion, hide = [], ground = null, move = null } = {}) {
     if (!host || typeof PIXI === "undefined" || !PIXI.MeshSimple || !PIXI.Application || !webgl()) return null;
     const still = reducedMotion !== undefined ? reducedMotion
       : !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -131,6 +134,8 @@
     catch (e) { console.warn("character rig failed to load:", e.message); return null; }
     const { man, D } = R;
     const B = man.bones.length, fps = man.fps;
+    const mv = move && move.parts ? { set: new Set(move.parts), a: move.a === -1 ? -1 : 1, b: +move.b || 0, bone: move.bone || null, spots: move.spots || [] } : null;
+    const mx = x => mv.a * x + mv.b;
     if (!man.clips.idle) return null;
 
     const stageEl = document.createElement("div");
@@ -183,9 +188,10 @@
       const ctint = parseInt(String(man.contact.tint || "#5b5898").replace("#", ""), 16);
       for (const sp of man.contact.spots) {
         const s = new PIXI.Sprite(PIXI.Texture.from(contactCanvas()));
-        s.anchor.set(.5); s.alpha = sp.a; s.tint = ctint; s.width = sp.w; s.height = sp.h; s.position.set(sp.at[0], sp.at[1]);
+        const moved = !!mv && (sp.bone ? !!mv.bone && sp.bone.startsWith(mv.bone) : mv.spots.includes(sp.at[0]));
+        s.anchor.set(.5); s.alpha = sp.a; s.tint = ctint; s.width = sp.w; s.height = sp.h; s.position.set(moved ? mx(sp.at[0]) : sp.at[0], sp.at[1]);
         actor.addChild(s);
-        contact.push({ s, sp, j: sp.bone ? man.bones.indexOf(sp.bone) * 6 : -1, sx: s.scale.x, sy: s.scale.y, tint: ctint });
+        contact.push({ s, sp, j: sp.bone ? man.bones.indexOf(sp.bone) * 6 : -1, sx: s.scale.x, sy: s.scale.y, tint: ctint, moved });
       }
     }
     const hideSet = new Set(hide);
@@ -201,7 +207,7 @@
         indices: new Uint16Array(new Uint16Array(R.geo, p.o_idx, p.tris * 3)) });   // 16-bit: every GL has them
       actor.addChild(mesh);
       return { p, mesh, rest, bi: new Uint8Array(R.geo, p.o_bi, p.verts * 4), bw: new Uint8Array(R.geo, p.o_bw, p.verts * 4),
-               face: p.face ? man.faces.indexOf(p.face) : -1, hidden: hideSet.has(p.name) };
+               face: p.face ? man.faces.indexOf(p.face) : -1, hidden: hideSet.has(p.name), moved: !!mv && mv.set.has(p.name) };
     });
     // The snow he stands in, when the scene gives him some (ground: { src, w, h, top } in art px; layers.js): a drift
     // drawn over his boots and the foot of his board, in place of a piece hidden with `hide` (his own outlined mound)
@@ -318,7 +324,7 @@
             sx += w * (M[j] * x + M[j + 2] * y + M[j + 4]);
             sy += w * (M[j + 1] * x + M[j + 3] * y + M[j + 5]);
           }
-          v[2 * i] = sx / 255; v[2 * i + 1] = sy / 255;
+          v[2 * i] = q.moved ? mx(sx / 255) : sx / 255; v[2 * i + 1] = sy / 255;
         }
       }
     };
@@ -561,7 +567,7 @@
         const j = c.j, x = c.sp.at[0], y = c.sp.at[1];
         const lift = Math.max(0, y - (M[j + 1] * x + M[j + 3] * y + M[j + 5]));       // art px the hoof is off the snow
         const k = Math.max(.45, 1 - lift / 70);
-        c.s.position.x = M[j] * x + M[j + 2] * y + M[j + 4];
+        c.s.position.x = c.moved ? mx(M[j] * x + M[j + 2] * y + M[j + 4]) : M[j] * x + M[j + 2] * y + M[j + 4];
         c.s.scale.set(c.sx * k, c.sy * k);
         c.s.alpha = c.sp.a * Math.max(.25, 1 - lift / 55);
       }

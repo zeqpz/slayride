@@ -3402,6 +3402,12 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .sk.mini { --x: var(--skx-mini); --y: var(--sky-mini); --jpc: #7CFF4F; } .sk.minor { --x: var(--skx-minor); --y: var(--sky-minor); --jpc: #4FC3FF; }
   .sk.major { --x: var(--skx-major); --y: var(--sky-major); --jpc: #C46BFF; } .sk.max { --x: var(--skx-max); --y: var(--sky-max); --jpc: #FFD23F; }
   .sk.out { z-index: 5; translate: -50% -109%; }   /* hopped up onto the rim, in front of the frame: the burst plays there */
+  /* (owner, 2026-12-17: "the minor and major bar are kind of floating above the border") on the wide frame the rim's
+     snow drops lower beside the logo plaque, so those two sacks sank in a little deeper than MINI and MAX (their
+     nameplates stay put) */
+  @media (orientation: landscape) and (min-aspect-ratio: 4/3) {
+    .sk.minor { --y: calc(var(--sky-minor) + .015); } .sk.major { --y: calc(var(--sky-major) + .012); }
+  }
   /* desktops: <lvl>_s.webp, three rows of the five looks - at rest, squashed as a coin lands, sprung back (drawn warps:
      cut_sacks.py) - so a frame is only a background position. Phones: the row of looks alone (a third of the pixels),
      and the drawing itself gives under the coin (.plop) */
@@ -3501,6 +3507,16 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     left: calc(var(--bpx) * .5) !important; right: calc(var(--bpx) * .5) !important;
     top: calc(var(--bpt) * .62) !important; bottom: calc(var(--bpb) * .5) !important; border-radius: 8px !important; }
   .frameglow { --flash: #9BE7FF; }
+  /* (owner, 2026-12-17: "the inner board glow is getting on the outside / getting out of bounds") the board's box is
+     far bigger than the sleigh drawn in it, so the spin's glow round that box drew a straight orange line across the
+     sky, and the win flash's ring spilled over the posts. Both are light INSIDE the reel window now: the plate's own
+     box (its edges reach under the frame, which hides where the glow begins), glowing inward only, under the frame */
+  .board::after, .frameglow {
+    left: calc(var(--bpx) * .5); right: calc(var(--bpx) * .5); top: calc(var(--bpt) * .8); bottom: calc(var(--bpb) * .5);
+    border-radius: 8px;
+  }
+  .board::after { z-index: 1; box-shadow: inset 0 0 56px 30px rgba(255, 122, 26, .34); }
+  .frameglow { z-index: 2; box-shadow: inset 0 0 60px 32px color-mix(in srgb, var(--flash) 70%, transparent); }
 
   /* ---------- Slay Ride: the bonus counter beside the board sits at the top of the glass ---------- */
   html.railside .rail { top: calc(12px + var(--rfrh) * var(--fo-t)) !important; transform: scale(min(1, calc(var(--side, 400) / 370))) !important; transform-origin: 0 0 !important; }
@@ -10198,7 +10214,12 @@ function mountYeti(box) {
   // Santa beckons and Brutus snarls toward the reels
   // (2026-12-10, owner: "make santa claus just standing on snow not the sleigh") the sleigh is gone from the plates
   // (tools/slayride/remove_sleigh.py): he and Brutus stand on the open snowfield
-  return L.then(c => Yeti.mount(box, Object.assign({ base: "assets/santa/rig/", flip: true, headroom: 1.04 },
+  // (owner, 2026-12-17: "Put the dog on the other side of santa the board is covering the dog up") Brutus is drawn at
+  // Santa's left foot, which the mirror puts toward the reels, where the frame hid his head: he is turned round and
+  // stood at Santa's other side (art px, before the mirror; his paws' shadows go with him), his collar under the
+  // chain hanging from Santa's fist - Santa has him on the leash
+  const BRUTUS = { parts: ["b_body", "b_leash"], bone: "b_", spots: [552, 903], a: -1, b: 1277 };
+  return L.then(c => Yeti.mount(box, Object.assign({ base: "assets/santa/rig/", flip: true, headroom: 1.04, move: BRUTUS },
       c && c.yeti_drift ? { hide: ["snow"], ground: { src: c.yeti_drift.src } } : {})))
     .then(ok => { if (ok && window.Layers) Yeti.mood(Layers.mood(Scene.now), 0); return ok; }).catch(() => false)
     .then(ok => {

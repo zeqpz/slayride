@@ -44,6 +44,9 @@ body and under the forearm (the forearm and both toss hands hang from it). Under
 and only a light pull from the arm (`arm_r_coat`, at most 0.35), and the elbow rises with the wrist so the upper arm
 hardly swings. The coat under the arm used to stretch up to 17x in the toss and turn inside out; it is now at most 1.7x
 in every clip (numbers and pictures in `art/slayride/work/santa_armpit/`).
+Brutus (2026-12-17) is drawn at Santa's left foot, which the mirror put toward the reels, under the frame. He is shown
+turned round at Santa's other side, his collar under the chain hanging from Santa's fist (`BRUTUS` in index.html: the
+rig's `move` option shifts his mesh and his paws' shadows in the art, `charrig.js`).
 
 ## 9. Technical limits
 Masters: symbols 512 (1024 high/scatter/feature), backgrounds 3840x2160 + 2160x3840. Transparent output keyed from flat
@@ -96,9 +99,14 @@ Drawn art, moved by script (`Trans` in index.html, pictures in `assets/trans/`, 
 - Lights go OUT as well as up: `scene_cut.py` also cuts each light's unlit look (the bulb's glass dark, the panes and
   lantern glass dimmed, the neon tube dead), and a plain canvas over the glow paints it as the light drops. The bulbs go
   truly dark between chases and twinkles, the panes dim as the fire sinks, a lantern gutters, the neon dies in its
-  stutters. Now and then someone inside walks past the big window (a soft head-and-shoulders shadow on the panes only;
-  `?walk=1` sends one past every 5 s to check it).
+  stutters. Now and then someone inside walks past the big window: a person's soft silhouette in profile (head and
+  nose, shoulders, both arms swinging in step), bobbing twice a stride and leaning into the walk, the stride tied to
+  the distance walked; sometimes they stop and turn to face the window, then walk on. On the panes only; `?walk=1`
+  sends one past every 5 s to check it.
 - Meltwater swells on ten icicle tips and falls (inked drops). Now and then a clump of snow slides off a pine bough and
   breaks into powder as it falls. Tips and boughs are listed in `scene_live.py` (`DRIPS`, `BOUGHS`) and saved in
   `layers.json`.
 - Phones (MOBILE) keep the flat plate: none of this runs there.
+- The board's glows (the spin's warm pulse, the win flash) light the reel window from inside only, on the plank
+  backing's own box under the frame. The board's box is much bigger than the sleigh drawn in it, so a glow round the
+  box showed as a straight line across the sky.
