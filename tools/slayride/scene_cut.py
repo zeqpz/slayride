@@ -117,7 +117,7 @@ WINDOWS = [("win_gable", (452, 752, 586, 892)), ("win_big", (288, 1062, 508, 123
            ("wall_door", (556, 1196, 690, 1300))]
 LANTERNS = [("lantern_l", (580, 1086, 662, 1214)), ("lantern_r", (846, 1126, 918, 1250))]
 EAVE = (140, 960, 1240, 1250)            # the string lights hang along here (and the neon tube runs over them)
-NEON = [(150, 940, 1180, 1220), (430, 720, 1060, 1060)]
+NEON = [(150, 940, 1180, 1220)]   # the eave's tube (the upper roof's came off the plate on 2026-12-17: roof_neon_off.py)
 SNOWLIT = (240, 1270, 1240, 1500)        # the firelit snow in front of the cabin
 BOTTLES = [("bottle_l", (200, 1640, 470, 2080), "green"), ("bottle_brown", (700, 1740, 990, 1910), "brown")]
 
@@ -224,8 +224,13 @@ def neon_test(a):
     glow = (r > 200) & (g < 140) & (b < 160) & (b > g - 25)           # pink-red, not orange
     core = (r > 235) & (g > 185) & (b > 185)
     tube = glow | (core & (dilate(glow, 3) > 0))
+    # (2026-12-17) a run is judged whole: pieces of one tube a few px apart (where a snow lump or the plate's
+    # compression breaks its glow) are joined first, so a tube isn't lost for being cut in two
+    joined = cv2.morphologyEx(tube.astype(np.uint8), cv2.MORPH_CLOSE, _k(4)) > 0
     keep = np.zeros(tube.shape, bool)
-    for comp, bx, by, ww, hh, area, _ in components(tube):
+    for comp, bx, by, ww, hh, area, _ in components(joined):
+        comp = comp & tube
+        area = int(comp.sum())
         if area >= 900 and max(ww, hh) >= 160 and area < .45 * ww * hh and (core & comp).sum() > 40:
             keep |= comp
     return keep.astype(np.float32)

@@ -130,7 +130,7 @@
   //   AVALANCHE       a storm: fast dark clouds, LIGHTNING forking out of them and lighting the sky, powder boiling
   const SKYCFG = {
     normal:   { speed: 1,   alpha: .92, tint: null,             wind: [0, 26, 7000],    fall: 1 },
-    zombie:   { speed: 1.5, alpha: .9,  tint: ["#CFE2FF", .25], wind: [150, 90, 2700],  fall: 1.3 },
+    zombie:   { speed: 1.5, alpha: .9,  tint: ["#CFE2FF", .25], wind: [330, 120, 2400], fall: 2.1 },   // SNOWED IN: a blizzard (below)
     midnight: { speed: .85, alpha: .85, tint: ["#B8B2EA", .22], wind: [0, 20, 8000],    fall: .9 },
     nitro:    { speed: 2.8, alpha: .9,  tint: null,             wind: [-280, 90, 1900], fall: 1.15 },
     // SANTA'S STASH (2026-12-10, its own plate): a still, warm night - slow clouds, a light steady fall
@@ -248,7 +248,42 @@
     f.y = anywhere ? rand(-40, f.land) : rand(-120, -20);
     return f;
   }
-  function seedSnow() { BANDS.forEach((b, i) => { for (let k = 0; k < b.n; k++) flakes[i].push(newFlake(i, true)); }); }
+  // SNOWED IN's blizzard (owner, 2026-12-17: "Make the snow in the snowed in background actually moving / snowing /
+  // animated"): its plate's painted streaks are gone (tools/slayride/sky_normal.py), and the snow falls live - every band
+  // thicker (BLIZZ: flakes per band against the calm count) and its flakes bigger, a hard slanting wind, and DRIVEN SNOW:
+  // flakes too fast for the eye, each one pre-smeared along its path (a soft dash, drawn once), crossing the whole scene
+  const BLIZZ = MOB ? [0, 1.8, 2.5] : [1, 2.4, 3.2], BLIZZ_R = 1.45;
+  function seedSnow() { BANDS.forEach((b, i) => { for (let k = 0; k < Math.round(b.n * Math.max(1, BLIZZ[i])); k++) flakes[i].push(newFlake(i, true)); }); }
+  const streaks = [];
+  let streakSpr = null;
+  function streakSprite() {
+    if (streakSpr) return streakSpr;
+    const c = document.createElement("canvas"); c.width = 128; c.height = 12;
+    const x = c.getContext("2d"), gr = x.createLinearGradient(0, 0, 128, 0);
+    gr.addColorStop(0, "rgba(255, 255, 255, 0)"); gr.addColorStop(.72, "rgba(255, 255, 255, .7)"); gr.addColorStop(1, "rgba(255, 255, 255, 1)");
+    x.fillStyle = gr; x.beginPath(); x.ellipse(64, 6, 63, 4.6, 0, 0, 6.2832); x.fill();
+    return (streakSpr = c);
+  }
+  function newStreak(anywhere) {
+    return { x: rand(-900, PW), y: anywhere ? rand(-120, PH) : rand(-320, -40), v: rand(950, 1550), len: rand(120, 280), th: rand(4.5, 8.5), a: rand(.2, .48) };
+  }
+  function drawStreaks(t, dt, w) {
+    const N = MOB ? 36 : 120;
+    while (streaks.length < N) streaks.push(newStreak(true));
+    const sp = streakSprite(), vx0 = 300 + w * 2.3;
+    for (let i = 0; i < N; i++) {
+      const f = streaks[i], vx = vx0 * f.v / 1250;
+      if (dt) {
+        f.x += vx * dt; f.y += f.v * dt;
+        if (f.y > PH + 220 || f.x > PW + 500 || f.x < -1200) Object.assign(f, newStreak(false));
+      }
+      const ang = Math.atan2(f.v, vx), c = Math.cos(ang) * scale, sn = Math.sin(ang) * scale;
+      g.globalAlpha = f.a;
+      g.setTransform(c, sn, -sn, c, f.x * scale, f.y * scale);
+      g.drawImage(sp, -f.len, -f.th / 2, f.len, f.th);
+    }
+    g.setTransform(scale, 0, 0, scale, 0, 0);
+  }
 
   // the wind: a slow swing, plus now and then a slow gust that builds, holds and dies away (and lifts spindrift)
   let gust = null, nextGust = 7000, gustDir = 1;
@@ -281,7 +316,7 @@
   }
 
   function snowBand(ctx, bi, t, dt, w, gk, C, count) {
-    const b = BANDS[bi], arr = flakes[bi], s = t / 1000, fall = C.fall, sway = 1 + gk * .6;
+    const b = BANDS[bi], arr = flakes[bi], s = t / 1000, fall = C.fall, sway = 1 + gk * .6, big = mode === "zombie" ? BLIZZ_R : 1;
     const n = Math.min(arr.length, count);
     const spr = bi === 0 ? SPR.far : bi === 1 ? SPR.mid : SPR.near;
     for (let i = 0; i < n; i++) {
@@ -302,12 +337,12 @@
         ctx.globalAlpha = a;
         const sc = ctx === g ? scale : far.scale, c = Math.cos(f.rot) * sc, sn = Math.sin(f.rot) * sc;
         ctx.setTransform(c, sn, -sn, c, x * sc, f.y * sc);
-        ctx.drawImage(spr[f.shape % spr.length], -f.r, -f.r, f.r * 2, f.r * 2);
+        ctx.drawImage(spr[f.shape % spr.length], -f.r * big, -f.r * big, f.r * 2 * big, f.r * 2 * big);
       } else {                 // the small ones: a dot (the middle band's in a soft rim), batched by opacity: a few fills
-        const q = Math.min(NQ - 1, Math.floor(a * NQ)), r = f.r * (bi === 0 ? .72 : .58);
+        const q = Math.min(NQ - 1, Math.floor(a * NQ)), r = f.r * (bi === 0 ? .72 : .58) * big;
         const pc = PC[q];
         pc.moveTo(x + r, f.y); pc.arc(x, f.y, r, 0, 6.2832);
-        if (bi === 1) { const ph = PH_[q]; ph.moveTo(x + f.r, f.y); ph.arc(x, f.y, f.r, 0, 6.2832); }
+        if (bi === 1) { const ph = PH_[q]; ph.moveTo(x + f.r * big, f.y); ph.arc(x, f.y, f.r * big, 0, 6.2832); }
       }
     }
     if (bi === 2) { ctx.setTransform(ctx === g ? scale : far.scale, 0, 0, ctx === g ? scale : far.scale, 0, 0); return; }
@@ -322,6 +357,8 @@
   for (let q = 0; q < NQ; q++) { PC.push(new Path2D()); PH_.push(new Path2D()); }
 
   // ---------------------------------------------------------------- the base scene's clouds (see the top)
+  // (2026-12-17: the turning swirl is gone - owner: "the spinning circles are weird and obnixious just make the backgrounds
+  // all have a normal sky"; the plate has a dusk sky now, tools/slayride/sky_normal.py)
   const CL = { cv: null, g: null, scale: 1, banks: [], wisp: null, wisps: [], dirty: false };
   const smooth = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
   function skyJob(t, dt) {
@@ -558,8 +595,31 @@
   // tied to the distance walked, so the arms stop when they stop; and when they stop they turn to face the window (the
   // profile widens to a front view, the arms come to the sides), then turn back and walk on. Drawn solid on a little
   // canvas, laid on the panes as one soft shadow (the fire is behind them), and only on the panes (the pane map's alpha)
+  // (owner, 2026-12-17, again: "the person in the window still looks cartoonish make them a elf with openrouter and make
+  // it a shadow") it is an elf now: a drawn walk of eight frames in profile, then turning to us and raising his bottle
+  // (Gemini 3 Pro Image through OpenRouter, cut by tools/slayride/elf_shadow.py: layers/elf.webp + elf.json); the stride
+  // is tied to the distance walked as before. The drawn figure below stays only for when the elf can't load.
   const WALKTEST = /[?&]walk=1/.test(location.search);           // (a check: ?walk=1 sends someone past every 5 s)
   let walker = null, nextWalk = WALKTEST ? 3000 : 9000, walkCv = null, figCv = null;
+  const ELF = { img: null, map: null };
+  function elfReady() {
+    if (!ELF.img) {
+      ELF.img = new Image(); ELF.img.decoding = "async"; ELF.img.src = LB + "elf.webp";
+      fetch(LB + "elf.json").then(r => r.json()).then(j => { ELF.map = j; }).catch(() => {});
+    }
+    return !!ELF.map && ok(ELF.img);
+  }
+  // the elf: walking (frames 0-7 by the stride), or stopped and turned three-quarters (8), then facing us, toasting (9);
+  // drawn facing his way, his feet at `foot`, `H` tall from his toes to the tip of his hat
+  function drawElf(c, x, foot, H, dir, ph, face) {
+    const M = ELF.map, n = 8;
+    let i = ((Math.floor(ph / 6.2832 * n) % n) + n) % n;
+    if (face > .55) i = 9; else if (face > .15) i = 8;
+    const [rx, ry, rw, rh, ax] = M.frames[i], k = H / (M.h - 8);
+    c.save(); c.translate(x, foot - M.foot * k); if (dir < 0) c.scale(-1, 1);
+    c.drawImage(ELF.img, rx, ry, rw, rh, -ax * k, 0, rw * k, rh * k);
+    c.restore();
+  }
   function person(c, x, top, H, dir, ph, go, face) {
     const sw = H * (.115 + .095 * face), ww = H * (.1 + .07 * face), side = 1 - face;
     c.save();
@@ -616,13 +676,15 @@
       if (!cv) { cv = document.createElement("canvas"); if (k === "walkCv") walkCv = cv; else figCv = cv; }
       if (cv.width !== cw || cv.height !== chh) { cv.width = cw; cv.height = chh; }
     }
-    const H = chh * 1.25 * W.k, path = 1.5 * cw + H * .5;
+    const elf = elfReady();
+    const H = chh * (elf ? 1.05 : 1.25) * W.k, path = 1.5 * cw + H * .5;
     const fx = W.dir > 0 ? -H * .25 + path * s : cw + H * .25 - path * s;
-    const ph = s * path / (H * .85) * 6.2832;                       // a stride (two steps) every .85 of their height
+    const ph = s * path / (H * (elf ? .7 : .85)) * 6.2832;         // a stride (two steps) every .85 of their height (the elf's shorter)
     const fg = figCv.getContext("2d");
     fg.setTransform(1, 0, 0, 1, 0, 0); fg.clearRect(0, 0, cw, chh);
     fg.fillStyle = fg.strokeStyle = "#000";
-    person(fg, fx, chh * .17, H, W.dir, ph, go, face);
+    if (elf) drawElf(fg, fx, chh * 1.13, H, W.dir, ph, face);      // (the sill hides his shoes)
+    else person(fg, fx, chh * .17, H, W.dir, ph, go, face);
     const wg = walkCv.getContext("2d"), OFF = cw + 400;
     wg.setTransform(1, 0, 0, 1, 0, 0); wg.globalCompositeOperation = "source-over"; wg.clearRect(0, 0, cw, chh);
     wg.save();
@@ -958,7 +1020,7 @@
     // ---- snow, in depth
     const [w, gk] = wind(t, C);
     const heavy = mode === "zombie" ? 1 : mode === "nitro" ? .8 : mode === "stash" ? .62 : .55;   // calm in the base game; a blizzard in FRESH POWDER
-    const count = bi => Math.round(BANDS[bi].n * heavy);
+    const count = bi => Math.round(BANDS[bi].n * (mode === "zombie" ? BLIZZ[bi] : heavy));
     // the far band: behind the near things (layers.js's masked canvas) on the base plate; on a bonus plate, here
     if (far.g && base) {
       // (15 fps, on the ticks the lights skip: these flakes cross a pixel or so a step, and the canvas keeps its
@@ -986,6 +1048,7 @@
     if (base) { drawEmbers(t, dt, w); drawDrips(t, dt); drawPuffs(t, dt, w); }
     else if (drops.length || puffs.length) { drops.length = 0; puffs.length = 0; }
     snowBand(g, 2, t, dt, w, gk, C, count(2));
+    if (mode === "zombie" && !RM) drawStreaks(t, dt, w);
     g.globalAlpha = 1;
   }
 

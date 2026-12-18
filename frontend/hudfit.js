@@ -48,10 +48,13 @@
   const bonus = document.getElementById("bonusBtn"), hudframe = document.querySelector(".hudframe"), board = document.getElementById("board");
   if (bonus && hudframe) {
     const hits = (a, b, pad) => a.left < b.right - pad && a.right > b.left + pad && a.top < b.bottom - pad && a.bottom > b.top + pad;
-    const frameSolid = () => {                                // the frame's steel round the board (not its loose cables)
+    const frameSolid = () => {                                // the frame round the board
       if (!board) return null;
+      // (Slay Ride, 2026-12-17) the wood frame's picture IS the board's box (install_wood_frames.py: nothing of it
+      // reaches outside), so the box is the frame; the margins kept from High Peaks' frame (7-11 % past the box) took
+      // the emblem's own corner under the bar for frame on an upright phone and pushed it up onto the frame's holly
       const r = board.getBoundingClientRect();
-      return { left: r.left - r.width * .07, right: r.right + r.width * .07, top: r.top - r.height * .1, bottom: r.bottom + r.height * .115 };
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
     };
     const clear = () => {
       const b = bonus.getBoundingClientRect(), f = frameSolid();
@@ -72,6 +75,12 @@
     if (board) new ResizeObserver(ask).observe(board);
     addEventListener("resize", ask);
     new MutationObserver(ask).observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });   // --fit, --hs
+    // (2026-12-17) a screen changing (the features screen going, a bonus coming in) drops the board in on a transform,
+    // which no observer sees: measured mid-drop, the board's box lay over the emblem's corner and it went up onto the
+    // frame for good. Look again once the drop has landed.
+    let again = 0;
+    new MutationObserver(() => { ask(); clearTimeout(again); again = setTimeout(() => { ask(); again = setTimeout(ask, 1500); }, 1200); })
+      .observe(document.body, { attributes: true, attributeFilter: ["class"] });
     ask();
   }
 })();

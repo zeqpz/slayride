@@ -19,11 +19,13 @@
                arms thrown up), never shrinking him
      base      the rig's folder ("assets/santa/rig/")
      flip      mirror him (he faces a little to the viewer's left as drawn)
-     move      (2026-12-17) a piece drawn in one place shown in another, along the ground: { parts: [names], bone: a
+     move      (2026-12-17) a piece drawn in one place shown in another, along the ground: { parts: [names], prefix: every
+               part whose name starts with it too, bone: a
                prefix (contact spots on its bones go with it), spots: [the x of contact spots without a bone that go
                with it], a: 1 or -1 (-1: turned round), b: art px } - each of its points x -> a*x + b in the art
    player = { play(clip, {hold}), idle(), length(clip), has(clip), state(), resize(), destroy(), canvas,
-              pose(clip, f), resume(), only(names), point(name) }   (the last four for QA)
+              pose(clip, f), resume(), only(names), point(name),   (the last four for QA)
+              face(look, ms), faces(), seed(n), releases(clip), clipPoint(name, clip, f), blink(), faceState() }
      play     cuts to a clip from whatever pose is showing, the two poses eased across the rig's `cut` frames; a
               one-shot goes back to the idle by itself; a looping clip asked with {hold: true} loops until told
      idle     back to the idle loop (eased)
@@ -124,6 +126,151 @@
     return (flatCv = cv);
   };
 
+  /* Faces (2026-12-17, owner: "make santa claus blink and the dog blink and give thme some different facial
+     expressions"). rig.json "face" (tools/slayride/chars/char_rig.py FACE): face bones after the clips' bones, posed
+     here every frame - never keyed - so an expression eases in and out over any clip and the blinks come at random:
+       channels   expressions (s_grin, s_jaw, s_surprise, s_scowl, s_squint; b_happy, b_jaw, b_alert, b_growl), each a
+                  set of face-bone moves (turn, shift, scale about the bone's head); weights add up
+       clips      each clip's channel keys [[frame, weight]] (linear), cross-faded with the clip's own fade
+       presets    looks the page may hold over any clip (player.face)
+       blink      per face: every [a, b] ms, now and then twice, its own seeded random (player.seed); a blink pulls the
+                  brows down a touch too, and a squint channel brings the lids part way
+       lids       the painted shut lids: each lid bone presses its lid up to the eye's top edge when open (its column
+                  weights), drops it when shut; drawn only while shut at all
+       groups     the face pieces (rig.json parts[].fv) are the drawing itself: shown only while their face moves, so a
+                  face at rest costs no skinning at all
+     M: every bone's affine (clip bones sampled, then these written after them). */
+  const faceRig = (man, M) => {
+    const F = man.face, nc = F.channels.length, nd = F.drive.length, nw = F.who.length;
+    const W = new Float32Array(nc), Wlast = new Float32Array(nc), D = new Float32Array(nd * 5);
+    const vis = new Float32Array(F.groups.length), act = new Float32Array(nw), lidc = new Float32Array(nw);
+    const shut = new Float32Array(nw), ov = new Array(nw).fill(null);
+    const [LF0, LF1] = F.lidfade || [.07, .3], ACT = .02;
+    const keyAt = (keys, f) => {                     // linear between keys (binary search: big_win has ~70)
+      const n = keys.length;
+      if (f <= keys[0][0]) return keys[0][1];
+      if (f >= keys[n - 1][0]) return keys[n - 1][1];
+      let lo = 0, hi = n - 1;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (keys[m][0] <= f) lo = m; else hi = m; }
+      const k0 = keys[lo], k1 = keys[hi];
+      return k0[1] + (k1[1] - k0[1]) * (f - k0[0]) / ((k1[0] - k0[0]) || 1);
+    };
+    const addClip = (clip, f, k) => {
+      const T = F.clips[clip], C = man.clips[clip];
+      if (!T || k <= 0) return;
+      if (C.loop) f = ((f % C.frames) + C.frames) % C.frames;
+      for (let c = 0; c < nc; c++) if (T[c].length) W[c] += k * keyAt(T[c], f);
+    };
+    // blinks: a Park-Miller generator per face (seeded from rig.json, or the page's seed: replays blink alike)
+    const bl = F.blink.map(b => ({ b, s0: b.seed, s: b.seed, t0: -1, next: 0, dbl: false }));
+    const brnd = o => ((o.s = (o.s * 16807) % 2147483647) - 1) / 2147483646;
+    const plan = (o, now, first) => { const [a, z] = o.b.every; o.next = now + (first ? .35 : 1) * (a + (z - a) * brnd(o)); };
+    const GAP = 90;                                   // ms open between the two of a double blink
+    const lenOf = o => { const one = o.b.close + o.b.hold + o.b.open; return o.dbl ? 2 * one + GAP : one; };
+    const closure = (o, t) => {
+      const { close, hold, open } = o.b, one = close + hold + open;
+      if (o.dbl && t >= one) { t -= one + GAP; if (t < 0) return 0; }
+      if (t < close) { const e = t / close; return e * e * (3 - 2 * e); }
+      if (t < close + hold) return 1;
+      const e = Math.min(1, (t - close - hold) / open);
+      return 1 - e * e * (3 - 2 * e);
+    };
+    const add = (list, w) => {
+      for (const d of list) {
+        const o = d[0] * 5;
+        D[o] += w * d[1]; D[o + 1] += w * d[2]; D[o + 2] += w * d[3]; D[o + 3] += w * d[4]; D[o + 4] += w * d[5];
+      }
+    };
+    const R = {
+      vis,
+      // pose the face bones in M: the clip's expression (and the clip it is fading from, at a), the page's look over
+      // it, this moment's blinks (blink = false: none - a QA still)
+      update(clip, f, fclip, ff, a, now, blink = true) {
+        W.fill(0);
+        addClip(clip, f, fclip ? 1 - a : 1);
+        if (fclip) addClip(fclip, ff, a);
+        for (let w = 0; w < nw; w++) {
+          const o = ov[w];
+          if (!o) continue;
+          let e = Math.min(1, (now - o.t0) / o.ms); e = e * e * (3 - 2 * e);
+          for (let c = 0; c < nc; c++) if (F.chwho[c] === w) W[c] = o.from[c] + ((o.to ? o.to[c] : W[c]) - o.from[c]) * e;
+          if (e >= 1 && !o.to) ov[w] = null;
+        }
+        Wlast.set(W);
+        shut.fill(0);
+        for (const o of bl) {
+          if (!blink) { o.t0 = -1; continue; }
+          if (!o.next) plan(o, now, true);
+          if (o.t0 < 0 && now >= o.next) { o.t0 = now; o.dbl = brnd(o) < o.b.double; }
+          if (o.t0 >= 0) {
+            const t = now - o.t0;
+            if (t >= lenOf(o)) { o.t0 = -1; plan(o, now, false); } else shut[o.b.who] = Math.max(shut[o.b.who], closure(o, t));
+          }
+        }
+        D.fill(0); act.fill(0); lidc.fill(0);
+        for (let c = 0; c < nc; c++) {
+          const w = W[c];
+          if (w > -1e-4 && w < 1e-4) continue;
+          act[F.chwho[c]] += Math.abs(w); lidc[F.chwho[c]] += w * F.lid[c];
+          add(F.d[c], w);
+        }
+        for (const o of bl) { const b = shut[o.b.who]; if (b > 0) { act[o.b.who] += b; add(o.b.d, b); } }
+        for (let g = 0; g < vis.length; g++) vis[g] = act[F.gwho[g]] > ACT ? 1 : 0;      // (under ACT the face is still to the eye)
+        for (const L of F.lids) {
+          const w = L[2], lc = Math.max(0, Math.min(1, lidc[w])), cl = 1 - (1 - lc) * (1 - shut[w]);
+          D[L[0] * 5 + 2] += (1 - cl) * L[1];
+          const u = Math.max(0, Math.min(1, (cl - LF0) / (LF1 - LF0)));
+          vis[L[3]] = u > 0 && act[w] > ACT ? u * u * (3 - 2 * u) : 0;
+        }
+        for (let i = 0; i < nd; i++) {
+          const dr = F.drive[i], t = dr[0], s = dr[1], px = dr[2], py = dr[3], o = i * 5;
+          const r = D[o], dx = D[o + 1], dy = D[o + 2], sx = 1 + D[o + 3], sy = 1 + D[o + 4];
+          if (t === s && !r && !dx && !dy && sx === 1 && sy === 1) continue;     // a clip bone the face leaves alone
+          const th = r * Math.PI / 180, co = r ? Math.cos(th) : 1, si = r ? Math.sin(th) : 0;
+          const Da = co * sx, Db = -si * sx, Dc = si * sy, Dd = co * sy;
+          const Dtx = px + dx - (Da * px + Dc * py), Dty = py - dy - (Db * px + Dd * py);
+          const j = s * 6, q = t * 6;
+          const a0 = M[j], b0 = M[j + 1], c0 = M[j + 2], d0 = M[j + 3], tx = M[j + 4], ty = M[j + 5];
+          M[q] = a0 * Da + c0 * Db; M[q + 1] = b0 * Da + d0 * Db; M[q + 2] = a0 * Dc + c0 * Dd; M[q + 3] = b0 * Dc + d0 * Dd;
+          M[q + 4] = a0 * Dtx + c0 * Dty + tx; M[q + 5] = b0 * Dtx + d0 * Dty + ty;
+        }
+      },
+      // hold a look over whatever plays: a preset name, or { channel: weight }; null lets every face go back to its
+      // clip. Eased over ms from whatever the face shows now (no pop).
+      set(spec, ms, now) {
+        ms = Math.max(1, ms === undefined ? 250 : +ms || 1);
+        const tos = new Array(nw).fill(undefined);
+        if (spec === null || spec === undefined) { for (let w = 0; w < nw; w++) if (ov[w]) tos[w] = null; }
+        else if (typeof spec === "string") {
+          const P = F.presets[spec];
+          if (!P) return false;
+          const v = new Float32Array(nc);
+          for (const [ch, x] of Object.entries(P[1])) v[F.channels.indexOf(ch)] = x;
+          tos[P[0]] = v;
+        } else {
+          for (const [ch, x] of Object.entries(spec)) {
+            const c = F.channels.indexOf(ch);
+            if (c < 0) continue;
+            const w = F.chwho[c];
+            if (!tos[w]) tos[w] = new Float32Array(nc);
+            tos[w][c] = +x || 0;
+          }
+        }
+        for (let w = 0; w < nw; w++) if (tos[w] !== undefined) ov[w] = { from: Wlast.slice(), to: tos[w], t0: now, ms };
+        return true;
+      },
+      // the blinks' random from here on: (seed) - the page passes book data, so a replay blinks the same
+      seed(n, now) {
+        for (const o of bl) { o.s = ((o.s0 ^ Math.imul(n | 0, 0x9E3779B1)) >>> 0) % 2147483646 + 1; o.t0 = -1; o.next = 0; }
+      },
+      blinkNow(now) { for (const o of bl) if (o.t0 < 0) { o.next = now; } },
+      state: () => ({ weights: Object.fromEntries(F.channels.map((c, i) => [c, +Wlast[i].toFixed(3)])),
+                      shut: Array.from(shut, v => +v.toFixed(3)), shown: Array.from(vis, v => +v.toFixed(3)),
+                      next: bl.map(o => Math.round(o.next)) }),
+    };
+    return R;
+  };
+
   CR.make = async function ({ host, base = "assets/santa/rig/", flip = false, headroom = 1.06, maxFps = 60, reducedMotion, hide = [], ground = null, move = null } = {}) {
     if (!host || typeof PIXI === "undefined" || !PIXI.MeshSimple || !PIXI.Application || !webgl()) return null;
     const still = reducedMotion !== undefined ? reducedMotion
@@ -134,7 +281,7 @@
     catch (e) { console.warn("character rig failed to load:", e.message); return null; }
     const { man, D } = R;
     const B = man.bones.length, fps = man.fps;
-    const mv = move && move.parts ? { set: new Set(move.parts), a: move.a === -1 ? -1 : 1, b: +move.b || 0, bone: move.bone || null, spots: move.spots || [] } : null;
+    const mv = move && (move.parts || move.prefix) ? { set: new Set(move.parts || []), prefix: move.prefix || null, a: move.a === -1 ? -1 : 1, b: +move.b || 0, bone: move.bone || null, spots: move.spots || [] } : null;
     const mx = x => mv.a * x + mv.b;
     if (!man.clips.idle) return null;
 
@@ -207,7 +354,8 @@
         indices: new Uint16Array(new Uint16Array(R.geo, p.o_idx, p.tris * 3)) });   // 16-bit: every GL has them
       actor.addChild(mesh);
       return { p, mesh, rest, bi: new Uint8Array(R.geo, p.o_bi, p.verts * 4), bw: new Uint8Array(R.geo, p.o_bw, p.verts * 4),
-               face: p.face ? man.faces.indexOf(p.face) : -1, hidden: hideSet.has(p.name), moved: !!mv && mv.set.has(p.name) };
+               face: p.face ? man.faces.indexOf(p.face) : -1, hidden: hideSet.has(p.name), moved: !!mv && (mv.set.has(p.name) || (!!mv.prefix && p.name.startsWith(mv.prefix))),
+               fv: p.fv === undefined || !man.face ? -1 : p.fv };      // a face piece: shown while its face moves (faceRig)
     });
     // The snow he stands in, when the scene gives him some (ground: { src, w, h, top } in art px; layers.js): a drift
     // drawn over his boots and the foot of his board, in place of a piece hidden with `hide` (his own outlined mound)
@@ -293,7 +441,10 @@
     if (ember) { ember.anchor.set(.5); ember.blendMode = "add"; liveLayer.addChild(ember); }
 
     // ---- posing
-    const M = new Float32Array(B * 6), M2 = new Float32Array(B * 6), X = new PIXI.Matrix();
+    // (the face bones after the clip bones: rig.json face.drive, posed by faceRig)
+    const NB = man.face ? Math.max(B, ...man.face.drive.map(d => d[0] + 1)) : B;
+    const M = new Float32Array(NB * 6), M2 = new Float32Array(NB * 6), X = new PIXI.Matrix();
+    const FR = man.face ? faceRig(man, M) : null, FV = FR ? FR.vis : null;
     const sample = (clip, f, out) => {
       const C = man.clips[clip], n = C.frames, base0 = C.o / 4, S = B * 6, d = R.clips;
       const i1 = Math.floor(f), t = f - i1;
@@ -549,8 +700,9 @@
       const face = C.face[fi], mix = mixAt(C, f, fi);
       for (const q of parts) {
         const on = q.face < 0 || q.face === face, over = !on && !!mix && q.face === mix[0] && mix[1] > .004;
-        q.mesh.visible = !q.hidden && (on || over);
-        q.mesh.alpha = over ? mix[1] : 1;
+        const fa = q.fv < 0 ? 1 : FV[q.fv];
+        q.mesh.visible = !q.hidden && (on || over) && fa > .004;
+        q.mesh.alpha = (over ? mix[1] : 1) * fa;
       }
       skin();
       drawFx(C, f);
@@ -640,6 +792,7 @@
         for (let k = 0; k < M.length; k++) M[k] += (M2[k] - M[k]) * a;
         glow += (fade.glow - glow) * a;
       }
+      if (FR) FR.update(cur.clip, f, fade ? fade.clip : null, fade ? fade.f : 0, a, now);
       show(cur.clip, f, glow);
       if (light.to) relight(now);
       // the joint smokes all the time: a fine thread off its tip between the clip's own puffs (soft smoke only)
@@ -648,7 +801,7 @@
       stepParticles(now);
       stepFlakes(now);
     };
-    sample("idle", 0, M); show("idle", 0); app.render();
+    sample("idle", 0, M); if (FR) FR.update("idle", 0, null, 0, 0, performance.now(), false); show("idle", 0); app.render();
     let alive = true, frozen = false;
     if (!still) app.ticker.add(tick);
     const onVis = () => { if (document.hidden) app.ticker.stop(); else if (!frozen) { fit(); app.ticker.start(); } };
@@ -697,9 +850,32 @@
         frozen = true; app.ticker.stop(); fade = null;
         for (const p of particles) { p.s.visible = false; liveLayer.removeChild(p.s); pool.push(p.s); }
         particles.length = 0;
-        sample(clip, f, M); show(clip, f); app.render();
+        sample(clip, f, M); if (FR) FR.update(clip, f, null, 0, 0, performance.now(), false); show(clip, f); app.render();
       },
       resume() { thaw(); },
+      // (2026-12-17) faces: hold a look over whatever plays - a preset ("grin", "laugh", "surprise", "scowl", "squint",
+      // "smug"; Brutus "happy", "alert", "growl", "snarl") or { channel: weight } - eased over ms; null: back to the
+      // clips' own. false when the rig has no faces or no such look.
+      face(spec, ms) { return !!FR && FR.set(spec, ms, performance.now()); },
+      faces: () => (man.face ? Object.keys(man.face.presets) : []),
+      // the blinks' random from here on (book data, so a replay blinks alike)
+      seed(n) { if (FR) FR.seed(n, performance.now()); },
+      // QA: both blink now; what the faces are doing
+      blink() { if (FR) FR.blinkNow(performance.now()); },
+      faceState: () => (FR ? FR.state() : null),
+      // the frames something leaves his hand in a clip (rig.json clips[].release: toss [11], shove [15, 31, 46],
+      // toss_many [21]) as ms from the clip's start
+      releases: clip => ((man.clips[clip] && man.clips[clip].release) || []).map(fr => fr * 1000 / fps),
+      // where a point will be on the page (window px) on frame f of a clip, in the place he stands now - without
+      // drawing it (the page aims coins before they leave his hand)
+      clipPoint(name, clip, f) {
+        const p = pts[name], r = app.canvas.getBoundingClientRect();
+        if (!p || !man.clips[clip] || !r.width || !app.screen.width) return null;
+        sample(clip, f, M2);
+        const j = p.j, x = M2[j] * p.x + M2[j + 2] * p.y + M2[j + 4], y = M2[j + 1] * p.x + M2[j + 3] * p.y + M2[j + 5];
+        const g = actor.toGlobal({ x, y });
+        return { x: r.left + g.x * r.width / app.screen.width, y: r.top + g.y * r.height / app.screen.height };
+      },
       // QA: draw only these pieces (part names; null = all) - the live and keyed effects are hidden meanwhile
       only(names) {
         onlySet = names ? new Set(names) : null;

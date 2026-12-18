@@ -100,13 +100,14 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     --wall-patch: url("assets/scene/signpatch_lit.webp");   /* the building's lettering hidden during play (sign_patch.py) */
     --sym-fit: .92;    /* a symbol fills this share of its tile (SYM_FIT in the script, boardgl.js) */
     /* frame_sq.webp's glass opening, as fractions of the picture (frame_sq.json, measured and written here by
-       tools/slayride/install_sleigh_frames.py - keep these in step with it): left, top, width, height */
-    --fo-l: 0.10562; --fo-t: 0.35703; --fo-w: 0.78626; --fo-h: 0.50490;
-    /* the logo's sign board on the frame's top log (peak pass, tools/highpeaks/peak_install.py: frame_*.json "sign") */
-    --sg-l: 0.28438; --sg-t: 0.23596; --sg-w: 0.42937; --sg-h: 0.07780;
-    /* Santa's sacks in the sleigh on the frame's top (tools/slayride/install_sleigh_frames.py: frame_*.json "sacks"): a
-       cell's width over the picture's, and each sack's middle and foot, as fractions of the picture */
-    --skw: 0.20405; --skx-mini: 0.22609; --sky-mini: 0.18721; --skx-minor: 0.40828; --sky-minor: 0.19288; --skx-major: 0.59047; --sky-major: 0.19803; --skx-max: 0.77266; --sky-max: 0.18515;
+       tools/slayride/install_wood_frames.py - keep these in step with it): left, top, width, height. The opening is
+       the glass's own shape (860 x 716 CSS px), so the board's box is the picture's shape: never stretched */
+    --fo-l: 0.13348; --fo-t: 0.39393; --fo-w: 0.73413; --fo-h: 0.45559;
+    /* the logo's sign board on the frame's top beam (frame_*.json "sign") */
+    --sg-l: 0.28025; --sg-t: 0.16946; --sg-w: 0.43884; --sg-h: 0.13847;
+    /* Santa's sacks on the frame's top beam (tools/slayride/install_wood_frames.py: frame_*.json "sacks"): a sack's
+       width over the picture's, and each sack's middle and foot, as fractions of the picture */
+    --skw: 0.19000; --skx-mini: 0.12149; --sky-mini: 0.14635; --skx-minor: 0.37428; --sky-minor: 0.14980; --skx-major: 0.62708; --sky-major: 0.14777; --skx-max: 0.87987; --sky-max: 0.14594;
   }
   /* A wider board on a landscape screen (owner, 2026-11-10: "make it wider"): there the board is as tall as it
      can be, so it grows sideways - square cells in frame_wide.webp, whose glass is cut for that grid (1.475:1,
@@ -114,8 +115,8 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      art on this same query. A phone held upright is fitted by its width, where wider cells would only make
      the symbols smaller: it keeps the 106 px cells and frame_sq. */
   @media (orientation: landscape) and (min-aspect-ratio: 4/3) {
-    /* 150 px cells (owner, 2026-11-17: "make it wider"; was 134): frame_wide re-cut by tools/falcos/widen_frame.py */
-    :root { --cell-w: 150px; --fo-l: 0.10364; --fo-t: 0.26685; --fo-w: 0.79171; --fo-h: 0.57089; --sg-l: 0.36957; --sg-t: 0.13962; --sg-w: 0.26592; --sg-h: 0.09111; --skw: 0.15854; --skx-mini: 0.16785; --sky-mini: 0.19203; --skx-minor: 0.30940; --sky-minor: 0.18664; --skx-major: 0.68883; --sky-major: 0.18934; --skx-max: 0.83190; --sky-max: 0.19015; }
+    /* 150 px cells (owner, 2026-11-17: "make it wider"; was 134): frame_wide's opening is that glass (1168 x 716 CSS px) */
+    :root { --cell-w: 150px; --fo-l: 0.11214; --fo-t: 0.28221; --fo-w: 0.77474; --fo-h: 0.53296; --sg-l: 0.34369; --sg-t: 0.07637; --sg-w: 0.31213; --sg-h: 0.12768; --skw: 0.10500; --skx-mini: 0.18007; --sky-mini: 0.13778; --skx-minor: 0.27572; --sky-minor: 0.12233; --skx-major: 0.72379; --sky-major: 0.12467; --skx-max: 0.81944; --sky-max: 0.13336; }
   }
   @media (max-width: 900px) and (max-height: 1000px), (max-height: 500px) {
     :root { --wall-img: url("assets/bonus_wall_m.webp"); --zombie-img: url("assets/scene/plate_zombie_m.webp"); --stash-img: url("assets/scene/plate_stash_m.webp");
@@ -279,6 +280,13 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
        that WebKit (the Falcos app, Safari) could lay out wrong. They still drift on their paths (hoverWin). */
   }
   .bonusintro.up .wall, .bonusintro.up .inner { opacity: 1; }
+  /* The intro stands on the bonus's own LIVE scene (owner, 2026-12-17: "redo the backgrounds to be animated aswell on the
+     you won screens for the bonuses ... we want every background to be animated"): under the bonus's transition the
+     scene changes to the bonus's plate (Scene.to) and the game in front of it - the board, the bar, Santa and Brutus -
+     steps out of sight (html.biwall), so the clouds, the snow, the stars and the lights go on moving behind the dim. */
+  .bonusintro.live { background: transparent; }
+  .bonusintro.live .wall { background: none !important; }
+  html.biwall #app, html.biwall #camnear, html.biwall #yetiBox { visibility: hidden !important; }
   .bonusintro.up .inner { translate: 0 0; }
   /* the pieces as one column, scaled down (--fit, from bonusIntro) when it is taller than the
      screen - a short laptop window or a phone - so the title and the prompt are never cut off */
@@ -313,12 +321,12 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   }
   .bonusintro .bnum::before, .bonusintro .bnum::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
   .bonusintro .bnum::before {
-    background: url("assets/total_bg.webp") center / 100% 100% no-repeat;
+    background: var(--plate, url("assets/win/plate_1.webp")) center / contain no-repeat;
     animation: splashBoil .5s steps(1) infinite, splashHue 3.6s ease-in-out infinite;
   }
   .bonusintro .bnum::after {
     background: linear-gradient(108deg, transparent 32%, rgba(255,255,255,.62) 46%, rgba(191,211,255,.38) 51%, transparent 60%) 0 0 / 260% 100% no-repeat;
-    -webkit-mask: url("assets/total_bg.webp") center / 100% 100% no-repeat; mask: url("assets/total_bg.webp") center / 100% 100% no-repeat;
+    -webkit-mask: var(--plate, url("assets/win/plate_1.webp")) center / contain no-repeat; mask: var(--plate, url("assets/win/plate_1.webp")) center / contain no-repeat;
     mix-blend-mode: screen; animation: splashSheen 2.6s cubic-bezier(.45,0,.55,1) infinite, splashBoil .5s steps(1) infinite;
   }
   @media (prefers-reduced-motion: reduce) { .bonusintro .bnum::before, .bonusintro .bnum::after { animation: none !important; } }
@@ -436,7 +444,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .totalwin.up .twin { opacity: 1; transform: none; }
   /* The headline sits above the figure without taking any room from it, and overlays the
      figure's purple sweep where the two meet. BIG / MEGA / XTREME stand on their own bright
-     splash (tier_bg.webp), with the lettering laid over it; the head is cut to the splash's own
+     splash (assets/win/splash_<tier>.webp since 2026-12-17), with the lettering laid over it; the head is cut to the splash's own
      1979:1101 shape (the Falcos marquee) so the splash never stretches, and the lettering (about
      2.3:1, BIG / MEGA / EPIC / TOTAL WIN) is centred inside it. */
   .totalwin .twhead {
@@ -454,7 +462,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      transform; with nothing written, everything sits still. */
   .totalwin .twhead.tier::before {   /* the tier's bright splash: a layer of its own under the lettering */
     content: ""; position: absolute; inset: 0; z-index: -1;
-    background: url("assets/tier_bg.webp") center / 100% 100% no-repeat;
+    background: var(--splash, url("assets/win/splash_ice.webp")) center / contain no-repeat;
     translate: var(--px, 0) var(--py, 0); rotate: var(--pr, 0deg); scale: var(--ps, 1);
     animation: splashBoil .5s steps(1) infinite, splashHue 3.2s ease-in-out infinite;
   }
@@ -464,14 +472,14 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .totalwin .twhead.tier::after, .totalwin .twamount::after {
     content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background: linear-gradient(108deg, transparent 32%, rgba(255,255,255,.0) 38%, rgba(255,255,255,.62) 46%, rgba(191,211,255,.38) 51%, transparent 60%) 0 0 / 260% 100% no-repeat;
-    -webkit-mask: url("assets/tier_bg.webp") center / 100% 100% no-repeat;
-    mask: url("assets/tier_bg.webp") center / 100% 100% no-repeat;
+    -webkit-mask: var(--splash, url("assets/win/splash_ice.webp")) center / contain no-repeat;
+    mask: var(--splash, url("assets/win/splash_ice.webp")) center / contain no-repeat;
     mix-blend-mode: screen;
     translate: var(--px, 0) var(--py, 0); rotate: var(--pr, 0deg); scale: var(--ps, 1);
     animation: splashSheen 2.6s cubic-bezier(.45,0,.55,1) infinite, splashBoil .5s steps(1) infinite;
   }
   .totalwin .twamount::after {
-    -webkit-mask-image: url("assets/total_bg.webp"); mask-image: url("assets/total_bg.webp");
+    -webkit-mask-image: var(--plate, url("assets/win/plate_2.webp")); mask-image: var(--plate, url("assets/win/plate_2.webp"));
     translate: none; rotate: none; scale: none;   /* it rides on .twamount with the plate and the numerals */
     animation: splashSheen 2.6s cubic-bezier(.45,0,.55,1) -1.1s infinite;
   }
@@ -580,7 +588,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   }
   .totalwin .twamount::before {
     content: ""; position: absolute; inset: 0; z-index: -1;
-    background: url("assets/total_bg.webp") center / 100% 100% no-repeat;
+    background: var(--plate, url("assets/win/plate_1.webp")) center / contain no-repeat;
     animation: splashHue 3.6s ease-in-out -1.4s infinite;
   }
   .totalwin .twfig { display: flex; align-items: flex-end; justify-content: center; gap: .4vw; }
@@ -627,8 +635,8 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      running off the side (a centred flex item is otherwise as wide as its contents) */
   .fboxes { display: flex; gap: 2.4vw; align-items: stretch; justify-content: center; flex-wrap: wrap; width: 100%; }
   .fbox {
-    position: relative; width: clamp(150px, 26vw, 340px); aspect-ratio: 720 / 970; flex: none; container-type: inline-size;
-    background: url("assets/feature_card.webp") center / 100% 100% no-repeat;
+    position: relative; width: clamp(150px, 26vw, 340px); aspect-ratio: var(--card-ar, .75); flex: none; container-type: inline-size;
+    background: var(--cimg) center / 100% 100% no-repeat;
     filter: drop-shadow(0 10px 18px rgba(0,0,0,.65));
     transition: scale .25s cubic-bezier(.2,.9,.3,1.3), filter .25s ease;
     animation: fdrift 4.6s ease-in-out infinite;
@@ -654,8 +662,8 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background: radial-gradient(circle at calc(50% + var(--mx) * 100%) calc(50% + var(--my) * 100%),
       rgba(255,255,255,.32) 0%, rgba(255,255,255,.1) 26%, rgba(255,255,255,0) 56%);
-    -webkit-mask: url("assets/feature_card.webp") center / 100% 100% no-repeat;
-    mask: url("assets/feature_card.webp") center / 100% 100% no-repeat;
+    -webkit-mask: var(--cimg) center / 100% 100% no-repeat;
+    mask: var(--cimg) center / 100% 100% no-repeat;
     mix-blend-mode: screen; opacity: var(--glare);
   }
   /* percentages here are of the plate itself, so the band and the frayed edge stay clear */
@@ -715,7 +723,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     100% { opacity: 1; transform: none; }
   }
   @media (orientation: landscape) {
-    .fbox { width: min(clamp(150px, 26vw, 340px), calc((100vh - 45vh - 48px) * 720 / 970)); }
+    .fbox { width: min(clamp(150px, 26vw, 340px), calc((100vh - 45vh - 48px) * var(--card-ar, .75))); }
   }
   @media (orientation: portrait) { .features .ftitle { height: auto; width: min(92vw, 640px); max-width: none; } }
   @container (max-width: 230px) {
@@ -847,7 +855,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   @media (max-height: 520px) {
     .features { padding: 2.5vh 3vw; gap: 1.5vh; overflow: hidden; justify-content: center; }
     .fboxes { flex-wrap: nowrap; gap: 1.8vw; }
-    .fbox { width: min(30vw, calc((100vh - 15vh - 44px - 21vh) * 720 / 970)); }
+    .fbox { width: min(30vw, calc((100vh - 15vh - 44px - 21vh) * var(--card-ar, .75))); }
     .features .ftitle { height: 19vh; margin-bottom: 0; }
     .features .fcont { position: static; font-size: clamp(11px, 4.2vh, 20px); }
     .features .fcont .fhit { padding: .35em 1.2em; }
@@ -855,12 +863,16 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     .intrologo { max-height: 36vh; width: auto; }
     .intromsg { font-size: clamp(6.5px, 2.4vh, 9.5px); line-height: 1.45; margin-top: 1.4vh; max-width: 92vw; }
   }
-  /* At popout size the plates are too small for their paragraphs: the icon and the title
-     stay, the full text is in the game information */
+  /* At popout size (2026-12-17: "make sure nothing is missing" at any size - the short text used to run out of the
+     bottom of an 80 px card here): a smaller logo and tighter gaps give the cards the height, and the icon steps aside
+     so the title and the short text fit at a readable size */
   @media (max-height: 320px) {
-    .fbox p { display: none; }
-    .fbox h3 { font-size: max(7cqw, 9px); }
-    .fbox .ficon { width: 58%; }
+    .features { gap: 1vh; }
+    .features .ftitle { height: 13vh; }
+    .fbox { width: min(31vw, calc((100vh - 13vh - 30px - 12vh) * var(--card-ar, .75))); }
+    .fbox .ficon { display: none; }
+    .fbox h3 { font-size: max(7cqw, 9px); height: auto; margin: 0 0 1cqw; }
+    .fbox p.fshort { margin-top: 0; line-height: 1.2; }
   }
   @media (prefers-reduced-motion: reduce) {
     .intro, .intrologo, .intromsg, .introbar, .introfill { transition: none !important; }
@@ -1342,11 +1354,12 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      tools/falcos/compress_assets.py, its opening in frame_sq.json -> --fo-*): it fills the board's box, whose
      padding is its bands, so its opening sits 6px round the icon grid; the grid's own shape stretches it a
      few percent at most. */
-  #paintframe {
+  #paintframe, #framelights {
     position: absolute; left: 0; top: 0; width: 100%; height: 100%;
     z-index: 3; pointer-events: none; user-select: none;
     translate: var(--fx, 0px) var(--fy, 0px); rotate: var(--fr, 0deg); scale: var(--fsx, 1) var(--fsy, 1);
   }
+  /* its Christmas lights (framelights.js): every bulb's own unlit silhouette and glow, on one canvas over it */
   /* the board's pop as a spin starts, on transform alone so it runs on the compositor (a box-shadow
      in the same animation held the whole pop on the main thread, just as the reveal starts); its
      pink flash is a layer of its own (::after) that only fades */
@@ -3217,7 +3230,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   #bonusWrap .bc.armed { box-shadow: 0 0 0 2px var(--acc), 0 0 30px color-mix(in srgb, var(--acc) 50%, transparent); }
   #bonusWrap .bc .bcart { position: absolute; z-index: -1; object-fit: cover; pointer-events: none; }
   #bonusWrap .bc.wide { min-height: 196px; }
-  #bonusWrap .bc.wide .bcart { right: 0; top: 0; height: 100%; width: 68%;
+  #bonusWrap .bc.wide .bcart { right: 0; top: 0; height: 100%; width: 68%; object-position: 78% 50%;   /* (the plain 16:9 pictures: their subject in the right half) */
     -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 46%); mask-image: linear-gradient(90deg, transparent 0, #000 46%); }
   #bonusWrap .bc.tall { flex-direction: column; min-height: 400px; }
   #bonusWrap .bc.tall .bcart { left: 0; top: 0; width: 100%; height: 74%; object-position: 50% 30%;
@@ -3385,29 +3398,24 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      up"; docs/santa_sacks_DESIGN.md) ----------
      The four jackpots are four DRAWN sacks (art/slayride/jobs/b12_sacks.json, cut by tools/slayride/cut_sacks.py into
      assets/sacks/): each a sprite of five looks - empty, a few coins, half, full, stuffed - and no amount on it. Its
-     name is the old drawn lettering, nailed to the sleigh's rim in front of it. They ride IN SANTA'S SLEIGH on top
-     of the board on every screen (owner, 2026-12-14: "We want the bags to be sitting ontop of the board on all screens
-     ... make something that makes sense for the bags to be sitting ontop"): the frame's top border is the sleigh's side
-     (frame_*.webp, tools/slayride/install_sleigh_frames.py), its load bed empty, and the sacks stand in it with their
-     feet tucked behind the side panel - #jpBar lies over the board's box with no stacking context of its own, so each
-     sack sits under the frame picture (z 3) and each nameplate over it. Wide frame: the logo plaque stands up in the
-     middle of the side, two sacks either side of it; the squarer frame: the plaque on the side's face, the four in a
-     row along the rim. The picked sack hops up out of the bed (.out), in front of the rim, and bursts there.
+     name is the old drawn lettering, nailed to the beam in front of it. They sit on top of the board on every screen
+     (owner, 2026-12-14: "We want the bags to be sitting ontop of the board on all screens"): since 2026-12-17 the
+     frame is wood and ice (frame_*.webp, tools/slayride/install_wood_frames.py) and the sacks stand in the snow on its
+     top beam, their feet tucked into it - #jpBar lies over the board's box with no stacking context of its own, so
+     each sack sits under the frame picture (z 3) and each nameplate over it. Wide frame: two sacks either side of the
+     logo's sign board, between it and the posts' snowy tops; the squarer frame: the four in a row along the beam,
+     over the sign. The picked sack hops up out of the snow (.out), in front of the beam, and bursts there.
      How full a sack looks is for show (Sacks, below): what it pays is the round's own figure.
      --skw is a sack's cell (the sheet's 256 px) over the picture's width; --skx-*, --sky-* its middle and its cell's
-     bottom, as fractions of the picture (frame_*.json "sacks"); 9% of the cell is hidden behind the side. */
+     bottom, as fractions of the picture (frame_*.json "sacks"); 9% of the cell is hidden in the snow. */
   .jpbar { position: absolute; inset: 0; pointer-events: none; }
   .sk { position: absolute; z-index: 1; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: calc(var(--skw) * 100%); aspect-ratio: 1;
         translate: -50% -100%; pointer-events: none; transition: translate .28s cubic-bezier(.3, 1.5, .5, 1); }
   .sk.mini { --x: var(--skx-mini); --y: var(--sky-mini); --jpc: #7CFF4F; } .sk.minor { --x: var(--skx-minor); --y: var(--sky-minor); --jpc: #4FC3FF; }
   .sk.major { --x: var(--skx-major); --y: var(--sky-major); --jpc: #C46BFF; } .sk.max { --x: var(--skx-max); --y: var(--sky-max); --jpc: #FFD23F; }
   .sk.out { z-index: 5; translate: -50% -109%; }   /* hopped up onto the rim, in front of the frame: the burst plays there */
-  /* (owner, 2026-12-17: "the minor and major bar are kind of floating above the border") on the wide frame the rim's
-     snow drops lower beside the logo plaque, so those two sacks sank in a little deeper than MINI and MAX (their
-     nameplates stay put) */
-  @media (orientation: landscape) and (min-aspect-ratio: 4/3) {
-    .sk.minor { --y: calc(var(--sky-minor) + .015); } .sk.major { --y: calc(var(--sky-major) + .012); }
-  }
+  /* (2026-12-17) on the wood frame each sack's foot is measured on the snow right under it (install_wood_frames.py),
+     so none floats and none needs nudging */
   /* desktops: <lvl>_s.webp, three rows of the five looks - at rest, squashed as a coin lands, sprung back (drawn warps:
      cut_sacks.py) - so a frame is only a background position. Phones: the row of looks alone (a third of the pixels),
      and the drawing itself gives under the coin (.plop) */
@@ -3614,7 +3622,9 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   /* ---------- Slay Ride, 2026-11-24: the three intro cards and the Bonus Buy menu ----------
      (reviewer: "Low quality assets / Poor animations ... the Bonus Menu could be more polished, maybe animated";
      owner: "the 3 intro boxes should be animated better and have a different design ... that fits the theme better")
-     THE CARDS are lodge notice boards now (assets/feature_card.webp, art/highpeaks/jobs/feature_cards.json): the
+     THE CARDS (2026-12-17, owner: "make the 3 intro boxes slightly different") are three wood-and-ice notice boards to
+     match the board's frame, one per feature: bells and a purple bow, a pine garland with bulbs, frozen with a chain
+     (assets/cards/card_*.webp, tools/slayride/install_feature_cards.py, which writes the block after this). Before: the
      board's own log frame, a carved plank for the title, a pale frosted panel for the copy, snow on top and icicles.
      They DROP in one after another, land with a bounce and a puff of snow (fanPlates), and then hang and sway like
      signs on a nail - turning about their top edge, each at its own pace - instead of floating. Each icon bobs over
@@ -3626,10 +3636,18 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   /* a sign turning about its top edge: its middle swings the other way by half its height times the angle */
   @keyframes fsway { 0%, 100% { rotate: 1.3deg; translate: -1.55% 0; } 50% { rotate: -1.3deg; translate: 1.55% 0; } }
   .fbox:hover { filter: drop-shadow(calc(var(--mx) * -22px) calc(16px - var(--my) * 14px) 22px rgba(4, 12, 40, .7)) drop-shadow(0 0 20px color-mix(in srgb, var(--fa, #fff) 55%, transparent)); }
-  .fbox .fin { left: 13.5%; right: 13.5%; top: 11.4%; bottom: 15.5%; }
-  /* the title is carved on the plank: cream letters with a dark wood edge */
+  .fbox .fin { left: var(--fin-l, 13.5%); right: var(--fin-r, 13.5%); top: var(--fin-t, 11.4%); bottom: var(--fin-b, 15.5%); }
+  /* CARDS-BEGIN */
+  /* (install_feature_cards.py) the three intro cards: one box, one aspect, each its own picture and text box */
+  .fboxes { --card-ar: 0.79208; }
+  .fbox:nth-child(1) { --cimg: url("assets/cards/card_sacks.webp"); --fin-l: 15.24%; --fin-r: 15.74%; --fin-t: 17.51%; --fin-b: 11.08%; }
+  .fbox:nth-child(2) { --cimg: url("assets/cards/card_bonus.webp"); --fin-l: 15.24%; --fin-r: 15.07%; --fin-t: 20.64%; --fin-b: 11.09%; }
+  .fbox:nth-child(3) { --cimg: url("assets/cards/card_extreme.webp"); --fin-l: 15.28%; --fin-r: 15.06%; --fin-t: 16.34%; --fin-b: 11.14%; }
+  /* CARDS-END */
+  /* the title is inked on the parchment (2026-12-17, the wood-and-ice cards: cream letters on cream paper were lost):
+     deep red letters with a cream edge and a soft drop */
   .fbox h3 { height: 15cqw; width: 86%; align-self: center; margin: 0 0 3.2cqw; font-size: 5.3cqw; letter-spacing: .07em; line-height: 1.08;
-    color: #FFF3D2; -webkit-text-stroke: 1.05cqw #4A2206; paint-order: stroke fill; text-shadow: 0 .55cqw 0 #3A1A04; }
+    color: #8A1C0E; -webkit-text-stroke: .7cqw #FFF6DE; paint-order: stroke fill; text-shadow: 0 .45cqw 0 rgba(70, 30, 8, .35); }
   .fbox p, .fbox p.fshort { color: #1C3260; }
   .fbox p b, .fbox p.fshort b { color: #C4430A; }
   .fbox .ficon { isolation: isolate; margin-top: 1cqw; }
@@ -3643,6 +3661,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .fbox:nth-child(3) .ficon img { animation-delay: -1.8s; }
   @keyframes ficonBob { 0%, 100% { translate: 0 2%; scale: 1; rotate: -2deg; } 50% { translate: 0 -5%; scale: 1.07; rotate: 2deg; } }
   @container (max-width: 230px) { .fbox h3 { font-size: 6.1cqw; margin-top: 0; } .fbox .ficon { margin-top: 2cqw; } }
+  @container (max-width: 170px) { .fbox .ficon { width: 36%; margin-top: 0; } .fbox h3 { margin-bottom: 1.5cqw; } }   /* (a phone's card) */
   /* the puff of snow a card kicks up as it lands (fanPlates) */
   .fpuff { position: fixed; z-index: 3; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff 35%, rgba(255, 255, 255, .55) 62%, rgba(255, 255, 255, 0) 72%); }
   @media (prefers-reduced-motion: reduce) { .fbox .ficon::before, .fbox .ficon img { animation: none !important; } }
@@ -3765,6 +3784,17 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      draws the plates without it; nothing on screen changes. */
   html.mob body:not(.features-up) #bgwall { background: #070B18 var(--wall-img) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat; }
   html.mob body:not(.features-up) #bgalt { background: #070B18 var(--alt, none) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat; }
+  /* (2026-12-17) an upright phone's wall, sharp: the 1600-wide plate was drawn ~3x blown up there. It only ever sees
+     the plate's left part (--wall-x 6%), so that part alone comes from the 4K plate (bonus_wall_p.webp, 42.005% of the
+     width, full height: tools/slayride/wall_portrait.py), painted in a box the whole plate's size and place - the
+     same place `cover` + --wall-x gives the plate (left: x of the box, less x of its own width). The plate is not drawn. */
+  @media (max-width: 900px) and (max-height: 1000px) and (orientation: portrait) and (max-aspect-ratio: 10/16) {
+    html.mob #bgwall, html.mob body:not(.features-up) #bgwall { background: #070B18 !important; }
+    html.mob #bgwall::before { content: ""; position: absolute; top: 0; height: 100%; aspect-ratio: 16 / 9; pointer-events: none;
+      left: var(--wall-x, 50%); translate: calc(-1 * var(--wall-x, 50%)) 0;
+      background: url("assets/bonus_wall_p.webp") 0 0 / 42.005% 100% no-repeat; }
+    html.mob #bgwall.altup::before { display: none; }
+  }
   /* the win screens: no burst sprite sheet (never fetched on a phone), no screen-sized flash, no fade of the whole screen */
   html.mob .fxsprite.twburst, html.mob .twflash { display: none !important; }
   html.mob .totalwin { transition: none !important; }
@@ -3883,6 +3913,63 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     .notice.err.on, #infoWrap .infopanel { animation: none !important; }
     .totalwin.melt .twin { transform: none; filter: none; }
   }
+
+  /* ---------- the win popup's art and the bonus's handwritten list (2026-12-17) ----------
+     (tools/slayride/install_win_art.py: every picture drawn at its own shape and scaled evenly, never squeezed)
+     Owner: "The backgrounds for the big win through xtreme win and total win should all have backgrounds that match the
+     font / coloring and the total win doesn't even have a background ... also overlapping with the number also the
+     number background needs to be redone it's stretched". Every headline stands on TOTAL WIN's ice splash, one
+     colour for all (owner: "make them all have the same color / background as the total win"; MEGA's two lines on a
+     rounder copy of the same ice), shown whole at its own shape with the lettering on
+     its dark middle, and the head sits wholly above the figure. The figure stands on an ice plate picked from four
+     lengths for its own shape (numPlate), shown whole. */
+  .totalwin .twhead { aspect-ratio: var(--sar, 2.3); width: calc(var(--lw) / var(--lk, .74)); bottom: calc(100% + .4vh); }
+  .totalwin .twhead[data-tier="mega"] { --lk: .7; }
+  .totalwin .twhead.tier::before { background: var(--splash) center / contain no-repeat; }
+  .totalwin .twhead.tier::after { -webkit-mask: var(--splash) center / contain no-repeat; mask: var(--splash) center / contain no-repeat; }
+  .totalwin .twamount::before, .totalwin .twamount::after { inset: -5% -2.5%; }
+  .totalwin .twamount::before { background: var(--plate, url("assets/win/plate_2.webp")) center / contain no-repeat; }
+  .totalwin .twamount::after { -webkit-mask: var(--plate, url("assets/win/plate_2.webp")) center / contain no-repeat; mask: var(--plate, url("assets/win/plate_2.webp")) center / contain no-repeat; }
+  .bonusintro .bnum::before, .bonusintro .bnum::after { inset: -4% -2%; }
+  .bonusintro .bnum::before { background: var(--plate, url("assets/win/plate_1.webp")) center / contain no-repeat; }
+  .bonusintro .bnum::after { -webkit-mask: var(--plate, url("assets/win/plate_1.webp")) center / contain no-repeat; mask: var(--plate, url("assets/win/plate_1.webp")) center / contain no-repeat; }
+  /* The bonus's how-it-works (owner: "should be redone with a font and background art generated with openrouter in the
+     correct generation resolution to look like a hand written list"): a sheet of paper (16:9, or square on an upright
+     screen: .sq) shown whole at its own shape, and the rules written on it in Slay Hand (assets/fonts/slayhand.woff,
+     traced from a hand-lettered sheet: tools/slayride/hand_font.py) as a numbered list in blue ink, the numbers and the
+     figures in red. The writing fills the sheet's plain middle (--wl/--wr/--wt/--wb, measured), its size fitted (fitList). */
+  @font-face { font-family: "Slay Hand"; src: url("assets/fonts/slayhand.woff") format("woff"); font-display: block; }
+  html .bonusintro .bhow, html.sprayfx .bonusintro .bhow {
+    position: relative; box-sizing: border-box; border: 0; border-image: none; border-radius: 0; box-shadow: none; padding: 0;
+    width: min(88vw, 660px, calc(40vh * var(--par, 1.78))); max-width: none; aspect-ratio: var(--par, 1.78);
+    background: var(--paper) center / contain no-repeat; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .55));
+    -webkit-text-stroke: 0; text-shadow: none;
+  }
+  html .bonusintro .bhow.sq { width: min(88vw, 46vh); }
+  .bonusintro .bhow .bpad {
+    position: absolute; left: calc(var(--wl, 6%) + 2.5%); right: calc(var(--wr, 6%) + 2.5%); top: calc(var(--wt, 10%) + 1.5%); bottom: calc(var(--wb, 6%) + 2.5%);
+    font-family: "Slay Hand", "Segoe Print", "Comic Sans MS", cursive; font-weight: 400; font-size: var(--hfs, 15px); line-height: 1.24;
+    letter-spacing: 0; color: #24306e; -webkit-text-stroke: 0; text-shadow: none; text-align: left; overflow: hidden; counter-reset: li;
+  }
+  .bonusintro .bhow .bpad::before { content: ""; float: left; width: var(--hfw, 0); height: var(--hfh, 0); }   /* the holly's corner, written round */
+  .bonusintro .bhow .bpad strong {
+    display: block; margin: 0 0 .3em; text-align: center; font-weight: 400; font-size: 1.22em; letter-spacing: .02em; color: #a8241b;
+    -webkit-text-stroke: 0; text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .16em;
+  }
+  .bonusintro .bhow .bpad p { margin: 0 0 .32em; padding-left: 1.25em; position: relative; display: flow-root; }   /* (beside the holly, the whole item - its number too - moves clear of it) */
+  .bonusintro .bhow .bpad p:last-child { margin-bottom: 0; }
+  .bonusintro .bhow .bpad p::before { content: counter(li) "."; counter-increment: li; position: absolute; left: 0; color: #a8241b; }
+  .bonusintro .bhow .bpad b { font-family: inherit; font-weight: 400; font-size: 1.06em; letter-spacing: 0; color: #a8241b; -webkit-text-stroke: 0; }
+  /* WINART-BEGIN */
+  .totalwin .twhead[data-tier="big"] { --splash: url("assets/win/splash_ice.webp"); --sar: 2.2663; }
+  .totalwin .twhead[data-tier="mega"] { --splash: url("assets/win/splash_ice_round.webp"); --sar: 1.4884; }
+  .totalwin .twhead[data-tier="epic"] { --splash: url("assets/win/splash_ice.webp"); --sar: 2.2663; }
+  .totalwin .twhead[data-tier="total"] { --splash: url("assets/win/splash_ice.webp"); --sar: 2.2663; }
+  /* the plates' shapes, for the figure's pick (numPlate) */
+  :root { --plate-ars: "2.361,3.300,4.300,5.600"; }
+  .bonusintro .bhow { --paper: url("assets/list/paper_wide.webp"); --par: 1.8038; --wl: 2.69%; --wr: 1.31%; --wt: 4.40%; --wb: 2.93%; --hfw: 19.18%; --hfh: 31.73%; }
+  .bonusintro .bhow.sq { --paper: url("assets/list/paper_square.webp"); --par: 0.9298; --wl: 2.27%; --wr: 2.45%; --wt: 2.54%; --wb: 3.97%; --hfw: 10.44%; --hfh: 18.14%; }
+  /* WINART-END */
 </style>
 </head>
 <body>
@@ -3896,7 +3983,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
          as coins are tossed into them (Sacks), riding in Santa's sleigh - the frame's top - in the board (#jpBar). A "?" dropped on the board (jackpotDrop) sets the pick running round
          them at the end of its spin and the chosen one bursts (jackpotWin, EVENTS.md); the level and the prize come
          from the book. -->
-    <div class="board" id="board"><div class="boardplate" aria-hidden="true"></div><div class="glassfx" aria-hidden="true"></div><div class="frameglow" aria-hidden="true"></div><div class="jpbar" id="jpBar" role="group" aria-label="Santa’s Sacks">  <div class="sk mini" data-lvl="mini" role="img" aria-label="Mini sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk minor" data-lvl="minor" role="img" aria-label="Minor sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk major" data-lvl="major" role="img" aria-label="Major sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk max" data-lvl="max" role="img" aria-label="Max sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <img class="sktag mini" src="assets/jackpot/mini.webp" alt="" draggable="false">  <img class="sktag minor" src="assets/jackpot/minor.webp" alt="" draggable="false">  <img class="sktag major" src="assets/jackpot/major.webp" alt="" draggable="false">  <img class="sktag max" src="assets/jackpot/max.webp" alt="" draggable="false"></div><picture style="display: contents"><source media="(orientation: landscape) and (min-aspect-ratio: 4/3)" srcset="assets/frame_wide.webp"><img id="paintframe" src="assets/frame_sq.webp" alt="" draggable="false"></picture><img id="framelogo" src="assets/logo.webp" alt="Slay Ride" draggable="false"></div>
+    <div class="board" id="board"><div class="boardplate" aria-hidden="true"></div><div class="glassfx" aria-hidden="true"></div><div class="frameglow" aria-hidden="true"></div><div class="jpbar" id="jpBar" role="group" aria-label="Santa’s Sacks">  <div class="sk mini" data-lvl="mini" role="img" aria-label="Mini sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk minor" data-lvl="minor" role="img" aria-label="Minor sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk major" data-lvl="major" role="img" aria-label="Major sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk max" data-lvl="max" role="img" aria-label="Max sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <img class="sktag mini" src="assets/jackpot/mini.webp" alt="" draggable="false">  <img class="sktag minor" src="assets/jackpot/minor.webp" alt="" draggable="false">  <img class="sktag major" src="assets/jackpot/major.webp" alt="" draggable="false">  <img class="sktag max" src="assets/jackpot/max.webp" alt="" draggable="false"></div><picture style="display: contents"><source media="(orientation: landscape) and (min-aspect-ratio: 4/3)" srcset="assets/frame_wide.webp"><img id="paintframe" src="assets/frame_sq.webp" alt="" draggable="false"></picture><canvas id="framelights" aria-hidden="true"></canvas><img id="framelogo" src="assets/logo.webp" alt="Slay Ride" draggable="false"></div>
     <div class="ticker" id="ticker"></div>
     <div class="banner" id="banner"><div class="big" id="bannerBig"></div><div class="sub2" id="bannerSub"></div><img id="bannerMural" class="muralimg" alt=""></div>
     <div class="tally" id="tally">0.00</div>
@@ -4059,6 +4146,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      northern lights), and the yeti's rig, a WebGL canvas of its own posed every frame, is not loaded) -->
 <script>if (!window.MOBILE) document.write('<script src="scenefx.js"><\/script><script src="skyfx.js"><\/script>');</script>
 <script src="layers.js"></script>
+<script src="framelights.js"></script>
 <script src="boardgl.js"></script>
 <script src="hudfit.js"></script>
 <script>if (!window.MOBILE) document.write('<script src="charrig.js"><\/script><script src="yeti.js"><\/script>');</script>
@@ -4194,7 +4282,7 @@ function startBoardFrame() {
     const [l, t, r, b] = j.opening;
     if (Math.max(Math.abs(fo("l") - l), Math.abs(fo("t") - t), Math.abs(fo("w") - (r - l)), Math.abs(fo("h") - (b - t))) > .002)
       console.warn("board frame: the stylesheet's --fo-* no longer match", wide ? "frame_wide.json" : "frame_sq.json");
-    // and the sacks' slots in the sleigh (install_sleigh_frames.py writes both)
+    // and the sacks' slots on the top beam (install_wood_frames.py writes both)
     const sk = k => parseFloat(cs.getPropertyValue("--sk" + k));
     if (j.sacks && JP_LEVELS.some(l => j.sacks[l] && Math.max(Math.abs(sk("x-" + l) - j.sacks[l].x), Math.abs(sk("y-" + l) - j.sacks[l].y), Math.abs(sk("w") - j.sacks[l].w)) > .002))
       console.warn("board frame: the stylesheet's --sk* no longer match", wide ? "frame_wide.json" : "frame_sq.json");
@@ -4916,6 +5004,7 @@ function heatHueRaw(v) {
 }
 function boardFlash(kind, v = 1) {
   const b = $("board");
+  if (window.FrameLights) FrameLights.flash(kind, v);   // the frame's lights blink with it
   if (!b || REDUCED_MOTION) return;
   const c = kind === "multi" ? heatColour(v) : kind === "fs" ? "#FFB547" : "#FF7A1A";
   b.style.setProperty("--flash", c);
@@ -5420,6 +5509,7 @@ function boardZoom(on, heldEls = [], ms = 1800) {
 function bounceFx() {
   // the board's pop on every reveal (base and each free spin). The background no longer hops with it (owner,
   // 2026-11-23: "make the background stop bouncing when you press spin"): the scene stands still on a spin.
+  if (window.FrameLights) FrameLights.spin();   // the frame's lights chase round while the reels fall
   if (REDUCED_MOTION) return;
   const bd = $("board");
   bd.classList.remove("pop");
@@ -5434,6 +5524,7 @@ function tagPop(size = 1) {
 // One nudge of the whole board per landed reel, a touch harder for each reel that lands
 // after the last, plus a soft thunk. Restarted per reel so every landing reads as its own hit.
 function boardThud(r) {
+  if (window.FrameLights) FrameLights.reel(r, REELS);   // the bulbs over and under the column flash
   // Played on the board directly, the push worked out here: a custom property set on #board
   // made all of its 300-500 elements restyle, on every reel's landing.
   // One at a time: the next reel's landing takes the push over (two on the board at once could not
@@ -8319,7 +8410,15 @@ const Sacks = (() => {
     e._t1 = setTimeout(() => { a.style.backgroundPosition = now * 25 + "% 100%"; }, 70);
     e._t2 = setTimeout(() => paint(l), 165);
   }
+  // the frame's bulbs round a sack light up as coins drop into it (framelights.js)
+  function lightUp(l, k) {
+    const e = window.FrameLights && !quick() && art(l);
+    if (!e) return;
+    const a = e.getBoundingClientRect(), f = $("paintframe").getBoundingClientRect();
+    if (f.width > 40) FrameLights.near((a.left + a.width / 2 - f.left) / f.width, (a.bottom - f.top) / f.height, k);
+  }
   function land(l, k = 1) {
+    lightUp(l, .9);
     const was = lookOf(l);
     n[l] = Math.min(CAP[l], n[l] + k);   // (a stuffed sack stays stuffed)
     const now = lookOf(l);
@@ -8498,16 +8597,54 @@ const Sacks = (() => {
     const r = (cell || $("board")).getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   };
-  let hand = [], handT = 0;   // what he is about to flick, and the moment it leaves his thumb
+  let hand = [], handT = 0, handKind = null, handAt = 0;   // what he is about to throw, the clip, when it leaves his hand
+  // (owner, 2026-12-17: "make a different hand art / animation when santa is tossing multiple coins / you get the
+  // mystery box we want it a handfull of coins that he is tossing in the bag") two coins or more go as one HANDFUL: his
+  // toss_many clip (yeti.js) - a fistful of coins hefted and lobbed underhand, the hand flying open - and they all leave
+  // his palm at once, a little spray of them, each its own arc into its own sack; a lone coin is still his thumb's flick
+  const palm = () => (window.Yeti && Yeti.clientPoint && !$("yetiBox").hidden ? Yeti.clientPoint("palm") : null);
+  const releaseIn = kind => { const ms = window.Yeti && Yeti.releaseAt ? Yeti.releaseAt(kind) : null; return ms == null ? (kind === "toss" ? TOSS_AT : 700) : ms; };
+  function handful(p, q) {
+    // the coins that count, then a few more for the look of a fistful (they drop in with the others and count nothing)
+    const extra = Math.max(0, 7 - q.length);
+    q.forEach((c, j) => send({ x: p.x + (Math.random() - .5) * 18, y: p.y + (Math.random() - .5) * 12 }, c.l, c.k,
+      { wait: j * 28, loft: true, dx: (Math.random() - .5) * 14, size: .9 }));
+    for (let j = 0; j < extra; j++) {
+      const c = q[j % q.length];
+      send({ x: p.x + (Math.random() - .5) * 22, y: p.y + (Math.random() - .5) * 14 }, c.l, 0,
+        { wait: 14 + j * 22, loft: true, dx: (Math.random() - .5) * 22, size: .72 + Math.random() * .2, then: () => {} });
+    }
+    flash(p.x, p.y, 34, 220);   // the glint as his hand flies open
+  }
   function release() {
     handT = 0;
-    const q = hand; hand = [];
+    const q = hand, kind = handKind; hand = []; handKind = null;
     sfxGap("sackToss", 90, .96 + Math.random() * .08);
+    const p = kind === "toss_many" && palm();
+    if (p) { sfx("sackToss", 1.08, { vol: .8 }); handful(p, q); return; }
     q.forEach((c, j) => {
       const h = santa();
       send(h || spot(c.cell), c.l, c.k, { wait: j * 70, loft: !!h });
       if (h && !j) flash(h.x, h.y, 26, 180);   // the ting off his thumb
     });
+  }
+  // which throw: decided a moment after the first coin (the coins of one landing come together), and a flick that has
+  // not left his thumb yet turns into the handful when another coin joins it
+  function throwNow() {
+    handT = 0;
+    const many = hand.length > 1 || hand.some(c => c.k > 1);
+    const kind = many && Yeti.react("toss_many") ? "toss_many" : Yeti.react("toss") ? "toss" : null;
+    if (kind) {
+      const ms = releaseIn(kind);
+      handKind = kind; handAt = performance.now() + ms;
+      handT = setTimeout(release, ms);
+      return true;
+    }
+    // (he is in the middle of something bigger: they fly from the board)
+    const q = hand; hand = []; handKind = null;
+    sfxGap("sackToss", 90, .96 + Math.random() * .08, { vol: .7 });
+    q.forEach((c, j) => send(spot(c.cell), c.l, c.k, { wait: j * 70 }));
+    return false;
   }
   // A coin (worth k) for sack l. Where Santa stands he flicks it over the board - his toss plays beside the win, never
   // after it - and it returns true; on an upright screen it flies from the cell that earned it. At most three are in
@@ -8525,9 +8662,17 @@ const Sacks = (() => {
     }
     if (santa()) {
       hand.push({ l, k, cell: o.cell });
+      if (handT && handKind === "toss" && handAt - performance.now() > 160 && Yeti.react("toss_many")) {
+        // a second coin before the flick has left: the handful instead
+        clearTimeout(handT);
+        handKind = "toss_many"; handAt = performance.now() + releaseIn("toss_many");
+        handT = setTimeout(release, releaseIn("toss_many"));
+        return true;
+      }
       if (handT) return true;
-      if (Yeti.react("toss")) { handT = setTimeout(release, TOSS_AT); return true; }
-      hand.pop();   // (he is in the middle of something bigger: it flies from the board)
+      handKind = "pending";
+      handT = setTimeout(throwNow, 50);
+      return true;
     }
     sfxGap("sackToss", 90, .96 + Math.random() * .08, { vol: .7 });
     send(spot(o.cell), l, k);
@@ -8576,9 +8721,31 @@ const Sacks = (() => {
       const b = lookOf(l);
       n[l] = Math.max(n[l], floorOf(l, k));
       settle(l, b, lookOf(l));
+      lightUp(l, 1.3);
       if (lookOf(l) > b) sfxGap("sackSwell", 120, .94 + lookOf(l) * .04);
     };
     if (quick()) { raise(need); sfx("sackStuff"); await hold(260); return; }
+    // (owner, 2026-12-17: "... you get the mystery box we want it a handfull of coins that he is tossing in the bag")
+    // where Santa stands: ONE handful lobbed in (his toss_many), the sack swelling in three steps as its coins drop in
+    if (santa() && Yeti.react("toss_many")) {
+      const ms = releaseIn("toss_many");
+      await new Promise(done => {
+        const safe = setTimeout(done, ms + 2400);
+        setTimeout(() => {
+          const p = palm() || santa() || spot(cell);
+          sfx("sackToss", 1.04, { vol: .85 });
+          flash(p.x, p.y, 34, 220);
+          for (let q = 0; q < 10; q++) {
+            const step = q === 3 ? 1 : q === 6 ? 2 : q === 9 ? 3 : 0;
+            send({ x: p.x + (Math.random() - .5) * 22, y: p.y + (Math.random() - .5) * 14 }, l, 0, { wait: q * 26, loft: true, dx: (Math.random() - .5) * 20,
+              size: .75 + Math.random() * .2, then: !step ? () => {} : () => {
+                raise(Math.round(was + (need - was) * step / 3)); sfx("sackStuff", 1 + step * .06);
+                if (step === 3) { clearTimeout(safe); setTimeout(done, 260); } } });
+          }
+        }, ms);
+      });
+      return;
+    }
     const his = !!santa() && Yeti.react("shove");
     const times = his ? SHOVE_AT : [0, 330, 660];
     await new Promise(done => {
@@ -9021,6 +9188,7 @@ const handlers = {
     await bonusIntro(state.fsTotal || 10, kind === "midnight", kind, () => {
       // under the intro's black: the bonus's board and scene
       state.bonus = kind;
+      if (window.FrameLights) FrameLights.mode(kind);   // the lights chase slowly through the bonus
       syncTempo();
       state.grid = emptyGrid(); state.max = new Set();
       clearFx(); paintGrid();
@@ -9143,6 +9311,7 @@ const handlers = {
       }
       reelEls[r] && reelEls[r].classList.remove("antic");
       sfxGap("reelStop", 40, (.97 + r * .012) * sndFast(), { pan: sndPan(r) });
+      if (window.FrameLights) FrameLights.reel(r, REELS);
       for (const c of col) landOne(c);
       if (col.length) await hold(tense ? 380 : 220);   // a column that brought something: let it be seen
       await hold(gap);
@@ -9313,6 +9482,7 @@ const handlers = {
 function bonusOver(quiet = false) {   // quiet: under a transition of its own (Trans.leave)
   fillEnd();
   state.bonus = null;
+  if (window.FrameLights) FrameLights.mode(null);
   syncTempo();
   state.grid = emptyGrid(); state.max = new Set();
   paintGrid();
@@ -10218,7 +10388,7 @@ function mountYeti(box) {
   // Santa's left foot, which the mirror puts toward the reels, where the frame hid his head: he is turned round and
   // stood at Santa's other side (art px, before the mirror; his paws' shadows go with him), his collar under the
   // chain hanging from Santa's fist - Santa has him on the leash
-  const BRUTUS = { parts: ["b_body", "b_leash"], bone: "b_", spots: [552, 903], a: -1, b: 1277 };
+  const BRUTUS = { prefix: "b_", bone: "b_", spots: [552, 903], a: -1, b: 1277 };   // (every piece of his: b_body, b_leash, ...)
   return L.then(c => Yeti.mount(box, Object.assign({ base: "assets/santa/rig/", flip: true, headroom: 1.04, move: BRUTUS },
       c && c.yeti_drift ? { hide: ["snow"], ground: { src: c.yeti_drift.src } } : {})))
     .then(ok => { if (ok && window.Layers) Yeti.mood(Layers.mood(Scene.now), 0); return ok; }).catch(() => false)
@@ -10230,7 +10400,7 @@ function mountYeti(box) {
     });
 }
 let yetiTries = 0, placeAgain = null;
-let charReact = kind => { if (window.Yeti) Yeti.react(kind); }, charEnter = () => {}, charExit = () => {};
+let charReact = kind => { if (window.FrameLights) FrameLights.mood(kind); if (window.Yeti) Yeti.react(kind); }, charEnter = () => {}, charExit = () => {};
 const charsLoaded = Promise.resolve([]);
 
 /* ---------- fit to screen ---------- */
@@ -10437,7 +10607,7 @@ function assetUrls() {
 // What the loading screen and the first board do not show waits until the game is up (perf, 2026-11-10: the
 // load bar carried ~16 MB of pictures, a third of them the buy menu, the win screens and the bonus scenes);
 // it comes down right after, long before any of it can be asked for, and is held the same way.
-const LATER_PIC = /assets\/(trans\/(?!puffs|flakes|snow)|glacier\/[ABCDGHJKLMQTVXZ]\.|last_chance|menu\/|fillup\/|scene\/plate_|scene\/clouds_|(big|mega|xtreme|total)_win|tier_bg|total_bg|bonus_panel|info_panel|banner_box)/;
+const LATER_PIC = /assets\/(trans\/(?!puffs|flakes|snow)|glacier\/[ABCDGHJKLMQTVXZ]\.|last_chance|menu\/|fillup\/|scene\/plate_|scene\/clouds_|(big|mega|xtreme|total)_win|win\/|list\/|bonus_panel|info_panel|banner_box)/;
 function preloadLater() {
   // (phones: brought into the browser's cache one at a time and not held - a held picture keeps its decoded pixels
   // once it has been on screen, and these are the win screens, the buy menu and every bonus scene)
@@ -10938,6 +11108,12 @@ function totalWinScreen(amount, { total = true } = {}) {
       const r = $("board").getBoundingClientRect();
       wrap.style.setProperty("--cx", (r.left + r.width / 2).toFixed(0) + "px");
       wrap.style.setProperty("--cy", (r.top + r.height / 2).toFixed(0) + "px");
+      // a tall headline (MEGA's round splash) stays on screen: the figure comes down just enough for it
+      const hd = wrap.querySelector(".twhead"), am = wrap.querySelector(".twamount");
+      if (hd && am && hd.offsetHeight) {
+        const cy = r.top + r.height / 2, top = cy - am.offsetHeight / 2, need = hd.offsetHeight + innerHeight * .045;
+        if (need > top) wrap.style.setProperty("--cy", Math.min(cy + need - top, innerHeight - am.offsetHeight / 2).toFixed(0) + "px");
+      }
       fitFigure();
     };
     // a figure wider than the screen (a big win on a phone) is shrunk to fit, sweep and all
@@ -10946,6 +11122,7 @@ function totalWinScreen(amount, { total = true } = {}) {
       if (!el) return;
       const room = innerWidth * .96, need = el.offsetWidth;
       el.style.scale = need > room ? (room / need).toFixed(3) : "";
+      numPlate(el);   // a plate of the figure's own shape
     };
     // and fitted again whenever the figure changes size: its numerals are images, so a figure
     // measured the moment its digits went in could still be short of their widths (a phone's
@@ -11020,8 +11197,11 @@ function totalWinScreen(amount, { total = true } = {}) {
     // lands - swapping one image's source could show the art before it until the new one loads.
     const logos = [...wrap.querySelectorAll(".twlogo")];
     for (const l of logos) l.decode().catch(() => { /* shown as soon as it has loaded, then */ });
+    const TIER_OF = { "big_win.webp": "big", "mega_win.webp": "mega", "xtreme_win.webp": "epic", "total_win.webp": "total" };
     const showArt = (art, label) => {
       for (const l of logos) { const on = l.dataset.art === art; l.classList.toggle("on", on); l.alt = on ? label : ""; }
+      wrap.querySelector(".twhead").dataset.tier = TIER_OF[art] || "big";   // its own splash (the stylesheet)
+      requestAnimationFrame(() => { try { centre(); } catch (_) {} });   // its own height: room above the figure
     };
     const head = wrap.querySelector(".twhead");   // the lettering and, for a tier, its splash
     const perBet = bet() > 0 ? amount / bet() : 0;
@@ -11092,7 +11272,7 @@ function totalWinScreen(amount, { total = true } = {}) {
           step(REDUCED_MOTION ? 0 : 360, () => {
             if (phase !== 1) return;
             showArt("total_win.webp", T("Total win"));
-            head.classList.remove("blank", "tier");   // TOTAL WIN is its own art: no tier splash under it
+            head.classList.remove("blank"); head.classList.add("tier");   // TOTAL WIN on its own icy splash (owner, 2026-12-17)
             wrap.setAttribute("aria-label", T("Total win") + " " + fmt(amount));
             amountEl.innerHTML = numeralRow(fmt(amount));
             fitFigure();
@@ -11370,15 +11550,39 @@ const BONUS_KINDS = {
     how: [`Sticky cell multipliers for the whole bonus, every cell starting at <b>x4</b> and doubling up to <b>x2048</b>.`,
           `Christmas Bongs land far more often - and any cluster touching a <b>HOT BOX</b> column pays the max win. <b>3</b> or more FS Tokens at the end of a spin add <b>5</b> free spins. The biggest bonus in the game.`] },
 };
-function bonusIntroHow(kind) {
-  return `<p><strong>${T("How it works")}</strong></p>` + BONUS_KINDS[kind].how.map(l => `<p>${T(l)}</p>`).join("");
+const BONUS_SCENE = { fillup: "stash", premium: "zombie", midnight: "midnight" };   // each bonus's own plate (Scene.to)
+function bonusIntroHow(kind) {   // a numbered list, written on the sheet (.bpad: fitList sizes it)
+  return `<div class="bpad"><strong>${T("How it works")}</strong>` + BONUS_KINDS[kind].how.map(l => `<p>${T(l)}</p>`).join("") + `</div>`;
+}
+// the list's writing as big as its sheet's plain middle allows: the largest size whose lines all fit, found by halving
+function fitList(how) {
+  const pad = how && how.querySelector(".bpad");
+  if (!pad || !pad.clientHeight) return;
+  let lo = 4, hi = 40;   // (a pop-out window 225 px tall needs ~5 px: all of the list on the sheet, never cut)
+  for (let i = 0; i < 10; i++) {
+    const mid = (lo + hi) / 2;
+    pad.style.setProperty("--hfs", mid.toFixed(2) + "px");
+    if (pad.scrollHeight <= pad.clientHeight + 1 && pad.scrollWidth <= pad.clientWidth + 1) lo = mid; else hi = mid;
+  }
+  pad.style.setProperty("--hfs", lo.toFixed(2) + "px");
+}
+// the figure's plate: of the four lengths (assets/win/plate_N.webp), the one nearest the figure's own shape
+let PLATE_ARS = null;
+function numPlate(el) {
+  if (!el || !el.offsetHeight) return;
+  if (!PLATE_ARS) PLATE_ARS = (getComputedStyle(document.documentElement).getPropertyValue("--plate-ars") || "").replace(/"/g, "").split(",").map(Number).filter(Boolean);
+  if (!PLATE_ARS.length) return;
+  const ar = el.offsetWidth / el.offsetHeight;
+  let best = 0;
+  PLATE_ARS.forEach((a, i) => { if (Math.abs(Math.log(a / ar)) < Math.abs(Math.log(PLATE_ARS[best] / ar))) best = i; });
+  el.style.setProperty("--plate", `url("assets/win/plate_${best + 1}.webp")`);
 }
 function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", underBlack = null) {
   musicTo("intro", .6);   // the base game's loop gives way to the intro's impact and build
   const K = BONUS_KINDS[kind] || BONUS_KINDS.premium;
   return new Promise(resolve => {
     const wrap = document.createElement("div");
-    wrap.className = "bonusintro" + (K.x ? " x" : "") + (K.z ? " z" : "") + (K.s ? " s" : "");   // .x: MIDNIGHT RUN's night blue, .z: PREMIUM's zombie green
+    wrap.className = "bonusintro live" + (K.x ? " x" : "") + (K.z ? " z" : "") + (K.s ? " s" : "");   // .x: NAUGHTY LIST's night blue, .z: SNOWED IN, .s: SANTA'S STASH; .live: on the live scene
     wrap.setAttribute("role", "dialog");
     wrap.setAttribute("aria-label", T(K.name));
     wrap.innerHTML =
@@ -11395,10 +11599,20 @@ function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", und
     document.body.appendChild(wrap);
     setTimeout(() => cineBars(wrap), 380);   // widescreen as it opens (owner, 2026-12-16: "more cinematic")
     const stack = wrap.querySelector(".bstack");
-    const fit = () => stack.style.setProperty("--fit", Math.min(1, wrap.clientHeight * .94 / stack.offsetHeight).toFixed(3));
+    const how = wrap.querySelector(".bhow");
+    const fit = () => {
+      how.classList.toggle("sq", innerWidth < innerHeight * .9);   // an upright screen: the square sheet
+      stack.style.setProperty("--fit", Math.min(1, wrap.clientHeight * .94 / stack.offsetHeight).toFixed(3));
+      fitList(how);
+      numPlate(wrap.querySelector(".bnum"));
+    };
+    if (document.fonts && document.fonts.load) document.fonts.load('16px "Slay Hand"').then(fit, () => {});
     fit();
     wrap.querySelector(".blogo").addEventListener("load", fit);   // held from the loading screen, but in case
     addEventListener("resize", fit);
+    // the title's glacier letters can arrive after the first fit (they load late) and make the column taller: fit again
+    // whenever it changes size (the fit is a scale, which never changes the column's own size, so this cannot loop)
+    if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!wrap.isConnected) ro.disconnect(); else fit(); }); ro.observe(stack); }
     // every piece of the screen drifts slightly on a random path of its own, so the whole thing
     // feels alive rather than printed; each stops with the screen
     for (const el of wrap.querySelectorAll(".blogo, .byou, .bnum, .bfs, .bhow")) hoverWin(el, { x: .5, y: .7, r: .5, s: 0, unit: "vh", pace: 2.2 }, 0);
@@ -11432,8 +11646,9 @@ function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", und
         $("fsCard").classList.add("on");        // counter on: it drops in on its chains as the transition clears
         fitToScreen();                          // the counter grew the page; re-fit while the transition covers it
       };
-      if (REDUCED_MOTION) { counterOn(); wrap.remove(); resolve(); return; }
-      Trans.bonusOut(kind, () => { counterOn(); wrap.remove(); }).then(resolve);
+      const gameBack = () => document.documentElement.classList.remove("biwall");   // the game steps back in front of the scene
+      if (REDUCED_MOTION) { counterOn(); wrap.remove(); gameBack(); resolve(); return; }
+      Trans.bonusOut(kind, () => { counterOn(); wrap.remove(); gameBack(); }).then(resolve);
     };
     wrap.addEventListener("click", go);
     document.addEventListener("keydown", onKey, true);
@@ -11469,8 +11684,11 @@ function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", und
         requestAnimationFrame(count);
       }, 1000);
     };
-    if (REDUCED_MOTION) { restyle(wrap); wrap.classList.add("black"); step(560, enter); }
+    // the bonus's live scene behind the intro, set while the transition (or the fade) covers the screen
+    const liveScene = () => { Scene.to(BONUS_SCENE[kind] || "zombie", true); document.documentElement.classList.add("biwall"); };
+    if (REDUCED_MOTION) { restyle(wrap); wrap.classList.add("black"); liveScene(); step(560, enter); }
     else Trans.bonusIn(kind, () => {
+      liveScene();
       wrap.classList.add("cut", "black");
       restyle(wrap);
       enter();

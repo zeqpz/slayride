@@ -57,6 +57,7 @@ CHARS = os.path.join(ROOT, "art", "slayride", "chars")
 FPS = 30
 CELL = 22                      # default mesh grid cell, art px (a part may set its own)
 QA, QT = 1 / 16384, 1 / 8      # int16 clip quantisation: 2x2 part, shift (px)
+TOSS_MANY_AT = 21              # the frame the handful leaves his hand (toss_many; rig.json clips.toss_many.release)
 
 # ------------------------------------------------------------------ the rigs (art px: x right, y down)
 
@@ -159,6 +160,56 @@ W_B_BODY = ("stack", "b_body", [("b_root", "b_root"), ("b_chest", "b_chest"), ("
 # the leash: its top on the body at the collar ring, its foot on the body on the snow, the chain and bell between
 W_B_LEASH = ("stack", "b_body", [("b_leash", "b_leash"), ("b_bell", "b_bell"),
                                  ("@b_body", Y(660, 612)), ("@b_body", Y(930, 972))])
+# the handful of coins (cut_handful.py, 2026-12-17): the same forearm and wrist as the coin-flip hands, no toss thumb
+W_MANY = ("stack", "fore_r", [("hand_r", WRIST), ("@cuff_r", Y(548, 614))])
+
+# ---- the faces (cut_face.py, 2026-12-17, owner: "make santa claus blink and the dog blink and give thme some different
+# facial expressions"). Each face is a fine mesh laid over the body's coarse one (Santa's "face_s", Brutus's "b_face"),
+# the same picture with the body's own weights ("@body"), and FACE BONES under the head pulling their regions by
+# fields: brows, glasses, cheek, mouth corner; a lower lip / jaw layer over the dark of an open mouth; lids that come
+# down column by column ("lidcol"). The face bones are not in the clips: charrig.js sets them every frame from the
+# expression channels (rig.json "face") and the blinks, so a face eases between expressions and blinks at random on any
+# clip. While every face bone is at rest the face pieces are hidden (they are the body's picture exactly).
+ONE = ("y", -10, -9)                                         # 1 everywhere
+_FS = os.path.join(CHARS, "santa", "parts_face", "parts.json")
+_FB = os.path.join(CHARS, "brutus", "parts_face", "parts.json")
+GEO_S = json.load(open(_FS))["geo"] if os.path.exists(_FS) else {}
+GEO_B = json.load(open(_FB))["geo"] if os.path.exists(_FB) else {}
+LENS = {k: GEO_S.get("lens_" + k, {"c": [0, 0], "r": 1, "H": 1, "top": [[0, 0], [1, 0]]}) for k in ("n", "f")}
+EYE = {k: GEO_B.get("eye_" + k, {"H": 1, "top": [[0, 0], [1, 0]], "box": [0, 0, 1, 1]}) for k in ("n", "f")}
+# Santa (master px). The glasses: both lenses, the bridge and the near temple, rigid together
+F_SPECS = ("max", ("disc", LENS["n"]["c"], LENS["n"]["r"] + 3, LENS["n"]["r"] + 6),
+           ("disc", LENS["f"]["c"], LENS["f"]["r"] + 3, LENS["f"]["r"] + 6),
+           ("poly", [(500, 160), (510, 150), (536, 149), (538, 160), (520, 165), (503, 169)], 2),
+           ("mul", ("poly", [(576, 143), (644, 145), (644, 159), (576, 161)], 2), ("inv", ("ax", (580, 150), (640, 152), 18, 56))))
+F_BROW_N = ("poly", [(514, 150), (522, 136), (540, 122), (560, 110), (584, 101), (602, 103), (606, 118), (590, 127),
+                     (572, 135), (556, 143), (540, 151), (526, 158)], 9)
+F_BROW_F = ("poly", [(447, 146), (462, 137), (480, 139), (498, 147), (511, 157), (507, 166), (490, 162), (470, 156),
+                     (451, 156)], 8)
+F_CHEEK = ("poly", [(548, 188), (580, 186), (612, 178), (628, 196), (624, 222), (596, 226), (566, 214), (546, 205)], 7)
+F_MOUTH = ("inv", ("dist", (574, 224), 6, 24))
+# the lower lip drops between the cigar and the near corner (cut_face.py: where the dark is painted under it), the
+# beard under it following less and less down to the chin
+_O = GEO_S.get("mouth", {}).get("open", [509, 523, 552, 569])
+F_JAW = ("mul", Y(288, 250), ("ax", (_O[0], 240), (_O[0] + 100, 240), 1, _O[1] - _O[0]),
+         ("inv", ("ax", (_O[2], 240), (_O[2] + 100, 240), 0, _O[3] - _O[2] - 2)))
+# (the glasses last: they are in front of his brows, and stay whole however the brows move)
+W_FACE_S = ("stack", "head", [("@body", ONE), ("s_cheek", F_CHEEK), ("s_mouth", F_MOUTH), ("s_brow_f", F_BROW_F),
+                              ("s_brow_n", F_BROW_N), ("s_specs", F_SPECS)])
+W_LIP_S = ("stack", "head", [("@face_s", ONE), ("s_mouth", F_MOUTH), ("s_jaw", F_JAW)])
+W_LID_SN = ("stack", "s_specs", [("s_lid_n", ("lidcol", LENS["n"]["top"], LENS["n"]["H"]))])
+W_LID_SF = ("stack", "s_specs", [("s_lid_f", ("lidcol", LENS["f"]["top"], LENS["f"]["H"]))])
+# Brutus (his own master px): the brow ridge (and the top of each eye under it: a raised brow opens his eyes), the near
+# upper lip and the muzzle's wrinkles (it curls), the jaw (the lower lip and chin, hinged at the back of his mouth)
+F_B_BROW = ("poly", [(298, 300), (360, 289), (420, 289), (480, 297), (512, 318), (492, 331), (462, 326), (440, 332),
+                     (410, 342), (380, 352), (340, 344), (308, 340)], 9)
+F_B_LIP = ("mul", ("poly", [(318, 398), (380, 392), (440, 400), (462, 426), (452, 446), (410, 438), (372, 432),
+                            (330, 430), (306, 418)], 9), ("inv", ("ax", (400, 420), (400, 520), 14, 46)))
+F_B_JAW = ("mul", Y(548, 500), ("inv", ("ax", (452, 500), (552, 500), 4, 18)))
+W_FACE_B = ("stack", "b_body", [("@b_body", ONE), ("b_lip", F_B_LIP), ("b_brow", F_B_BROW)])
+W_JAW_B = ("stack", "b_body", [("@b_face", ONE), ("b_jaw", F_B_JAW)])
+W_LID_BN = ("stack", "b_body", [("@b_face", ONE), ("b_lid_n", ("lidcol", EYE["n"]["top"], EYE["n"]["H"]))])
+W_LID_BF = ("stack", "b_body", [("@b_face", ONE), ("b_lid_f", ("lidcol", EYE["f"]["top"], EYE["f"]["H"]))])
 
 
 def P(tex, char, sub, piece, w, cell, face=None):
@@ -210,11 +261,32 @@ RIGS = {
             ("b_tail2", bt(1200, 420), bt(1250, 370), "b_tail1"),
             ("b_leash", bt(540, 760), bt(546, 900), "b_body"),
             ("b_bell", bt(478, 600), bt(478, 740), "b_body"),
+            # the face bones (FACE): set by charrig.js, not keyed; each turns and scales about its head (its pivot)
+            ("s_specs", (519, 158), (519, 140), "head"),
+            ("s_brow_n", (558, 130), (586, 114), "head"),
+            ("s_brow_f", (480, 151), (456, 142), "head"),
+            ("s_cheek", (588, 198), (588, 178), "head"),
+            ("s_mouth", (572, 225), (582, 218), "head"),
+            ("s_jaw", (505, 236), (560, 240), "head"),
+            ("s_lid_n", tuple(LENS["n"]["c"]), (LENS["n"]["c"][0], LENS["n"]["c"][1] - 15), "s_specs"),
+            ("s_lid_f", tuple(LENS["f"]["c"]), (LENS["f"]["c"][0], LENS["f"]["c"][1] - 15), "s_specs"),
+            ("b_brow", bt(400, 318), bt(400, 290), "b_head"),
+            ("b_lip", bt(400, 425), bt(400, 400), "b_head"),
+            ("b_jaw", bt(452, 500), bt(300, 500), "b_head"),
+            ("b_lid_n", bt(430, 345), bt(430, 320), "b_head"),
+            ("b_lid_f", bt(316, 356), bt(316, 336), "b_head"),
         ],
+        face_bones=["s_specs", "s_brow_n", "s_brow_f", "s_cheek", "s_mouth", "s_jaw", "s_lid_n", "s_lid_f",
+                    "b_brow", "b_lip", "b_jaw", "b_lid_n", "b_lid_f"],
         ik={"fore_r": dict(target="hand_ik", chain=2, stiff={"arm_r": .72})},
         # the layers, back to front: tex, source (char, folder, piece), weights, mesh cell (art px), face
         parts=[
             P("body", "santa", "parts_v3", "body", W_BODY, 20),
+            # his face (FACE): over the body, under his arms; shown only while it is moving
+            P("face_s", "santa", "parts_face", "face_s", W_FACE_S, 16),
+            P("lip_s", "santa", "parts_face", "lip_s", W_LIP_S, 11),
+            P("lid_sn", "santa", "parts_face", "lid_sn", W_LID_SN, 10),
+            P("lid_sf", "santa", "parts_face", "lid_sf", W_LID_SF, 10),
             P("arm_l", "santa", "parts_v3", "arm_l", W_ARM_L, 15),
             P("cuff_r", "santa", "parts_v3", "cuff_r", W_CUFF_R, 20),
             P("fore_r", "santa", "parts_v3", "fore_r", W_FORE_R, 12, "neutral"),
@@ -225,9 +297,18 @@ RIGS = {
             # his coin-flip hands (cut_hands.py, 2026-12-14): laid exactly over fore_r, shown on the toss's frames
             P("fore_r_hold", "santa", "parts", "fore_r_hold", W_HOLD, 13, "hold"),
             P("fore_r_flick", "santa", "parts", "fore_r_flick", W_FLICK, 13, "flick"),
+            # the handful of coins (cut_handful.py): shown in toss_many until the coins leave it
+            P("fore_r_many", "santa", "parts", "fore_r_many", W_MANY, 13, "handful"),
             P("b_body", "brutus", "parts_v3", "body", W_B_BODY, 18),
+            P("b_face", "brutus", "parts_face", "face_b", W_FACE_B, 14),
+            P("b_jaw", "brutus", "parts_face", "jaw_b", W_JAW_B, 11),
+            P("b_lid_n", "brutus", "parts_face", "lid_bn", W_LID_BN, 9),
+            P("b_lid_f", "brutus", "parts_face", "lid_bf", W_LID_BF, 8),
             P("b_leash", "brutus", "parts_v3", "leash", W_B_LEASH, 10),
         ],
+        # which face pieces are whose (charrig.js shows them only while that face moves; a lid while it is shut at all)
+        face_pieces={"face_s": "s", "lip_s": "s", "lid_sn": "s_lid_n", "lid_sf": "s_lid_f",
+                     "b_face": "b", "b_jaw": "b", "b_lid_n": "b_lid_n", "b_lid_f": "b_lid_f"},
         # bone: (natural period s, damping ratio, how much it keeps its world angle, lever px, drive gain, soft limit
         # deg); "y" springs move instead of turn (the belly's bounce: period, damping, gain, limit px)
         springs={
@@ -246,14 +327,21 @@ RIGS = {
                 # where a coin leaves his raised hand (Santa's Sacks: the toss and the shove): the coin balanced on his
                 # thumbnail in the "hold" hand (cut_hands.py prints it) - on the toss thumb, so it is where the coin is
                 # drawn as the thumb cocks (that bone only moves in the toss; elsewhere it is the hand)
-                "toss": ("thumb_t", (883, 311))},
+                "toss": ("thumb_t", (883, 311)),
+                # (2026-12-17) where a handful leaves his hand in toss_many: the middle of the coins in the fist
+                # (cut_handful.py prints it), on the hand - so at the release it is in his open palm
+                "palm": ("hand_r", (869, 342))},
         # drawings swapped frame by frame (charrig.js shows a part with a face only on the frames whose face it is, and
         # a clip's "mix" lays one face over another, fading): the raised hand as drawn (palm and four fingers), the fist
-        # with a coin on its thumb, the thumb just flicked up (santa_face)
-        faces=["neutral", "hold", "flick"],
+        # with a coin on its thumb, the thumb just flicked up, the fist full of coins (santa_face)
+        faces=["neutral", "hold", "flick", "handful"],
         live_fx={"ember": 46},
         clips={"idle": (240, True), "anticipation": (60, True), "win": (60, False), "big_win": (120, False),
-               "bonus": (150, False), "lose": (90, False), "toss": (40, False), "shove": (75, False)},
+               "bonus": (150, False), "lose": (90, False), "toss": (40, False), "shove": (75, False),
+               "toss_many": (50, False)},
+        # the frames something leaves his hand (the page launches its coins then): the flicked coin, the three
+        # armfuls, the handful (rig.json clips[].release; yeti.js Yeti.releaseAt)
+        release={"toss": [11], "shove": [15, 31, 46], "toss_many": [TOSS_MANY_AT]},
         # His and Brutus's contact with the snow (2026-12-10): soft spots in the snow's own cool lilac-blue (charrig.js
         # draws them normally, under every piece, tinted by the scene's light), centred a few px under each sole and
         # hoof, each a soft spot plus a denser, thinner core right at the contact line, and one faint pool under the
@@ -393,6 +481,15 @@ def santa_face(clip, f):
             return "flick", None
         if f < 28:
             return "neutral", ("flick", (.82, .56, .3, .1)[f - 24])
+    if clip == "toss_many":
+        # (2026-12-17) the fist full of coins dissolves in over his curling fingers, and at the release his own hand,
+        # flung open with its fingers spread, takes over as the coins leave it (the fist fading over 3 frames)
+        if f < 3:
+            return "neutral", ("handful", (.1, .45, .82)[f])
+        if f < TOSS_MANY_AT:
+            return "handful", None
+        if f < TOSS_MANY_AT + 3:
+            return "neutral", ("handful", (.62, .3, .08)[f - TOSS_MANY_AT])
     return "neutral", None
 
 
@@ -552,8 +649,9 @@ def santa_pose(clip, f, n):
         R("b_body", -1.4, 4, -6)
         brutus_breathe(wave(f, n, 4), 1.2)                       # panting
         R("b_head", -5 + .9 * wave(f, n, 9), 8, -5)               # head low, nose at the reels, a growl's tremble
-        R("b_ear_n", 14 + 2 * wave(f, n, 3))
-        R("b_ear_f", 11 + 2 * wave(f, n, 3, .2))
+        # (2026-12-17: his ears up and alert - the face's b_alert pricks them forward; here they only twitch)
+        R("b_ear_n", 2 * wave(f, n, 3))
+        R("b_ear_f", 2 * wave(f, n, 3, .2))
         R("b_tail1", -9 + 3 * wave(f, n, 3))
         R("b_tail2", -6 + 2 * wave(f, n, 3, .2))
     elif clip == "win":
@@ -764,6 +862,45 @@ def santa_pose(clip, f, n):
         w = hold(f, 10, 14, 28, 36)
         R("b_tail1", 14 * shake(f, 4, w))
         R("b_tail2", 8 * shake(f, 4, w, .22))
+    elif clip == "toss_many":
+        # (2026-12-17, owner: "a handfull of coins that he is tossing in the bag") the fist full of coins: he hefts it,
+        # two little bounces as he weighs it (3-12); winds up - the fist drops and draws back toward him, the wrist
+        # cocked back, a dip at the hips (12-17); then swings it up and out toward the reels and the sacks above them,
+        # underhand, the wrist snapping forward, and lets go on frame TOSS_MANY_AT (21) - his hand flung open, fingers
+        # spread, the index first; the arm follows through up and out, overshoots, settles; he watches them go (chin
+        # up) and lets the hand down into his own. Brutus's nose follows the coins, his tail going.
+        R("hips", 0, 0, track(f, [(0, 0), (5, -2.5), (8, 0), (11, -2.5), (16, -9), (20, 3), (24, 2), (32, 0), (50, 0)]))
+        R("chest", track(f, [(0, 0), (6, .6), (14, 1.6), (17, 2.2), (21, -2.6), (26, -3.0), (34, -1), (42, 0), (50, 0)]),
+          0, track(f, [(0, 0), (16, -4), (21, 4), (26, 3), (36, .5), (50, 0)]))
+        R("head", track(f, [(0, 0), (5, 1.6), (8, 0), (11, 1.6), (16, 3.2), (21, -4.5), (26, -9), (34, -8), (42, -2),
+                            (48, .3), (50, 0)]))
+        sh = track(f, [(0, 0), (5, -1.5), (8, 0), (11, -1.5), (16, -6), (21, 9), (25, 10), (32, 5), (42, 1), (50, 0)])
+        R("shoulder_r", 0, 0, sh)
+        R("shoulder_l", 0, 0, .35 * sh)
+        # the arc: a little lift as the fist closes, two hefts, the drop forward and down (the wind-up, wrist cocked
+        # back), the swing up and out (fastest at the release), the follow-through past it, the settle
+        hx = track(f, [(0, 0), (3, 2), (6, -3), (9, 1), (11, -2), (14, -12), (17, -16), (19, 20), (21, 60), (24, 86),
+                       (27, 84), (33, 50), (41, 10), (46, -3), (50, 0)])
+        hy = track(f, [(0, 0), (3, 5), (6, -16), (9, 4), (11, -14), (14, -70), (17, -100), (19, -40), (21, 40), (24, 82),
+                       (27, 78), (33, 48), (41, 8), (46, -3), (50, 0)])
+        R("hand_ik", 0, hx, hy)
+        R("hand_r", track(f, [(0, 0), (6, 4), (9, -1), (11, 3), (14, 14), (17, 22), (19, 8), (21, -14), (24, -24),
+                              (30, -14), (38, -4), (46, 1), (50, 0)]))
+        # his own hand under the handful: curled toward a fist as it dissolves in, flung open at the release
+        own = lambda g: track(g, [(0, 0), (3, .8), (20, .8), (21, .25), (23, -1.0), (27, -.95), (34, -.4), (42, .06),
+                                  (50, 0)])
+        hand(own, (0, .5, 1, 1.5), 1.1 * max(0.0, -own(f)))
+        thumb(track(f, [(0, 0), (3, .5), (20, .5), (22, -.85), (28, -.7), (36, -.2), (44, 0), (50, 0)]))
+        R("fore_l", track(f, [(0, 0), (6, -2), (16, -4), (21, 4), (28, 1), (40, 0), (50, 0)]))
+        g = hold(f, 4, 10, 16, 24)
+        R("grip_l", -2 * g, 0, 0, 1 - .03 * g, 1 - .03 * g)
+        R("coat_r", track(f, [(0, 0), (16, 1), (21, -1.4), (30, 0), (50, 0)]))
+        look = track(f, [(0, 0), (16, 0), (23, 1), (36, .9), (44, 0), (50, 0)])
+        R("b_head", 9 * look, 3 * look, 4 * look)
+        brutus_breathe(math.sin(2 * math.pi * f / 18) * env1(f, n), .9)
+        w = hold(f, 20, 25, 38, 46)
+        R("b_tail1", 18 * shake(f, 4.2, w))
+        R("b_tail2", 10 * shake(f, 4.2, w, .22))
     elif clip == "shove":
         # Santa's Sacks: the last armfuls before a sack bursts. A crouch back, the raised hand grabbing (fingers
         # closing), then HEAVED at the sacks - the hand flung open flat, fingers spread, the chain arm swung across his
@@ -852,9 +989,204 @@ def snowman_pose(clip, f, n):
 
 
 POSES = {"santa": santa_pose, "snowman": snowman_pose}
+
+
+# ------------------------------------------------------------------ faces (2026-12-17)
+# Every expression channel: per face bone (or a clip bone the face also turns: Brutus's ears), (rot deg CCW, dx px
+# right, dy px UP, sx, sy) about the bone's head at full weight; channels add up (charrig.js) and ease with the clips;
+# "lid": how far the channel shuts the eyes (a squint), combined with a blink as 1 - (1 - a)(1 - b). Rig px: Brutus is
+# mirrored in the rig, so his front (nose) is +x there.
+FACE = dict(
+    channels={
+        # Santa: his drawing is the smug look (every face bone at rest). (At the game's size his lenses are ~12 px and
+        # his mouth ~25: the moves are as big as the drawing takes without tearing - qa_rig.py --faces.)
+        "s_grin": dict(who="s", bones={"s_cheek": (0, 1, 8), "s_mouth": (7, 4, 9), "s_specs": (0, 0, 2.5),
+                                       "s_brow_n": (-3, 0, 3), "s_brow_f": (3, 0, 2), "s_jaw": (0, 0, -1)}),
+        "s_jaw": dict(who="s", bones={"s_jaw": (0, 0, -10), "s_mouth": (0, 0, -2)}),
+        "s_surprise": dict(who="s", bones={"s_brow_n": (-9, 0, 10), "s_brow_f": (9, 0, 9), "s_specs": (0, 0, 2.5),
+                                           "s_cheek": (0, 0, -1)}),
+        "s_scowl": dict(who="s", lid=.2, bones={"s_brow_n": (9, -3, -8), "s_brow_f": (-9, 2, -6), "s_mouth": (-5, -1, -7),
+                                                 "s_cheek": (0, 0, -2), "s_specs": (0, 0, -1.5)}),
+        "s_squint": dict(who="s", lid=.6, bones={"s_brow_n": (3, 0, -5), "s_brow_f": (-3, 0, -4), "s_cheek": (0, 0, 6),
+                                                  "s_specs": (0, 0, 2)}),
+        # Brutus: his drawing is the snarl (his face ~45 px in the game: bold moves)
+        "b_happy": dict(who="b", bones={"b_brow": (9, 0, 10), "b_lip": (-2, 0, -3), "b_jaw": (-1.5, 0, -.5),
+                                        "b_ear_n": (-10,), "b_ear_f": (-8,)}),
+        "b_jaw": dict(who="b", bones={"b_jaw": (-6, 0, -2)}),
+        "b_alert": dict(who="b", bones={"b_brow": (8, 0, 12), "b_lip": (0, 0, -1), "b_jaw": (-1, 0, -.5),
+                                        "b_ear_n": (-22,), "b_ear_f": (-18,)}),
+        "b_growl": dict(who="b", lid=.38, bones={"b_brow": (-7, 1, -6), "b_lip": (5, 0, 6), "b_jaw": (-2.5, 0, -1.5),
+                                                  "b_ear_n": (10,), "b_ear_f": (9,)}),
+    },
+    # blinks at random (charrig.js, a seeded generator per face): every `every` ms, now and then twice; while shut a
+    # little squeeze of the brows (and Santa's cheek) - through his tinted lenses the brows say it as much as the lids
+    blink={"s": dict(every=(2500, 6000), double=.2, seed=1301, close=70, hold=45, open=115,
+                     bones={"s_brow_n": (1.5, 0, -4.5), "s_brow_f": (-1.5, 0, -4), "s_cheek": (0, 0, 3),
+                            "s_specs": (0, 0, .8)}),
+           "b": dict(every=(2000, 5000), double=.25, seed=7703, close=60, hold=40, open=105,
+                     bones={"b_brow": (0, 0, -2.5)})},
+    lids={"s_lid_n": "s", "s_lid_f": "s", "b_lid_n": "b", "b_lid_f": "b"},
+    # a lid shows from this closure, fully by that (a lid barely down is a smudge on the rim: not shown)
+    lidfade=[.07, .3],
+    post={"b_ear_n": "b", "b_ear_f": "b"},
+    # the page may hold a look over whatever plays (Yeti.face(name)); the clips bring their own. Whose face, the mix
+    presets={"smug": ("s", {}), "grin": ("s", {"s_grin": 1, "s_jaw": .3}),
+             "laugh": ("s", {"s_grin": 1, "s_jaw": .85, "s_squint": .6}),
+             "surprise": ("s", {"s_surprise": 1, "s_jaw": .4}), "scowl": ("s", {"s_scowl": 1}),
+             "squint": ("s", {"s_squint": 1}),
+             "snarl": ("b", {}), "happy": ("b", {"b_happy": 1, "b_jaw": .5}), "alert": ("b", {"b_alert": 1}),
+             "growl": ("b", {"b_growl": 1, "b_jaw": .35})},
+)
+
+
+def face_curves(clip, f, n):
+    """The expression channels' weights on frame f of a clip, timed to its motion."""
+    w = {}
+    if clip == "idle":
+        g = f % n
+        # a squint as he draws on the cigar (the ember flares), smug again as he blows it out the side, lips parted;
+        # brows up at the glance at the reels; a cocky grin with each "come here"
+        w["s_squint"] = track(g, [(0, 0), (88, 0), (98, .5), (110, .9), (128, .9), (140, .35), (150, 0), (239, 0)])
+        w["s_jaw"] = .25 * hold(g, 132, 138, 160, 176)
+        w["s_surprise"] = .45 * hold(g, 62, 68, 80, 88)
+        w["s_grin"] = .35 * hold(g, 14, 20, 44, 54) + .35 * hold(g, 182, 188, 212, 222)
+        # Brutus: the snarl (138-176) curls his lip; the head jerk (52-70) pricks him up
+        w["b_growl"] = track(g, [(0, 0), (138, 0), (142, .3), (147, 1), (158, 1), (167, .3), (176, 0), (239, 0)])
+        w["b_jaw"] = .3 * hold(g, 144, 148, 158, 166)
+        w["b_alert"] = .5 * hold(g, 50, 54, 66, 72)
+    elif clip == "anticipation":
+        w["s_surprise"] = .72 + .08 * wave(f, n, 1)
+        w["s_jaw"] = .15 + .05 * wave(f, n, 2, .2)
+        w["b_alert"] = .95
+        w["b_jaw"] = .18 + .1 * wave(f, n, 4)
+    elif clip == "win":
+        w["s_grin"] = track(f, [(0, 0), (6, 0), (12, 1), (44, 1), (55, 0), (60, 0)])
+        w["s_jaw"] = track(f, [(0, 0), (9, 0), (13, .55), (19, .25), (28, .25), (31, .5), (35, .2), (38, .5), (42, .2),
+                               (50, 0), (60, 0)])
+        w["b_happy"] = hold(f, 6, 12, 46, 56)
+        w["b_alert"] = .35 * hold(f, 1, 5, 7, 11)
+        w["b_jaw"] = .8 * bump(f, 10, 18) + .8 * bump(f, 21, 29) + .35 * hold(f, 28, 32, 44, 52) * (.5 + .5 * math.sin(2 * math.pi * f / 7))
+    elif clip == "big_win":
+        laugh = hold(f, 14, 22, 88, 104)
+        ho = math.sin(2 * math.pi * 5.2 * f / FPS)
+        w["s_grin"] = max(laugh, .55 * hold(f, 4, 12, 100, 114))
+        w["s_jaw"] = laugh * (.45 + .45 * max(0.0, ho))
+        w["s_squint"] = .6 * laugh
+        w["s_surprise"] = .45 * bump(f, 3, 17)
+        w["b_happy"] = hold(f, 8, 16, 100, 114)
+        w["b_jaw"] = .9 * (bump(f, 20, 30) + bump(f, 46, 56) + bump(f, 70, 80)) + .25 * hold(f, 84, 90, 100, 112) * (.5 + .5 * math.sin(2 * math.pi * f / 7))
+    elif clip == "bonus":
+        w["s_scowl"] = .6 * hold(f, 2, 10, 14, 20)
+        w["s_surprise"] = hold(f, 16, 22, 96, 110)
+        pump = max(bump(f, 28, 40), bump(f, 52, 64), bump(f, 76, 88))
+        w["s_jaw"] = hold(f, 17, 22, 96, 108) * (.65 + .35 * pump)
+        w["s_grin"] = .9 * hold(f, 100, 112, 130, 146)
+        w["b_alert"] = hold(f, 10, 16, 24, 32)
+        w["b_happy"] = hold(f, 26, 34, 120, 140)
+        w["b_jaw"] = .9 * (bump(f, 28, 40) + bump(f, 52, 64) + bump(f, 76, 88))
+    elif clip == "lose":
+        w["s_scowl"] = track(f, [(0, 0), (5, 0), (10, 1), (70, 1), (86, 0), (90, 0)])
+        w["s_jaw"] = .3 * hold(f, 44, 48, 56, 64)
+        w["s_squint"] = .3 * hold(f, 8, 14, 60, 80)
+        w["b_growl"] = hold(f, 12, 20, 74, 88)
+        w["b_jaw"] = .3 * hold(f, 16, 22, 70, 84)
+    elif clip == "toss":
+        w["s_grin"] = .55 * hold(f, 0, 4, 10, 16)
+        w["s_surprise"] = .45 * hold(f, 10, 15, 28, 36)
+        w["s_jaw"] = .3 * hold(f, 10, 13, 18, 24)
+        w["b_alert"] = .9 * hold(f, 8, 13, 28, 36)
+    elif clip == "shove":
+        w["s_scowl"] = .55 * hold(f, 4, 9, 52, 62)
+        w["s_squint"] = .5 * hold(f, 4, 9, 52, 62)
+        w["s_jaw"] = .6 * (bump(f, 12, 20) + bump(f, 28, 36) + bump(f, 43, 51))
+        w["s_grin"] = .6 * hold(f, 56, 62, 66, 74)
+        w["b_happy"] = .6 * hold(f, 8, 14, 58, 70)
+        w["b_jaw"] = .8 * (bump(f, 13, 22) + bump(f, 29, 38) + bump(f, 44, 53))
+    elif clip == "toss_many":
+        # a cocky grin as he weighs it, effort on the wind-up, "hup!" at the release, then the big grin as they fly
+        w["s_grin"] = .6 * hold(f, 2, 6, 11, 15) + hold(f, 25, 30, 40, 49)
+        w["s_scowl"] = .35 * hold(f, 12, 15, 18, 21)
+        w["s_squint"] = .4 * hold(f, 12, 15, 18, 22) + .4 * hold(f, 26, 30, 38, 46)
+        w["s_jaw"] = .6 * hold(f, 19, 21, 24, 29)
+        w["s_surprise"] = .35 * hold(f, 19, 21, 24, 30)
+        w["b_alert"] = .8 * hold(f, 14, 18, 24, 30)
+        w["b_happy"] = hold(f, 24, 30, 40, 49)
+        w["b_jaw"] = .5 * hold(f, 28, 31, 40, 46) * (.5 + .5 * math.sin(2 * math.pi * f / 7))
+    return w
+
+
+def simplify(vals, tol=.012):
+    """A curve sampled per frame as keys [[frame, value]] (Ramer-Douglas-Peucker, linear between keys)."""
+    n = len(vals)
+    keep = [False] * n
+    keep[0] = keep[-1] = True
+    stack = [(0, n - 1)]
+    while stack:
+        a, b = stack.pop()
+        if b <= a + 1:
+            continue
+        worst, wi = 0.0, -1
+        for i in range(a + 1, b):
+            v = vals[a] + (vals[b] - vals[a]) * (i - a) / (b - a)
+            e = abs(vals[i] - v)
+            if e > worst:
+                worst, wi = e, i
+        if worst > tol:
+            keep[wi] = True
+            stack += [(a, wi), (wi, b)]
+    return [[i, round(vals[i], 3)] for i in range(n) if keep[i]]
+
+
+def face_export(R, clip_names, fnames):
+    """rig.json "face": the face bones charrig.js poses every frame (after the clip's bones), the channels, the lids,
+    the blinks, each clip's channel keys and the presets."""
+    allb = clip_names + fnames
+    head = {b[0]: b[1] for b in R["bones"]}
+    parent = {b[0]: b[3] for b in R["bones"]}
+    drive = [[allb.index(b), allb.index(parent[b]), round(head[b][0], 2), round(head[b][1], 2)] for b in fnames]
+    for b in FACE["post"]:                       # a clip bone the face turns after the clip (its own matrix)
+        drive.append([allb.index(b), allb.index(b), round(head[b][0], 2), round(head[b][1], 2)])
+    dname = [allb[d[0]] for d in drive]
+    whos = ["s", "b"]
+    chans = list(FACE["channels"])
+
+    def deltas(bones):
+        out = []
+        for b, v in bones.items():
+            v = tuple(v) + (0.0, 0.0, 0.0, 1.0, 1.0)[len(v):]
+            out.append([dname.index(b), v[0], v[1], v[2], round(v[3] - 1, 4), round(v[4] - 1, 4)])
+        return out
+    lids = []
+    groups = ["s", "b"]
+    for b, who in FACE["lids"].items():
+        H = (LENS["n"] if b == "s_lid_n" else LENS["f"])["H"] if who == "s" else (EYE["n"] if b == "b_lid_n" else EYE["f"])["H"] * BRUTUS_S
+        groups.append(b)
+        lids.append([dname.index(b), round(H, 2), whos.index(who), len(groups) - 1])
+    clips = {}
+    for clip, (n, loop) in R["clips"].items():
+        frames = n if loop else n + 1
+        rows = [face_curves(clip, f, n) for f in range(frames)]
+        tr = []
+        for ch in chans:
+            v = [max(0.0, round(r.get(ch, 0.0), 4)) for r in rows]     # (no channel goes below its rest)
+            if loop:
+                v.append(v[0])                  # the loop's seam: the key at n is frame 0's
+            tr.append([] if max(abs(x) for x in v) < 1e-3 else simplify(v))
+        clips[clip] = tr
+    blink = []
+    for who, B in FACE["blink"].items():
+        blink.append(dict(who=whos.index(who), every=list(B["every"]), double=B["double"], seed=B["seed"],
+                          close=B["close"], hold=B["hold"], open=B["open"], d=deltas(B["bones"])))
+    return dict(first=len(clip_names), lidfade=FACE["lidfade"], drive=drive, names=dname, who=whos, channels=chans,
+                chwho=[whos.index(FACE["channels"][c]["who"]) for c in chans],
+                lid=[FACE["channels"][c].get("lid", 0.0) for c in chans],
+                d=[deltas(FACE["channels"][c]["bones"]) for c in chans], lids=lids, groups=groups,
+                gwho=[whos.index(g[0]) for g in groups], blink=blink, clips=clips,
+                presets={k: [whos.index(w), m] for k, (w, m) in FACE["presets"].items()})
 EMITS = {"santa": {"idle": [[14, "wisp"], [70, "wisp"], [136, "exhale"], [204, "wisp"]], "anticipation": [[20, "wisp"]],
                    "win": [[30, "wisp"]], "big_win": [[20, "laugh"], [46, "laugh"], [96, "wisp"]],
-                   "bonus": [[24, "laugh"], [114, "exhale"]], "lose": [[50, "exhale"]], "toss": [], "shove": []},
+                   "bonus": [[24, "laugh"], [114, "exhale"]], "lose": [[50, "exhale"]], "toss": [], "shove": [],
+                   "toss_many": [[34, "laugh"]]},
          "snowman": {}}
 
 
@@ -1020,6 +1352,17 @@ def field_at(char, spec, x, y):
             return v
         if k == "k":
             return spec[1] * field_at(char, spec[2], x, y)
+        if k == "disc":                         # 1 within r0 px of C, 0 beyond r1
+            (cx, cy), r0, r1 = spec[1:]
+            return 1 - smooth01(math.hypot(x - cx, y - cy), r0, r1)
+        if k == "max":
+            return max(field_at(char, s, x, y) for s in spec[1:])
+        if k == "inv":
+            return 1 - field_at(char, spec[1], x, y)
+        if k == "lidcol":                       # a lid: how far down its column (from the top edge) over its height
+            pts, H = spec[1], spec[2]
+            top = float(np.interp(x, [p[0] for p in pts], [p[1] for p in pts]))
+            return min(1.0, max(0.0, (y - top) / H))
         raise ValueError(spec)
     F, s = fields(char)
     a = F[spec]
@@ -1441,12 +1784,17 @@ def main():
     for spot in R.get("contact", {}).get("spots", []):
         if spot.get("bone"):
             used.add(spot["bone"])
-    names = [b[0] for b in R["bones"] if b[0] in used]
+    fb = set(R.get("face_bones", []))
+    fnames = [b[0] for b in R["bones"] if b[0] in used and b[0] in fb]
+    names = [b[0] for b in R["bones"] if b[0] in used and b[0] not in fb]     # the clips' bones
     geo = bytearray()
-    recs = [mesh_record(R, ob, tex, box, names, geo) for tex, ob, box in parts]
+    recs = [mesh_record(R, ob, tex, box, names + fnames, geo) for tex, ob, box in parts]
+    face = face_export(R, names, fnames) if fnames else None
     for rec, part in zip(recs, R["parts"]):     # a swapped drawing: shown only on the frames whose face it is
         if part.get("face"):
             rec["face"] = part["face"]
+        if face and part["tex"] in R.get("face_pieces", {}):
+            rec["fv"] = face["groups"].index(R["face_pieces"][part["tex"]])
     open(os.path.join(dst, "geo.bin"), "wb").write(bytes(geo))
     for _, ob, _ in parts:                      # the meshes need not evaluate while the springs are simulated
         ob.hide_viewport = True
@@ -1468,6 +1816,8 @@ def main():
                        "ember": [ember(clip, f, n) for f in range(frames)], "emit": EMITS[rig_name].get(clip, [])}
         if any(m for _, m in fm):               # a face laid over the shown one, at an alpha (charrig.js: a dissolve)
             clips[clip]["mix"] = [[faces.index(m[0]), m[1]] if m else None for _, m in fm]
+        if clip in R.get("release", {}):
+            clips[clip]["release"] = R["release"][clip]
         print(f"CLIP {clip:13s} frames {frames:3d}  int16 error <= {err:.3f} px  ({time.time() - t0:.1f} s)", flush=True)
         if "render" in stages:
             for _, ob, _ in parts:
@@ -1490,6 +1840,8 @@ def main():
         meta["contact"] = R["contact"]
     if R.get("smoke"):
         meta["smoke"] = R["smoke"]
+    if face:
+        meta["face"] = face
     json.dump(meta, open(os.path.join(dst, "rig.json"), "w"), separators=(",", ":"))
     for _, ob, _ in parts:
         ob.hide_viewport = False

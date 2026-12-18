@@ -110,3 +110,54 @@ Drawn art, moved by script (`Trans` in index.html, pictures in `assets/trans/`, 
 - The board's glows (the spin's warm pulse, the win flash) light the reel window from inside only, on the plank
   backing's own box under the frame. The board's box is much bigger than the sleigh drawn in it, so a glow round the
   box showed as a straight line across the sky.
+
+## 13. Wood-and-ice frame, Christmas lights, the elf (2026-12-17)
+- Never stretch a picture. Generate art at the shape and size it is shown at (Gemini 3 Pro Image at 4K through
+  `tools/slayride/orgen.py`, on a flat `#FF00FF` key where the model has no transparency), then only key it, crop it
+  and scale it DOWN by one factor for both axes. Padding (transparent rows) is fine; pulling one axis is not. The old
+  sleigh frames were 1536 x 1024 pulled out to 1978 x 1855 and then pulled ~11 % wider again by the board's box.
+- The board's frame is rough-cut wood under snow and icicles: two posts, a top beam with the logo's sign board, pine
+  sprigs and pinecones, a bottom beam with holly, and a string of 42 C9 bulbs (red, green, gold, blue, warm white) all
+  round it (`frame_wood_wide_4k.png`, `frame_wood_sq_4k.png`; `tools/slayride/install_wood_frames.py`). Its opening is
+  drawn to the board's glass shape (1.631:1 wide, 1.201:1 squarer), so the board's box is the picture's own shape.
+  Santa's sacks stand in the snow on the top beam.
+- The bulbs are lit in the drawing. Each bulb's glass is also cut out as a dark silhouette (`frame_*_bulbs.webp`), and
+  `framelights.js` draws those over the bulbs to switch them off, plus a soft glow of each bulb's colour (additive) and
+  a white-hot core when a bulb is driven past full. At rest they twinkle, and now and then a loose one stutters. They
+  chase round while the reels fall, flash over and under each column as it lands, blink for a win (faster for more
+  wins), send waves round the ring for a multiplier, run a fast chase for a feature, strobe through the colours for a
+  big win, beat like a heart in anticipation, sag dim on a loss, chase slowly through a bonus, and light up round a
+  sack as coins drop into it.
+- The cabin's long diagonal neon tube on the upper roof is gone; the roof there was repainted from the plate's own
+  crop (`roof_neon_off.py`).
+- The figure passing the cabin's big window is an elf seen as a shadow (`elf_shadow.py`): pointed hat, ears and a
+  round belly, eight walking frames and two still ones (turning to the window, raising a bottle). It is a soft dark
+  silhouette on the lit panes, never a drawn cartoon.
+- Santa's handful: when two coins or more go at once, and for the mystery box's top-up, Santa hefts a fistful of coins
+  and lobs it underhand (`toss_many`, `fore_r_many`). The coins leave his palm together, in a little spray, each on its
+  own arc into its sack. A lone coin is still flicked off his thumb.
+
+## 14. Normal skies, live backgrounds, win art, the handwritten list (2026-12-17)
+- No rings or spirals in any sky (owner: "the spinning circles are weird and obnixious just make the backgrounds all have
+  a normal sky"). Each plate's sky was redrawn as a Gemini 4K edit of the plate (`sky_normal.py`): the base scene a dusk
+  (night blue over a rose and amber afterglow, a few stars), SNOWED IN an overcast storm, NAUGHTY LIST a starry
+  midnight under its moon, NITRO a winter sunset, SANTA'S STASH a teal night. The base plate keeps every pixel that is
+  not sky (its layers are cut from it); the bonus plates are the new drawings whole. The drifting clouds lost the old
+  red sky's rim (`dusk()`).
+- Every background moves. SNOWED IN really snows: its painted streaks are gone and the snow falls live - thicker,
+  bigger flakes on a hard slanting wind, and driven snow drawn as pre-smeared dashes (`skyfx.js`, BLIZZ). The bonus's
+  "you won" screen stands on the bonus's own live scene (`.bonusintro.live`, `html.biwall`), never a still picture.
+- Every win headline (BIG, MEGA, EPIC, TOTAL) stands on the same ice splash in TOTAL WIN's colours - a deep navy middle
+  ringed with pale ice shards, snow and icicles (`assets/win/splash_ice.webp`; MEGA's two-line lettering on a rounder
+  copy of the same ice, `splash_ice_round.webp`). One colour for every tier (owner: "get rid of the color idea make them
+  all have the same color / background as the total win"); the lettering itself is unchanged. Each is shown whole at its
+  own shape, wholly above the figure. The figure stands on an ice plate picked from four lengths for the figure's own
+  shape (`plate_1-4`, made by repeating a run of its own middle, `install_win_art.py`), never pulled to fit.
+- The bonus's how-it-works is a handwritten list: a sheet of old paper with a holly sprig (`assets/list/`), the rules
+  numbered in blue ink in Slay Hand, a font traced from a hand-lettered sheet (`hand_font.py`), the numbers and
+  figures in red, sized to fill the sheet.
+- The buy menu's pictures are plain: flat colours, bold even outlines, one subject on a flat ground with a few
+  snowflakes, like a screen print - no glossy, over-detailed rendering (owner: "simplify them more and make them less
+  like AI"). The titles (`logo_*.webp`) are unchanged.
+- Re-running `install_art.py` would put back the old menu pictures and plates: these installers (`install_win_art.py`,
+  `install_boxes.py`, `sky_normal.py`) are the source now.

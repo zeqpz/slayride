@@ -52,7 +52,7 @@ DEFAULT_MAX = 1600
 MAX_SIDE = {
     'title_logo.webp': 720, 'bonus_panel.webp': 1800, 'info_panel.webp': 1800, 'tier_bg.webp': 1600,
     'big_win.webp': 1400, 'mega_win.webp': 1400, 'xtreme_win.webp': 1400, 'total_win.webp': 1400,
-    'total_bg.webp': 1400, 'banner_box.webp': 1200,
+    'banner_box.webp': 1440,
     'intro_letters/glow.webp': 2000, 'intro_letters/swash.webp': 1600, 'intro_letters/': 640,
     'load/bar_frame.webp': 1260, 'load/bar_fill.webp': 900, 'load/card_frame.webp': 900,
     'load/bonus.webp': 640, 'load/features.webp': 640, 'load/max.webp': 640, 'load/title_': 560,

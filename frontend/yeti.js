@@ -10,6 +10,19 @@
      idle()                   back to the idle loop
      destroy()
      state()                  { clip, hold, frame, ... } for debugging
+     (2026-12-17)
+     react("toss_many")       the handful: he hefts a fistful of coins and lobs it underhand at the sacks, his hand
+                              flying open as they leave it (rank 2)
+     releaseAt(kind, i = 0)   ms after react(kind) that the i-th thing leaves his hand (toss 367, shove 500/1033/1533,
+                              toss_many 700), or null
+     releases(kind)           all of them, [ms, ...]
+     clipPoint(name, kind, ms) where a point will be on the page (window px) that long into the clip, where he stands
+                              now: clipPoint("palm", "toss_many", releaseAt("toss_many")) - where the coins leave
+     clientPoint("palm")      the same, now ("toss": the coin on his thumb; "palm": the middle of his fist / palm)
+     face(look, ms = 250)     hold a look over whatever plays, eased: Santa "grin" "laugh" "surprise" "scowl" "squint"
+                              "smug", Brutus "happy" "alert" "growl" "snarl", or { channel: weight }; face(null) gives
+                              the faces back to the clips (every clip already brings its own expressions)
+     seed(n)                  the blinks' random from now on (book data: a replay blinks alike)
    }
    His box: he stands on the host element's bottom edge (the bottom of his snow mound), centred, his standing figure
    (pom-pom to snow) = the box's height / headroom; his canvas overflows the box (smoke, sparks, arms up) and takes no
@@ -19,7 +32,7 @@
   "use strict";
   // (toss: he flicks a coin into one of his sacks, his reaction to a win; shove: the armfuls before a sack bursts -
   // index.html Sacks)
-  const RANK = { win: 1, toss: 1, lose: 2, big_win: 3, shove: 3, bonus: 4 };
+  const RANK = { win: 1, toss: 1, lose: 2, toss_many: 2, big_win: 3, shove: 3, bonus: 4 };
   let rig = null, rank = 0, until = 0, mounting = null;
   const Y = (window.Yeti = {});
 
@@ -72,4 +85,13 @@
   Y.point = name => (rig ? rig.point(name) : null);          // QA: a bone point now (art px): tip, end, lips, mouth, brow
   Y.clientPoint = name => (rig && rig.clientPoint ? rig.clientPoint(name) : null);   // the same point on the page (window px): "toss", the hand a coin leaves
   Y.emberAt = () => (rig ? rig.emberAt() : null);            // QA: where the ember is drawn (art px)
+  // (2026-12-17) the handful's release and the faces
+  Y.releases = kind => (rig && rig.releases ? rig.releases(kind) : []);
+  Y.releaseAt = (kind, i = 0) => { const r = Y.releases(kind); return r.length > i ? r[i] : null; };
+  Y.clipPoint = (name, kind, ms = 0) => (rig && rig.clipPoint ? rig.clipPoint(name, kind, ms * ((rig.man && rig.man.fps) || 30) / 1000) : null);
+  Y.face = (look, ms) => !!(rig && rig.face && rig.face(look, ms));
+  Y.faces = () => (rig && rig.faces ? rig.faces() : []);
+  Y.seed = n => { if (rig && rig.seed) rig.seed(n); };
+  Y.blink = () => { if (rig && rig.blink) rig.blink(); };     // QA: both blink now
+  Y.faceState = () => (rig && rig.faceState ? rig.faceState() : null);
 })();

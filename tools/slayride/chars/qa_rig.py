@@ -12,7 +12,13 @@ what the game will play.
    show: collar and beard, the beckoning hand and its cuff, its fingers, the hanging arm's cuff, fist and chain,
    Brutus's neck, leash, leg and tail), a table of splits (--holes: thin see-through cracks inside the figure, each
    part's drawn holes closed), or the numbers on how it moves (--motion: per clip the fastest vertex, the worst jerk
-   and where, the loop seam, the distance from rest at the ends; folded triangles and the most squash / stretch)"""
+   and where, the loop seam, the distance from rest at the ends; folded triangles and the most squash / stretch)
+
+Faces (2026-12-17): a rig with rig.json "face" has face bones after the clips' bones; every frame here has them posed
+by the clip's own expression keys, exactly as charrig.js does (face_mats), and the face pieces shown only while their
+face moves. A frame may ask for more: clip:frame@grin (a preset), clip:frame@s_grin=1,b_happy=.5 (channels),
+clip:frame@blink (both shut), @blink_s=.5 / @blink_b=1 (one, part shut); combine with "+": idle:0@laugh+blink_b=1.
+  --faces   a sheet of every preset and both blinks (art/slayride/chars/<rig>/qa/_faces.png)"""
 import json, os, sys
 
 import cv2
@@ -41,6 +47,7 @@ def load(rig):
                           face=man.get("faces", []).index(p["face"]) if p.get("face") else -1))
     clips = {}
     nb = len(man["bones"])
+    man["_vis"] = {}
     for c, C in man["clips"].items():
         if man.get("clips_q"):                           # int16: the 2x2 part and the shift each on their own scale
             raw = np.fromfile(os.path.join(d, c + ".bin"), "<i2").astype(np.float32).reshape(C["frames"], nb, 6)
@@ -49,22 +56,121 @@ def load(rig):
             clips[c] = raw
         else:
             clips[c] = np.fromfile(os.path.join(d, c + ".bin"), np.float32).reshape(C["frames"], nb, 6)
+        if man.get("face"):                              # the face bones on every frame, by the clip's own keys
+            full, vis = [], []
+            for f in range(C["frames"]):
+                Mf, v = face_mats(man, clips[c][f], clip_weights(man, c, f))
+                full.append(Mf); vis.append(v)
+            clips[c] = np.stack(full)
+            man["_vis"][c] = vis
+    for p in parts:
+        p["fv"] = next((q.get("fv", -1) for q in man["parts"] if q["name"] == p["name"]), -1)
     return man, parts, clips
 
 
-def shown(man, parts, clip, f):
+def track_at(keys, f):
+    if not keys:
+        return 0.0
+    if f <= keys[0][0]:
+        return keys[0][1]
+    for (f0, v0), (f1, v1) in zip(keys, keys[1:]):
+        if f <= f1:
+            return v0 + (v1 - v0) * (f - f0) / max(1e-6, f1 - f0)
+    return keys[-1][1]
+
+
+def clip_weights(man, clip, f):
+    F = man["face"]
+    return [track_at(k, f) for k in F["clips"][clip]]
+
+
+def face_mats(man, M, W, blink=(0.0, 0.0)):
+    """The face bones posed (charrig.js faceUpdate): each channel's deltas by its weight, a blink's squeeze, the lids
+    shut by the channels' squint and the blink; each face bone = its parent x its delta about its pivot. Returns the
+    full bone matrices and each face group's alpha (0: hidden)."""
+    F = man["face"]
+    nb = len(man["bones"])
+    nd = len(F["drive"])
+    nt = max(d[0] for d in F["drive"]) + 1
+    out = np.zeros((max(nt, nb), 6), np.float32)
+    out[:nb] = M
+    D = np.zeros((nd, 5), np.float32)
+    act = [0.0, 0.0]
+    lidc = [0.0, 0.0]
+    for c, w in enumerate(W):
+        if abs(w) < 1e-4:
+            continue
+        who = F["chwho"][c]
+        act[who] += abs(w)
+        lidc[who] += w * F["lid"][c]
+        for k, r, dx, dy, sx, sy in F["d"][c]:
+            D[k] += w * np.array([r, dx, dy, sx, sy], np.float32)
+    for B in F["blink"]:
+        b = blink[B["who"]]
+        if b > 0:
+            act[B["who"]] += b
+            for k, r, dx, dy, sx, sy in B["d"]:
+                D[k] += b * np.array([r, dx, dy, sx, sy], np.float32)
+    vis = [1.0 if act[F["gwho"][g]] > .02 else 0.0 for g in range(len(F["groups"]))]
+    for k, H, who, g in F["lids"]:
+        lc = min(1.0, max(0.0, lidc[who]))
+        cl = 1 - (1 - lc) * (1 - blink[who])
+        D[k][2] += (1 - cl) * H
+        u = min(1.0, max(0.0, (cl - F["lidfade"][0]) / (F["lidfade"][1] - F["lidfade"][0])))
+        vis[g] = (u * u * (3 - 2 * u)) if (u > 0 and act[who] > .02) else 0.0
+    for (t, src, px, py), (r, dx, dy, dsx, dsy) in zip(F["drive"], D):
+        th = np.radians(r)
+        co, si = np.cos(th), np.sin(th)
+        sx, sy = 1 + dsx, 1 + dsy
+        Da, Db, Dc, Dd = co * sx, -si * sx, si * sy, co * sy
+        Dtx = px + dx - (Da * px + Dc * py)
+        Dty = py - dy - (Db * px + Dd * py)
+        a, b, c, d, tx, ty = out[src]
+        out[t] = (a * Da + c * Db, b * Da + d * Db, a * Dc + c * Dd, b * Dc + d * Dd, a * Dtx + c * Dty + tx,
+                  b * Dtx + d * Dty + ty)
+    return out, vis
+
+
+def parse_face(man, spec):
+    """"grin" | "s_grin=1,b_happy=.5" | "blink" | "blink_s=.5", joined by "+": channel weights and blink closures."""
+    F = man["face"]
+    W = [0.0] * len(F["channels"])
+    bl = [0.0, 0.0]
+    for part in spec.split("+"):
+        if not part:
+            continue
+        if part == "blink":
+            bl = [1.0, 1.0]
+        elif part.startswith("blink_"):
+            k, v = part[6:].split("=")
+            bl[F["who"].index(k)] = float(v)
+        elif part in F["presets"]:
+            for ch, v in F["presets"][part][1].items():
+                W[F["channels"].index(ch)] += v
+        else:
+            for kv in part.split(","):
+                ch, v = kv.split("=")
+                W[F["channels"].index(ch)] += float(v)
+    return W, bl
+
+
+def shown(man, parts, clip, f, vis=None):
     """The parts a frame shows and their alpha, as charrig.js picks them: a drawing swapped by face (Santa's coin-flip
     hands) only on the frames whose face it is, and the clip's mix (another face over it, fading) at its alpha."""
     C = man["clips"][clip]
     fi = min(f, C["frames"] - 1)
     face = C["face"][fi]
     mix = (C.get("mix") or [None] * C["frames"])[fi]
+    vis = vis if vis is not None else (man["_vis"][clip][fi] if man.get("_vis") else None)
     out = []
     for p in parts:
+        fa = 1.0 if p.get("fv", -1) < 0 or vis is None else vis[p["fv"]]
+        if fa <= .004:
+            continue
         if p["face"] < 0 or p["face"] == face:
-            out.append((p, 1.0))
+            out.append((p, fa))
         elif mix and p["face"] == mix[0]:
-            out.append((p, float(mix[1])))
+            out.append((p, float(mix[1]) * fa))
     return out
 
 
@@ -111,7 +217,8 @@ def draw(man, parts, M, scale, alpha_out=False, solid=False):
 
 
 JOINTS = {"santa": [("head", (280, 0, 870, 520)), ("hand_r", (630, 170, 1070, 770)), ("fingers", (700, 190, 1000, 470)),
-                    ("arm_l", (-120, 260, 330, 1330)), ("brutus", (440, 900, 1260, 1545))]}
+                    ("arm_l", (-120, 260, 330, 1330)), ("brutus", (440, 900, 1260, 1545)),
+                    ("face", (425, 85, 655, 300)), ("bface", (985, 1100, 1210, 1285))]}
 
 
 def draw_pad(man, parts, M, pad, alpha_out=False, solid=False):
@@ -297,28 +404,49 @@ def main():
     if "--strip" in a:
         c = a[a.index("--strip") + 1]
         n = man["clips"][c]["frames"]
-        picks = [(c, f) for f in range(opt("--from", 0), min(n, opt("--to", n - 1) + 1), opt("--step", 6))]
+        picks = [(c, f, None) for f in range(opt("--from", 0), min(n, opt("--to", n - 1) + 1), opt("--step", 6))]
         if "--crop" in a:
             crop = dict(JOINTS[rig])[a[a.index("--crop") + 1]]
         out = os.path.join(qa, f"_strip_{c}" + (f"_{a[a.index('--crop') + 1]}" if crop else "") + ".png")
+    elif "--faces" in a:
+        names = ["(rest)"] + list(man["face"]["presets"]) + ["blink", "blink_s=.5+blink_b=.5"]
+        picks = [("idle", 0, n) for n in names]
+        out = os.path.join(qa, "_faces.png")
     else:
-        picks = [(x.split(":")[0], int(x.split(":")[1])) for x in a[1:] if ":" in x and not x.startswith("--")] or [("idle", 0)]
+        picks = []
+        for x in a[1:]:
+            if ":" in x and not x.startswith("--"):
+                cf, _, fs = x.partition("@")
+                picks.append((cf.split(":")[0], int(cf.split(":")[1]), fs or None))
+        picks = picks or [("idle", 0, None)]
         out = os.path.join(qa, "_export.png")
+    if "--crop" in a and not crop:
+        crop = dict(JOINTS[rig])[a[a.index("--crop") + 1]]
+
+    def frame(c, f, fs):
+        if fs and fs != "(rest)":
+            W, bl = parse_face(man, fs)
+            M, vis = face_mats(man, clips[c][f][:len(man["bones"])], W, bl)
+            return shown(man, parts, c, f, vis), M
+        if fs == "(rest)":
+            M, vis = face_mats(man, clips[c][f][:len(man["bones"])], [0.0] * len(man["face"]["channels"]))
+            return shown(man, parts, c, f, vis), M
+        return shown(man, parts, c, f), clips[c][f]
     if crop:
         pad = 140
         x0, y0, x1, y1 = crop
         s = opt("--scale", 1.0)
-        tiles = [cv2.resize(draw_pad(man, shown(man, parts, c, f), clips[c][f], pad)[y0 + pad:y1 + pad, x0 + pad:x1 + pad],
-                            None, fx=s, fy=s, interpolation=cv2.INTER_AREA) for c, f in picks]
+        tiles = [cv2.resize(draw_pad(man, *frame(c, f, fs), pad)[y0 + pad:y1 + pad, x0 + pad:x1 + pad],
+                            None, fx=s, fy=s, interpolation=cv2.INTER_AREA) for c, f, fs in picks]
     else:
-        tiles = [draw(man, shown(man, parts, c, f), clips[c][f], scale) for c, f in picks]
+        tiles = [draw(man, *frame(c, f, fs), scale) for c, f, fs in picks]
     cols = min(len(tiles), opt("--cols", 8))
     rows = (len(tiles) + cols - 1) // cols
     h, w = tiles[0].shape[:2]
     sheet = np.zeros((rows * h, cols * w, 3), np.uint8)
     for i, t in enumerate(tiles):
         sheet[(i // cols) * h:(i // cols + 1) * h, (i % cols) * w:(i % cols + 1) * w] = t
-        cv2.putText(sheet, f"{picks[i][0]}:{picks[i][1]}", ((i % cols) * w + 6, (i // cols) * h + 18), cv2.FONT_HERSHEY_SIMPLEX, .5, (255, 255, 0), 1)
+        cv2.putText(sheet, f"{picks[i][0]}:{picks[i][1]}" + (f" {picks[i][2]}" if picks[i][2] else ""), ((i % cols) * w + 6, (i // cols) * h + 18), cv2.FONT_HERSHEY_SIMPLEX, .5, (255, 255, 0), 1)
     Image.fromarray(sheet).save(out)
     print(out)
 
