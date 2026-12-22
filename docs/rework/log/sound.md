@@ -86,3 +86,16 @@ finished take scores under .045 for speech (talk scores .18-.20).
 - `santa_lighter` is not the Lighter symbol's sound: its own lid, a synthetic flint, a soft catch, 5 dB quieter, so the two never read as one.
 - Left out: brutus pull take 1 and shake take 1 (noisy bed).
 
+## 7. The mix (`frontend/soundworld.js`; index.html only calls it)
+
+- Nine groups (ui, board, win, feature, big, world, santa, yard, air) between each sound and the player's effects bar.
+- Big moments pull the music down for as long as they last and let it back over a second: a trigger to 32 %, the four sacks to 45-25 %, a
+  transition's hit to 50-60 %, a win mark to 60 %, an ordinary win to 85 %. The board's patter and the yard step back with it, never under 70 %.
+  Measured in Chrome: the music goes from -30 to -38 dB under `bonusTrigger`, to about -42 under the GRAND sack, and back.
+- No more than 2-6 copies of one cue at once (`MOST`); the oldest fades out in 30 ms. 14 shatters 40 ms apart: 4 heard, plus the ones letting go.
+- Every sound a hair different: +-0.8 dB, and the pitch spread it already had.
+- Sharpness: the loudest 50 ms of 2-5 kHz in a NAUGHTY LIST replay is -26 dBFS (five shatters in a row); the highest mix peak seen -7.4 dBFS.
+- The landing second of book 28457, before -> after: 150-500 Hz 37 -> 18 % of the energy, 500-2000 Hz 20 -> 32 %, over 2 kHz 6 -> 13 %, 17 -> 14
+  sounds at once. It also came out 3.4 dB quieter (the boom had carried the level), so the landings went up 2 dB after that.
+- With the worlds branch's world.js put in for a test (it applies cleanly): intro -> NAUGHTY LIST's own loop on the press, no console errors.
+

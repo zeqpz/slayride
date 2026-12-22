@@ -93,15 +93,16 @@
   /* ---------- the mix ---------- */
   // Every effect goes through its group. Which group an older effect belongs to is read off its name.
   const GROUPS = { ui: 1, board: 1, win: 1, feature: 1, big: 1, world: 1, santa: 1, yard: 1, air: 1 };
-  const OLD_GROUP = [[/^(ui|slider|menu|toggle|auto|swish|bet|skip|hover|buy|fsTick)/, "ui"], [/^(land|reel|cascade|snowWhoosh|spin|symBreak|iceBreak|mult|pop|sack)/, "board"],
+  const OLD_GROUP = [[/^multSlam/, "win"], [/^(ui|slider|menu|toggle|auto|swish|bet|skip|hover|buy|fsTick)/, "ui"], [/^(land|reel|cascade|snowWhoosh|spin|symBreak|iceBreak|mult|pop|sack)/, "board"],
                      [/^(jp|bonus|medium|trophy|coinsRain|thunder|intro)/, "big"], [/^(zippo|scratch|gold|pump|bong|drop|gauge|token|midnight|burn)/, "feature"]];
   // what a big moment does to the music and the air under it: [music, air, seconds held]
   const DUCK = {
     bonusTrigger: [.32, .3, 1.5], jpDrop: [.6, .5, .8], jpLand: [.45, .4, 1.1], jpWinMini: [.45, .3, 1.6], jpWinMinor: [.4, .3, 2], jpWinMajor: [.32, .2, 2.8], jpWinGrand: [.25, .15, 3.8],
     mediumWin: [.6, .3, 1.4], trophy: [.7, .3, 1.4], multSlam: [.6, .4, .5], pumpFullTank: [.45, .3, 1.3], line: [.85, .45, .9], thunder: [.8, .6, .9],
+    tr_snowed_hit: [.55, .4, .7], tr_naughty_hit: [.5, .4, .9], tr_stash_hit: [.55, .4, .6], tr_nog_hit: [.5, .4, .8], tr_snow_hit: [.6, .4, .6], brutus_bellow: [.75, .5, 1], santa_whip: [.8, .6, .6],
   };
   // copies of one cue sounding at once: past this the oldest is let go (a short fade), so a pile never builds
-  const MOST = { iceBreak: 5, symBreak: 4, glint: 6, multDouble: 3, iceMult: 4, countTick: 3, bet: 3, landSnow: 3, reelStop: 3, thunder: 2, burnClear: 2, bongRip: 3, sackCoin: 4, sackToss: 4 };
+  const MOST = { iceBreak: 4, symBreak: 4, glint: 6, multDouble: 3, iceMult: 4, countTick: 3, bet: 3, landSnow: 3, reelStop: 3, thunder: 2, burnClear: 2, bongRip: 3, sackCoin: 4, sackToss: 4 };
   const bus = {}, live = {};
   let ctx = null, duckM = null, duckA = null, duckUntil = 0, duckTo = 1;
   const base = n => n.replace(/_\d+$/, "");
@@ -146,13 +147,15 @@
       src.stop(t + s + .01);
     } catch (e) { /* already over */ }
   }
-  // the deepest one asked for holds until the last one is done; down in 50 ms, back up over about a second
+  // the deepest one asked for holds until the last one is done; down in 50 ms, back up over about a second. The board's own
+  // patter and the yard step back a little with it (never under .7), so the big sound has the room to itself
   function duck(music = .5, seconds = 1, air = music) {
     if (!ctx || !duckM) return;
     const t = ctx.currentTime;
     duckTo = t < duckUntil ? Math.min(duckTo, music) : music;
     duckUntil = Math.max(duckUntil, t + seconds);
-    for (const [g, v] of [[duckM.gain, duckTo], [duckA.gain, Math.min(air, 1)]]) {
+    const back = Math.max(.7, (1 + duckTo) / 2);
+    for (const [g, v] of [[duckM.gain, duckTo], [duckA.gain, Math.min(air, 1)], [bus.board.gain, back], [bus.yard.gain, back]]) {
       g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
       g.setTargetAtTime(v, t, .05); g.setTargetAtTime(1, duckUntil, .4);
     }
@@ -301,6 +304,7 @@
     cue, on, duck, musicFor, wire, out, vary, playing,
     has: n => !!CUES[n], names: () => Object.keys(CUES), ready: w => want(w).then(() => true, () => false),
     get world() { return now; },
+    _music: () => duckM,
     _bufs: () => Object.assign({}, ...Object.entries(packs).map(([k, e]) => e.buf ? { ["pack:" + k]: e.buf } : {}), air.src ? { ["air:" + air.world]: air.src.buffer } : {}),   // (qa/soundtap.py)
   };
 })();

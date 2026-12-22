@@ -29,7 +29,7 @@ TAP = r"""
   this.b.push(o);if(this.b.length>=375){const x=new Int16Array(this.b.length*512);this.b.forEach((q,z)=>x.set(q,z*512));this.port.postMessage(x.buffer,[x.buffer]);this.b=[]}return true}}registerProcessor('tapx',T)`;
  await c.audioWorklet.addModule(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
  const t=new AudioWorkletNode(c,'tapx',{numberOfInputs:2,numberOfOutputs:1});window.__pcm=[];t.port.onmessage=e=>__pcm.push(e.data);
- sfxBus.connect(t,0,0);musicBus.connect(t,0,1);t.connect(c.destination);
+ sfxBus.connect(t,0,0);(window.SoundWorld&&SoundWorld._music?SoundWorld._music():musicBus).connect(t,0,1);t.connect(c.destination);
  window.__log=[];window.__live=0;const names=new Map();
  const nameOf=b=>{if(!names.has(b)){for(const k in sfxBuf)names.set(sfxBuf[k],k);if(window.SoundWorld&&SoundWorld._bufs)for(const [k,v] of Object.entries(SoundWorld._bufs()))names.set(v,k)}return names.get(b)||(b&&b.duration>20?'(music '+b.duration.toFixed(1)+')':'?')};
  const st=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(w,...r){const e={t:+Math.max(c.currentTime,w||0).toFixed(3),n:nameOf(this.buffer),r:+this.playbackRate.value.toFixed(3),d:this.loop?null:+(this.buffer?this.buffer.duration/this.playbackRate.value:0).toFixed(3)};__log.push(e);this.addEventListener('ended',()=>{e.end=+c.currentTime.toFixed(3)});return st.call(this,w,...r)};
@@ -63,7 +63,7 @@ def main():
         b.js(TAP); time.sleep(.8)
         if k == 'spin':
             n = int(arg or 1); js = f"(async()=>{{for(let i=0;i<{n};i++){{while(state.playing)await new Promise(r=>setTimeout(r,30));document.getElementById('spinBtn').click();await new Promise(r=>setTimeout(r,400))}}}})()"
-        elif k == 'replay': js = "document.getElementById('replayPlay').click()"
+        elif k == 'replay': js = "document.getElementById('replayPlay').click();setInterval(()=>{const w=document.querySelector('.bonusintro.up');if(w)w.click()},2600)"   # (a bonus's intro waits for a press)
         else: js = open(arg, encoding='utf-8').read()
         b.js('setTimeout(()=>{' + js + '},10);1', await_=False)
         time.sleep(float(SECS or (5 * int(arg or 1) if k == 'spin' else 16)))
