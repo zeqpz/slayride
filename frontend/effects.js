@@ -119,6 +119,13 @@
     return bulbArt[key] = out;
   }
 
+  function frames(g, A, clip, name, s, x, y, k, flip, al) {
+    const at = clip.at; if (s < at[0] || al <= 0) return; let i = 0; while (i < clip.n - 1 && at[i + 1] <= s) i++;
+    const f = i < clip.n - 1 ? (s - at[i]) / (at[i + 1] - at[i]) : 0, a0 = g.globalAlpha;
+    g.save(); g.translate(x, y); g.scale(flip * k, k);
+    for (const [n, a] of [[i, 1 - f * f * f * .85], [i + 1, f]]) { if (n >= clip.n || a <= .01) continue; const q = A.f[name + n]; g.globalAlpha = a0 * al * a; g.drawImage(A.img, q[0], q[1], q[2], q[3], q[4] + clip.lo[0] * clip.pxu, q[5] - q[7] - clip.lo[2] * clip.pxu, q[2], q[3]); }
+    g.restore();
+  }
   class Bong {
     // col: the column's box; o: { tube (width of the glass tube, board px), label ("x16" | "MAX"), numW, chip, seed, dir (-1 | 1), k (px a board px), z, lift }
     constructor(host, col, o) {
@@ -133,7 +140,7 @@
       const by = this.by = H - 306; this.neck = 150; this.shoulder = by - 222; this.cup = { x: 6, y: by - 172 };
       // the smoke: a take of its own, maybe mirrored; when it reaches this glass's lip is read off the take
       this.S = FX.sheets[all[Math.floor(R() * all.length)]]; this.mirror = R() < .5 ? -1 : 1; this.puff = R() < .5 ? "out_a" : "out_b";
-      if (this.S) { const q = this.S.clip, top = (by - 60) / 396; let i = q.front.findIndex(z => z != null && z >= top); if (i < 0) i = q.n - 1; this.tLip = q.at[i]; this.tEnd = q.at[q.n - 1]; }
+      if (this.S) { const q = this.S.clip, far = Math.max(...q.front.map(z => z || 0)), top = Math.min((by - 60) / 396, far * .93); let i = q.front.findIndex(z => z != null && z >= top); if (i < 0) i = q.n - 1; this.tLip = q.at[i]; this.tEnd = q.at[q.n - 1]; }
       // the lights: a helix round the tube and once round the belly; a bulb each side of every turn
       const run = this.shoulder + 40 - this.neck, n = Math.max(2, Math.round(run / 118)); this.pitch = run / n;
       this.turns = Array.from({ length: n }, (_, i) => ({ y: this.neck + this.pitch * (i + .5), ph: r(0, TAU), hz: r(2.1, 2.7) }));
@@ -244,14 +251,8 @@
         g.restore();
       });
     }
-    /* ---- the simulated smoke: the take's frame at clip time s, between two of its pictures so it never steps ---- */
-    puffs(g, A, clip, name, s, x, y, k, flip, al) {
-      const at = clip.at; if (s < at[0] || al <= 0) return; let i = 0; while (i < clip.n - 1 && at[i + 1] <= s) i++;
-      const f = i < clip.n - 1 ? (s - at[i]) / (at[i + 1] - at[i]) : 0, a0 = g.globalAlpha;
-      g.save(); g.translate(x, y); g.scale(flip * k, k);
-      for (const [n, a] of [[i, f > .5 ? 1 : 1], [i + 1, f]]) { if (n >= clip.n || a <= .01) continue; const q = A.f[name + n]; g.globalAlpha = a0 * al * (n === i ? 1 - f * f * f * .85 : a); g.drawImage(A.img, q[0], q[1], q[2], q[3], q[4] + clip.lo[0] * clip.pxu, q[5] - q[7] - clip.lo[2] * clip.pxu, q[2], q[3]); }
-      g.restore();
-    }
+    /* ---- the simulated smoke: the take's frame at clip time s, blended with its next so it never steps (frames(), above) ---- */
+    puffs(...a) { frames(...a); }
     // how far into its take the smoke is: it follows the act - a slow boil, a rush up to the lip with the pull, then a lazy roll that thins
     clipAt(t) { const p = t - PULL; return p <= 0 ? 0 : t < BLOW ? this.tLip * (.55 * seg(t, PULL, BLOW) + .45 * inQuad(seg(t, PULL, BLOW))) : this.tLip + (this.tEnd - this.tLip) * (1 - Math.exp(-(t - BLOW) / 900)) * 1.05; }
     draw(t) {
@@ -556,9 +557,121 @@
   Cracker.SNAP = CSNAP; FX.Cracker = Cracker;
   FX.crackerReady = () => Promise.all([FX.atlas("cracker"), FX.atlas("scraps")]);
 
+  /* ==================================================================================================================
+     A WINNING CLUSTER. It lights from its middle outward, a beat a step: behind each symbol its tile turns to
+     wrapping paper - red, or green under a red symbol - with a flat burst springing open on it, the symbol does its act, and a string of our Christmas lights runs round the cluster's edge, bulb by
+     bulb, then chases round it until the symbols break away. No box, no haze: the light is the bulbs'. */
+  class WinAct {
+    // cells: [{r, y, x, yy, w, h, t (ms it lights)}] (yy: its top, board px); o: { k, before, gap: [x, y], max, seed, end (ms it goes) }
+    constructor(host, cells, o) {
+      Object.assign(this, { cells, o }); const [gx, gy] = o.gap, x0 = Math.min(...cells.map(c => c.x)), y0 = Math.min(...cells.map(c => c.yy)), x1 = Math.max(...cells.map(c => c.x + c.w)), y1 = Math.max(...cells.map(c => c.yy + c.h));
+      this.low = FX.layer(host, { x: x0 - 4, y: y0 - 4, w: x1 - x0 + 8, h: y1 - y0 + 8 }, o.k, 0, "winrays"); if (o.before) o.before.before(this.low.c);
+      this.top = FX.layer(host, { x: x0 - 60, y: y0 - 60, w: x1 - x0 + 120, h: y1 - y0 + 120 }, o.k, 3, "winstring");
+      this.art = bulbs(o.k); const R = FX.rng(o.seed), has = new Set(cells.map(c => c.r + "," + c.y)), c0 = cells.reduce((a, b) => a.t < b.t ? a : b), cw = c0.w + gx, ch = c0.h + gy, ox = c0.x - c0.r * cw - gx / 2, oy = c0.yy - c0.y * ch - gy / 2;
+      // the cluster's edge: every side of a cell with no neighbour in it, chained clockwise into loops
+      const next = new Map(), add = (a, b) => { const k = a.join(); next.has(k) ? next.get(k).push(b) : next.set(k, [b]); };
+      for (const { r, y } of cells) { if (!has.has(r + "," + (y - 1))) add([r, y], [r + 1, y]); if (!has.has((r + 1) + "," + y)) add([r + 1, y], [r + 1, y + 1]); if (!has.has(r + "," + (y + 1))) add([r + 1, y + 1], [r, y + 1]); if (!has.has((r - 1) + "," + y)) add([r, y + 1], [r, y]); }
+      this.loops = []; const near = (px, py) => { let best = 1e9; for (const c of cells) { const d = Math.hypot(Math.max(0, Math.abs(px - c.x - c.w / 2) - c.w / 2), Math.max(0, Math.abs(py - c.yy - c.h / 2) - c.h / 2)); if (d < 26) best = Math.min(best, c.t); } return best > 1e8 ? 0 : best; };
+      while (next.size) {
+        const s = next.keys().next().value.split(",").map(Number), pts = [s]; let p = s;
+        for (;;) { const k = p.join(), l = next.get(k); if (!l) break; const q = l.pop(); if (!l.length) next.delete(k); if (q[0] === s[0] && q[1] === s[1]) break; pts.push(q); p = q; }
+        const P = pts.map(([a, b]) => [ox + a * cw, oy + b * ch]).filter((q, i, a) => { const u = a[(i + a.length - 1) % a.length], v = a[(i + 1) % a.length]; return Math.abs((q[0] - u[0]) * (v[1] - q[1]) - (q[1] - u[1]) * (v[0] - q[0])) > 1; });
+        const path = new Path2D(), n = P.length, rr = 20, at = []; let len = 0;
+        for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; const s0 = [a[0] + d[0] * rr, a[1] + d[1] * rr], s1 = [b[0] - d[0] * rr, b[1] - d[1] * rr]; i ? path.lineTo(...s0) : path.moveTo(...s0); path.lineTo(...s1); const c = P[(i + 2) % n], M = Math.hypot(c[0] - b[0], c[1] - b[1]); path.quadraticCurveTo(b[0], b[1], b[0] + (c[0] - b[0]) / M * rr, b[1] + (c[1] - b[1]) / M * rr); at.push([a, d, L]); len += L; }
+        path.closePath(); const step = len / Math.max(4, Math.round(len / 78)); let acc = step / 2, run = 0; const bs = [];
+        for (const [a, d, L] of at) { while (acc < run + L - 1) { const s = acc - run, x = a[0] + d[0] * s, y = a[1] + d[1] * s; bs.push({ x, y, a: Math.atan2(d[1], d[0]) + Math.PI, s: acc, t: near(x, y) + 60 + R() * 50, c: COL[bs.length % 5], hz: 2 + R(), ph: R() * TAU, k: .40 + .06 * R() }); acc += step; } run += L; }
+        const first = bs.reduce((a, b) => a.t < b.t ? a : b); this.loops.push({ path, len: len - n * (2 - Math.PI / 2) * rr * .62, bs, s0: first.s, t: first.t - 60 });
+      }
+    }
+    draw(t) {
+      const g = this.low.g, out = t - this.o.end; this.low.clear();
+      for (const c of this.cells) {                                      // the sunburst on its tile: flat rays, springing open, turning, folding away
+        const a = t - c.t; if (a < 0) continue; const p = outBack(seg(a, 0, 190), 1.6) * (1 - seg(out, 0, 130)); if (p <= 0) continue;
+        const cx = c.x + c.w / 2, cy = c.yy + c.h / 2; g.save(); const r = new Path2D(); r.roundRect(c.x + 3, c.yy + 3, c.w - 6, c.h - 6, 14); g.clip(r);
+        const [base, ray] = this.o.max ? ["#C8360F", "#FF7A1E"] : this.o.green ? ["#125436", "#1C7349"] : ["#7E1420", "#A5232D"];
+        g.fillStyle = base; g.globalAlpha = Math.min(1, p * 1.4); g.fillRect(c.x, c.yy, c.w, c.h);
+        g.globalAlpha = 1; g.translate(cx, cy); g.rotate(a / 1000 * .5 * (c.r % 2 ? 1 : -1) + c.r); const R0 = c.w * .92 * p;
+        g.fillStyle = ray; g.beginPath(); for (let i = 0; i < 9; i++) { const q = i / 9 * TAU, w = .19; g.moveTo(0, 0); g.lineTo(Math.cos(q - w) * R0, Math.sin(q - w) * R0); g.lineTo(Math.cos(q + w) * R0, Math.sin(q + w) * R0); } g.fill();
+        g.restore();
+      }
+      const f = this.top.g; this.top.clear(); f.lineJoin = f.lineCap = "round"; const gone = seg(out, 0, 150); if (gone >= 1) return;
+      for (const L of this.loops) {
+        const p = outCubic(seg(t - L.t, 0, 300)) * (1 - gone); if (p <= 0) continue;
+        f.setLineDash(p < 1 ? [L.len * p, L.len * 9] : []);               // it runs both ways round from where the light began
+        for (const [w, c] of [[10, INK], [5.4, "#3C8A2C"]]) { f.strokeStyle = c; f.lineWidth = w; if (p >= 1) f.stroke(L.path); else for (const k of [-1, 0, 1]) { f.lineDashOffset = -(L.s0 - L.len * p / 2 + k * L.len); f.stroke(L.path); } }
+        f.setLineDash([]);
+        L.bs.forEach((b, i) => {
+          const a = t - b.t; if (a < 0) return; const pop = outBack(seg(a, 0, 170), 2.4) * (1 - seg(out, i % 4 * 12, 90 + i % 4 * 12)); if (pop <= 0) return;
+          const run = ((i - (t - L.t) / 82) % 5 + 5) % 5, lit = a < 160 ? 1.4 : this.o.max ? (run < 1 || run > 2.5 && run < 3.5 ? 1.3 : .15) : run < 2 ? 1.15 : .3, k = b.k * pop, sw = .22 * Math.exp(-a / 260) * Math.sin(a / 1000 * TAU * b.hz * 1.5);
+          f.save(); f.translate(b.x, b.y); f.rotate(b.a + sw); f.scale(k, k); f.drawImage(this.art["off_" + b.c], -42, -8, 84, 128); f.globalAlpha = clamp(lit); f.drawImage(this.art["on_" + b.c], -42, -8, 84, 128);
+          if (lit > .4) { f.globalCompositeOperation = "lighter"; f.globalAlpha = clamp(lit * .75); f.drawImage(this.art["halo_" + b.c], -120, -50, 240, 240); } f.restore();
+        });
+      }
+    }
+    remove() { this.low.remove(); this.top.remove(); }
+  }
+  FX.WinAct = WinAct;
+
+  /* ==================================================================================================================
+     THE WIN SCREENS. Real coins (Santa's own, tools/slayride/blender/coin.py) thrown on real arcs: they tumble, smear while they
+     are quick, ring off the top of the figure's plate and drop out of the picture; torn Christmas paper flutters after them.
+     Every tier is staged bigger, not only lettered bigger:
+       BIG    one pop of coins off the plate, both sides
+       MEGA   the picture goes widescreen; two cannons cross-fire from the lower corners, with paper
+       EPIC   the plate erupts for a second and a half, streamers from above, a few coins right past the camera
+       TOTAL  one heavy slam: a ring of snow, two fountains, gold paper settling on the total */
+  const STAGE = [
+    { n: 34, snow: 1 }, { n: 34, cannon: 26, paper: 26, snow: 1.3 }, { n: 60, cannon: 30, paper: 60, near: 7, spout: 1500, snow: 1.6 }, { n: 46, cannon: 40, paper: 54, near: 4, spout: 800, snow: 1.8 },
+  ];
+  class WinShow {
+    // plate: () => the figure's plate on screen {x, y, w, h}; it is read once a burst
+    constructor(wrap, behind, seed) {
+      const k = Math.min(1.25, window.devicePixelRatio || 1); this.box = { x: 0, y: 0, w: innerWidth, h: innerHeight }; this.seed = seed; this.R = FX.rng(seed);
+      this.back = FX.layer(wrap, this.box, k, 0, "wincoins"); behind.before(this.back.c); this.front = FX.layer(wrap, this.box, k, 2, "wincoins"); this.bits = []; this.u = Math.min(innerWidth / 1200, innerHeight / 675) || 1; this.rings = [];
+    }
+    burst(t, lvl, plate, head) {
+      const S = STAGE[lvl] || STAGE[0], R = this.R, r = (a, b) => a + (b - a) * R(), u = this.u, G = 1750 * u, half = window.MOBILE ? .5 : 1, H = this.box.h;
+      const coin = (t0, x, y, vx, vy, size, front) => {                  // its whole flight, worked out now: two bounces on the plate at most
+        const seg_ = []; let T = 0, X = x, Y = y, VX = vx, VY = vy, b = 0;
+        for (; b < 3; b++) {
+          const c = Y - (plate.y - size * .3), D = VY * VY - 2 * G * c; let hit = null; if (D > 0 && b < 2 && !front) { const q = (-VY + Math.sqrt(D)) / G, hx = X + VX * q; if (q > .05 && hx > plate.x + size * .3 && hx < plate.x + plate.w - size * .3) hit = q; }
+          const end = hit ?? (-VY + Math.sqrt(Math.max(0, VY * VY + 2 * G * (H + size - Y)))) / G; seg_.push([T, X, Y, VX, VY, end]); if (hit == null) { T += end; break; }
+          X += VX * hit; Y = plate.y - size * .3; const v = VY + G * hit; VY = -v * r(.32, .5); VX = VX * r(.6, .85) + r(-60, 60) * u; T += hit;
+        }
+        this.bits.push({ k: "c", t0, seg: seg_, life: T, size, spin: r(1.1, 2.6) * (R() < .5 ? -1 : 1), ph: r(0, 24), rot: r(-.6, .6), wr: r(-1.5, 1.5), front, near: size > 130 * u });
+      };
+      const px = plate.x, pw = plate.w, py = plate.y, size = () => r(54, 84) * u;
+      for (let i = 0; i < S.n * half; i++) { const s = i % 2 ? 1 : -1, a = S.spout ? r(0, S.spout) : r(0, 90); coin(t + a, px + pw * (.5 + s * r(.12, .5)), py + plate.h * .4, s * r(60, 430) * u, -r(760, 1240) * u, size(), false); }
+      for (let i = 0; i < (S.cannon || 0) * half; i++) { const s = i % 2 ? 1 : -1; coin(t + 60 + r(0, 260), s > 0 ? -30 * u : this.box.w + 30 * u, H * r(.86, 1), s * r(260, 820) * u, -r(1080, 1500) * u, size(), i % 6 === 5 && i > 5); }
+      for (let i = 0; i < (S.near || 0) * half; i++) { const s = i % 2 ? 1 : -1; coin(t + 120 + r(0, 900), this.box.w * (.5 + s * r(.24, .46)), H * 1.12, s * r(-60, 120) * u, -r(1250, 1560) * u, r(150, 220) * u, true); }
+      const gold = lvl === 3; for (let i = 0; i < (S.paper || 0) * half; i++) { const s = i % 2 ? 1 : -1, top = lvl === 2 && i % 3 === 0, a = top ? r(.2, 2.9) : s > 0 ? -r(.9, 1.35) : -Math.PI + r(.9, 1.35), v = (top ? r(80, 260) : r(700, 1500)) * u; this.bits.push({ k: "p", t0: t + 30 + r(0, top ? 900 : 160), x: top ? r(0, this.box.w) : s > 0 ? -10 : this.box.w + 10, y: top ? -30 * u : H * .8, vx: Math.cos(a) * v, vy: Math.sin(a) * v, d: r(1.6, 2.8), n: gold ? [2, 4, 9, 10, 15, 16, 18][Math.floor(R() * 7)] : Math.floor(R() * 24), size: r(.5, .85) * u, sp: r(-5, 5), fl: r(5, 11), ph: r(0, TAU), life: r(2.2, 3.4), front: i % 7 === 3 }); }
+      this.rings.push({ t, x: head.x + head.w / 2, y: head.y + head.h * .72, k: head.w * S.snow });
+      this.bits = this.bits.filter(b => t - b.t0 < b.life * 1000 + 50);
+    }
+    draw(t) {
+      const C = FX.sheets.coin, S = FX.sheets.scraps, P = FX.sheets.bongpuffs, u = this.u, G = 1750 * u; this.back.clear(); this.front.clear();
+      const rg = P && P.clips.ring; if (rg) for (const q of this.rings) { const a = t - q.t; if (a < 0 || a > 620) continue; const p = a / 620; frames(this.back.g, P, rg, "ring", rg.at[0] + (rg.at[rg.n - 1] - rg.at[0]) * p, q.x, q.y, q.k / 210 * (.55 + .75 * outCubic(p)), 1, 1); }
+      for (const b of this.bits) {
+        const s = (t - b.t0) / 1000; if (s < 0 || s > b.life) continue; const g = (b.front ? this.front : this.back).g;
+        if (b.k === "p") {
+          if (!S) continue; const f = (1 - Math.exp(-b.d * s)) / b.d, x = b.x + b.vx * f + 26 * u * Math.sin(s * 3.1 + b.ph) * seg(s, .3, .9), y = b.y + b.vy * f + 62 * u * s * s; FX.put(g, S, "s" + b.n, x, y, b.size * (1 - seg(s, b.life - .35, b.life)), .5, .5, b.ph + b.sp * s, Math.cos(s * b.fl + b.ph) * .75 + .25, 1); continue;
+        }
+        if (!C) continue; let i = b.seg.length - 1; while (i && b.seg[i][0] > s) i--;
+        const at = s => { let j = i; while (j && b.seg[j][0] > s) j--; const [T, X, Y, VX, VY] = b.seg[j], q = Math.max(0, s - T); return [X + VX * q, Y + VY * q + .5 * G * q * q, VY + G * q]; }, [x, y, vy] = at(s), v = Math.hypot(b.seg[i][3], vy), k = b.size / 128, n = ((Math.floor(b.ph + s * b.spin * 24) % 24) + 24) % 24;
+        const hit = i && s - b.seg[i][0] < .05 ? .16 * (1 - (s - b.seg[i][0]) / .05) : 0, fast = clamp((v / u - 520) / 900);
+        if (fast > .05) for (const [d, al] of [[.030, .12], [.020, .2], [.010, .32]]) { const [gx, gy] = at(Math.max(0, s - d)); g.globalAlpha = al * fast; FX.put(g, C, "c" + n, gx, gy, k, .5, .5, b.rot + b.wr * s); }   // its shutter: where it was in the last thirtieth
+        g.globalAlpha = b.near ? .96 : 1; FX.put(g, C, "c" + n, x, y, k, .5, .5, b.rot + b.wr * s, 1 + hit, 1 - hit); g.globalAlpha = 1;
+      }
+    }
+    get over() { return this.bits.length ? Math.max(...this.bits.map(b => b.t0 + b.life * 1000)) : 0; }
+    remove() { this.back.remove(); this.front.remove(); }
+  }
+  FX.WinShow = WinShow; FX.STAGE = STAGE;
+  FX.winReady = () => Promise.all([FX.atlas("coin"), FX.atlas("scraps")]);
+
   // the flat pictures of the symbols, decoded and kept (what chars in the fire, what a cracker throws out)
   const pics = {}; FX.pic = url => pics[url] || (pics[url] = { im: null, p: null }, pics[url].p = fetch(url).then(r => r.blob()).then(bitmap).then(im => pics[url].im = im, () => null), pics[url]);
-  FX.ready = () => { FX.warmPage(); return FX.bongReady().then(FX.fireReady).then(FX.crackerReady).then(() => { for (const k in SYM) if (SYM[k].img) FX.pic(SYM[k].img); if (!REDUCED_MOTION) return FX.rehearse(); }).catch(() => { /* each show loads or does without */ }); };
+  FX.ready = () => { FX.warmPage(); return FX.bongReady().then(FX.fireReady).then(FX.crackerReady).then(FX.winReady).then(() => { for (const k in SYM) if (SYM[k].img) FX.pic(SYM[k].img); if (!REDUCED_MOTION) return FX.rehearse(); }).catch(() => { /* each show loads or does without */ }); };
   /* The page's own first multiplier (a filtered, shadowed glow under the cell and its badge) froze the game for 0.4-1 s: the
      graphics card builds what it needs at the first paint of each look. So each look is painted once early, while the
      feature cards are up, at an opacity nobody can see. */
@@ -584,8 +697,15 @@
     if (FX.sheets.bong) acts.push([() => { const b = new Bong(w, { x: 500, y: 390, w: 150, h: 694 }, { label: "x8", tube: 166, numW: 200, chip: 90, seed: 1, dir: 1, k }); b.leave(2480, [{ x: 575, y: 460 }, { x: 575, y: 900 }]); return b; }, [150, 300, 340, 420, 600, 700, 800, 1000, 1090, 1150, 1240, 1310, 1420, 1600, 2000, 2520, 2620, 2700, 2760, 2900]]);
     if (FX.sheets.fire) acts.push([() => new Fire(w, [0, 1, 2].map(i => ({ x: 300 + i * 166, y: 500, w: 150, h: 134, at: i * .7, img: FX.sheets.fire.img })), { k, seed: 1 }), [30, 120, 220, 260, 330, 420, 600, 800, 950, 1050, 1200, 1600, 1900]]);
     if (FX.sheets.cracker) acts.push([() => { const c = new Cracker(w, { x: 500, y: 700, w: 150, h: 134 }, { x: 100, y: 390, w: 1100, h: 690 }, { gold: false, img: FX.sheets.scraps.img, k, seed: 1 }); c.leave(CSNAP + 500, [{ x: 300, y: 500 }], 40); return c; }, [60, 200, 480, 600, 660, 700, 780, 900, 1020, 1200, 1300, 1420]]);
+    if (FX.sheets.bong) acts.push([() => { const c = [[2, 2], [3, 2], [3, 3]].map(([r, y], i) => ({ r, y, x: 184 + r * 166, yy: 390 + y * 140, w: 150, h: 134, t: i * 70 })); return new WinAct(w, c, { k, gap: [16, 6], seed: 1, end: 700 }); }, [40, 160, 320, 500, 760, 820]]);
+    if (FX.sheets.coin) acts.push([() => { const h = document.createElement("i"); w.append(h); const W = new WinShow(w, h, 1); W.burst(0, 2, { x: 400, y: 300, w: 400, h: 90 }, { x: 400, y: 100, w: 400, h: 200 }); return W; }, [80, 300, 600, 900, 1500]]);
     for (const a of FX.acts) { const q = a(w, k); if (q) acts.push(q); }
-    for (const [make, ts] of acts) { try { const e = make(); for (const t of ts) { e.draw(t); await next(); } await next(); e.remove(); } catch (e) { console.error("rehearsal", e); } }
+    // the win screen's own page: its lettering, splash, plate and bars, painted once
+    const tw = document.createElement("div"); tw.className = "totalwin on up"; tw.setAttribute("aria-hidden", "true"); tw.style.cssText = "opacity:.004;pointer-events:none;z-index:2147483000;--cx:50%;--cy:55%";
+    tw.innerHTML = `<div class="cine on"><i></i><i></i></div><div class="twin"><div class="twhead tier" data-tier="mega">${["big_win", "mega_win", "xtreme_win", "total_win"].map(a => `<img class="twlogo on" src="assets/${a}.webp" alt="">`).join("")}</div><div class="twamount"><div class="twfig">${["dollar", 1, 2, "dot", 5].map(n => `<img src="assets/num/${n}.webp" alt="">`).join("")}</div></div></div>`;
+    document.body.append(tw); setTimeout(() => { const h = tw.querySelector(".twhead"); h.dataset.tier = "big"; h.classList.add("hit"); }, 500); setTimeout(() => tw.remove(), 1300);
+    for (const [make, ts] of acts) { try { const e = make(); for (const t of ts) { while (state.playing) await new Promise(r => setTimeout(r, 400)); e.draw(t); await next(); }   // (never in the middle of a round)
+      await next(); e.remove(); } catch (e) { console.error("rehearsal", e); } }
     w.remove();
   };
 })();
@@ -708,4 +828,33 @@ async function crackerShow(ev, gold) {
   for (const p of ev.burned || []) if (!cells.some(q => q.reel === p.reel && q.row === p.row)) burnEnd = Math.max(burnEnd, performance.now() + burnCells([p]));
   const done = Math.max(FX.Cracker.SNAP + 1520, ...lands.map(l => l + 240)); show.at(done).then(() => { show.end(); c.remove(); });
   await hold(Math.max(cells.length ? 330 : 520, (burnEnd - performance.now()) * .8 / tempo()));
+}
+
+/* ---------- a paying cluster (winInfo) ----------
+   Lights `positions` from the middle of the cluster outward, starts each symbol's act as its tile lights, and remembers the
+   order: the tumble breaks them in the same one. Returns { last: when the last one lit (ms at tempo 1), out() }. */
+const RED_ONES = new Set(["L5", "H1", "H2", "H4", "L2", "FDR", "BS", "ST"]);   // red or purple themselves: they light on green paper
+function winAct(positions, { max = false } = {}) {
+  const n = positions.length, cx = positions.reduce((s, p) => s + p.reel, 0) / n, cy = positions.reduce((s, p) => s + p.row, 0) / n;
+  const list = positions.map(p => { const [r, y] = rc(p), b = cellBox(r, y); return { r, y, x: b.x, yy: b.y, w: b.w, h: b.h, d: Math.hypot(p.reel - cx, (p.row - cy) * .9) }; }).sort((a, b) => a.d - b.d);
+  const d0 = list[0].d, far = Math.max(.001, list[n - 1].d - d0), span = Math.min(330, 90 * far + 50); FX.winRank = new Map();
+  list.forEach((c, i) => { c.t = REDUCED_MOTION ? 0 : (c.d - d0) / far * span; FX.winRank.set(c.r + "," + c.y, i); });
+  const light = c => { const cell = cellEls[c.r][c.y]; cell.classList.remove("unhit"); cell.classList.add("winhit"); rigPlay(cell, "win"); };
+  if (REDUCED_MOTION || !window.PIXI) { list.forEach(light); return { last: 0, out() {} }; }
+  const L = $("fxLayer"), a = cellBox(0, 0), o = { k: FX.density(L), gap: [cellBox(1, 0).x - a.x - a.w, cellBox(0, 1).y - a.y - a.h], max, green: RED_ONES.has((shownSym[list[0].r][list[0].y] || {}).name), seed: (state.evi || 0) * 7 + n, end: 1e9, before: document.querySelector("#board > canvas.boardgl") };
+  const act = new FX.WinAct(L, list, o), show = FX.show(t => act.draw(t), tempo);
+  for (const c of list) c.t < 1 ? light(c) : show.at(c.t).then(() => light(c));
+  return { last: span, out() { o.end = show.t; show.at(show.t + 170).then(() => { show.end(); act.remove(); }); } };
+}
+
+/* ---------- the win screens' burst (headFx) ----------
+   One show a screen, a burst added at every tier; it ends itself when the last coin has left the picture. */
+function winBurst(wrap, head, lvl) {
+  if (!FX.sheets.coin) return; const box = e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+  let W = wrap._coins;
+  if (!W) {
+    W = wrap._coins = new FX.WinShow(wrap, wrap.querySelector(".twin"), (state.evi || 0) * 11 + 5);
+    const show = W.show = FX.show(t => { W.draw(t); if (!wrap.isConnected || (t > W.till && t > 400)) { show.end(); W.remove(); wrap._coins = null; } }); W.till = 1e9;
+  }
+  W.burst(W.show.t + 150, lvl, box(wrap.querySelector(".twamount")), box(head)); W.till = W.over + 60;   // (150 ms: the coins jump as the lettering hits)
 }

@@ -22,12 +22,12 @@ S = type(sys)("smoke_sim"); S.__file__ = os.path.join(HERE, "smoke_sim.py"); exe
 TUBE_R, BELLY_R, WATER = .25, .515, -.03
 TAKES = {
     # turn: the vortex round the axis; lean: the feed's side; pulses: (from, to, density) of the feed
-    "in_a": dict(turn=.5, seed=3, lean=.10, top=3.55, frames=72, vel=(0, 0, 1.0), turb=(9.0, .24), vort=.35, lift=2.6, orbit=(.20, 15, 0), pulses=[(1, 11), (14, 23), (26, 34), (38, 45), (50, 55)]),
-    "in_b": dict(turn=-.6, seed=17, lean=-.12, top=3.55, frames=72, vel=(0, 0, 1.0), turb=(10.0, .20), vort=.4, lift=2.4, orbit=(.17, -11, 2), pulses=[(1, 14), (18, 25), (28, 38), (43, 48)]),
-    "in_c": dict(turn=.3, seed=41, lean=.02, top=3.55, frames=72, vel=(0, 0, 1.1), turb=(12.0, .30), vort=.3, lift=2.8, orbit=(.24, 21, 4), pulses=[(1, 8), (10, 19), (23, 29), (32, 41), (47, 52)]),
+    "in_a": dict(turn=.5, seed=3, lean=.10, top=3.55, frames=58, vel=(0, 0, 1.0), turb=(9.0, .24), vort=.35, lift=2.6, orbit=(.20, 15, 0), pulses=[(1, 8), (11, 17), (20, 27), (31, 35), (40, 43)]),
+    "in_b": dict(turn=-.6, seed=17, lean=-.12, top=3.55, frames=58, vel=(0, 0, 1.0), turb=(10.0, .20), vort=.4, lift=2.4, orbit=(.17, -11, 2), pulses=[(1, 10), (14, 19), (22, 29), (34, 38)]),
+    "in_c": dict(turn=.3, seed=41, lean=.02, top=3.55, frames=58, vel=(0, 0, 1.1), turb=(12.0, .30), vort=.3, lift=2.8, orbit=(.24, 21, 4), pulses=[(1, 6), (9, 15), (18, 23), (26, 31), (37, 42)]),
     "ring": dict(out=True, ring=True, seed=5, drift=0, frames=26, vel=(0, 0, .1), turb=(3.0, .2), vort=.3),
-    "out_a": dict(out=True, seed=9, drift=.55, frames=64, vel=(.05, 0, 4.2), turb=(1.4, .35), vort=.7),
-    "out_b": dict(out=True, seed=23, drift=-.4, frames=64, vel=(-.1, 0, 3.8), turb=(1.9, .28), vort=.85),
+    "out_a": dict(out=True, seed=9, drift=.55, frames=42, vel=(.05, 0, 4.2), turb=(1.4, .35), vort=.7),
+    "out_b": dict(out=True, seed=23, drift=-.4, frames=42, vel=(-.1, 0, 3.8), turb=(1.9, .28), vort=.85),
 }
 
 
@@ -54,11 +54,11 @@ def build(name, T):
         P = dict(domain=(lo, hi), emitter=((0, 0, -.32), .17), pulses=[(1, 15)], vel=T["vel"], turb=(*T["turb"], T["seed"]), wind=T["drift"], time=1.7, heat=2.2,
                  vort=T["vort"], dissolve=54, res=res, frames=T["frames"], px=(400, 480), pal="cream")
         cav = [(TUBE_R, -.5), (TUBE_R, 0)]
-        if T.get("ring"): P.update(domain=((-1, -1, -.3), (1, 1, .5)), emitter=((0, 0, 0), .16), pulses=[(1, 3)], normal=5.5, res=120, dissolve=26, heat=.4, time=1.5)
+        if T.get("ring"): P.update(domain=((-1, -1, -.3), (1, 1, .5)), emitter=((0, 0, 0), .16), pulses=[(1, 5)], normal=4.5, res=110, dissolve=44, heat=.4, time=1.7)
     else:
         lo, hi = (-.56, -.56, WATER - .04), (.56, .56, T["top"]); res = int(os.environ.get("BONG_RES", 200))
         P = dict(domain=(lo, hi), emitter=((T["lean"], -.05, WATER + .1), .165), pulses=T["pulses"], vel=T["vel"], turb=(*T["turb"], T["seed"]), wind=0, time=3.4, heat=6.0,
-                 vort=T["vort"], dissolve=260, res=res, frames=T["frames"], px=(400, 1200), pal="cream", lift=(T["lift"], 1.6, 0.0))
+                 vort=T["vort"], dissolve=125, res=res, frames=T["frames"], px=(400, 1200), pal="cream", lift=(T["lift"], 1.6, 0.0))
         arc = [(BELLY_R * math.cos(t), BELLY_R * math.sin(t)) for t in [math.asin(WATER / BELLY_R) + i / 14 * (math.asin(neck / BELLY_R) - math.asin(WATER / BELLY_R)) for i in range(15)]]
         cav = arc + [(TUBE_R, neck + .06), (TUBE_R, T["top"] + .1)]
     sc, dom, em = S.build(name, P)
@@ -70,7 +70,10 @@ def build(name, T):
     m = ob.modifiers.new("Fluid", "FLUID"); m.fluid_type = "EFFECTOR"; e = m.effector_settings; e.effector_type = "COLLISION"; e.use_effector = True; e.surface_distance = 0
     ob.hide_render = True
     # air is drawn in under the smoke and out of the top, as a pull on the pipe does: in a closed bore nothing would rise
-    ds = dom.modifiers["Fluid"].domain_settings; ds.use_collision_border_bottom = bool(out); ds.cfl_condition = 2.0; ds.use_adaptive_timesteps = True; ds.timesteps_min, ds.timesteps_max = 2, 10     # (strong lift in a narrow bore: small steps, or it breaks up into grains)
+    ds = dom.modifiers["Fluid"].domain_settings; ds.use_collision_border_bottom = bool(out); ds.cfl_condition = 3.0; ds.use_adaptive_timesteps = True; ds.timesteps_min, ds.timesteps_max = 1, 9     # (strong lift in a narrow bore: small steps, or it breaks up into grains)
+    if T.get("lift"):                                  # a pull, then it coasts: the draw is strong at first and lets go
+        w = next(o for o in bpy.data.objects if o.field and o.field.type == "WIND")
+        for f, k in ((1, 1.2), (14, 1.0), (26, .85), (40, .7), (58, .6)): w.field.strength = T["lift"] * k; w.field.keyframe_insert("strength", frame=f)
     if T.get("orbit"):                                 # the feed goes round the belly, so the smoke leaves it as a corkscrew
         r, per, ph = T["orbit"]
         for f in range(1, T["frames"] + 1, 2):

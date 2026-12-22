@@ -38,3 +38,23 @@ smoke should be dynamic and render"): look = `docs/rework/concepts/bong_simple.w
 
 The halves fly on different arcs, torn paper brakes in the air and flutters, the held symbol is thrown at the player, hangs and
 breaks into one for each cell it lights. The gold one is a third bigger, foil and velvet, and sends stars to every cell.
+
+## 5. The win act (says: "these, together, paid")
+| Take | Score | Verdict |
+|---|---|---|
+| Before: a glow box behind each tile, bloom, ring, shine and stars on each, all at once | 4 | web glow; everything lights on one frame |
+| A: gold-and-cream sunburst behind each symbol, lights strung round the cluster | 7 | the string is ours; the burst out-shouts the symbols (a hollow Q disappears) |
+| B: the tile turns to wrapping paper (red, green under a red symbol) with one quiet darker burst, lit from the middle outward | 9 | every symbol pops off it; the bulbs chase round the cluster until it breaks, in the order it lit. Kept |
+
+The page's own shake and 1.44x punch on a lit tile are gone: the symbol's clip does the acting.
+
+## 6. The win screens (says: "this one is bigger than the last")
+| Take | Score | Verdict |
+|---|---|---|
+| Before: flat yellow discs in one sheet for every tier | 3 | same burst four times; froze 0.6 s at BIG, seconds at MEGA |
+| A: Blender coins (Santa's own two faces), 40-62 px, art as it is | 6 | right movement, read as brown buttons against the night |
+| B: polished a stop brighter, 54-84 px, three ghosts while quick, bounce on the plate; BIG pops, MEGA goes widescreen with two cannons and paper, EPIC adds a spout, streamers and coins past the lens, TOTAL a slam and two fountains in gold paper | 9 | kept |
+
+The stall was first use and live filters: `blur()`/`brightness()` on the slam, two drop-shadows under 4 stacked 2x pictures,
+`hue-rotate` loops on the splash and plate, a masked sheen on each, and a 50-frame 640x360 sheet decoded at the hit. All gone;
+the screen is painted once, unseen, under the feature cards.
