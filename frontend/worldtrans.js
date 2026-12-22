@@ -94,11 +94,13 @@
 
   // ---- a WALL of something flying past: [trailing edge | streaks | leading edge], along x (snow) or y (nog).
   // It comes in until the streaks fill the screen; the scene changes; it leaves from where its trailing edge begins.
-  // (its inside: the streaks, kept a small picture and drawn out by the compositor, and what tears past in them, without end)
-  function body(sheet, css, name, inner, passing, kf, ms) {
-    const b = div("wtb", css, sheet);
-    img(name, inner + ";will-change:transform", b);
-    if (passing && !MOB) b.appendChild(div("wtf", passing)).animate(kf, { duration: ms, iterations: Infinity });
+  // its inside: the streaks, kept a small picture and drawn out by the compositor
+  function body(sheet, css, name, inner) { img(name, inner + ";will-change:transform", div("wtb", css, sheet)); }
+  // and what tears past in them without end, thinning out toward both edges of the wall
+  function passing(sheet, css, way, inner, kf, ms) {
+    if (MOB) return;
+    const g = `linear-gradient(${way}, transparent, #000 14%, #000 86%, transparent)`;
+    div("wtf", inner, div("wtb", `${css};-webkit-mask:${g};mask:${g}`, sheet)).animate(kf, { duration: ms, iterations: Infinity });
   }
   // Everything is mounted on the screen a moment, all but invisible, so its first painting is not in the middle of the flight
   async function ready(root) {
@@ -117,9 +119,9 @@
         const lw = h * (L.naturalWidth / L.naturalHeight || .66), tw = h * (T.naturalWidth / T.naturalHeight || .66), bw = Math.ceil(W * 1.12);
         const s = div("wts", `height:${h}px;top:${(H - h) / 2}px;width:${lw + bw + tw - 4}px;${flip ? "scale:1 -1;" : ""}`, root);
         img("snow_trail" + m, `left:0;top:0;height:100%;width:${tw}px`, s);
-        body(s, `left:${tw - 2}px;top:0;height:100%;width:${bw}px`, "snow_body", `left:0;top:0;width:640px;height:100%;transform-origin:0 0;transform:scaleX(${bw / 640})`,
-          !ahead && `top:0;height:100%;left:-1500px;width:${bw + 1500}px;background:url("${X}snow_wisps.webp") 0 0 / 1500px 100% repeat-x`, [{ transform: x(0) }, { transform: x(1500) }], 620);
+        body(s, `left:${tw - 2}px;top:0;height:100%;width:${bw}px`, "snow_body", `left:0;top:0;width:640px;height:100%;transform-origin:0 0;transform:scaleX(${bw / 640})`);
         img("snow_lead" + m, `right:0;top:0;height:100%;width:${lw}px`, s);
+        if (!ahead) passing(s, `left:${tw * .62}px;top:0;height:100%;width:${bw + tw * .38 + lw * .34}px`, "90deg", `top:0;height:100%;left:-1500px;width:${bw + tw + 1500}px;background:url("${X}snow_wisps.webp") 0 0 / 1500px 100% repeat-x`, [{ transform: x(0) }, { transform: x(1500) }], 620);
         if (dim) s.style.opacity = dim;
         sheets.push({ s, w: lw + bw + tw - 4, lw, tw, ahead });
         return s;
@@ -158,14 +160,15 @@
         const lh = w * (L.naturalHeight / L.naturalWidth || .35), th = w * (T.naturalHeight / T.naturalWidth || .27), bh = Math.ceil(H * 1.12);
         const s = div("wts", `width:${w}px;left:${(W - w) / 2 + off}px;height:${lh + bh + th - 4}px;${flip ? "scale:-1 1;" : ""}`, root);
         img("nog_trail", `left:0;top:0;width:100%;height:${th}px`, s);
-        body(s, `left:0;top:${th - 2}px;width:100%;height:${bh}px`, "nog_body", `left:0;top:0;width:100%;height:500px;transform-origin:0 0;transform:scaleY(${bh / 500})`,
-          !ahead && `left:0;width:100%;top:-1000px;height:${bh + 1000}px;background:url("${X}nog_specks.webp") 50% 0 / 1200px 1000px repeat`, [{ transform: y(0) }, { transform: y(1000) }], 760);
+        body(s, `left:0;top:${th - 2}px;width:100%;height:${bh}px`, "nog_body", `left:0;top:0;width:100%;height:500px;transform-origin:0 0;transform:scaleY(${bh / 500})`);
+        if (!ahead) passing(s, `left:0;top:${th * .7}px;width:100%;height:${bh + th * .3 + lh * .4}px`, "180deg", `left:0;width:100%;top:-1000px;height:${bh + th + 1000}px;background:url("${X}nog_specks.webp") 50% 0 / 1200px 1000px repeat`, [{ transform: y(0) }, { transform: y(1000) }], 760);
         const lead = img("nog_lead", `left:0;bottom:0;width:100%;height:${lh}px;transform-origin:50% 0`, s);
         sheets.push({ s, lead, h: lh + bh + th - 4, lh, th, ahead });
       };
       if (!MOB) sheet(.1, true, W * .015);
       sheet(0, false, 0);
       const F = MOB ? [] : ["nog_field", "nog_specks"].map(n => div("wtf", `left:0;width:100%;height:${2.2 * H}px;background:url("${X + n}.webp") 50% 0 / 1200px auto repeat`, root));
+      if (F[0]) root.prepend(F[0]);   // (the thrown drops fly ahead of it and after it, never over it: on the nog only their outlines showed)
       const T1 = 660 * p, T2 = 720 * p;
       await ready(root);
       if (sound) later(T1 * .2, () => cue("tr_nog_hit", { vol: leave ? .7 : 1 }, ["swishIn", .7]));
