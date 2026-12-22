@@ -2630,8 +2630,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     top: calc(12px + var(--rfrh) * (var(--fo-t) + var(--fo-h)));
     transform: translateY(-100%) scale(min(1, calc(var(--side, 400) / 370))); transform-origin: 0 100%;
   }
-  /* the spins counter alone is a small plate: beside the board there is room to draw it up to half again as big */
-  html.railside .rail:has(#fsCard.on:not(.fill)) { transform: translateY(-100%) scale(min(1.5, calc(var(--side, 400) / 190))); }
   html.railside #fsCard.fill .fuelrow { flex-direction: column; align-items: flex-start; gap: 4px; }
   html.railside .ftotal { height: 84px; padding-left: 12px; }
 
@@ -2719,7 +2717,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 
   /* ---------- Slay Ride: the bonus counter beside the board sits at the top of the glass ---------- */
   html.railside .rail { top: calc(12px + var(--rfrh) * var(--fo-t)) !important; transform: scale(min(1, calc(var(--side, 400) / 370))) !important; transform-origin: 0 0 !important; }
-  html.railside .rail:has(#fsCard.on:not(.fill)) { transform: scale(min(1.25, calc(var(--side, 400) / 275))) !important; }   /* (the sign plate, 2026-12-10: ~265 px wide) */
 
   /* the "?" coin: drops in over a cell and waits there for the end of the spin */
   .jpq { position: absolute; z-index: 40; pointer-events: none; display: grid; place-items: center; }
@@ -8721,6 +8718,8 @@ function placeYeti() {
       const yw = yh * CHAR_ASPECT, yl = Math.min(f.right + 6 * fit + (side - yw) / 2, innerWidth - yw * 1.04);
       Object.assign(box.style, { height: yh.toFixed(1) + "px", width: yw.toFixed(1) + "px", left: yl.toFixed(1) + "px", top: (f.bottom - yh).toFixed(1) + "px" });
       if (window.Layers && Layers.stand) Layers.stand({ left: yl, top: f.bottom - yh, width: yw, height: yh });
+      // (the top of his hat, in the page's own px: the free-spins sign hangs clear of it - hud.css)
+      document.documentElement.style.setProperty("--hat", ((f.bottom - yh * .965 - box.ownerDocument.querySelector(".main").getBoundingClientRect().top) / fit).toFixed(1) + "px");
     }
   }
   if (!room && window.Layers && Layers.stand) Layers.stand(null);
