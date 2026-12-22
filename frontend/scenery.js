@@ -439,10 +439,30 @@
     }
   }
 
+  // The snow over his soles. His big acts are drawings of their own with a stance of their own (charrig.js slots.fig), so the
+  // banks lie where that drawing's feet are: [middle, width] in the rig's px (rig.json contact.spots; it is shown mirrored).
+  // A new stance pushes its banks up as the feet come down; the old ones sink back.
+  const HOOVES = [[136, 96], [374, 90], [722, 96]];
+  const FEET = { main: [[180, 300], [745, 290]], lean: [[17, 260], [894, 330]], laugh: [[185, 260], [820, 330]], rain: [[51, 270], [1029, 290]], whip: [[-137, 190], [932, 360]], rodeo: [[119, 150], [731, 170]] };
+  const stance = { fig: "", since: -9, was: "", look: 0 };
+  function banks(pl, r, t) {
+    if (t - stance.look > .09 || t < stance.look) { stance.look = t; const f = (window.Yeti && Yeti.fig && Yeti.fig()) || "main"; if (f !== stance.fig) { stance.was = stance.fig; stance.fig = f; stance.since = t; } }
+    const [cx, foot, u] = stand.feet, age = t - stance.since;
+    const lay = (fig, up) => {
+      if (!FEET[fig] || up <= .02) return;
+      const put = (x, w, tall, i) => {                                         // two of them, one turned round, meeting under the arch of the boot
+        const X = cx - (x - 630) * u, k = w * u * .86 / r[2], ky = k * tall * up; pl.quad(r, -k * .92, 0, 0, ky * .9, X + w * u * .7, foot - r[3] * ky * .9 * .7, 1); pl.quad(r, k, 0, 0, ky, X - w * u * .72, foot - r[3] * ky * (i & 1 ? .74 : .68), 1);
+      };
+      FEET[fig].forEach((f, i) => put(f[0], f[1], fig === "rodeo" ? 1.15 : 1, i)); if (fig !== "rodeo") HOOVES.forEach((f, i) => put(f[0], f[1], 1.1, i));
+    };
+    if (age < .3) lay(stance.was, 1 - smooth(age, 0, .3));
+    lay(stance.fig, age > .5 || !stance.was ? 1 : 1.16 * smooth(age, 0, .14) - .16 * smooth(age, .16, .42));
+  }
+
   function drawNear(P, dt) {
     const J = P.J, R = J.nearAtlas, pl = near, g = pl.g, t = clock, U = W / S.k, V = H / S.k; if (pl.lost) return;
     pl.inv = P.near.inv; pl.view = S.nv; pl.begin(P.near.tex[0]);
-    if (stand && R.st_front) { const q = stand.near; pl.box(R.st_front, q[0], q[1], q[2], q[3], 1); pl.flush(); }
+    if (stand && R.bank) { banks(pl, R.bank, t); pl.flush(); }
     // the plants, back to front
     pl.use(pl.skin, P.plants[0].vb); const o = pl.skin, a = S.nv;
     for (const p of P.plants) {
@@ -524,7 +544,8 @@
     at0 = r; if (!r || !mid || !shown || !shown.J) { stand = null; return; }
     const g = shown.J.stage; if (!g) { stand = null; return; }
     const bx = (W - innerWidth) / 2, by = (H - innerHeight) / 2, w = r.width, box = q => [r.left + bx + q[0] * w, r.top + r.height + by + q[1] * w, q[2] * w, q[3] * w];
-    const a = box(g.back), f = box(g.front); stand = [(a[0] - S.px) / S.u, (a[1] - S.py) / S.u, a[2] / S.u, a[3] / S.u]; stand.near = f.map(v => v / S.k);
+    const a = box(g.back); stand = [(a[0] - S.px) / S.u, (a[1] - S.py) / S.u, a[2] / S.u, a[3] / S.u];
+    stand.feet = [(r.left + bx + w / 2) / S.k, (r.top + r.height + by) / S.k, r.height / 1.04 / 1521 / S.k];   // his middle, the line he stands on, one px of the rig
   }
 
   // ---------------------------------------------------------------- the doors

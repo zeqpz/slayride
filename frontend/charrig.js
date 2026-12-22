@@ -210,7 +210,7 @@
     place();
     const app = new PIXI.Application();
     try {
-      await app.init({ backgroundAlpha: 0, antialias: true, autoDensity: true, resolution: res, resizeTo: stageEl, preference: "webgl", hello: false });
+      await app.init({ backgroundAlpha: 0, antialias: true, autoDensity: true, resolution: res, resizeTo: stageEl, preference: "webgl", preserveDrawingBuffer: true, hello: false });   // (kept between frames: he blinked out for a moment as the win screen handed the page back)
     } catch (e) { stageEl.remove(); return null; }
     app.ticker.maxFPS = maxFps;
     app.canvas.style.display = "block";
@@ -715,6 +715,7 @@
       idle(track) { if (!alive || still) return false; thaw(); const now = performance.now(); for (const t of T) if ((!track || NAMES[t.i] === track) && t.clip !== BASE[t.i]) startOne(t, BASE[t.i], now, t.i === 1); return true; },
       busy: track => { const t = T[NAMES.indexOf(track)]; return !!t.C && !t.C.loop && !(t.i === 1 && t.C.tracks.length === 1); },
       clip: track => T[NAMES.indexOf(track)].clip,
+      fig: () => slots.fig.cur,                       // the whole-body drawing on show: where his feet are (scenery.js lays the snow over them)
       state: () => ({ clip: T[0].clip, head: T[1].clip, brutus: T[2].clip, frame: +fs[0].toFixed(1), slots: Object.fromEntries(Object.entries(slots).map(([k, v]) => [k, v.cur])), density: D.core.d, still, groups: Object.keys(groupUp),
                       particles: particles.length, res: +res.toFixed(3), skin: skinNow ? skinNow.name : "base", buffer: [app.canvas.width, app.canvas.height], verts: parts.reduce((n, q) => n + (q.mesh && q.mesh.visible ? q.p.verts : 0), 0) }),
       // the atlas he was loaded with has gone soft for the size he is shown at now (a window grown a lot): remount

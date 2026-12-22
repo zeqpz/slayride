@@ -87,6 +87,7 @@
   Y.wear = set => !!rig && rig.wear(set);
   Y.seed = n => { if (rig) rig.seed(n); };
   Y.state = () => (rig ? rig.state() : null);
+  Y.fig = () => (rig && rig.fig ? rig.fig() : null);         // the whole-body drawing on show: main | lean | laugh | rain | rodeo | whip
   Y.stale = () => !!(rig && rig.stale());
   Y.destroy = () => { if (rig) rig.destroy(); rig = null; rank = 0; until = 0; held = null; };
   // QA: the clock stops on a frame of a clip until resume(); draw only these pieces; a point (art px)

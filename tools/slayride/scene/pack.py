@@ -102,7 +102,7 @@ def main(w):
         for i, a in enumerate(air()['powder']): items.append((f'puff{i}', recolour(fit(a, 190 / a.shape[1]), *tone)))
     for n, f, sc, t in AIRW.get('near', []): items.append((n, tint(fit(load(KIT + f + '.webp', None), sc), t)))
     for i, f in enumerate(AIRW.get('clumps', [])): c = fit(load(KIT + f + '.webp', None), .26); c = np.pad(c, ((10, 10), (34, 34), (0, 0))); items += [(f'clump{i}', c), (f'clump{i}_s', smear(c, 26))]
-    if os.path.exists(src + 'stage_front.png'): items += [('st_front', load(src + 'stage_front.png', None))]
+    if os.path.exists(src + 'bank.png'): items += [('bank', load(src + 'bank.png', None))]
     J['nearAtlas'], s2 = shelf(items, 'near', w, 86, 2048 if sum(a.shape[0] * a.shape[1] for _, a in items) > 9e5 else 1024); J['nearSize'] = [s2[1], s2[0]]
     J['air'] = AIRW['air']; J['res'] = RES; J['fps'] = rig['fps']
     json.dump(J, open(f'{OUT}{w}/scene.json', 'w'), separators=(',', ':'))
