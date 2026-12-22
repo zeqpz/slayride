@@ -11,7 +11,7 @@
 //                       knows a round early calls it early: a replay's card, a round the wallet still holds open, the spin itself
 //   Warm.screen(name)   Promise: a full screen's pictures decoded, and held until Warm.let(name): "snowed" | "naughty" |
 //                       "stash" (the bonus's title screen) and "win" (the win screens). A phone lets go of them after use
-//   Warm.column()       Promise: a held column's light, warmed where it burns (in a quiet moment; round() asks if its book holds one)
+//   Warm.rest()         Promise: what only some rounds show (THE STASH's splashes, a held column's light), in a quiet moment
 //   Warm.ice(i)         the win figure stands in iceberg i now: the next one is decoded, a phone lets go of the last
 // How to find what is missing: tools/slayride/qa/trace_perf.py OUT SCENE after=8921 --shaders.
 (function () {
@@ -64,14 +64,11 @@
     g.clearRect(8, 8, 12, 12); g.setLineDash([6, 4]); g.stroke(r); return c;
   };
   SWATCHES.push(canvas(64), canvas(320));                                 // (small ones and big ones are drawn in different ways)
-  // ... and the page's own looks that are more than one kind at once: a cell's glow and badge, a win's figure, an ornament's splash
+  // ... and the page's own looks that are more than one kind at once: a cell's glow and badge, a win's figure
   const cell = "position:absolute;left:60px;top:60px;width:150px;height:134px;";
   const LOOKS = [
     `<div class="multlayer">${["gmult", "gmult bare", "gmult arrive", "gmult max"].map((c, i) => `<div class="${c}" style="${cell}--heat:${i % 2 ? "#FFB547" : "#7CFF5B"}"></div>`).join("")}</div>`,
     `<div class="badgelayer">${["badge", "badge bump", "badge max bump", "badge val bump", "badge val coll bump"].map(c => `<div class="${c}" style="${cell}--heat:#FFB547"><span>x8</span></div>`).join("")}</div>`,
-    `<div class="fsplash" style="${cell}--dc:#7CFF5B">${"<i></i>".repeat(6)}</div>`,
-    `<div class="fspins" style="position:absolute;left:20px;top:20px">${["on fill", "on", "drain", ""].map(c => `<i class="bb ${c}"><img src="${IMG}" alt=""></i>`).join("")}</div>`,
-    `<div class="winpop" style="left:170px;top:120px"><span class="wpn land">12.40</span><span class="wpx">x5</span></div>`,
   ];
 
   let host = null;
@@ -135,6 +132,16 @@
     }
     return h.p;
   }
+  // THE STASH's own (an ornament's splash, the baubles that count its spins): in a quiet moment, or before a round that goes there
+  const STASH = [
+    `<div class="fsplash" style="${cell}--dc:#7CFF5B">${"<i></i>".repeat(6)}</div>`,
+    `<div class="fspins" style="position:absolute;left:20px;top:20px">${["on fill", "on", "drain", ""].map(c => `<i class="bb ${c}"><img src="${IMG}" alt=""></i>`).join("")}</div>`,
+    `<div class="winpop" style="left:170px;top:120px"><span class="wpn land">12.40</span><span class="wpx">x5</span></div>`,
+  ];
+  let stashed = null;
+  const stash = () => stashed || (stashed = RM ? Promise.resolve() : (window.Load ? Load.gpu(() => looks(STASH), true) : looks(STASH)).catch(() => {}));
+  async function looks(list) { const p = host; await Promise.all(list.map(paint)); await wait(260); if (!p) { const h = host; host = null; if (h) h.remove(); } }
+
   // A held column's light (a near miss) is warmed on the board itself: its place, its scale and its clip decide which programs it
   // takes, and none of a dozen stand-ins elsewhere took the same (its rising band alone was a stop of a quarter of a second)
   let col = null;
@@ -172,11 +179,12 @@
     rush = true;
     const all = [startSwatches()].concat(names.map(n => FX.part(n, true)));
     if (names.includes("big")) all.push(screen("win"), iceFor(x));
+    if ((evs || []).some(e => /^fillUp/.test(e.type))) all.push(stash());
     if ((evs || []).some(e => e.anticipation && e.anticipation.some(a => a > 0))) all.push(column());
     if (bonus && window.WorldTrans) WorldTrans.early(World.of(bonus.reason || "premium"));   // (its title screen too: early() asks for it)
     return Promise.all(all).catch(() => {});
   }
 
-  window.Warm = { get swatches() { return startSwatches(); }, round, screen, ice, column, let: letGo, upTo };
+  window.Warm = { get swatches() { return startSwatches(); }, round, screen, ice, rest: () => stash().then(column), let: letGo, upTo };
   if (window.Ident) Ident.still.then(() => wait(0)).then(startSwatches).then(() => FX.part("act"));   // (and a paid cluster's show, which needs no picture)
 })();
