@@ -2,14 +2,18 @@
 Needs the mock RGS and slowlink.py (which serves the builds).
 
   python tools/slayride/qa/trace_perf.py OUT.json SCENE before=8922 after=8921 [--runs 5] [--throttle 4] [--phone] [--size 1600x900]
-                                          [--why] [--secs N] [--warm SCENE] [--extra "&x=1"]
+                                          [--why | --shaders] [--secs N] [--warm SCENE] [--extra "&x=1"]
 SCENE
   idle                 the base game at rest, 5 s                       js:FILE        a snippet, --secs long (default 6)
   spin:MODE:ID         a live round from the press of Spin to the bar coming back, its book taken from the replay route
   spin:MODE:ID:N       only the first N seconds of it                   spins          five base books back to back (SPINS)
   load                 the page from its first byte to the features screen
+  replay:MODE:ID[:N]   a replay link: START pressed the moment it is offered, the first N seconds (default 8) from the press
+  first:MODE:ID[:N]    a live round whose Spin is pressed as soon as the features screen can be left (a player in a hurry)
 --warm SCENE plays another moment first, untraced (a second use beside a first one).  --why adds a CPU profile (dearer, so not
 for timing) and names, for every frame gap over 90 ms and every task over 50 ms, what each thread was doing.
+--shaders lists each burst of programs the graphics card had to build because something was painted in a way it had not been painted
+before (a new visitor's first time: every run is a fresh profile), and which paints they were: what warm.js has to know.
 
 frames  = pictures the browser really put on screen (Display::DrawAndSwap), p50/p95/worst of the gaps between them;
 raf     = the same for the page's own animation frames; busy = main thread, ms a second; long = tasks over 50 ms.
@@ -21,14 +25,15 @@ def opt(k, d=None, flag=False):
     if k not in A: return False if flag else d
     i = A.index(k); A.pop(i)
     return True if flag else A.pop(i)
-RUNS = int(opt("--runs", "3")); THR = float(opt("--throttle", "1")); PHONE = opt("--phone", flag=True); WHY = opt("--why", flag=True); SECS = opt("--secs"); WARM = opt("--warm"); EXTRA = opt("--extra", "")
+RUNS = int(opt("--runs", "3")); THR = float(opt("--throttle", "1")); PHONE = opt("--phone", flag=True); WHY = opt("--why", flag=True); SHADERS = opt("--shaders", flag=True); SECS = opt("--secs"); WARM = opt("--warm"); EXTRA = opt("--extra", "")
 SIZE = opt("--size", "390x844" if PHONE else "1600x900"); SETTLE = float(opt("--settle", "5")); KEEP = opt("--keep")
 import cdp
 OUT, SCENE, BUILDS = A[0], A[1], [a.split("=") for a in A[2:]]
 W, H = (int(v) for v in SIZE.split("x"))
 IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1"
 SPINS = "base:67,base:2209,base:103,base:28457,base:29"
-CATS = ["devtools.timeline", "disabled-by-default-devtools.timeline", "blink.user_timing", "viz", "v8", "gpu", "__metadata", "cc"] + (["disabled-by-default-v8.cpu_profiler", "skia", "skia.gpu", "skia.shaders", "disabled-by-default-skia", "disabled-by-default-skia.gpu", "disabled-by-default-skia.shaders", "gpu.dawn", "disabled-by-default-gpu.dawn", "disabled-by-default-gpu.graphite.dawn", "gpu.graphite.dawn"] if WHY else [])
+CATS = ["devtools.timeline", "disabled-by-default-devtools.timeline", "blink.user_timing", "viz", "v8", "gpu", "__metadata", "cc"] + (["disabled-by-default-v8.cpu_profiler", "skia", "skia.gpu", "skia.shaders", "disabled-by-default-skia", "disabled-by-default-skia.gpu", "disabled-by-default-skia.shaders", "gpu.dawn", "disabled-by-default-gpu.dawn", "disabled-by-default-gpu.graphite.dawn", "gpu.graphite.dawn"] if WHY else ["disabled-by-default-skia.shaders", "gpu.dawn", "disabled-by-default-gpu.dawn"] if SHADERS else [])
+if SHADERS: CATS = [c for c in CATS if c not in ("disabled-by-default-devtools.timeline", "v8", "gpu", "cc")]
 PRE = """(()=>{window.__errs=[];addEventListener('error',e=>__errs.push(String(e.message)));addEventListener('unhandledrejection',e=>__errs.push('rejection: '+String(e.reason&&e.reason.stack||e.reason)));
 window.__force=[];const F=window.fetch;let open=null,bal=1e12;window.fetch=async(u,o)=>{const s=String(u);
  if(s.includes('/wallet/play')&&__force.length){const [m,id]=__force.shift(),b=JSON.parse(o.body);const d=await(await F('/bet/replay/g/1/'+m+'/'+id)).json();const cost=m===b.mode?d.costMultiplier:1;
@@ -68,7 +73,16 @@ def run(port):
         b.preload(PRE)
         start = lambda: ws.call("Tracing.start", transferMode="ReturnAsStream", traceConfig={"recordMode": "recordAsMuchAsPossible", "includedCategories": CATS, "excludedCategories": ["*"]})
         url = f"{u}/?sessionID={cdp.sid()}&rgs_url={u}{EXTRA}"
-        if SCENE == "load":
+        rush = SCENE.split(":")[0] in ("replay", "first"); offered = None
+        if rush:
+            _, m, i, *n = SCENE.split(":"); n = float(n[0]) if n else 8
+            if SCENE.startswith("replay"): b.open(cdp.replay_url(mode=m, event=int(i), rgs=u, extra=EXTRA), .01); up = "(()=>{const p=document.getElementById('replayPlay');return !!p&&!p.hidden&&p.dataset.phase==='ready'})()"; go = "document.getElementById('replayPlay').click()"
+            else: b.open(url, .01); up = "!!document.querySelector('.features.up')"; go = f"(document.querySelector('.features').click(),window.__hurry=(async()=>{{while(!(!document.body.classList.contains('features-up')&&RGS.state.authenticated&&!state.playing))await new Promise(r=>setTimeout(r,30));__go('{m}:{i}',{n})}})())"
+            if not b.wait(up, 60, .05): raise RuntimeError("never offered")
+            offered = b.js("Math.round(performance.now())")
+            if THR > 1: ws.call("Emulation.setCPUThrottlingRate", rate=THR)
+            start(); b.js("performance.mark('AAA');window.__rec=1;const __z=performance.now();window.__began=0;(function f(){if(document.getElementById('replayPlay').dataset.phase==='playing'||(window.state&&state.playing)||(typeof state!=='undefined'&&state.playing)){__began=Math.round(performance.now()-__z)}else setTimeout(f,5)})();" + go + ";new Promise(r=>setTimeout(()=>{performance.mark('ZZZ');window.__rec=0;r(1)}," + str(n * 1000) + "))")
+        elif SCENE == "load":
             if THR > 1: ws.call("Emulation.setCPUThrottlingRate", rate=THR)
             start(); b.js("performance.mark('AAA');1"); b.ws.events.clear(); ws.call("Page.navigate", url=url)
             b.wait("!!document.querySelector('.features.up')", 60, .1); b.js("performance.mark('ZZZ');1")
@@ -87,13 +101,13 @@ def run(port):
         while True:
             r = ws.call("IO.read", handle=h, size=1 << 22); raw.append(base64.b64decode(r["data"]) if r.get("base64Encoded") else r["data"].encode())
             if r.get("eof"): break
-        errs = (b.js("window.__errs||[]") or []) + b.console(); raf = b.js("window.__raf||[]")
+        errs = (b.js("window.__errs||[]") or []) + b.console(); raf = b.js("window.__raf||[]"); began = b.js("window.__began||0") if rush else 0
         if THR > 1: ws.call("Emulation.setCPUThrottlingRate", rate=1)
     finally:
         b.close()
     ev = json.loads(b"".join(raw)); ev = ev["traceEvents"] if isinstance(ev, dict) else ev
     if KEEP: json.dump(ev, open(KEEP, "w"))
-    return analyse(ev, raf, errs)
+    return dict(analyse(ev, raf, errs), offered=offered, began=began)
 
 
 def pct(v, p): v = sorted(v); return v[min(len(v) - 1, int(len(v) * p))] if v else 0
@@ -131,7 +145,15 @@ def analyse(ev, raf, errs):
          "over33": sum(g > 33.4 for g in fg), "busy": round(sum(e["dur"] for e in tasks) / 1000 / dur, 1), "script": round(sum(v for k, v in self_t.items() if k in ("FunctionCall", "EvaluateScript", "FireAnimationFrame", "TimerFire", "EventDispatch", "RunMicrotasks", "v8.compile", "V8.CompileCode")) / 1000 / dur, 1),
          "style": ms({"UpdateLayoutTree"}), "layout": ms({"Layout"}), "paint": ms({"Paint", "PrePaint", "Layerize", "Commit"}), "gc": ms({"MinorGC", "MajorGC"}), "raster": ms({"RasterTask"}), "decode": ms({"Decode Image", "ImageDecodeTask"}),
          "gpu": round(sum(e.get("dur", 0) for k, v in by.items() if names.get(k) == "CrGpuMain" for e in v if e["name"] == "GPUTask") / 1000 / dur, 1), "long": len(long), "longest": round(max([e["dur"] for e in long] or [0]) / 1000),
-         "errs": errs[:6], "swaps": [round((s - t0) / 1000) for s in swaps]}
+         "errs": errs[:6], "worst": [[round((x - t0) / 1000), round((y - x) / 1000)] for x, y in sorted(sorted(zip(swaps, swaps[1:]), key=lambda q: q[0] - q[1])[:6])], "swaps": [round((s - t0) / 1000) for s in swaps]}
+    if SHADERS:
+        fx = sorted((e for e in ev if e.get("ph") == "X" and e["name"] == "CompileShaderFXC"), key=lambda e: e["ts"]); seen = []
+        for e in sorted((e for e in ev if e["name"] == "createGraphicsPipeline"), key=lambda e: e["ts"]): seen.append(((e.get("args") or {}).get("desc", "?"), e["ts"]))
+        burst = []
+        for e in fx:
+            if burst and e["ts"] - burst[-1][1] < 60000: burst[-1][1] = max(burst[-1][1], e["ts"] + e["dur"]); burst[-1][2] += e["dur"]; burst[-1][3] += 1
+            else: burst.append([e["ts"], e["ts"] + e["dur"], e["dur"], 1])
+        R["shaders"] = [{"at": round((x - t0) / 1000), "over": round((y - x) / 1000), "ms": round(d / 1000), "n": n, "new": [l.replace("RP((BGRA8+D16 x1).rgba) + ", "").replace("LocalMatrix", "LM").replace("RenderStep", "") for l, t in seen if x - 12000 <= t <= y]} for x, y, d, n in burst]
     if not WHY: return R
     prof = collections.defaultdict(list); nodes = {}
     for e in ev:
@@ -191,6 +213,12 @@ print(f"{SCENE} {SIZE}{' phone' if PHONE else ''} CPU {THR:g}x{' after ' + WARM 
 print("%-8s" % "" + "".join("%8s" % k for k in KEYS))
 for n, rs in res.items():
     if rs: print("%-8s" % n + "".join("%8s" % f"{statistics.median(r[k] for r in rs):.{0 if k in ('frames', 'long', 'longest', 'over33', 'busy', 'raster', 'gpu') else 1}f}" for k in KEYS), " ", [e for r in rs for e in r["errs"]][:3])
+    for r in rs: print("        worst gaps [at, ms]:", [g for g in r["worst"] if g[1] > 33], *([f"offered at {r['offered']} ms, playing {r['began']} ms after the press"] if r.get("offered") else []))
+if SHADERS:
+    for n, rs in res.items():
+        print(f"== {n}: {sum(b['ms'] for b in rs[-1]['shaders'])} ms of building programs")
+        for b in rs[-1]["shaders"]:   # (every kind of paint is in OUT.json; here: what the round itself had to build)
+            print(f"  at {b['at']} ms, over {b['over']} ms: {b['n']} programs, {b['ms']} ms", *(b["new"] if b["at"] > (rs[-1].get("began") or 0) or "--all" in sys.argv else []), sep="\n        ")
 if WHY:
     for n, rs in res.items():
         r = rs[-1]; print(f"\n== {n}: self ms on the main thread:", "; ".join(r["self"]))

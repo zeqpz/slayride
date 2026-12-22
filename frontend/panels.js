@@ -35,7 +35,7 @@ const Panels = (() => {
       "sign", "hook", "loop", "price", "paper", "stamp", "frame_red", "frame_copper", "frame_green", "frame_ice", "frame_iron"].map(n => ART + n + ".webp");
   }
   const ready = new Map();   // name -> decoded, so a screen never opens on empty boxes
-  const decoded = n => { if (!ready.has(n)) { const i = new Image(); i.src = ART + n + ".webp"; ready.set(n, i.decode ? i.decode().catch(() => {}) : Promise.resolve()); } return ready.get(n); };
+  const decoded = n => { if (!ready.has(n)) { const i = new Image(); i.src = n.includes("/") ? n : ART + n + ".webp"; ready.set(n, i.decode ? i.decode().catch(() => {}) : Promise.resolve()); } return ready.get(n); };
   const soon = (names, ms) => Promise.race([Promise.all(names.map(decoded)), wait(ms)]);
   const paint = (el, n) => { const v = pic(n); if (el.dataset.pic !== n) { el.dataset.pic = n; el.style.backgroundImage = v; } };
 
@@ -452,7 +452,7 @@ const Panels = (() => {
       Promise.all(out.map(a => a.finished)).then(() => root.classList.remove("hinge"), () => {});
       return out;
     }
-    const pictures = () => { const s = SHAPES[bookShape()]; return [s.img, s.cover, s.leaf, "emblem", "ring", "arrow", "icons", "smear", ...(window.MOBILE ? [] : ["cover_mb"])]; };
+    const pictures = () => { const sh = bookShape(), s = SHAPES[sh], up = sh === "page_p" || sh === "half" ? "_up" : ""; return [s.img, s.cover, s.leaf, "emblem", "ring", "arrow", "icons", "smear", ...(window.MOBILE ? [] : ["cover_mb"]), ...["tab1", "tab2"].flatMap(t => [t + up, t + up + "_on"])]; };
     const quiet = () => { if (multStop) { multStop(); multStop = null; } };
     return { open, leave, pictures, quiet, prepare, go, get state() { return { view, views: S ? views() : 0, pages: pages.length, first, shape }; }, get live() { return T0.live; }, raise: (d, t) => raise(d, t), set: (p, v) => set(p, v), drop: d => drop(d) };
   })();
@@ -465,7 +465,7 @@ const Panels = (() => {
     const show = async on => {
       if (busy || wrap.hidden === !on) return;
       if (on) {
-        busy = true; await soon(Book.pictures(), 350); busy = false;
+        busy = true; open.classList.add("open"); await soon(Book.pictures(), 5000); busy = false; open.classList.remove("open");   // (it never opens on bare boxes: on a bad line the key stays down until its pages are in)
         if (wrap._leave) stopLeaving(wrap);
         closeBars(); Book.open(read());
         close.focus({ preventScroll: true });
@@ -555,7 +555,7 @@ const Panels = (() => {
       s.querySelectorAll(".bc").forEach((c, i) => out.push(c.animate([{ rotate: "0deg" }, { offset: .4, rotate: "0deg" }, { rotate: `${(i % 2 ? -1 : 1) * 2.6}deg` }], { duration: 340, fill: "forwards", easing: "ease-in" })));
       return out;
     }
-    const pictures = () => ["stall_" + stallShape(), "sign", "hook", "price", "loop", "paper", "stamp", "ring", "arrow", ...(window.MOBILE ? [] : ["stall_mb"]), ...Object.values(FRAME).map(f => "frame_" + f)];
+    const pictures = () => ["stall_" + stallShape(), "sign", "hook", "price", "loop", "paper", "stamp", "ring", "arrow", ...(window.MOBILE ? [] : ["stall_mb"]), ...Object.values(FRAME).map(f => "frame_" + f), ...BUYS.flatMap(o => [o.art, o.logo]).map(n => `assets/menu/${n}.webp`)];
     return { dress, fit, open, leave, stampOn, pictures, figures };
   })();
 
@@ -674,8 +674,8 @@ function openBonus() {
   if (REPLAY || !RGS.state.authenticated || state.playing) return;
   const wrap = $("bonusWrap");
   if (!wrap.hidden) { closeBonus(); return; }   // the same button closes it
-  if (bshopDrawn < 2) {   // the first time: its pictures decoded, half a second at most, so it never hangs empty frames
-    if (!bshopDrawn) { bshopDrawn = 1; Panels.soon(Panels.Stall.pictures(), 450).then(() => { bshopDrawn = 2; openBonus(); }); }
+  if (bshopDrawn < 2) {   // the first time: its pictures decoded, so it never hangs empty frames (on a bad line the key stays lit until they are)
+    if (!bshopDrawn) { bshopDrawn = 1; $("bonusBtn").classList.add("open"); Panels.soon(Panels.Stall.pictures(), 5000).then(() => { bshopDrawn = 2; $("bonusBtn").classList.remove("open"); openBonus(); }); }
     return;
   }
   closeBars();   // the stall covers the bar: the volume bars go with it

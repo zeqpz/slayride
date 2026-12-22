@@ -8,7 +8,7 @@
 <!-- the code is asked for before the parser meets the first picture further down: everything else waits for it -->
 <link rel="preload" as="script" href="assets/spine/pixi.min.js">
 <link rel="preload" as="style" href="world.css"><link rel="preload" as="style" href="hud.css"><link rel="preload" as="style" href="panels.css"><link rel="preload" as="style" href="effects.css">
-<link rel="preload" as="script" href="loader.js"><link rel="preload" as="script" href="rgs.js"><link rel="preload" as="script" href="smokefx.js"><link rel="preload" as="script" href="effects.js"><link rel="preload" as="script" href="rules.js"><link rel="preload" as="script" href="world.js"><link rel="preload" as="script" href="scenery.js"><link rel="preload" as="script" href="framelights.js"><link rel="preload" as="script" href="worldlook.js"><link rel="preload" as="script" href="worldtrans.js"><link rel="preload" as="script" href="boardgl.js"><link rel="preload" as="script" href="hud.js"><link rel="preload" as="script" href="panels.js"><link rel="preload" as="script" href="hudfit.js"><link rel="preload" as="script" href="soundworld.js">
+<link rel="preload" as="script" href="loader.js"><link rel="preload" as="script" href="rgs.js"><link rel="preload" as="script" href="smokefx.js"><link rel="preload" as="script" href="effects.js"><link rel="preload" as="script" href="warm.js"><link rel="preload" as="script" href="rules.js"><link rel="preload" as="script" href="world.js"><link rel="preload" as="script" href="scenery.js"><link rel="preload" as="script" href="framelights.js"><link rel="preload" as="script" href="worldlook.js"><link rel="preload" as="script" href="worldtrans.js"><link rel="preload" as="script" href="boardgl.js"><link rel="preload" as="script" href="hud.js"><link rel="preload" as="script" href="panels.js"><link rel="preload" as="script" href="hudfit.js"><link rel="preload" as="script" href="soundworld.js">
 <script>
 // The phone tier (Engine live test, 2026-11-30, front v14: "on an iPhone 12 the game page refreshed on its own and then
 // crashed"). Safari kills a page that outgrows its memory, and on iOS every animating, 3D-transformed, will-change or
@@ -69,6 +69,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   @media (prefers-reduced-motion: reduce) { .intro, .introfill { transition: none; } }
   html.mob .intro { transition: none; }           /* (phones: screens cut, and no moving layer bigger than the screen) */
   html.mob .intrograin { display: none; }
+  .intro.bare .introstage { visibility: hidden; }
   body.hush #app, body.hush .camlayer { visibility: hidden; }   /* the game under it is not painted while the letters fall (Ident.still) */
 </style>
 </head>
@@ -101,6 +102,7 @@ window.Ident = (() => {
   const swash = piece("iwsw", [532, 656, 1877, 184], "M35 102 1861 51A16 16 0 0 1 1861 83L36 172A35 35 0 0 1 35 102Z");
   const tm = pic("iwtm", [2417, 242, 125, 73], "data:image/webp;base64,UklGRmQEAABXRUJQVlA4TFgEAAAvfAASEHXQkm1bbttg/pNeHxQeQJSQvjnX0OWNkEXbliFJEe9Foa1Sj23bts0v27Zt/dq2bdu2VUZW5IuYgPxNH7/qSr1eo758C4C5atcXRVRe66m3zZMvp8+bhFUmF/f7W3ollaSSSOJ4OKUmwd8EkvrF+chiT+osEOXt9txfIZH3C/rpgRXSN1apSDPJJZ/4hQV8c8NMKRsDb4FR0Fr3/RIU5vXaET2TOgWUUvz0dV1gA1NyeETvuyGt6g0wavtD79sIwSkdW2kxRF2zGK19WGN3/zARNTPPr3Y0BH4aiEL+tTiiZqaYaX02RpyAh8WrQfRVybIy4RBA07vibc7GnrNwyO4OTfbuBzkdcIoM/5q6TtuTqDSz0GRrH+KkJ9b1p/dRe8ES/AwOwQsx29FEk0a9OMWrSMApRAxqshep9lv6OTL8u5R9iTb9rPTT7ksE+AkwqjMeak2A4xxWryh0GbKsSbQ90GTbFOIYwDl8bNRrQpxnBMYOWoyaS8wwWvcTmmzDQxzBYTlJM/sKoJQX7m5q9cAsdnd7KAmeMA+pTuABIubRn75EKmo448enr8jwzV65w3JCo/ZVdsASjA402RcJSGQporQyXyv7aHVAm6eer5VSSPrGghNn9NPOA1gLHUX5UF0mYLIs1wF5N7Y8k3OabMtC7NVI8qBRXycpsP+MogeUGGL28eSsJluPEDtPbOpPX2oVROEDigVk/SwKCSod+AURw2my76VRey518CQwaoszqbtpsu0JkUzx+EKjvp0m28SNEQXLWZrZN0SRSNOwxeIm+44aUX7JH11pcu6pn3ZBzR8K9Z1QKz2Nen2+v6ZWenqWpr89hkivU7067c83R/WPwcJoVpafds7Yfr65ltvAJs8ZJCqPPt+fCnG0n1PI1j/G3EDx+DLohKdt3hhu+PenXKIRRc4h1F5KITZ2C6wxu8kjFJOhctjuATZwgWYeINuIEM89gInc/qJaetr+ELmLwGhPk9QCap848LqPELGyyT2KidQLzI0UZHOXfnbE27SNEbmTTBQTaHFqetCvdnRjEL+XwGj9Q3/tpoyqjd1MYJSzxw9EM7wzT2JAbieTyFBCWYXZEzw3lJm8wsotJTUzlf3bOfoHj6KHYLReG2XfYuia4EXkE29qZzoKnKAJjVYYir1FrzV/ZVyhwtlL/nCeoBKiZoGXI/hpMJrTaK/aa9ZrEF6g2qnyFOQoHg4BtFflBXjDRBG0wCznAnJBIpY2g1nUTD1ibVHgkYA4SIsxi5qp56ctDMz5YFyhf5jUzNTzqw0NcQUcSHWx912Whtexks8Let/5z+DviBI+0vv2sIK6QiqsRjj/4Rfh+7hgFPvGKscrHGa66ouACK/3zhrGujE876zIYYHrvgkK83rjuN4bC55rVhJJnNwcP0nwnFlJpMzDIXFjCZ73giRSuR5Z7EkqVy04eR2icm49ldfpyrvrqbxO59L1mnfWa65Zr/m7Pg==");
   const I = { t0: performance.now(), beats: [], ms: 600, calm, bar: p => { fill.style.transform = `translateX(${(Math.min(1, p) * 100 - 100).toFixed(2)}%)`; } };
+  if (/[?&]replay=true\b/.test(location.search)) { wrap.classList.add("bare"); I.ms = 0; I.still = Promise.resolve(); return I; }   // (a replay link: the bar alone, until its card is up)
   if (calm) { glow.style.opacity = .55; I.still = Promise.resolve(); return I; }   // (the word, its trademark and the bar, simply there)
   // The drop: each letter falls out of the dark (stretched a little by its speed), lands squashed flat, bounces back up a fraction
   // of the way and settles - an old arcade ident's bounce - one after another. The last lands on the hit (a bloom and a nudge of
@@ -2450,6 +2452,7 @@ window.Ident = (() => {
 <script src="rgs.js"></script>
 <script src="smokefx.js"></script>
 <script src="effects.js"></script>
+<script src="warm.js"></script>
 <script src="rules.js"></script>
 <!-- (phones, window.MOBILE: the scene is its one still plate - no neon stutter, no weather canvas (snow, spindrift, the
      northern lights), and the yeti's rig, a WebGL canvas of its own posed every frame, is not loaded) -->
@@ -7138,6 +7141,7 @@ async function presentRound(round, { settle = true } = {}) {
   }
   // a handler may take the events that follow it as well (pumps of one step fire together): state.evi
   state.evs = evs;
+  await Warm.upTo(Warm.round(evs, mult), 1500);   // (a spin pressed in the first seconds: what it will show is made ready before the reels, not in the middle of them)
   if (window.SantaPlay) SantaPlay.spin();
   for (state.evi = 0; state.evi < evs.length; state.evi++) {
     const ev = evs[state.evi];
@@ -7818,14 +7822,15 @@ function runIntro() {
   };
   Ident.still.then(() => document.body.classList.remove("hush"));   // (the game is painted from here on, under the black)
   // (once the whole script has run: the features screen is built further down, and its pictures are FIRST)
-  Promise.resolve().then(() => preloadAll(Ident.bar)).then(() => { Ident.bar(1); warmBursts(); makeSmears(); setTimeout(finish, Math.max(Ident.calm ? 600 : 120, at(Ident.ms))); });
+  Promise.resolve().then(() => preloadAll(Ident.bar)).then(() => Warm.upTo(Warm.swatches, 1600)).then(() => {   // (every way the game paints, painted once before it opens: warm.js)
+    Ident.bar(1); warmBursts(); makeSmears(); setTimeout(finish, Math.max(Ident.calm ? 600 : 120, at(Ident.ms))); });
   setTimeout(finish, 20000);   // a piece that never answers must not hold the game shut for ever
 }
 runIntro();
 // the simulated smoke clips (smokefx.js): the tile burst now; the cigar and chimney emitters start with their art
 if (window.SmokeFX && !REDUCED_MOTION) Load.later(2, () => SmokeFX.load(["burst"]));
 // the effects: loaded while the player looks at the feature cards, so each one's first show starts on time
-Load.later(1, () => FX.ready());   // (every effect's pictures, then a dress rehearsal nobody sees: effects.js)
+Load.later(1, () => FX.ready());   // (every effect's pictures, then a dress rehearsal nobody sees: effects.js; what a round needs sooner: Warm.round)
 if (window.Layers) Layers.start($("bgwall"), $("camfar"));   // the scene: everything that lives in it, behind Santa and in front of him (scenery.js)
 // the bonus's counter plate wanders gently, more gently, on a path of its own (its jumps are on scale)
 setGlacier(document.querySelector("#fsCard .fscount .fslbl"), T("Free spins"));   // the counter's label in the glacier letters
@@ -8965,7 +8970,7 @@ async function bootReplay(p) {
   paint(null);
   await Panels.soon(["tag", "tag_l"], 900);
   wrap.hidden = false; fit(); Panels.tagIn(card);
-  let round = null, played = false;
+  let round = null, played = false, ready = null;
   const load = async () => {
     $("rpTitle").textContent = W.title;
     status.textContent = W.loading; play.hidden = true; play.dataset.phase = "loading"; fit();
@@ -8980,6 +8985,7 @@ async function bootReplay(p) {
       play.textContent = W.retry; play.hidden = false; play.dataset.phase = "error"; fit();
       return;
     }
+    ready = Warm.round(round.events, round.payoutMultiplier);   // (its effects and screens, made ready while the card is read)
     // a replay has no loading screen: Start waits (at most 15 s) for what the round animates - the
     // symbol rigs, the spray can and the characters - so nothing swaps or uploads once it runs
     await Promise.race([Promise.all([loadSymFrames(), prepareSpray(), charsLoaded]).catch(() => {}), new Promise(r => setTimeout(r, 15000))]);
@@ -8990,6 +8996,9 @@ async function bootReplay(p) {
   };
   play.addEventListener("click", async () => {
     if (!round) { load(); return; }   // Try Again
+    if (play.dataset.phase === "wait") return;
+    play.dataset.phase = "wait"; const slow = setTimeout(() => { status.textContent = W.loading; fit(); }, 150);
+    await Warm.upTo(ready, 4000); clearTimeout(slow); status.textContent = "";
     wrap.hidden = true; play.dataset.phase = "playing";
     state.playing = true; state.skip = false;
     setButtons(false);
@@ -9107,7 +9116,7 @@ async function boot() {
   let settled = null;
   if (open && open.active !== false && Array.isArray(open.events) && open.events.length) {
     tick("Resuming your round...");
-    await introDone;
+    { const w = Warm.round(open.events, open.payoutMultiplier || 0); await introDone; await Warm.upTo(w, 4000); }   // (made ready behind the opening screens)
     state.playing = true; state.skip = false;
     state.mode = open.mode && MODE_COST[open.mode] !== undefined ? open.mode : "base";
     state.resumed = true;   // (it changes no sack: Sacks)

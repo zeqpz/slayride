@@ -10,6 +10,7 @@
    Bong                      the Christmas Bong (bongShow in index.html stages it) */
 (function () {
   const FX = window.FX = {};
+  const MOB = !!window.MOBILE;
   const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, u) => a + (b - a) * u;
   const seg = (t, a, b) => clamp((t - a) / (b - a)), outCubic = u => 1 - (1 - u) ** 3, inQuad = u => u * u, smooth = u => u * u * (3 - 2 * u);
   const damp = (t, rate, hz) => t <= 0 ? 0 : Math.exp(-rate * t) * Math.sin(TAU * hz * t);       // t in s after the hit
@@ -677,44 +678,55 @@
 
   // the flat pictures of the symbols, decoded and kept (what chars in the fire, what a cracker throws out)
   const pics = {}; FX.pic = url => pics[url] || (pics[url] = { im: null, p: null }, pics[url].p = fetch(url).then(r => r.blob()).then(bitmap).then(im => pics[url].im = im, () => null), pics[url]);
-  FX.ready = () => { FX.warmPage(); return FX.bongReady().then(FX.fireReady).then(FX.crackerReady).then(FX.winReady).then(() => { for (const k in SYM) if (SYM[k].img) FX.pic(SYM[k].img); if (!REDUCED_MOTION) return FX.rehearse(); }).catch(() => { /* each show loads or does without */ }); };
-  /* The page's own first multiplier (a filtered, shadowed glow under the cell and its badge) froze the game for 0.4-1 s: the
-     graphics card builds what it needs at the first paint of each look. So each look is painted once early, while the
-     feature cards are up, at an opacity nobody can see. */
-  FX.warmPage = (html = "") => {
-    // (over everything: what an opaque card covers is never drawn, so it would warm nothing)
-    const w = document.createElement("div"); w.setAttribute("aria-hidden", "true");
-    w.style.cssText = "position:fixed;left:50%;top:50%;width:300px;height:300px;margin:-150px;z-index:2147483000;opacity:.004;pointer-events:none;overflow:hidden";
-    const box = "position:absolute;left:60px;top:60px;width:150px;height:134px;";
-    w.innerHTML = html || `<div class="multlayer">${["gmult", "gmult bare", "gmult arrive", "gmult max"].map((c, i) => `<div class="${c}" style="${box}--heat:${i % 2 ? "#FFB547" : "#7CFF5B"}"></div>`).join("")}</div>
-      <div class="badgelayer">${["badge", "badge bump", "badge max bump", "badge val bump", "badge val coll bump"].map(c => `<div class="${c}" style="${box}--heat:#FFB547"><span>x8</span></div>`).join("")}</div><div class="reel antic" style="${box}"></div><div class="reel antic anticburst" style="${box}"></div>`;   // (and the held reel of an anticipation)
-    document.body.append(w); setTimeout(() => w.remove(), 1300);
-  };
+  const symPics = () => { for (const k in SYM) if (SYM[k].img) FX.pic(SYM[k].img); };
   FX.fireReady = () => FX.atlas("fire");
-  /* A dress rehearsal. The first time Chrome draws in a way it has not drawn before - a new blend, a clip, a round stroke, a
-     shadow - it stops to build the graphics card's program for it (90-800 ms each on this machine). So while the feature
-     cards are up every effect runs once through its beats, tiny, over everything (what an opaque card covers is never
-     drawn) and at an opacity nobody can see. */
-  FX.acts = [];                                                          // more to rehearse: (host, k) => [make, [times]]
-  FX.rehearse = async () => {
-    const w = document.createElement("div"); w.setAttribute("aria-hidden", "true"); w.style.cssText = "position:fixed;left:0;top:0;width:1600px;height:1600px;zoom:.12;z-index:2147483000;opacity:.004;pointer-events:none;overflow:hidden";
-    document.body.append(w);
-    const first = FX.canvas(8, 8), fg = first.getContext("2d"); w.append(first); for (const n in FX.sheets) fg.drawImage(FX.sheets[n].img, 0, 0, 8, 8);   // (every sheet onto the graphics card)
-    const k = .3, next = () => new Promise(r => { const id = setTimeout(r, 200); requestAnimationFrame(() => { clearTimeout(id); setTimeout(r, 12); }); }), acts = [];
-    if (FX.sheets.bong) acts.push([() => { const b = new Bong(w, { x: 500, y: 390, w: 150, h: 694 }, { label: "x8", tube: 166, numW: 200, chip: 90, seed: 1, dir: 1, k }); b.leave(2480, [{ x: 575, y: 460 }, { x: 575, y: 900 }]); return b; }, [150, 300, 340, 420, 600, 700, 800, 1000, 1090, 1150, 1240, 1310, 1420, 1600, 2000, 2520, 2620, 2700, 2760, 2900]]);
-    if (FX.sheets.fire) acts.push([() => new Fire(w, [0, 1, 2].map(i => ({ x: 300 + i * 166, y: 500, w: 150, h: 134, at: i * .7, img: FX.sheets.fire.img })), { k, seed: 1 }), [30, 120, 220, 260, 330, 420, 600, 800, 950, 1050, 1200, 1600, 1900]]);
-    if (FX.sheets.cracker) acts.push([() => { const c = new Cracker(w, { x: 500, y: 700, w: 150, h: 134 }, { x: 100, y: 390, w: 1100, h: 690 }, { gold: false, img: FX.sheets.scraps.img, k, seed: 1 }); c.leave(CSNAP + 500, [{ x: 300, y: 500 }], 40); return c; }, [60, 200, 480, 600, 660, 700, 780, 900, 1020, 1200, 1300, 1420]]);
-    if (FX.sheets.bong) acts.push([() => { const c = [[2, 2], [3, 2], [3, 3]].map(([r, y], i) => ({ r, y, x: 184 + r * 166, yy: 390 + y * 140, w: 150, h: 134, t: i * 70 })); return new WinAct(w, c, { k, gap: [16, 6], seed: 1, end: 700 }); }, [40, 160, 320, 500, 760, 820]]);
-    if (FX.sheets.coin) acts.push([() => { const h = document.createElement("i"); w.append(h); const W = new WinShow(w, h, 1); W.burst(0, 2, { x: 400, y: 300, w: 400, h: 90 }, { x: 400, y: 100, w: 400, h: 200 }); return W; }, [80, 300, 600, 900, 1500]]);
-    for (const a of FX.acts) { const q = a(w, k); if (q) acts.push(q); }
-    // the win screen's own page: its lettering, splash, plate and bars, painted once
-    const tw = document.createElement("div"); tw.className = "totalwin on up"; tw.setAttribute("aria-hidden", "true"); tw.style.cssText = "opacity:.004;pointer-events:none;z-index:2147483000;--cx:50%;--cy:55%";
-    tw.innerHTML = `<div class="cine on"><i></i><i></i></div><div class="twin"><div class="twhead tier" data-tier="mega">${["big_win", "mega_win", "xtreme_win", "total_win"].map(a => `<img class="twlogo on" src="assets/${a}.webp" alt="">`).join("")}</div><div class="twamount"><div class="twfig">${["dollar", 1, 2, "dot", 5].map(n => `<img src="assets/num/${n}.webp" alt="">`).join("")}</div></div></div>`;
-    document.body.append(tw); setTimeout(() => { const h = tw.querySelector(".twhead"); h.dataset.tier = "big"; h.classList.add("hit"); }, 500); setTimeout(() => tw.remove(), 1300);
-    for (const [make, ts] of acts) { try { const e = make(); for (const t of ts) { while (state.playing) await new Promise(r => setTimeout(r, 400)); e.draw(t); await next(); }   // (never in the middle of a round)
-      await next(); e.remove(); } catch (e) { console.error("rehearsal", e); } }
-    w.remove();
+  /* What a show needs before its first time: its pictures, then a dress rehearsal. The first time Chrome draws in a way it has not
+     drawn before - a new blend, a clip, a round stroke, a shadow - it stops to build the graphics card's program for it (90-800
+     ms each on this machine). So every effect runs once through its beats, tiny, over everything (what an opaque card covers is
+     never drawn) and at an opacity nobody can see. The parts go one by one, in the order a round can ask for them; whoever
+     knows which ones a round will show (Warm.round, warm.js) asks for those, and they go first, round or no round. */
+  const RK = .3, HIDE = "opacity:.004;pointer-events:none;z-index:2147483000;";
+  const PARTS = {
+    // a paid cluster (its bulbs are drawn at the size the board shows them, and kept)
+    act: { acts: w => { if (!MOB) bulbs(FX.density($("fxLayer")));
+      return [[() => { const c = [[2, 2], [3, 2], [3, 3]].map(([r, y], i) => ({ r, y, x: 184 + r * 166, yy: 390 + y * 140, w: 150, h: 134, t: i * 70 })); return new WinAct(w, c, { k: RK, gap: [16, 6], seed: 1, end: 700 }); }, [40, 160, 320, 500, 760, 820]]]; } },
+    bong: { pics: () => FX.bongReady(), acts: w => [[() => { const b = new Bong(w, { x: 500, y: 390, w: 150, h: 694 }, { label: "x8", tube: 166, numW: 200, chip: 90, seed: 1, dir: 1, k: RK }); b.leave(2480, [{ x: 575, y: 460 }, { x: 575, y: 900 }]); return b; }, [150, 300, 340, 420, 600, 700, 800, 1000, 1090, 1150, 1240, 1310, 1420, 1600, 2000, 2520, 2620, 2700, 2760, 2900]]] },
+    fire: { pics: () => { symPics(); return FX.fireReady(); }, acts: w => [[() => new Fire(w, [0, 1, 2].map(i => ({ x: 300 + i * 166, y: 500, w: 150, h: 134, at: i * .7, img: FX.sheets.fire.img })), { k: RK, seed: 1 }), [30, 120, 220, 260, 330, 420, 600, 800, 950, 1050, 1200, 1600, 1900]]] },
+    cracker: { pics: () => { symPics(); return FX.crackerReady(); }, acts: w => [[() => { const c = new Cracker(w, { x: 500, y: 700, w: 150, h: 134 }, { x: 100, y: 390, w: 1100, h: 690 }, { gold: false, img: FX.sheets.scraps.img, k: RK, seed: 1 }); c.leave(CSNAP + 500, [{ x: 300, y: 500 }], 40); return c; }, [60, 200, 480, 600, 660, 700, 780, 900, 1020, 1200, 1300, 1420]]] },
+    // the win screens: the coins, and the page itself - its lettering, splash, plate and bars, painted once
+    big: { pics: () => FX.winReady(), acts: w => {
+      const tw = document.createElement("div"); tw.className = "totalwin on up"; tw.setAttribute("aria-hidden", "true"); tw.style.cssText = HIDE + "--cx:50%;--cy:55%";
+      tw.innerHTML = `<div class="cine on"><i></i><i></i></div><div class="twin"><div class="twhead tier" data-tier="mega">${["big_win", "mega_win", "xtreme_win", "total_win"].map(a => `<img class="twlogo on" src="assets/${a}.webp" alt="">`).join("")}</div><div class="twamount"><div class="twfig">${["dollar", 1, 2, "dot", 5].map(n => `<img src="assets/num/${n}.webp" alt="">`).join("")}</div></div></div>`;
+      document.body.append(tw); setTimeout(() => { const h = tw.querySelector(".twhead"); h.dataset.tier = "big"; h.classList.add("hit"); }, 500); setTimeout(() => tw.remove(), 1300);
+      return [[() => { const h = document.createElement("i"); w.append(h); const W = new WinShow(w, h, 1); W.burst(0, 2, { x: 400, y: 300, w: 400, h: 90 }, { x: 400, y: 100, w: 400, h: 200 }); return W; }, [80, 300, 600, 900, 1500]]]; } },
   };
+  const parts = {}, queue = []; let stage = null, running = false;
+  const next = q => new Promise(r => { const id = setTimeout(r, 200); requestAnimationFrame(() => { clearTimeout(id); q.urgent ? r() : setTimeout(r, 12); }); });
+  // resolves when the part may be shown; urgent: a round is waiting for it
+  FX.part = (name, urgent = false) => {
+    const q = parts[name] || (parts[name] = { name, done: null });
+    if (urgent) q.urgent = true;
+    if (!q.done) q.done = Promise.resolve(PARTS[name].pics ? PARTS[name].pics() : null).then(() => REDUCED_MOTION ? null : new Promise(r => { q.go = r; queue.push(q); run(); })).catch(() => { /* the show loads it again, or does without */ });
+    return q.done;
+  };
+  FX.ready = async () => { for (const n of ["act", "bong", "fire", "cracker", "big"]) await FX.part(n); };
+  async function run() {
+    if (running) return; running = true;
+    const free = async () => { while (state.playing && !queue.some(q => q.urgent)) await new Promise(r => setTimeout(r, 300)); };   // (never in the middle of a round, unless it is that round's)
+    while (queue.length) {
+      await free();
+      const q = queue.splice(Math.max(0, queue.findIndex(q => q.urgent)), 1)[0];
+      try {
+        if (!stage) { stage = document.createElement("div"); stage.setAttribute("aria-hidden", "true"); stage.style.cssText = HIDE + "position:fixed;left:0;top:0;width:1600px;height:1600px;zoom:.12;overflow:hidden"; document.body.append(stage); }
+        const first = FX.canvas(8, 8), fg = first.getContext("2d"); stage.append(first);
+        for (const n in FX.sheets) if (!FX.sheets[n].up) { FX.sheets[n].up = true; fg.drawImage(FX.sheets[n].img, 0, 0, 8, 8); await next(q); }   // (its sheets onto the graphics card, one a frame)
+        for (const [make, ts] of PARTS[q.name].acts(stage)) { const e = make(); for (const t of ts) { if (!q.urgent) await free(); e.draw(t); await next(q); } await next(q); e.remove(); }
+        first.remove();
+      } catch (e) { console.error("rehearsal", e); }
+      q.go();
+    }
+    if (stage) stage.remove(); stage = null; running = false;
+  }
 })();
 
 /* ---------- the CHRISTMAS BONG's show (the GP symbol; owner, 2026-12-22: "redo the bong multiplier, make it similar to the

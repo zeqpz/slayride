@@ -10,7 +10,7 @@
 //   Load.still          Promise: the ident's letters lie still. Whoever sets up a graphics context waits for it - that work
 //                       stalls the browser's one graphics thread, and with it every animation on screen
 //   Load.open           Promise: the features screen is up (or a replay's card);  Load.go() opens it
-//   Load.gpu(fn)        fn once it does, one such job at a time, a frame apart
+//   Load.gpu(fn, slack) fn once it does, one such job at a time, a frame apart (slack: only when nobody else is waiting)
 //   Load.blob(url)      Promise<Blob>, asked for once: a caller that comes later takes the answer already on its way
 //   Load.later(rank, what)   what: a url (into the browser's cache), [urls], or a function giving a promise; lower ranks first
 //   Load.drawn(selector, url)   a stylesheet's rule shows that picture right now;   Load.weigh(url) -> KB, for the bar
@@ -21,8 +21,12 @@
   const open = new Promise(r => { go = r; });
   const still = window.Ident ? Ident.still : Promise.resolve();
 
-  let line = still;
-  const gpu = fn => { const p = line.then(fn); line = p.catch(() => {}).then(() => new Promise(r => setTimeout(r, 24))); return p; };
+  const first = [], slack = []; let on = false;
+  function turn() {
+    if (on) return; const j = first.shift() || slack.shift(); if (!j) return;
+    on = true; Promise.resolve().then(j.fn).then(j.res, j.rej).then(() => setTimeout(() => { on = false; turn(); }, 24));
+  }
+  const gpu = (fn, whenFree = false) => new Promise((res, rej) => { (whenFree ? slack : first).push({ fn, res, rej }); still.then(turn); });
 
   const asked = new Map();
   const ask = (url, o) => fetch(url, o).then(r => r.ok ? r.blob() : Promise.reject(new Error(url + " -> HTTP " + r.status)));
