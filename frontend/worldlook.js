@@ -150,7 +150,7 @@
     if (!PHONE) for (const w of ["naughty", "stash"]) u.push(dir(w) + "frame_" + k + "_mbx.webp", dir(w) + "frame_" + k + "_mby.webp");
     if (!PHONE) u.push(dir("base") + "frame_" + k + "_mby.webp");
     if (window.WorldTrans) u.push(...WorldTrans.all());
-    u.reduce((p, x) => p.then(() => fetch(x, { priority: "low" }).then(r => r.blob()).catch(() => {})), Promise.resolve());
+    Load.later(5, u);
   }
 
   window.WorldLook = {

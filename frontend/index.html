@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Slay Ride</title>
 <link rel="icon" href="data:,">
+<!-- the code is asked for before the parser meets the first picture further down: everything else waits for it -->
+<link rel="preload" as="script" href="assets/spine/pixi.min.js">
+<link rel="preload" as="style" href="world.css"><link rel="preload" as="style" href="hud.css"><link rel="preload" as="style" href="panels.css">
+<link rel="preload" as="script" href="loader.js"><link rel="preload" as="script" href="rgs.js"><link rel="preload" as="script" href="smokefx.js"><link rel="preload" as="script" href="rules.js"><link rel="preload" as="script" href="world.js"><link rel="preload" as="script" href="scenery.js"><link rel="preload" as="script" href="framelights.js"><link rel="preload" as="script" href="worldlook.js"><link rel="preload" as="script" href="worldtrans.js"><link rel="preload" as="script" href="boardgl.js"><link rel="preload" as="script" href="hud.js"><link rel="preload" as="script" href="panels.js"><link rel="preload" as="script" href="hudfit.js"><link rel="preload" as="script" href="soundworld.js">
 <script>
 // The phone tier (Engine live test, 2026-11-30, front v14: "on an iPhone 12 the game page refreshed on its own and then
 // crashed"). Safari kills a page that outgrows its memory, and on iOS every animating, 3D-transformed, will-change or
@@ -26,6 +30,111 @@ window.MOBILE = (() => {
   return ios || (touch && (/Android|Mobi|Tablet|Silk|Kindle/i.test(ua) || small));
 })();
 document.documentElement.classList.toggle("mob", window.MOBILE);
+</script>
+<!-- THE IDENT comes first, whole, in the page's first few KB: its look, its letters and its motion need nothing that has
+     to be fetched and no other script, so it is on screen while the game is still on its way (it used to wait behind pixi
+     and the whole script: 3.8 s of black at 20 Mbps). Every move is a compositor animation started once, with its own delay:
+     nothing the page does while it loads can hold a frame of it up. What else it says (the bar, how it ends) is runIntro.
+     SMUKIEZ in Fredoka Bold as the studio's other games open (owner, 2026-11-16), its outlines from assets/fredoka.woff2. -->
+<style>
+  body { margin: 0; background: #000; }
+  .intro {
+    --iw: min(88vw, 1080px, 110vh);   /* the wordmark's width; its strokes fill .88 of it */
+    position: fixed; inset: 0; z-index: 60; background: #000; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 6vh 8vw; box-sizing: border-box; text-align: center; cursor: pointer; transition: opacity .6s ease;
+  }
+  .intro.gone { opacity: 0; pointer-events: none; }
+  .intro::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;   /* the vignette */
+    background: radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, .7) 100%); }
+  .intrograin { position: absolute; inset: -8%; pointer-events: none; z-index: 3; opacity: .07; background: center / 160px 160px repeat; animation: introGrain .42s steps(4) infinite; }
+  @keyframes introGrain { 0% { transform: translate(0, 0); } 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-2%, -1%); } 100% { transform: translate(1%, 3%); } }
+  .introstage { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 100%; height: 44vh; margin-top: -6vh; }
+  .introword { position: relative; flex: none; width: var(--iw); aspect-ratio: 2736 / 1160; }
+  .introword > * { position: absolute; display: block; pointer-events: none; user-select: none; }
+  .introword svg { width: 100%; height: 100%; display: block; overflow: visible; fill: #fff; }
+  .introword .iwl { transform-origin: 50% 100%; }
+  .introword .iwsw { overflow: hidden; }
+  .introflash { position: absolute; left: 50%; top: 50%; width: min(90vw, 1100px); height: 46vh; translate: -50% -50%; opacity: 0; pointer-events: none;   /* the bloom as it lands */
+    background: radial-gradient(ellipse at center, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .12) 34%, rgba(255, 255, 255, 0) 66%); }
+  /* the foot: a hair of white that fills as the game's pieces arrive */
+  .introfoot { position: absolute; left: 0; right: 0; bottom: calc(5vh + env(safe-area-inset-bottom, 0px)); z-index: 1; display: flex; justify-content: center; padding: 0 6vw; }
+  .introbar { position: relative; width: min(420px, 62vw); height: 2px; border-radius: 2px; overflow: hidden; background: rgba(255, 255, 255, .14); }
+  .introfill { position: absolute; inset: 0; background: #fff; transform: translateX(-100%); transition: transform .45s cubic-bezier(.2, .6, .3, 1); }
+  .intro.out .introstage { animation: introExit .62s cubic-bezier(.5, 0, .8, .4) both; }   /* out: the word lifts away, then the screen goes (.gone) */
+  .intro.out .introfoot { animation: introFootOut .4s ease both; }
+  @keyframes introExit { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(1.14); } }
+  @keyframes introFootOut { from { opacity: 1; } to { opacity: 0; } }
+  @media (max-height: 520px) { .intro { padding: 3vh 6vw; } }
+  @media (prefers-reduced-motion: reduce) { .intro, .introfill { transition: none; } }
+  html.mob .intro { transition: none; }           /* (phones: screens cut, and no moving layer bigger than the screen) */
+  html.mob .intrograin { display: none; }
+  body.hush #app, body.hush .camlayer { visibility: hidden; }   /* the game under it is not painted while the letters fall (Ident.still) */
+</style>
+</head>
+<body class="hush">
+<div class="intro" id="intro">
+  <div class="introstage"><i class="introflash" aria-hidden="true"></i><div class="introword" id="introWord" role="img" aria-label="Smukiez"></div></div>
+  <div class="introfoot"><div class="introbar" id="introBar"><i class="introfill" id="introFill"></i></div></div>
+  <i class="intrograin" aria-hidden="true"></i>
+</div>
+<script>
+// Ident: { t0 (when it began, page ms), still: Promise (the letters lie still: the game may keep the graphics card busy from here on),
+//          beats: [[ms after t0, a sound, its rate]], ms: what it needs before it may hand over, bar(0..1) }
+window.Ident = (() => {
+  const wrap = document.getElementById("intro"), word = document.getElementById("introWord"), fill = document.getElementById("introFill");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, SVG = "http://www.w3.org/2000/svg";
+  // each piece's box on the 2736 x 1160 wordmark, and its outline in that box; the letters in the order they drop
+  const L = {
+    S: [322, 236, 275, 372, "M137.5 355Q108.9 355 88.9 348Q69 340.9 56.3 331.3Q43.7 321.7 37.1 313.7Q30.5 305.8 29.1 303.9Q19.7 292.2 17.6 282.8Q15.5 273.4 20.4 264.1Q25.4 254.7 37.1 243.4Q47.9 233.1 58.2 231.9Q68.5 230.8 78.6 236.4Q88.7 242 98.1 252.8Q109.3 265.5 117.3 269.9Q125.3 274.4 135.6 274.4Q148.3 274.4 156.2 271.3Q164.2 268.3 168 261.9Q171.7 255.6 171.7 245.8Q171.7 237.8 163.7 233.3Q155.8 228.9 142.9 225.6Q130 222.3 114 218.3Q98.1 214.4 82.6 207.8Q73.2 204 64.3 198.4Q55.4 192.8 47.6 185.5Q39.9 178.3 34.3 168.2Q28.7 158.1 25.6 145.4Q22.6 132.8 22.6 116.9Q22.6 88.3 36.9 65.8Q51.2 43.3 76.3 30.1Q101.4 17 133.2 17Q156.2 17 172.6 20.8Q189.1 24.5 199.6 29.7Q210.2 34.8 215.8 39.3Q221.4 43.7 222.8 45.1Q238.3 59.2 239.7 69.3Q241.1 79.3 228.5 98.1Q214.4 118.3 200.8 120.8Q187.2 123.4 169.4 112.2Q165.6 109.4 161.9 105.8Q158.1 102.3 151.8 99.7Q145.4 97.2 132.8 97.2Q128.1 97.2 123.4 98.8Q118.7 100.4 115.4 103Q112.1 105.6 110 109.4Q107.9 113.1 107.9 117.3Q107.9 127.2 115.4 132.6Q122.9 137.9 135.4 140.8Q147.8 143.6 162.8 146.4Q177.8 149.2 193.3 153.9Q205.9 158.1 217.7 164.7Q229.4 171.2 238.3 181.5Q247.2 191.9 252.6 207.1Q258 222.3 258 244.4Q258 274.8 246.3 296.2Q234.5 317.5 216 330.4Q197.5 343.3 176.6 349.1Q155.8 355 137.5 355Z"],
+    M: [615, 246, 388, 362, "M59.3 345Q38.6 345 29.7 338.9Q20.8 332.8 18.9 322.9Q17 313 17 301.8L17 59.3Q17 49 18.9 39.3Q20.8 29.7 29.7 23.3Q38.6 17 60.3 17Q74.8 17 81.6 18.9Q88.5 20.8 91.5 23.6Q94.6 26.4 97.9 30.2L195.2 155.2L192.4 155.2L289.2 30.6Q293.9 25.5 297.9 22.6Q301.9 19.8 308.7 18.4Q315.5 17 328.2 17Q349.4 17 358.3 23.3Q367.2 29.7 369.1 39.6Q371 49.4 371 60.2L371 302.7Q371 313 369.1 322.9Q367.2 332.8 358.3 338.9Q349.4 345 327.7 345Q306.6 345 297.7 338.7Q288.7 332.3 286.8 322.2Q285 312.1 285 301.8L285 168.3L230 243Q228.1 245.4 224.3 250.1Q220.6 254.8 213.5 258.5Q206.5 262.3 193.8 262.3Q181.1 262.3 173.8 258.5Q166.5 254.8 162.7 250.3Q159 245.8 157.1 243L102.6 168.8L102.6 302.7Q102.6 313 100.7 322.9Q98.8 332.8 89.9 338.9Q80.9 345 59.3 345Z"],
+    U: [1021, 240, 325, 368, "M161.8 351Q126.1 351 99 336.7Q72 322.4 53.7 298.9Q35.3 275.5 26.2 247.3Q17 219.2 17 191.5L17 60.2Q17 49.4 18.9 39.5Q20.8 29.7 29.7 23.3Q38.6 17 60.3 17Q81.9 17 90.8 23.3Q99.7 29.7 101.6 39.5Q103.5 49.4 103.5 60.6L103.5 191.5Q103.5 207 108.7 223.9Q113.8 240.8 126.8 252.7Q139.7 264.7 163.2 264.7Q181.1 264.7 194.2 255.5Q207.4 246.4 214.7 229.7Q222 213.1 222 191L222 57.8Q222 47.5 224.1 38.3Q226.2 29.2 235.1 23.1Q244.1 17 265.2 17Q286.8 17 295.5 23.6Q304.2 30.1 306.1 40Q308 49.8 308 60.6L308 192.4Q308 220.6 298.6 248.5Q289.2 276.4 270.6 299.6Q252.1 322.9 224.8 336.9Q197.5 351 161.8 351Z"],
+    K: [1364, 236, 283, 372, "M59.6 350.2Q38.5 350.2 29.6 343.9Q20.7 337.6 18.9 327.5Q17 317.4 17 307.1L17 64.5Q17 54.2 18.9 44.3Q20.7 34.5 29.6 28.1Q38.5 21.8 60.1 21.8Q81.6 21.8 90.3 28.1Q99 34.5 100.8 44.3Q102.7 54.2 102.7 65L102.7 129.7L184.2 36.4Q195 24.6 204.3 19.9Q213.7 15.2 223.5 18.1Q233.4 20.9 245.1 32.1Q264.3 49.5 264.8 62.6Q265.2 75.8 249.3 92.7L157.5 186.5L249.8 278.9Q267.1 296.3 265.9 310.1Q264.8 323.9 245.6 339.9Q231.5 351.2 221.7 354Q211.8 356.8 203.4 351.9Q195 346.9 184.7 334.7L102.7 241.4L102.7 307.5Q102.7 317.9 100.8 327.7Q99 337.6 90.1 343.9Q81.2 350.2 59.6 350.2Z"],
+    i: [1665, 245, 119, 363, "M59.8 346Q38.6 346 29.7 339.7Q20.8 333.3 18.9 323.2Q17 313.1 17 302.8L17 59.8Q17 49.4 18.9 39.6Q20.8 29.7 29.7 23.3Q38.6 17 60.2 17Q81.9 17 90.5 23.3Q99.2 29.7 101.1 39.6Q103 49.4 103 60.2L103 303.2Q103 313.6 101.1 323.4Q99.2 333.3 90.3 339.7Q81.4 346 59.8 346Z"],
+    E: [1802, 245, 292, 363, "M59.6 346Q38.5 346 29.6 339.7Q20.7 333.3 18.9 323.2Q17 313.1 17 302.8L17 59.8Q17 35.3 26.6 26.2Q36.2 17 61 17L232.4 17Q243.2 17 252.8 18.9Q262.4 20.8 268.7 29.7Q275 38.6 275 60.2Q275 81.4 268.7 90.3Q262.4 99.2 252.5 101.1Q242.7 103 231.9 103L102.7 103L102.7 144.8L189.3 144.8Q200.1 144.8 208.5 146.5Q216.9 148.1 222.1 155.6Q227.2 163.2 227.2 182Q227.2 199.8 222.1 207.6Q216.9 215.3 208 216.8Q199.1 218.2 188.4 218.2L102.7 218.2L102.7 260L232.4 260Q243.2 260 252.8 261.9Q262.4 263.8 268.7 272.7Q275 281.6 275 303.2Q275 324.4 268.7 333.3Q262.4 342.2 252.5 344.1Q242.7 346 231.9 346Z"],
+    Z: [2112, 244, 301, 364, "M59.6 347Q41.8 347 29.4 334.6Q17 322.1 17 303.3Q17 296.8 18.4 291.4Q19.8 286 23.1 282.2L153.3 101.5L61.5 101.5Q51.2 101.5 40.9 99.9Q30.6 98.2 23.8 89.5Q17 80.8 17 60.2Q17 38.6 23.3 29.7Q29.6 20.8 39.7 18.9Q49.8 17 60.1 17L235.3 17Q253.1 17 265.5 29.7Q277.9 42.3 277.9 61.1Q277.9 67.7 276.5 73.1Q275.1 78.5 271.8 82.2L141.6 263L241.8 263Q252.1 263 261.8 264.9Q271.4 266.7 277.7 275.4Q284 284.1 284 304.3Q284 325.4 277.7 334.3Q271.4 343.2 261.5 345.1Q251.7 347 240.9 347Z"],
+  };
+  const at = (el, [x, y, w, h]) => Object.assign(el.style, { left: x / 27.36 + "%", top: y / 11.6 + "%", width: w / 27.36 + "%", height: h / 11.6 + "%" });
+  const piece = (cls, b, d) => { const el = document.createElement("i"), s = document.createElementNS(SVG, "svg"), p = document.createElementNS(SVG, "path"); el.className = cls; s.setAttribute("viewBox", `0 0 ${b[2]} ${b[3]}`); p.setAttribute("d", d); s.append(p); el.append(s); at(el, b); word.append(el); return el; };
+  const pic = (cls, b, src) => { const im = new Image(); im.className = cls; im.alt = ""; im.draggable = false; im.src = src; at(im, b); word.append(im); return im; };
+  const glow = pic("iwglow", [-110, -110, 2956, 1380], "assets/intro_letters/glow.webp"), letters = Object.values(L).map(([x, y, w, h, d]) => piece("iwl", [x, y, w, h], d));
+  const swash = piece("iwsw", [532, 656, 1877, 184], "M35 102 1861 51A16 16 0 0 1 1861 83L36 172A35 35 0 0 1 35 102Z");
+  const tm = pic("iwtm", [2417, 242, 125, 73], "data:image/webp;base64,UklGRmQEAABXRUJQVlA4TFgEAAAvfAASEHXQkm1bbttg/pNeHxQeQJSQvjnX0OWNkEXbliFJEe9Foa1Sj23bts0v27Zt/dq2bdu2VUZW5IuYgPxNH7/qSr1eo758C4C5atcXRVRe66m3zZMvp8+bhFUmF/f7W3ollaSSSOJ4OKUmwd8EkvrF+chiT+osEOXt9txfIZH3C/rpgRXSN1apSDPJJZ/4hQV8c8NMKRsDb4FR0Fr3/RIU5vXaET2TOgWUUvz0dV1gA1NyeETvuyGt6g0wavtD79sIwSkdW2kxRF2zGK19WGN3/zARNTPPr3Y0BH4aiEL+tTiiZqaYaX02RpyAh8WrQfRVybIy4RBA07vibc7GnrNwyO4OTfbuBzkdcIoM/5q6TtuTqDSz0GRrH+KkJ9b1p/dRe8ES/AwOwQsx29FEk0a9OMWrSMApRAxqshep9lv6OTL8u5R9iTb9rPTT7ksE+AkwqjMeak2A4xxWryh0GbKsSbQ90GTbFOIYwDl8bNRrQpxnBMYOWoyaS8wwWvcTmmzDQxzBYTlJM/sKoJQX7m5q9cAsdnd7KAmeMA+pTuABIubRn75EKmo448enr8jwzV65w3JCo/ZVdsASjA402RcJSGQporQyXyv7aHVAm6eer5VSSPrGghNn9NPOA1gLHUX5UF0mYLIs1wF5N7Y8k3OabMtC7NVI8qBRXycpsP+MogeUGGL28eSsJluPEDtPbOpPX2oVROEDigVk/SwKCSod+AURw2my76VRey518CQwaoszqbtpsu0JkUzx+EKjvp0m28SNEQXLWZrZN0SRSNOwxeIm+44aUX7JH11pcu6pn3ZBzR8K9Z1QKz2Nen2+v6ZWenqWpr89hkivU7067c83R/WPwcJoVpafds7Yfr65ltvAJs8ZJCqPPt+fCnG0n1PI1j/G3EDx+DLohKdt3hhu+PenXKIRRc4h1F5KITZ2C6wxu8kjFJOhctjuATZwgWYeINuIEM89gInc/qJaetr+ELmLwGhPk9QCap848LqPELGyyT2KidQLzI0UZHOXfnbE27SNEbmTTBQTaHFqetCvdnRjEL+XwGj9Q3/tpoyqjd1MYJSzxw9EM7wzT2JAbieTyFBCWYXZEzw3lJm8wsotJTUzlf3bOfoHj6KHYLReG2XfYuia4EXkE29qZzoKnKAJjVYYir1FrzV/ZVyhwtlL/nCeoBKiZoGXI/hpMJrTaK/aa9ZrEF6g2qnyFOQoHg4BtFflBXjDRBG0wCznAnJBIpY2g1nUTD1ibVHgkYA4SIsxi5qp56ctDMz5YFyhf5jUzNTzqw0NcQUcSHWx912Whtexks8Let/5z+DviBI+0vv2sIK6QiqsRjj/4Rfh+7hgFPvGKscrHGa66ouACK/3zhrGujE876zIYYHrvgkK83rjuN4bC55rVhJJnNwcP0nwnFlJpMzDIXFjCZ73giRSuR5Z7EkqVy04eR2icm49ldfpyrvrqbxO59L1mnfWa65Zr/m7Pg==");
+  const I = { t0: performance.now(), beats: [], ms: 600, calm, bar: p => { fill.style.transform = `translateX(${(Math.min(1, p) * 100 - 100).toFixed(2)}%)`; } };
+  if (calm) { glow.style.opacity = .55; I.still = Promise.resolve(); return I; }   // (the word, its trademark and the bar, simply there)
+  // The drop: each letter falls out of the dark (stretched a little by its speed), lands squashed flat, bounces back up a fraction
+  // of the way and settles - an old arcade ident's bounce - one after another. The last lands on the hit (a bloom and a nudge of
+  // the whole word); the swash sweeps in under them, the glow comes up and the TM pops on.
+  const STAGGER = 105, FALL = 980, LAND = .42, FIRST = -240, landed = FIRST + (letters.length - 1) * STAGGER + FALL * LAND;
+  const go = (el, kf, duration, delay, o) => el.animate(kf, Object.assign({ duration, delay, fill: "both" }, o));
+  const drop = -(innerHeight * .34 + word.getBoundingClientRect().top);
+  const runs = letters.map((el, i) => go(el, [
+    { offset: 0, transform: `translateY(${drop.toFixed(0)}px) scale(.94, 1.12)`, easing: "cubic-bezier(.5, 0, .9, .55)" },
+    { offset: LAND, transform: "translateY(0) scale(1.2, .7)", easing: "cubic-bezier(.2, .7, .4, 1)" },
+    { offset: .6, transform: "translateY(-11%) scale(.95, 1.07)", easing: "cubic-bezier(.5, 0, .8, .5)" },
+    { offset: .74, transform: "translateY(0) scale(1.08, .9)", easing: "cubic-bezier(.2, .7, .4, 1)" },
+    { offset: .85, transform: "translateY(-2.5%) scale(.99, 1.02)", easing: "cubic-bezier(.5, 0, .8, .5)" },
+    { offset: .93, transform: "translateY(0) scale(1.02, .98)" }, { offset: 1, transform: "none" }], FALL, FIRST + i * STAGGER));
+  go(wrap.querySelector(".introflash"), [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, offset: .18 }, { opacity: 0, transform: "scale(1.3)" }], 900, landed, { easing: "cubic-bezier(.2, .7, .3, 1)" });
+  go(word, [{ transform: "none" }, { transform: "translateY(1.2%) scale(1.03)" }, { transform: "none" }], 420, landed, { easing: "cubic-bezier(.2, .9, .3, 1)" });
+  // (left to right behind an edge: its box and what is in it slide against each other, which a clip-path could not do off the page's thread)
+  const sweep = { easing: "cubic-bezier(.5, 0, .2, 1)" };
+  go(swash, [{ transform: "translateX(-100%)" }, { transform: "none" }], 420, landed + 140, sweep); go(swash.firstChild, [{ transform: "translateX(100%)" }, { transform: "none" }], 420, landed + 140, sweep);
+  go(glow, [{ opacity: 0 }, { opacity: 1, offset: .18 }, { opacity: .55 }], 1200, landed + 520, { easing: "ease-out" });
+  glow.animate([{ opacity: .55 }, { opacity: .78 }], { duration: 3200, delay: landed + 1720, easing: "ease-in-out", iterations: Infinity, direction: "alternate" });
+  go(tm, [{ opacity: 0, transform: "translateY(40%) scale(.6)" }, { opacity: 1, transform: "none" }], 360, landed + 920, { easing: "cubic-bezier(.2, .9, .3, 1.4)" });
+  I.ms = 3300;
+  I.beats = letters.map((_, i) => [FIRST + i * STAGGER + FALL * LAND, "landBrick", .82 + i * .07]).concat([[landed, "introHit"], [landed + 140, "introWhoosh"], [landed + 1280, "introShimmer"]]);
+  // (its clock is the first frame that shows it, whatever the page was doing before)
+  I.still = runs[0].ready.catch(() => {}).then(() => { if (runs[0].startTime != null) I.t0 = +runs[0].startTime; return new Promise(r => setTimeout(r, Math.max(0, I.t0 + landed + 1000 - performance.now()))); });
+  // film grain: a tile of noise made once, shuffled about by the stylesheet
+  if (!window.MOBILE) requestAnimationFrame(() => {
+    const c = document.createElement("canvas"), g = c.getContext("2d"), px = g.createImageData(160, 160); c.width = c.height = 160;
+    for (let i = 0; i < px.data.length; i += 4) { px.data[i] = px.data[i + 1] = px.data[i + 2] = Math.random() * 255; px.data[i + 3] = 255; }
+    g.putImageData(px, 0, 0); wrap.querySelector(".intrograin").style.backgroundImage = `url(${c.toDataURL()})`;
+  });
+  return I;
+})();
 </script>
 <style>
   :root {
@@ -181,15 +290,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     display: flex; flex-direction: column; transform-origin: 0 0;
   }
 
-  /* Opening sequence: logo on black, fades out, disclosure fades in, then the game.
-     It sits above everything and is click-to-skip; boot() runs behind it either way. */
-  .intro {
-    position: fixed; inset: 0; z-index: 60; background: #000;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 6vh 8vw; text-align: center; cursor: pointer;
-    transition: opacity .6s ease;
-  }
-  .intro.gone { opacity: 0; pointer-events: none; }
   /* ---------- bonus intro ---------- */
   /* The bonus lands: the game fades to black, the wall fades up with the BONUS lettering,
      the spins won and how the Multi works in here, and a click takes the player in the
@@ -700,91 +800,9 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     .fbox::after { display: none; }
     body.features-fade #app, .features { transition: none !important; }
   }
-  /* The loading screen: a black-and-white studio ident (owner, 2026-11-08: an old arcade ident's
-     drop-and-bounce, replacing the 11-03 line of light). The SMUKIEZ wordmark - his graffiti hand
-     with a brush-calligraphy edge (art/ui-src/intro_wordmark) - cut into its letters
-     (art/ui-src/intro_letters): one after another they drop out of the dark and land with a
-     squash and a bounce or two (runIntro), the swash sweeps in under them, the seal stamps on, the
-     glow comes up and a small trademark line rolls up underneath; then it holds while the loading
-     bar at the foot fills. Faint film grain and a vignette over all of it. runIntro() starts it
-     (.go) once the letters and the few sounds are ready, and ends it (.out) by lifting the word
-     away. --iw is the wordmark's width; its strokes fill .88 of it. */
-  .intro { --iw: min(88vw, 1080px, 110vh); }
-  .intro::before {   /* the vignette */
-    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
-    background: radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, .7) 100%);
-  }
-  .intrograin {
-    position: absolute; inset: -8%; pointer-events: none; z-index: 3; opacity: 0;
-    background: center / 160px 160px repeat;
-  }
-  .intro.go .intrograin { opacity: .07; animation: introGrain .42s steps(4) infinite; }
-  @keyframes introGrain { 0% { transform: translate(0, 0); } 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-2%, -1%); } 100% { transform: translate(1%, 3%); } }
-  .introstage {
-    position: relative; z-index: 1; display: flex; align-items: center; justify-content: center;
-    width: 100%; height: 44vh; margin-top: -6vh;
-  }
-  /* the wordmark: its strokes, its glow under them, and a sheen masked to the strokes over them */
-  .introword { position: relative; width: var(--iw); aspect-ratio: 2736 / 1160; }
-  .introword > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; }
-  .introword .iwglow { opacity: 0; }
-  /* the letters (built by runIntro from INTRO_PIECES), each at its own place on the wordmark, and
-     the trademark: a TM by the arrow and a line under the word that rolls up into view */
-  .introword .iwl { position: absolute; display: block; transform-origin: 50% 100%; opacity: 0; will-change: transform; }
-  .introword .iwl.flat { opacity: 1; }
-  .intro.go .introword .iwglow.up { animation: introGlow 1.2s ease-out both, introGlowBreathe 3.2s ease-in-out 1.2s infinite alternate; }
-  @keyframes introGlow { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: .55; } }
-  @keyframes introGlowBreathe { from { opacity: .55; } to { opacity: .78; } }
-  .introtm {
-    position: absolute; left: 0; right: 0; top: calc(50% + var(--iw) * .21); z-index: 1; overflow: hidden;
-    display: flex; justify-content: center; pointer-events: none;
-  }
-  .introtm span {
-    display: block; padding: .2em 0 .3em; transform: translateY(120%);
-    font: 600 clamp(9px, calc(var(--iw) * .016), 15px)/1.2 var(--plain); letter-spacing: .34em; text-transform: uppercase; color: #a9a9a9;
-  }
-  /* the bloom as it lands */
-  .introflash {
-    position: absolute; left: 50%; top: 50%; width: min(90vw, 1100px); height: 46vh; translate: -50% -50%;
-    background: radial-gradient(ellipse at center, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .12) 34%, rgba(255, 255, 255, 0) 66%);
-    opacity: 0; pointer-events: none;
-  }
-  .introflash.on { animation: introFlash .9s cubic-bezier(.2, .7, .3, 1) both; }
-  @keyframes introFlash { 0% { opacity: 0; transform: scale(.6); } 18% { opacity: 1; } 100% { opacity: 0; transform: scale(1.3); } }
-  /* the foot: the loading bar, a hair of white that fills as the game's pieces arrive, and the
-     disclosure under it in small type, where it can be read and ignored */
-  .introfoot {
-    position: absolute; left: 0; right: 0; bottom: calc(5vh + env(safe-area-inset-bottom, 0px)); z-index: 1;
-    display: flex; flex-direction: column; align-items: center; gap: 2vh; padding: 0 6vw; opacity: 0;
-  }
-  .intro.go .introfoot { animation: introFootIn .9s ease .9s both; }
-  @keyframes introFootIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  .introbar {
-    position: relative; width: min(420px, 62vw); height: 2px; border-radius: 2px; overflow: hidden;
-    background: rgba(255, 255, 255, .14);
-  }
-  .introfill {
-    position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #fff;
-    box-shadow: 0 0 8px rgba(255, 255, 255, .9);
-    transition: width .3s ease-out;
-  }
-  .intromsg {
-    max-width: 620px; margin: 0;
-    font-family: var(--plain); font-size: 9.5px; line-height: 1.7; color: #6c6c6c;
-  }
-  /* out: the word lifts away and the foot fades, then the screen goes (.gone) */
-  .intro.out .introstage { animation: introExit .62s cubic-bezier(.5, 0, .8, .4) both; }
-  .intro.out .introfoot { animation: introFootOut .4s ease both; }
-  @keyframes introExit { from { opacity: 1; transform: none; filter: blur(0); } to { opacity: 0; transform: scale(1.14); filter: blur(6px); } }
-  @keyframes introFootOut { from { opacity: 1; } to { opacity: 0; } }
-  /* no motion: the wordmark, its glow and the bar, simply there */
-  .intro.static .introword .iwl { opacity: 1; }
-  .intro.static .introtm span { transform: none; }
-  .intro.static .introword .iwglow { opacity: .55; }
-  .intro.static .introfoot { opacity: 1; }
   /* Short screens (the 400x225 popout, a phone on its side): the three plates stand in one
      row sized to the height, CLICK TO PLAY takes its own line under them instead of floating
-     over them, and nothing scrolls. The disclosure under the loading bar shrinks to fit. */
+     over them, and nothing scrolls. */
   @media (max-height: 520px) {
     .features { padding: 2.5vh 3vw; gap: 1.5vh; overflow: hidden; justify-content: center; }
     .fboxes { flex-wrap: nowrap; gap: 1.8vw; }
@@ -792,9 +810,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     .features .ftitle { height: 19vh; margin-bottom: 0; }
     .features .fcont { position: static; font-size: clamp(11px, 4.2vh, 20px); }
     .features .fcont .fhit { padding: .35em 1.2em; }
-    .intro { padding: 3vh 6vw; }
-    .intrologo { max-height: 36vh; width: auto; }
-    .intromsg { font-size: clamp(6.5px, 2.4vh, 9.5px); line-height: 1.45; margin-top: 1.4vh; max-width: 92vw; }
   }
   /* At popout size (2026-12-17: "make sure nothing is missing" at any size - the short text used to run out of the
      bottom of an 80 px card here): a smaller logo and tighter gaps give the cards the height, and the icon steps aside
@@ -808,8 +823,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     .fbox p.fshort { margin-top: 0; line-height: 1.2; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .intro, .intrologo, .intromsg, .introbar, .introfill { transition: none !important; }
-    .intrologo { animation: none !important; }
     .popover { animation: none !important; }
   }
 
@@ -2403,8 +2416,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   /* the opening screens cut instead of fading over one another (each fade is a screen-sized layer), the loading
      screen's grain is gone (a moving layer bigger than the screen), the plates lose the tilt a mouse gives them and
      their idle drift, and a screen's pictures are not painted while another screen covers it (zeqpz/poweroutage) */
-  html.mob .intro .intrograin { display: none !important; }
-  html.mob .intro, html.mob .features, html.mob body.features-fade #app { transition: none !important; }
+  html.mob .features, html.mob body.features-fade #app { transition: none !important; }
   html.mob .features:not(.up) { visibility: hidden; }
   html.mob body.features-up #app, html.mob body:has(> #intro:not(.gone)) #app { visibility: hidden; }
   html.mob .fbox, html.mob .features .fcont .ftxt { transform: none !important; }
@@ -2504,8 +2516,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 <link rel="stylesheet" href="world.css">
 <link rel="stylesheet" href="hud.css">
 <link rel="stylesheet" href="panels.css">
-</head>
-<body>
 <div id="camfar" class="camlayer"><div id="bgwall" role="img" aria-label="Santa’s after-hours lounge at the North Pole"></div></div>
 <div id="camnear" class="camlayer"></div>
 
@@ -2612,20 +2622,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   </div>
 </div>
 
-<div class="intro" id="intro">
-  <!-- the studio ident (runIntro): SMUKIEZ dropped in letter by letter (zeqpz/orleans' Fredoka letters), a trademark line, the loading bar -->
-  <div class="introstage">
-    <i class="introflash" aria-hidden="true"></i>
-    <div class="introword" id="introWord" role="img" aria-label="Smukiez">
-      <img class="iwglow" src="assets/intro_letters/glow.webp" alt="" draggable="false">
-    </div>
-      </div>
-  <div class="introfoot">
-    <div class="introbar" id="introBar"><i class="introfill" id="introFill"></i></div>
-  </div>
-  <i class="intrograin" aria-hidden="true"></i>
-</div>
-
 <div class="infowrap" id="replayWrap" hidden>
   <div class="gtag rpcard" role="dialog" aria-modal="true" aria-labelledby="rpTitle"><div class="gin">
     <div class="rphead"><span class="rptag" data-rp="tag">REPLAY</span><h3 id="rpTitle" data-rp="title">Bet Replay</h3></div>
@@ -2665,6 +2661,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   </div>
 </div>
 
+<script src="loader.js"></script>
 <script src="assets/spine/pixi.min.js"></script>
 <script src="rgs.js"></script>
 <script src="smokefx.js"></script>
@@ -2715,7 +2712,7 @@ SYM.X = { label: "", sub: "", cls: "blank", img: null };
 const fdArt = v => v >= 50 ? "FDR" : v >= 5 ? "FDA" : "FDG";
 const FLAT = {};   // the flat icon pictures, kept: the paytable, the shards of a blown-out tile and the fallback all draw them
 for (const [k, def] of Object.entries(SYM)) {   // pre-warm icon cache
-  if (def.img) { const i = new Image(); i.src = def.img; FLAT[k] = i; }
+  if (def.img) { const i = FLAT[k] = new Image(), get = () => { i.src = def.img; return i.decode().catch(() => {}); }; if (/^[BD]S$/.test(k)) get(); else Load.later(1, get); }   // (the two on the opening cards now)
 }
 const REELS = 7, ROWS = 5;   // the 7x5 cluster board; the events pad every reel by one row top and bottom
 // Cost multipliers mirror index.json. The RGS applies them server-side (it debits
@@ -3210,7 +3207,7 @@ const SYM_PHONE_CLIP = .6;
 const CLIP_OF = { drop: "land", win: "hit", multi: "hit" };
 let symReady = null;
 // sheet px per rig unit the biggest symbol needs at rest on this screen, times the headroom -> the density to load
-const symDpr = () => Math.min(window.devicePixelRatio || 1, window.MOBILE ? 2 : 99, window.BoardGL && BoardGL.on ? BoardGL.MAX_RES : 99);
+const symDpr = () => Math.min(window.devicePixelRatio || 1, window.MOBILE ? 2 : 99, window.BoardGL && BoardGL.on !== false ? BoardGL.MAX_RES : 99);   // (on: undefined until it is set up)
 function symWantDensity() {
   const c = cellEls[0] && cellEls[0][0], dpr = symDpr();
   let px = dpr;
@@ -3291,19 +3288,23 @@ function loadSymFrames() {
     if (REDUCED_MOTION) return false;
     const man = await fetch("assets/sym/manifest.json").then(r => r.ok ? r.json() : Promise.reject(new Error("manifest " + r.status)));
     SYMF.man = man;
-    if (window.BoardGL) await BoardGL.init();   // one canvas for the whole board, where WebGL is there
+    const ids = Object.keys(man.symbols);
+    SYMF.density = symWantDensity();
+    if (window.BoardGL && typeof PIXI !== "undefined") {   // one canvas for the whole board, where WebGL is there (set up once the ident lies still: loader.js)
+      for (const id of ids) Load.early(`assets/sym/${SYMF.density}/${id}_land.webp`);
+      await Load.gpu(() => BoardGL.init());
+    }
     SYMF.density = symWantDensity();
     SYMF.k = symHoldScale();
-    const ids = Object.keys(man.symbols);
     // the landings hold the rest pose and play as every tile drops in: the board waits on them. The wins
     // follow behind the loading screen, then the idles every resting symbol loops, then the multipliers - a
     // clip at a time, every symbol's at once.
     await Promise.all(ids.map(id => symSheet(id, "land")));
-    (async () => {
+    Load.open.then(async () => {
       // (phones: no idle clip is ever loaded - nothing animates at rest there - and the win and exit clips are held at
       // SYM_PHONE_CLIP of the size: 87 MB of textures down to ~21)
       for (const clip of (window.MOBILE ? ["hit", "burn"] : ["hit", "idle", "burn"])) await Promise.all(ids.map(id => (man.symbols[id].clips[clip] ? symSheet(id, clip) : Promise.resolve()).catch(() => {})));
-    })();
+    });
     return ids.length > 0;
   })().catch(e => { console.warn("animated symbols unavailable:", e); return false; });
   return symReady;
@@ -5247,7 +5248,7 @@ const sfxFetch = url => OPUS_OK
   ? fetch(url.replace(/\.wav$/, ".ogg")).then(r => r.ok ? r.arrayBuffer() : aacOf(url)).catch(() => aacOf(url))
   : aacOf(url);
 for (const [name, url] of Object.entries(SFX)) {
-  sfxRaw[name] = sfxRawByUrl[url] || (sfxRawByUrl[url] = SFX_EARLY.includes(name) ? sfxFetch(url) : audioLater.then(() => sfxFetch(url)));
+  sfxRaw[name] = sfxRawByUrl[url] || (sfxRawByUrl[url] = SFX_EARLY.includes(name) ? sfxFetch(url) : audioLater.then(() => new Promise(r => { Load.later(1, () => { const p = sfxFetch(url); r(p); return p; }); })));
 }
 
 function bezierY(x1, y1, x2, y2) {          // CSS cubic-bezier as a function of progress
@@ -6036,7 +6037,7 @@ function spriteFx(parent, name, { once = true, cls = "", style = {}, before = nu
   return el;
 }
 // (phones never show it - html.mob .twburst is hidden - and a sheet that size is tens of MB decoded, held from 3 s in)
-if (!window.MOBILE) setTimeout(() => { fxSheet("winburst").catch(() => {}); }, 3000);
+if (!window.MOBILE) Load.later(3, () => fxSheet("winburst"));
 // The Lighter's area goes up: the simple fire - a glow over exactly the cells burning (the area's own shape, 2x3 or
 // 2x2 at the board's edge too), two flickering flame layers and a spray of sparks (owner, 2026-11-13: "add back the
 // simple fire fx that we have for our lighter drop" - the Blender fire sprites are retired)
@@ -8046,8 +8047,8 @@ function mountYeti(box) {
   // (2026-12-10, owner: "make santa claus just standing on snow not the sleigh") the sleigh is gone from the plates
   // (tools/slayride/remove_sleigh.py): he and Brutus stand on the open snowfield
   // (owner, 2026-12-17: Brutus stands at Santa's far side, on the chain from his fist: the rig itself is built so now)
-  return L.then(() => Yeti.mount(box, { base: "assets/santa/rig/", flip: true, headroom: 1.04, skin: window.SantaPlay ? SantaPlay.skin() : null }))
-    .then(ok => { if (ok && window.Layers) Yeti.mood(Layers.mood(World.now), 0); return ok; }).catch(() => false)
+  return Promise.all([Yeti.mount(box, { base: "assets/santa/rig/", flip: true, headroom: 1.04, skin: window.SantaPlay ? SantaPlay.skin() : null }), L])
+    .then(([ok]) => { if (ok && window.Layers) Yeti.mood(Layers.mood(World.now), 0); return ok; }).catch(() => false)
     .then(ok => {
       // (2026-12-10) a load that failed (a dropped fetch on a slow link) is tried again, three times at most, instead of
       // leaving him gone for the session (yetiOn held the failed promise, and only a resize looked again)
@@ -8211,23 +8212,20 @@ document.addEventListener("keydown", e => {
 // Logo fades up on black, fades out, the required disclosure fades in, then the whole
 // screen lifts. Skippable at any point; boot() is already running underneath.
 let introDone = Promise.resolve();
-// the real loading's progress (0..1), shown by the load-in screen's fuel gauge; assetsIn settles when it is all in
-let loadProg = 0, loadShow = () => {}, assetsInGo;
-const assetsIn = new Promise(r => { assetsInGo = r; });
-// Everything the game draws, fetched before it is needed. The picture list is read off the
-// stylesheet itself, so a piece of art added to a rule is preloaded without being listed
-// twice; the numerals and the symbols are named here because nothing in the CSS mentions
-// them. The loading screen's sounds are already in flight from page load, and the fonts are
-// loaded as fonts (preloadAll): an @font-face's file read off the sheet and fetched as a picture
-// came down twice, once as each (2026-11-09). A mask's picture is fetched the way the mask
-// fetches it (CORS), so the mask finds it already in instead of asking again (maskUrls).
+// Everything the game draws, in the order it can be needed (loader.js: FIRST, PLAY, REST). The picture list is read off the
+// stylesheet itself, so a piece of art added to a rule is fetched without being listed twice: what a rule really draws right
+// now (Load.drawn) is FIRST, the rest waits its turn in the queue. The numerals and the symbols are named here because nothing
+// in the CSS mentions them. The fonts are loaded as fonts (preloadAll): an @font-face's file read off the sheet and fetched as
+// a picture came down twice, once as each (2026-11-09). A mask's picture is fetched the way the mask fetches it (CORS), so the
+// mask finds it already in instead of asking again (maskUrls).
 const maskUrls = new Set(), picRules = new Map();   // picRules: url -> the selectors that draw it (releaseGonePics)
 function assetUrls() {
   const urls = new Set();
   const fromText = (text, mask, sel) => {
     for (const m of text.matchAll(/url\((['"]?)([^'")]+)\1\)/g)) {
       const u = m[2].trim();
-      if (u && !u.startsWith("data:")) { urls.add(u); if (!picRules.has(u)) picRules.set(u, []); picRules.get(u).push(sel || ""); }
+      if (u && !u.startsWith("data:") && u[0] !== "#") { urls.add(u);   // (a url(#filter) is this very page: its 650 KB came down a second time as a "picture")
+        if (!picRules.has(u)) picRules.set(u, []); picRules.get(u).push(sel || ""); }
     }
     if (mask) for (const m of mask.matchAll(/url\((['"]?)([^'")]+)\1\)/g)) maskUrls.add(m[2].trim());
   };
@@ -8259,22 +8257,35 @@ function assetUrls() {
   // a scene's plate is named in every size it comes in: only the one this screen draws is fetched
   return [...new Set([...urls].map(u => /scene\/\w+\/plate/.test(u) ? plateUrl(u) : u))];
 }
-// What the loading screen and the first board do not show waits until the game is up (perf, 2026-11-10: the
-// load bar carried ~16 MB of pictures, a third of them the buy menu, the win screens and the bonus scenes);
-// it comes down right after, long before any of it can be asked for, and is held the same way.
-const LATER_PIC = /assets\/(trans\/|glacier\/[ABCDGHJKLMQTVXZ]\.|last_chance|menu\/|panels\/(?!price)|fillup\/|scene\/(?!base)\w+\/plate|(big|mega|xtreme|total)_win|win\/|list\/|bonus_panel|info_panel|banner_box)/;
-function preloadLater() {
-  WorldLook.fetchAll();   // (the four worlds' own pictures, into the browser's cache one at a time)
-  // (phones: brought into the browser's cache one at a time and not held - a held picture keeps its decoded pixels
-  // once it has been on screen, and these are the win screens, the buy menu and every bonus scene)
-  if (window.MOBILE) { assetUrls().filter(u => LATER_PIC.test(u)).reduce((p, u) => p.then(() => fetch(u).then(r => r.blob()).catch(() => {})), Promise.resolve()); return; }
-  for (const u of assetUrls().filter(u => LATER_PIC.test(u))) {
+// What comes when. FIRST is what is on screen in the features screen and on the board at rest: found, not listed. The rest by the
+// moment it can first be asked for: a win on the first spin (1), its breaking symbols and big win (2, 3), the ledger and the
+// bonus menu (4), and the worlds (5: worldlook.js and scenery.js put theirs in the same queue).
+const PIC_RANK = [[/assets\/num\//, 1], [/assets\/flat\//, 1], [/glacier\/|win\/|_win\.|last_chance|banner_box|sacks\/|jackpot\//, 3], [/panels\/|menu\//, 4], [/list\/|trans\/|world\/|scene\//, 5]];
+const picRank = u => (PIC_RANK.find(([re]) => re.test(u)) || [0, 3])[1];
+const firstPics = () => {
+  const on = new Set(WorldTrans.first());   // (the avalanche that opens the game)
+  for (const im of document.querySelectorAll("#app img, .features img")) { const u = im.currentSrc || im.src; if (u && im.getClientRects().length) on.add(new URL(u, location.href).pathname.replace(/^.*?\/assets\//, "assets/")); }
+  for (const [u, sels] of picRules) if (sels.some(x => Load.drawn(x, u))) on.add(u);
+  return on;
+};
+function preloadLater(urls) {
+  WorldLook.fetchAll();
+  for (const u of urls) {
+    // (a phone: into the browser's cache and not held - a held picture keeps its decoded pixels once it has been on screen - and
+    // never the desktop's twin of a picture its own rules replace)
+    if (window.MOBILE) { if (!phoneNever(u)) Load.later(picRank(u), /assets\/(num|glacier)\//.test(u) ? () => holdPic(u) : u); }
+    else if (!onlyPhone(u)) Load.later(picRank(u), () => holdPic(u));
+  }
+}
+const mobRule = x => /html\.mob\b/.test(x), onlyPhone = u => { const r = picRules.get(u); return !!r && r.length > 0 && r.every(mobRule); };
+const phoneNever = u => { const r = picRules.get(u); return !!r && r.length > 0 && !r.some(mobRule) && r.every(x => [...picRules.values()].some(l => l.includes("html.mob " + x))); };
+function holdPic(u) {
+  return new Promise((res, rej) => {
     const img = new Image();
     if (maskUrls.has(u)) img.crossOrigin = "anonymous";
-    img.decoding = "async";
-    img.src = u;
+    img.onload = res; img.onerror = rej; img.src = u;
     heldPics.push(img);
-  }
+  });
 }
 // Every preloaded picture is held on to, not dropped: while one is held, a new <img> of it is
 // ready the moment it is made, so a figure or a headline shown for the first time is there on
@@ -8302,186 +8313,59 @@ function releaseGonePics() {
   // with nothing holding them one bonus asked the server for a digit ~900 times wherever answers are not cached.)
   if (window.MOBILE) { const keep = heldPics.filter(i => /assets\/(num|glacier)\//.test(i.src)); heldPics.length = 0; heldPics.push(...keep); }
 }
-// Reports how far along it is, from 0 to 1, and settles once everything has either arrived
+// Reports how far along it is, from 0 to 1 by the bytes that are in, and settles once everything FIRST has either arrived
 // or failed - a missing piece must never hold the game shut.
 function preloadAll(onProgress) {
-  const pics = assetUrls().filter(u => !LATER_PIC.test(u));
-  const sounds = SFX_EARLY.map(n => sfxRaw[n]).filter(Boolean);   // the rest come once the screen lifts
-  let jobs = 0, done = 0;   // every promise one() is handed counts, so the bar ends at 100% exactly
-  const tick = () => onProgress(jobs ? Math.min(1, done / jobs) : 1);
-  const one = pr => { jobs++; return pr.then(() => { done++; tick(); }, () => { done++; tick(); }); };
-  const waits = pics.map(u => one(new Promise((res, rej) => {
-    const img = new Image();
-    if (maskUrls.has(u)) img.crossOrigin = "anonymous";
-    img.onload = res; img.onerror = rej;
-    img.src = u;
-    heldPics.push(img);
-  })));
-  waits.push(...sounds.map(one));
-  waits.push(one(prepareSpray()));   // the spray can, tinted for every Multi value
-  waits.push(one(loadSymFrames()));  // the animated symbols: Blender's frames (the landings; the rest follows)
-  waits.push(one(charsLoaded));      // the two characters, every atlas page on the GPU
-  waits.push(one(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()));
+  const all = assetUrls(), on = firstPics();
+  let sum = 0, done = 0;
+  const one = (pr, kb = 1) => { sum += kb; const got = () => { done += kb; onProgress(Math.min(1, done / sum)); }; return Promise.resolve(pr).then(got, got); };
+  const upTo = (pr, ms) => Promise.race([pr, new Promise(r => setTimeout(r, ms))]);
+  const waits = [...on].map(u => one(holdPic(u), Load.weigh(u)));
+  waits.push(one(loadSymFrames(), 900));   // the animated symbols: Blender's frames (the landings; the rest follows)
+  if (window.Layers && Layers.ready) waits.push(one(upTo(Layers.ready, 12000), window.MOBILE ? 60 : 700));   // the scene's live planes, on the card
+  if (yetiOn) waits.push(one(upTo(yetiOn, 12000), 2400));   // Santa, standing there
   // every face the stylesheet declares, loaded now: the bonus screen's, the buy panel's and the
   // rest are not on the page yet, so fonts.ready alone would not wait for them
-  if (document.fonts && document.fonts.forEach) document.fonts.forEach(f => waits.push(one(f.load())));
-  tick();
+  if (document.fonts && document.fonts.forEach) document.fonts.forEach(f => waits.push(one(f.load(), 5)));
+  onProgress(0);
+  const rest = all.filter(u => !on.has(u));
+  Load.open.then(() => preloadLater(rest));
   return Promise.all(waits);
 }
-// The loading screen (owner, 2026-11-03): the black-and-white FALCOS ident (see .intro). It starts
-// once its wordmark is decoded and its five sounds are ready (the sounds 400 ms at the most) - plays its beats with
-// sound where the browser lets audio start without a press (a launched iframe with autoplay) and
-// silently where it does not, then holds while the loading bar fills. Loading is what ends the
-// screen (never sooner than the ident has played): pressing through it would only put the player
-// into a game whose pieces have not arrived.
-const INTRO_SFX = ["introWhoosh", "introHit", "introShimmer", "introOut", "landBrick"];
-// the wordmark's pieces - each letter, the swash, the seal and the glow made on their own and laid out as
-// one word (tools/falcos/pack_game.py -> assets/intro_letters/pieces.json; the TM is a blank piece):
-// [x, y, w, h] on the 2736x1160 wordmark, the letters in the order they drop
-// (2026-11-13, owner: "make this say SMUKIEZ like how the other games are") the studio ident: SMUKIEZ, the
-// studio's own wordmark, as its other games open (the FALCOS letters are kept in art/falcos/intro_falcos/)
-// (2026-11-16, owner: "copy just the black and white smukiez introduction from [zeqpz/orleans] it has a more simple font"):
-// the Fredoka Bold SMUKIEZ the studio's other games now open with - even caps and spacing, the slash in the same
-// rounded stroke, no seal - copied from zeqpz/orleans (frontend/assets/intro_letters + its INTRO_PIECES)
-const INTRO_SIZE = [2736, 1160], INTRO_PIECES = {"S":[322,236,275,372],"M":[615,246,388,362],"U":[1021,240,325,368],"K":[1364,236,283,372],"i":[1665,245,119,363],"E":[1802,245,292,363],"Z":[2112,244,301,364],"swash":[532,656,1877,184],"tm":[2417,242,125,73],"glow":[-110,-110,2956,1380]};
-const INTRO_DROP = ["S", "M", "U", "K", "i", "E", "Z"];
+// The loading screen (owner, 2026-11-03; the SMUKIEZ word 2026-11-16): the ident draws and moves itself from the page's first
+// bytes (Ident, at the top of the page). Here: its sounds, where the browser lets audio start without a press (a launched
+// iframe with autoplay), the bar, and its end. Loading is what ends the screen (never sooner than the ident has played):
+// pressing through it would only put the player into a game whose pieces have not arrived.
 function runIntro() {
-  const wrap = $("intro"), fill = $("introFill");
-  if (!wrap) { releaseAudio(); return; }
+  const wrap = $("intro");
   let done = false, settle;
-  // the screen lifting is the game opening: the sound it did not need comes down from here (audioLater)
-  introDone = new Promise(r => { settle = () => { releaseAudio(); r(); }; });
-  const timers = [];
-  const after = (ms, fn) => timers.push(setTimeout(fn, ms));
-  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // the screen lifting is the game opening: the sound it did not need comes down from here (audioLater), and the first rounds' pieces
+  introDone = new Promise(r => { settle = () => { Load.go(); releaseAudio(); r(); }; });
+  const at = ms => ms - (performance.now() - Ident.t0);   // from now until `ms` into the ident
   // a beat's sound, only into audio that is actually running: a clip started into a suspended
   // context would sound late, all at once, on the player's first press
   const play = (name, rate = 1) => { if (actx && actx.state === "running") sfx(name, rate); };
-  const IDENT = 3300;   // ms the ident needs before it may hand over
-  // the letters, laid on the wordmark's box where each one sits in it
-  const word = $("introWord"), pieceEl = {};
-  const at = (el, [x, y, w, h]) => Object.assign(el.style, { left: (x / INTRO_SIZE[0] * 100) + "%", top: (y / INTRO_SIZE[1] * 100) + "%",
-                                                           width: (w / INTRO_SIZE[0] * 100) + "%", height: (h / INTRO_SIZE[1] * 100) + "%" });
-  // the glow is on a canvas padded well past the word on every side (so it fades out before any edge)
-  if (word && INTRO_PIECES.glow) at(word.querySelector(".iwglow"), INTRO_PIECES.glow);
-  if (word) for (const [k, [x, y, w, h]] of Object.entries(INTRO_PIECES)) {
-    if (k === "glow") continue;
-    const im = new Image();
-    im.className = "iwl"; im.alt = ""; im.draggable = false; im.src = `assets/intro_letters/${k}.webp`;
-    Object.assign(im.style, { left: (x / INTRO_SIZE[0] * 100) + "%", top: (y / INTRO_SIZE[1] * 100) + "%",
-                              width: (w / INTRO_SIZE[0] * 100) + "%", height: (h / INTRO_SIZE[1] * 100) + "%" });
-    word.appendChild(im);
-    pieceEl[k] = im;
-  }
-  let beganAt = performance.now();
+  const timers = audio() ? Ident.beats.filter(b => at(b[0]) > 0).map(([ms, name, rate]) => setTimeout(() => play(name, rate), at(ms))) : [];
   const finish = () => {
     if (done) return;
     done = true;
     timers.forEach(clearTimeout);
-    if (REDUCED_MOTION) { wrap.classList.add("gone"); setTimeout(() => wrap.remove(), 700); settle(); return; }
+    if (Ident.calm) { wrap.classList.add("gone"); setTimeout(() => wrap.remove(), 700); settle(); return; }
     play("introOut");
     wrap.classList.add("out");                                     // the word lifts away
     setTimeout(() => { wrap.classList.add("gone"); settle(); }, 520);   // and the screen fades through black
     setTimeout(() => wrap.remove(), 1300);
   };
-  const loaded = preloadAll(p => { if (fill) fill.style.width = (p * 100).toFixed(1) + "%"; loadProg = p; loadShow(p); });
-  loaded.then(() => { if (fill) fill.style.width = "100%"; loadProg = 1; loadShow(1); assetsInGo(); warmBursts(); makeSmears(); setTimeout(preloadLater, 400); });
-  setTimeout(() => assetsInGo(), 30000);   // a piece that never answers must not hold the game shut for ever
-  if (REDUCED_MOTION) {
-    wrap.classList.add("static");   // (the word, its trademark and the bar, simply there)
-    loaded.then(() => after(600, finish));
-  } else {
-    // film grain: a tile of noise made once, shuffled about by the stylesheet
-    const grain = wrap.querySelector(".intrograin");
-    if (grain) {
-      const c = document.createElement("canvas"); c.width = c.height = 160;
-      const g = c.getContext("2d"), px = g.createImageData(160, 160);
-      for (let i = 0; i < px.data.length; i += 4) { const v = Math.random() * 255; px.data[i] = px.data[i + 1] = px.data[i + 2] = v; px.data[i + 3] = 255; }
-      g.putImageData(px, 0, 0);
-      grain.style.backgroundImage = `url(${c.toDataURL()})`;
-    }
-    // audio, tried now; its five clips and the wordmark, waited on for a moment
-    const ctx = audio();
-    const keys = INTRO_SFX.flatMap(n => (typeof SFX_VARS !== "undefined" && SFX_VARS[n]) || (SFX[n] ? [n] : []));
-    const sounds = ctx ? Promise.all(keys.map(k => sfxDecoding[k] || Promise.resolve())) : Promise.resolve();
-    // the wordmark itself (the ident is nothing without it: up to 2.5 s), the sounds 400 ms at most
-    const mark = Promise.all([...wrap.querySelectorAll(".introword img")].map(i => i.decode ? i.decode().catch(() => {}) : Promise.resolve()));
-    const ready = Promise.all([Promise.race([mark, wait(2500)]), Promise.race([sounds, wait(400)])]);
-    ready.then(() => {
-      if (done) return;
-      beganAt = performance.now();
-      wrap.classList.add("go");
-      dropLetters();
-    });
-    Promise.all([loaded, ready]).then(() => after(Math.max(0, IDENT - (performance.now() - beganAt)), finish));
-  }
-  after(20000, finish);   // a piece that never answers must not hold the game shut for ever
-
-  // The drop: each letter falls out of the dark (stretched a little by its speed), lands squashed
-  // flat, bounces back up a fraction of the way and settles - an old arcade ident's bounce - one
-  // after another, a tick on each landing a step higher than the last. The last lands on the hit
-  // (a bloom and a nudge of the whole word); the swash sweeps in under them, the seal stamps on,
-  // the glow comes up and the trademark rolls up underneath on the shimmer.
-  function dropLetters() {
-    const STAGGER = 105, FALL = 980, LAND = .42;   // the landing is 42% into a letter's animation
-    const drop = -(innerHeight * .75 + (word ? word.getBoundingClientRect().top : 0));
-    const fallKeys = [
-      { offset: 0, transform: `translateY(${drop.toFixed(0)}px) scale(.94, 1.12)`, opacity: 1, easing: "cubic-bezier(.5, 0, .9, .55)" },
-      { offset: LAND, transform: "translateY(0) scale(1.2, .7)", easing: "cubic-bezier(.2, .7, .4, 1)" },
-      { offset: .6, transform: "translateY(-11%) scale(.95, 1.07)", easing: "cubic-bezier(.5, 0, .8, .5)" },
-      { offset: .74, transform: "translateY(0) scale(1.08, .9)", easing: "cubic-bezier(.2, .7, .4, 1)" },
-      { offset: .85, transform: "translateY(-2.5%) scale(.99, 1.02)", easing: "cubic-bezier(.5, 0, .8, .5)" },
-      { offset: .93, transform: "translateY(0) scale(1.02, .98)" },
-      { offset: 1, transform: "none", opacity: 1 },
-    ];
-    let t = 120;
-    INTRO_DROP.forEach((k, i) => {
-      const el = pieceEl[k];
-      if (!el) return;
-      after(t, () => el.animate(fallKeys, { duration: FALL, fill: "both" }).finished.then(() => el.classList.add("flat"), () => {}));
-      const landAt = t + FALL * LAND, last = i === INTRO_DROP.length - 1;
-      after(landAt, () => {
-        play("landBrick", .82 + i * .07);
-        if (last) {
-          play("introHit");
-          const fl = wrap.querySelector(".introflash");
-          if (fl) { fl.classList.remove("on"); void fl.offsetWidth; fl.classList.add("on"); }
-          word.animate([{ transform: "none" }, { transform: "translateY(1.2%) scale(1.03)" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2, .9, .3, 1)" });
-        }
-      });
-      t += STAGGER;
-    });
-    const landed = 120 + (INTRO_DROP.length - 1) * STAGGER + FALL * LAND;
-    after(landed + 140, () => {   // the swash sweeps in under the word, left to right
-      const sw = pieceEl.swash;
-      if (!sw) return;
-      play("introWhoosh");
-      sw.animate([{ clipPath: "inset(0 100% 0 0)", opacity: 1 }, { clipPath: "inset(0 0 0 0)", opacity: 1 }],
-                 { duration: 420, easing: "cubic-bezier(.5, 0, .2, 1)", fill: "both" }).finished.then(() => sw.classList.add("flat"), () => {});
-    });
-    after(landed + 520, () => {   // the seal stamps on (when the wordmark has one), and the glow comes up behind the word
-      word.querySelector(".iwglow").classList.add("up");
-      const se = pieceEl.seal;
-      if (!se) return;
-      se.style.transformOrigin = "50% 50%";
-      se.animate([{ transform: "scale(2.2) rotate(-14deg)", opacity: 0 }, { transform: "scale(.9) rotate(3deg)", opacity: 1, offset: .6 }, { transform: "none", opacity: 1 }],
-                 { duration: 340, easing: "cubic-bezier(.3, 0, .2, 1)", fill: "both" }).finished.then(() => se.classList.add("flat"), () => {});
-    });
-    after(landed + 760, () => {   // the trademark rolls up underneath, and the TM pops on by the arrow
-      const line = wrap.querySelector(".introtm span"), tm = pieceEl.tm;
-      if (line) line.animate([{ transform: "translateY(120%)" }, { transform: "translateY(-12%)", offset: .7 }, { transform: "none" }],
-                             { duration: 620, easing: "cubic-bezier(.2, .8, .3, 1)", fill: "both" });
-      if (tm) tm.animate([{ opacity: 0, transform: "translateY(40%) scale(.6)" }, { opacity: 1, transform: "none" }],
-                         { duration: 360, delay: 160, easing: "cubic-bezier(.2, .9, .3, 1.4)", fill: "both" }).finished.then(() => tm.classList.add("flat"), () => {});
-      after(520, () => play("introShimmer"));
-    });
-  }
+  Ident.still.then(() => document.body.classList.remove("hush"));   // (the game is painted from here on, under the black)
+  // (once the whole script has run: the features screen is built further down, and its pictures are FIRST)
+  Promise.resolve().then(() => preloadAll(Ident.bar)).then(() => { Ident.bar(1); warmBursts(); makeSmears(); setTimeout(finish, Math.max(Ident.calm ? 600 : 120, at(Ident.ms))); });
+  setTimeout(finish, 20000);   // a piece that never answers must not hold the game shut for ever
 }
 runIntro();
 // the simulated smoke clips (smokefx.js): the tile burst now; the cigar and chimney emitters start with their art
-if (window.SmokeFX && !REDUCED_MOTION) SmokeFX.load(["burst"]);
+if (window.SmokeFX && !REDUCED_MOTION) Load.later(2, () => SmokeFX.load(["burst"]));
 // the Christmas Bong's picture and smoke (bongShow): loaded while the player looks at the board, so its first show starts on time
-setTimeout(() => { try { bongReady(); } catch (e) { /* the show loads them itself */ } }, 3000);
+Load.later(2, () => bongReady());
 if (window.Layers) Layers.start($("bgwall"), $("camfar"));   // the scene: everything that lives in it, behind Santa and in front of him (scenery.js)
 // the bonus's counter plate wanders gently, more gently, on a path of its own (its jumps are on scale)
 setGlacier(document.querySelector("#fsCard .fscount .fslbl"), T("Free spins"));   // the counter's label in the glacier letters

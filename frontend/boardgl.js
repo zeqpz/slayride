@@ -89,7 +89,7 @@
       document.addEventListener("visibilitychange", () => { dirty = true; geoDirty = true; });
       BoardGL.on = true;
       return true;
-    })();
+    })().then(ok => (BoardGL.on = ok));
     return tried;
   }
 
@@ -116,7 +116,7 @@
     try {
       const m = SYMF.man.symbols[id], sh = m.sheets[SYMF.density][clip], n = m.clips[clip].frames;
       const cols = sh.cols, rows = Math.ceil(n / cols);
-      const blob = await fetch(url).then(r => r.ok ? r.blob() : Promise.reject(new Error(url + " -> HTTP " + r.status)));
+      const blob = await Load.blob(url);
       const sheet = await createImageBitmap(blob);
       const fw = k < 1 ? Math.max(1, Math.round(sh.w * k)) : sh.w, fh = k < 1 ? Math.max(1, Math.round(sh.h * k)) : sh.h;
       let bmp = sheet;
@@ -449,5 +449,5 @@
     if (dirty) { dirty = false; app.render(); }
   }
 
-  window.BoardGL = { on: false, init, atlas, touch: () => { dirty = true; }, MAX_RES, get app() { return app; }, get cells() { return C; } };   // cells: read-only, for QA
+  window.BoardGL = { on: null, init, atlas, touch: () => { dirty = true; }, MAX_RES, get app() { return app; }, get cells() { return C; } };   // cells: read-only, for QA
 })();

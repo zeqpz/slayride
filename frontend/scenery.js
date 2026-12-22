@@ -95,24 +95,32 @@
       this.cv = document.createElement("canvas"); this.cv.id = id; this.cv.setAttribute("aria-hidden", "true");
       this.on = false; this.lost = false;
       this.cv.addEventListener("webglcontextlost", e => { e.preventDefault(); this.lost = true; });
-      this.cv.addEventListener("webglcontextrestored", () => { this.lost = false; try { this.boot(); } catch (e) { return; } for (const [n, w] of worlds) { w.gone = true; worlds.delete(n); } show(now); });   // (every picture again, from the browser's cache)
-      this.boot();
+      this.cv.addEventListener("webglcontextrestored", async () => { this.lost = false; try { await (this.ready = this.boot()); } catch (e) { return; } for (const [n, w] of worlds) { w.gone = true; worlds.delete(n); } show(now); });   // (every picture again, from the browser's cache)
+      this.ready = this.boot();
     }
-    boot() {
+    // The shaders are started all at once and only asked about when the card says they are done (KHR_parallel_shader_compile):
+    // asking straight away held the page's thread for as long as the graphics thread was busy, 0.8 s on a first visit
+    async boot() {
       // (kept between frames: when the win screen hands the page back, Chrome builds the layers anew and shows a canvas that
       // has not drawn since as empty - the bushes and lamps blinked out for a frame or more)
       const g = this.g = this.cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: !MOB, powerPreference: "low-power" });
       if (!g) throw new Error("no WebGL");
+      const all = [], par = g.getExtension("KHR_parallel_shader_compile");
       const prog = (vs, fs, at, un) => {
-        const p = g.createProgram();
-        for (const [k, s] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]]) { const h = g.createShader(k); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS) && !g.isContextLost()) throw new Error(g.getShaderInfoLog(h)); g.attachShader(p, h); }
+        const p = g.createProgram(), sh = [];
+        for (const [k, s] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]]) { const h = g.createShader(k); g.shaderSource(h, s); g.compileShader(h); g.attachShader(p, h); sh.push(h); }
         at.forEach((n, i) => g.bindAttribLocation(p, i, n[0])); g.linkProgram(p);
-        const o = { p, at, u: {}, stride: at.reduce((s, n) => s + n[1] * 4, 0) }; for (const n of un) o.u[n] = g.getUniformLocation(p, n); return o;
+        const o = { p, at, un, sh, u: {}, stride: at.reduce((s, n) => s + n[1] * 4, 0) }; all.push(o); return o;
       };
       this.spr = prog(VS_SPR, FS_SPR, [["p", 2], ["uv", 2], ["c", 4], ["m", 4]], ["view", "tex"]);
       this.skin = prog(VS_SKIN, FS_SKIN, [["p", 2], ["uv", 2], ["w", 3]], ["view", "tex", "B"]);
       this.snow = prog(VS_SNOW, FS_SNOW, [["c", 2], ["s", 4], ["k", 4]], ["view", "area", "band", "land", "hole", "t", "D", "V", "cell", "tex", "far", "tone", "fmap"]);
       this.smoke = prog(VS_SMOKE, FS_SMOKE, [["p", 2], ["a", 3]], ["view", "tex", "cell", "ink", "drift"]);
+      if (par) { g.flush(); for (const t0 = performance.now(); performance.now() - t0 < 4000 && !all.every(o => g.getProgramParameter(o.p, par.COMPLETION_STATUS_KHR));) await new Promise(r => setTimeout(r, 16)); }
+      for (const o of all) {
+        if (!g.getProgramParameter(o.p, g.LINK_STATUS) && !g.isContextLost()) throw new Error(o.sh.map(h => g.getShaderInfoLog(h)).join(" ") + g.getProgramInfoLog(o.p));
+        for (const n of o.un) o.u[n] = g.getUniformLocation(o.p, n);
+      }
       this.data = new Float32Array(12 * 4 * 420); this.n = 0; this.vb = g.createBuffer(); this.sb = g.createBuffer();
       const ix = new Uint16Array(420 * 6); for (let i = 0; i < 420; i++) ix.set([0, 1, 2, 2, 1, 3].map(v => v + i * 4), i * 6);
       this.ib = g.createBuffer(); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, this.ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, ix, g.STATIC_DRAW);
@@ -188,6 +196,7 @@
     if (MOB) { P.ready = pic.decode().catch(() => {}).then(() => P); return P.ready; }
     P.ready = Promise.all([fetch(`${BASE}${w}/scene.json`).then(r => r.json()), bitmap(`${BASE}${w}/mid.webp`), bitmap(`${BASE}${w}/near.webp`), bitmap(`${BASE}${w}/far.webp`), pic.decode().catch(() => {})])
       .then(async ([J, a, b, f]) => {                                          // (onto the card in three bites, a frame apart: it may be mid-spin)
+        await planes;
         for (const step of [() => { P.J = J; atlases(P, "mid", a, f); }, () => atlases(P, "near", b), () => plants(P)]) { if (P.gone || !mid) return P; step(); await new Promise(r => setTimeout(r, 24)); }
         for (const x of [a, b, f]) if (x.close) x.close();
         P.live = !P.gone; return P;
@@ -522,7 +531,7 @@
   // [flakes, fall, wind, size, colour, light]: dust in the cellar, embers over the still
   const THIN = { base: [34, 46, 10, [5, 11], [1, 1, 1, .9], 0], snowed: [90, 120, 150, [5, 13], [1, 1, 1, .95], 0], naughty: [18, 32, 8, [5, 10], [.82, .76, 1, .85], 0], stash: [16, 7, 4, [3, 6], [1, .84, .5, .7], .8], nog: [22, -40, 22, [3, 7], [1, .62, .2, 1], .8] };
   async function thinSnow() {
-    const im = await bitmap(BASE + "flakes.webp"), pl = new Plane("scthin"), far = document.createElement("canvas"); far.width = far.height = 1;
+    const im = await bitmap(BASE + "flakes.webp"), pl = await Load.gpu(async () => { const p = new Plane("scthin"); await p.ready; return p; }), far = document.createElement("canvas"); far.width = far.height = 1;
     pl.cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none"; (front || host).appendChild(pl.cv);
     const G = { tex: pl.texture(im), far: pl.texture(far, 1), cell: new Float32Array(72) }, bands = {}; pl.inv = [1 / 360, 1 / 240]; thin = { world: now };
     for (let i = 0; i < 18; i++) G.cell.set([(i % 3) * 120 / 360, Math.floor(i / 3) * 40 / 240, 120 / 360, 40 / 240], i * 4);
@@ -585,20 +594,23 @@
     shown = null; mid.cv.style.visibility = near.cv.style.visibility = "hidden";
     return load(w).then(P => { if (now === w && P.live && P !== shown) swap(P); return P; });
   }
-  let started = null;
+  let started = null, planes = Promise.resolve();
   function start(h, n) {
     if (started) return started; host = h; front = n;
-    if (!MOB) try {
+    if (!MOB) { load(now); planes = Load.gpu(setUp); }                          // (the pictures are asked for at once, the card once the ident lies still)
+    if (MOB && !RM) thinSnow().catch(() => { /* no snow on this phone */ });
+    started = planes.then(() => (mid || MOB ? show(now) : null)).then(P => { layout(); return P && P.J || {}; });
+    // the other worlds' files into the browser's cache once the game is in (not decoded, not held)
+    if (!MOB) for (const w of ["snowed", "stash", "naughty", "nog"]) Load.later(5, ["scene.json", "mid.webp", "near.webp", "far.webp"].map(f => `${BASE}${w}/${f}`));
+    return started;
+  }
+  async function setUp() {
+    try {
       const st = document.createElement("style");
       st.textContent = "#scmid,#scnear{position:absolute;pointer-events:none;display:block;visibility:hidden}#scmid{inset:0;width:100%;height:100%;z-index:3}#scnear{inset:-4%;width:108%;height:108%;z-index:3}body.features-up #scnear{visibility:hidden!important}";
-      document.head.appendChild(st); mid = new Plane("scmid"); near = new Plane("scnear"); host.appendChild(mid.cv); (front || host).appendChild(near.cv);
+      document.head.appendChild(st); const a = new Plane("scmid"), b = new Plane("scnear"); await Promise.all([a.ready, b.ready]); mid = a; near = b; host.appendChild(mid.cv); (front || host).appendChild(near.cv);
       new ResizeObserver(layout).observe(host); addEventListener("resize", layout); document.addEventListener("visibilitychange", () => { last = 0; kick(); }); layout();
     } catch (e) { console.warn("scenery: flat picture only -", e.message); mid = near = null; }
-    if (MOB && !RM) try { thinSnow(); } catch (e) { /* no snow on this phone */ }
-    started = (mid || MOB ? show(now) : Promise.resolve(null)).then(P => { layout(); return P && P.J || {}; });
-    // the other worlds' files into the browser's cache once the game is in (not decoded, not held)
-    setTimeout(async () => { for (const w of ["snowed", "naughty", "stash", "nog"]) for (const f of MOB ? [] : ["scene.json", "mid.webp", "near.webp", "far.webp"]) try { await (await fetch(`${BASE}${w}/${f}`, { priority: "low" })).blob(); } catch (e) { return; } }, 12000);
-    return started;
   }
   document.addEventListener("world:will", e => e.detail.wait(load(e.detail.to)));
   document.addEventListener("world:cover", e => show(e.detail.to));
