@@ -638,7 +638,7 @@
       if (host.hidden || !host.clientHeight) { gone = true; return; }
       if (gone) { gone = false; fit(); }
       // his quiet base moves a couple of pixels a second: half the frames are enough until something happens
-      const busy = T.some(t => !t.C.loop && !(t.i === 1 && t.wait) || t.fade !== null) || particles.length || light.to !== null || look.vr * look.vr + look.vx * look.vx > 4;
+      const busy = T.some(t => !t.C.loop && !(t.i === 1 && t.wait) || t.fade !== null) || particles.some(p => !p.sim) || light.to !== null || look.vr * look.vr + look.vx * look.vx > 4;
       if (!busy && now - lastDraw < 30) return;
       lastDraw = now;
       const dt = Math.min(.1, (now - (lastT || now)) / 1000); lastT = now;
