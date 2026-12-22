@@ -81,3 +81,8 @@ key that goes down into it at once and settles in 160 ms - 9, kept**: red GET, b
 - Cost: the first opening has no task over 50 ms (the layout is done a chapter at a time while the game idles, 5-15 ms each; it was
   one task of 285 ms). A turn runs at about the game's own frame rate; a paytable page costs ~40 ms to copy, spent before the sheet moves.
 - 1.4 MB of pictures, none of it on the loading screen. Both backdrop blurs and 360 old style rules are gone.
+
+## The three cards before the game: text cut off (found on Engine, front v8)
+
+At 1200x675 the last line of the sacks card ran out under the snow, and on phones 384 px wide or less the FS card lost its last line. The pictures were too big for the cards: they are 35-40% of the width now, 27-33% on the narrowest phones.
+`intro_cards.py` measured this before but never failed on it. It now covers 18 sizes (Engine's Screen menu and phones from 320 px), takes `--social`, and exits 1 when a line comes closer than 3 px to the snow.
