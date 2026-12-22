@@ -84,6 +84,13 @@
     plan(len + 1400 + 5200 * rnd() * rnd());
   }
 
+  // ---- his sounds, on the frames the clips name (soundworld.js); from where he stands, softer when it is only an idle act
+  if (window.CharRig) CharRig.sound = cue => {
+    if (!window.SoundWorld || !Yeti.up()) return;
+    const b = $("yetiBox").getBoundingClientRect();
+    SoundWorld.cue(cue, { pan: Math.max(-1, Math.min(1, (b.left + b.width / 2) / innerWidth * 2 - 1)) * .7, vol: Yeti.act.now ? .62 : 1 });
+  };
+
   // ---- the round's moments
   SP.react = kind => {
     if (!window.Yeti || !Yeti.up()) return false;
@@ -142,7 +149,7 @@
   // the ember: off the lighter's flame, a real throw onto the middle of its cell
   function throwEmber(from, to, ms) {
     return new Promise(done => {
-      const t0 = performance.now(), T = ms, up = Math.max(26, Math.abs(from.x - to.x) * .16), size = Math.max(5, to.h * .085);
+      const t0 = performance.now(), T = ms, up = Math.max(26, Math.abs(from.x - to.x) * .16), size = Math.max(7, to.h * .13);
       const at = u => ({ x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u - 4 * up * u * (1 - u) });
       const bits = [];
       run(now => {
@@ -155,7 +162,7 @@
           g.globalCompositeOperation = "source-over";
           drop(p.x, p.y, size, a, 1 + Math.min(1.2, v / 40));
           if (bits.length < 14 && Math.random() < .7) bits.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 90, vy: -20 - 60 * Math.random(), t: now });
-        } else if (done) { done(); done = null; }
+        } else if (done) { if (window.SoundWorld) SoundWorld.cue("santa_catch"); done(); done = null; }
         for (const b of bits) { const s = (now - b.t) / 1000; if (s < .3) { const r = size * .3 * (1 - s / .3); g.fillStyle = "#2a0c08"; g.beginPath(); g.arc(b.x + b.vx * s, b.y + b.vy * s + 300 * s * s, r + 1, 0, 6.283); g.fill(); g.fillStyle = "#ffa21a"; g.beginPath(); g.arc(b.x + b.vx * s, b.y + b.vy * s + 300 * s * s, r, 0, 6.283); g.fill(); } }
         return u < 1.35 && !(state.skip && !done);
       });

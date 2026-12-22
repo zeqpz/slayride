@@ -242,12 +242,12 @@
       t.source.style.minFilter = "linear"; t.source.style.mipmapFilter = "linear";
       return t;
     };
-    const parts = man.parts.map(p => ({ p, mesh: null, rest: new Float32Array(geoBuf, p.o_pos, p.verts * 2), bi: new Uint8Array(geoBuf, p.o_bi, p.verts * 4),
+    const parts = man.parts.map(p => ({ p, mesh: null, rest: Float32Array.from(new Int16Array(geoBuf, p.o_pos, p.verts * 2), v => v / 8), bi: new Uint8Array(geoBuf, p.o_bi, p.verts * 4),
       bw: new Uint8Array(geoBuf, p.o_bw, p.verts * 4), fv: p.fv === undefined || !man.face ? -1 : p.fv, a: 0, hidden: false,
       fig: p.slot === "fig", b: p.who === "b" }));
     const meshFor = q => {
       const p = q.p, fr = D[p.group].frames[p.tex], page = pageTex[p.group][fr[0]], pw = page.source.width, ph = page.source.height;
-      const uv0 = new Float32Array(geoBuf, p.o_uv, p.verts * 2), uvs = new Float32Array(p.verts * 2);
+      const uv0 = Float32Array.from(new Uint16Array(geoBuf, p.o_uv, p.verts * 2), v => v / 65535), uvs = new Float32Array(p.verts * 2);
       for (let i = 0; i < p.verts; i++) { uvs[2 * i] = (fr[1] + uv0[2 * i] * fr[3]) / pw; uvs[2 * i + 1] = (fr[2] + uv0[2 * i + 1] * fr[4]) / ph; }
       const mesh = new PIXI.MeshSimple({ texture: page, vertices: new Float32Array(q.rest), uvs, indices: new Uint16Array(new Uint16Array(geoBuf, p.o_idx, p.tris * 3)) });
       mesh.autoUpdate = false;                                   // (its vertices are sent only when it is on show: deform())
@@ -492,6 +492,7 @@
     const COIN = () => LT.coin0 ? [0, 1, 2, 3, 4, 5, 6, 7].map(i => LT["coin" + i]) : null;
     const spawn = (kind, now) => {
       if (still) return;
+      if (kind[0] === "~") { if (CR.sound) CR.sound(kind.slice(1)); return; }      // his foley, on the clip's own frame (santaplay.js)
       const lump = () => (rnd() < .5 ? LT.snowa : LT.snowb);
       if (kind === "snow") {                                       // off his back as he shakes: to both sides, up and down
         const j = man.bones.indexOf("b_body") * 6;
