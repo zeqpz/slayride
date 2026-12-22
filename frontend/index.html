@@ -5538,7 +5538,7 @@ function boardThud(r) {
     { offset: .7, transform: `translateY(${(-.8 * k).toFixed(2)}px)`, easing: ease },
     { transform: "none" },
   ], { duration: 240 });
-  if (!state.skip) sfx("bet", 0.5 + r * 0.04);
+  if (!state.skip) sfx("bet", 0.5 + r * 0.04, { vol: .5 });   // (half: the hoof is the low end of a landing)
 }
 
 /* ---------- the camera ---------- */
@@ -6349,7 +6349,7 @@ const SFX_SETS = {
   floatAway: ["sfx_float_away", 2, .36],        // the figure floating away
   // board foley: what each symbol is made of, as it lands (landFoley)
   landSoft: ["sfx_land_soft", 3, .26], landCan: ["sfx_land_can", 3, .26],
-  landChain: ["sfx_land_chain", 3, .24], landCoin: ["sfx_land_coin", 2, .24], landBaggie: ["sfx_land_baggie", 3, .24],
+  landChain: ["sfx_land_chain", 3, .24], landCoin: ["sfx_land_coin", 2, .24],
   landBrick: ["sfx_land_brick", 3, .34],
   landMetal: ["sfx_land_metal", 3, .24], landCard: ["sfx_land_card", 2, .24],
   cascade: ["sfx_cascade", 2, .3],              // a tumble's refill starting to fall
