@@ -77,3 +77,16 @@ html.biwarm #camnear { visibility: hidden !important; }
 .womenair { position: fixed; left: 0; top: -3%; width: calc(100vw * 1.5 + 160vh); height: 106%; z-index: 60; pointer-events: none; will-change: transform; }
 .womendark { position: fixed; inset: 0; z-index: 60; pointer-events: none; background: #04020a; opacity: 0; }
 .wturn.prep.shown { opacity: 1; }
+
+/* ---- the free-spins counter's sign: an ice slab, an iron plate, a green panel in brass (assets/world/<w>/fs_a, fs_b: beside
+   the board, and long). Cut in nine only to take up the last few percent of its box; hud.css still moves it */
+html:is([data-world="snowed"], [data-world="naughty"], [data-world="stash"]) #fsCard :is(.fsplate, .fuelrow) {
+  border-image: var(--fs-a) 62 70 62 70 fill / calc(37px * var(--pk)) calc(42px * var(--pk)) / 0 stretch;
+}
+html:is([data-world="snowed"], [data-world="naughty"], [data-world="stash"]) #fsCard .fuelrow { border-image: var(--fs-b) 62 70 62 70 fill / calc(37px * var(--pk)) calc(42px * var(--pk)) / 0 stretch; }
+@media (max-width: 760px) and (orientation: portrait) {
+  html:is([data-world="snowed"], [data-world="naughty"], [data-world="stash"]) #fsCard .fsplate { border-image: var(--fs-b) 62 70 62 70 fill / calc(33px * var(--pk)) calc(37px * var(--pk)) / 0 stretch; }
+}
+/* (the posts of the red sign stood in its borders; these have none, so the words sit in the middle) */
+html:is([data-world="snowed"], [data-world="naughty"], [data-world="stash"]) #fsCard :is(.fsplate, .fuelrow) { border-top-width: calc(28px * var(--pk)); border-bottom-width: calc(28px * var(--pk)); }
+html[data-world="naughty"] #fsCard::before, html[data-world="naughty"] #fsCard::after { background-image: url("assets/world/naughty/chain_v.webp"); }

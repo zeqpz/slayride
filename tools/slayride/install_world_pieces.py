@@ -333,6 +333,57 @@ def pieces():
                 save(smear(a, 34, ax), os.path.join(A, w, f"frame_{k}_mb{ax}.webp"), 66)
 
 
+def lengthen(t, W2, lo=.2, hi=.8):
+    """Longer by repeating a run of its own calm middle, the joins cross-faded (never a stretch)."""
+    W = t.shape[1]; E = W2 - W
+    if E <= 0: return t if E == 0 else cutrun(t, -E, 1)
+    k = int(np.ceil(E / (W * (hi - lo) * .7))); L = E // k; rest = E - L * k; ov = max(10, min(34, L // 3)); best = None
+    for st in range(int(W * lo), max(int(W * lo) + 2, int(W * hi) - L - ov), 2):
+        d = np.abs(t[:, st:st + ov] - t[:, st + L:st + L + ov]).mean()
+        if best is None or d < best[0]: best = (d, st)
+    st = best[1]; u = np.linspace(0, 1, ov)[None, :, None]; out = t[:, :st + L]
+    for i in range(k):
+        j = t[:, st + L:st + L + ov] * (1 - u) + t[:, st:st + ov] * u          # (out of the run's end, back into its start)
+        out = np.concatenate([out, j, t[:, st + ov:st + L]], 1)
+    out = np.concatenate([out, t[:, st + L:]], 1)
+    return lengthen(out, W2, lo, hi) if rest > 24 else cv2.resize(out, (W2, out.shape[0]), interpolation=cv2.INTER_AREA) if rest else out
+
+
+def fsplates():
+    """The free-spins counter's sign in each bonus's own material, two shapes (beside the board, and long on an upright
+    phone): an ice slab, a riveted iron plate, a green panel in brass. Made of pieces already drawn: the reels' blank cells,
+    and NAUGHTY LIST's own sign with its lettering plated over with iron from the gate."""
+    def cell(n):
+        a = keyed(n); _, _, st, _ = cv2.connectedComponentsWithStats((a[..., 3] > 128).astype(np.uint8), 8)
+        x, y, w, h, _ = max((q for q in st[1:]), key=lambda q: q[4]); return a[y:y + h, x:x + w]
+    # the iron plate
+    a = raw("wf_naughty_wide_a.v2").astype(np.float32); g = raw("wx_gate_b").astype(np.float32)
+    P = np.array([(761, 404), (996, 392), (1008, 405), (1016, 391), (1256, 387), (1263, 396), (1264, 424), (1298, 452), (1314, 454), (1313, 584), (1286, 591), (1264, 612), (1259, 641),
+                  (780, 657), (768, 642), (762, 612), (744, 596), (715, 590), (709, 580), (712, 466), (744, 455), (760, 430)], np.int32)
+    face = np.array([(800, 430), (1230, 418), (1240, 448), (1274, 486), (1274, 566), (1236, 596), (1228, 618), (806, 630), (798, 604), (756, 570), (754, 488), (792, 458)], np.int32)
+    H, W = a.shape[:2]
+    iron = np.concatenate([g[492:738, 462:770], g[492:738, 462:770][:, ::-1][:, 2:270]], 1)         # one sheet, mirrored on at its end
+    src = np.zeros_like(a); y0, x0 = 402, 735; src[y0:y0 + iron.shape[0], x0:x0 + iron.shape[1]] = iron
+    m = np.zeros((H, W), np.uint8); cv2.fillPoly(m, [face], 1); m = cv2.GaussianBlur(cv2.erode(m, np.ones((9, 9), np.uint8)).astype(np.float32), (0, 0), 3.5)[..., None]
+    src = src * .82 + np.array([10, 10, 16])
+    a = a * (1 - m) + src * m
+    al = np.zeros((H, W), np.uint8); cv2.fillPoly(al, [P], 255); ln = np.zeros((H, W), np.uint8); cv2.polylines(ln, [P], True, 255, 7, cv2.LINE_AA)
+    af = np.maximum(cv2.GaussianBlur(al.astype(np.float32), (0, 0), .7), ln); lf = (ln / 255.)[..., None]
+    a = a * (1 - lf) + np.array([12, 10, 14]) * lf
+    b = (704, 382, 1319, 663); plate = np.dstack([a, af])[b[1] - 12:b[3] + 24, b[0]:b[2]].astype(np.float32)
+    # (the sign hangs a little askew in the frame: levelled, up and down only, so its edge can be lengthened)
+    pm = np.dstack([plate[..., :3] * plate[..., 3:] / 255, plate[..., 3]]); k_ = 17 / 495
+    pm = cv2.warpAffine(pm, np.array([[1, 0, 0], [k_, 1, 0]], np.float32), (pm.shape[1], pm.shape[0]), flags=cv2.INTER_CUBIC); pm = np.clip(pm, 0, 255)
+    plate = np.dstack([pm[..., :3] / np.maximum(pm[..., 3:] / 255, 1e-3), pm[..., 3]]); ys = np.nonzero((plate[..., 3] > 60).any(1))[0]; plate = plate[ys.min():ys.max() + 1]
+    kinds = {"snowed": cell("wt_snowed_b"), "naughty": plate, "stash": cell("wt_stash_b")}
+    for w, t in kinds.items():
+        for nm, hh, asp in (("a", 216, 2.1), ("b", 200, 3.45)):
+            q = shrink(t, round(t.shape[1] * hh / t.shape[0]), hh); q = lengthen(q, round(hh * asp), *((.56, .86) if w == "naughty" else (.2, .8)))
+            save(q, os.path.join(A, w, f"fs_{nm}.webp"), 88)
+    c = np.asarray(Image.open(os.path.join(A, "x", "chain.webp")).convert("RGBA")).astype(np.float32)[48:-48]
+    c = np.rot90(c).copy(); save(shrink(c, 30, round(c.shape[0] * 30 / c.shape[1])), os.path.join(A, "naughty", "chain_v.webp"), 90)
+
+
 if __name__ == "__main__":
-    only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else ["tiles", "flames", "snow", "wisps", "nog", "gate", "lid", "chain", "fields", "pieces"]
+    only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else ["tiles", "flames", "snow", "wisps", "nog", "gate", "lid", "chain", "fields", "pieces", "fsplates"]
     for n in only: globals()[n]()
