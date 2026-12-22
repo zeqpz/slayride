@@ -4146,6 +4146,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      northern lights), and the yeti's rig, a WebGL canvas of its own posed every frame, is not loaded) -->
 <script>if (!window.MOBILE) document.write('<script src="scenefx.js"><\/script><script src="skyfx.js"><\/script>');</script>
 <script src="layers.js"></script>
+<script src="world.js"></script>
 <script src="framelights.js"></script>
 <script src="boardgl.js"></script>
 <script src="hudfit.js"></script>
@@ -7519,7 +7520,7 @@ const Scene = (() => {
                    // SANTA’S STASH (owner, 2026-12-10: "change up the background ... the same as all the other backgrounds"): its
                    // own plate like every other bonus - the clearing under a green swirl, Santa's split sack of jars and baubles
                    stash: { url: plateUrl("assets/scene/plate_stash.webp"), patch: plateUrl("assets/scene/signpatch_nitro.webp"), wash: "rgba(110, 230, 70, .55)" } };
-  let alt = null, now = "normal", zcfg = null;
+  let alt = null, now = "normal", zcfg = null, going = null;
   const zTimers = new Set();
   const zLater = (ms, fn) => { const id = setTimeout(() => { zTimers.delete(id); fn(); }, ms); zTimers.add(id); };
   const el = () => {
@@ -7584,13 +7585,22 @@ const Scene = (() => {
   }
   addEventListener("resize", () => { if (now === "zombie") placeSign(); });
   async function to(name, quiet = false) {
-    if (name === now) return;
-    const p = PLATES[name];
+    if (name === now) { if (going) { going = null; World.will(World.of(name)); } return; }   // (a change still to come is called off)
+    if (!quiet && name === going) return;
+    const p = PLATES[name], world = World.of(name);
+    const ready = World.will(world);   // (world.js: everybody starts decoding the new world's pictures)
     // (quiet: a transition of its own already covers the change.) Otherwise a blizzard buries the screen and the
     // scene changes under the snow (owner, 2026-12-10: "snow covering the screen")
-    if (!quiet) await new Promise(r => Trans.snow(r, { ms: 1700 }));
+    if (!quiet) {
+      going = name;
+      await ready;
+      if (going !== name) return;   // (called off, or on to another scene, while its pictures were decoding)
+      await new Promise(r => Trans.snow(r, { ms: 1700 }).then(() => World.did()));
+      if (going !== name) return;
+    }
     const a = el();
-    now = name;
+    now = name; going = null;
+    World.cover(world);   // the screen is covered (by this transition or by the caller's own): swap now
     if (window.SkyFX) SkyFX.scene(name);   // the hut smoke and windows rest on a bonus plate; clouds, spindrift and snow go on
     if (window.Layers) { Layers.scene(name); if (window.Yeti) Yeti.mood(Layers.mood(name)); }   // the layers rest under the plate; the yeti takes its light
     { const rk = $("yetiRock"); if (rk) rk.src = driftUrl(name); }   // the drift he stands in: this scene's own snow
@@ -9174,6 +9184,7 @@ const handlers = {
   async enterBonus(ev) {
     const kind = BONUS_KINDS[ev.reason] ? ev.reason : "premium";
     Trans.prime(kind);   // (its transition's pictures, decoded while the trigger plays)
+    World.will(World.of(kind));
     state.bonusHit = true;
     if (kind === "fillup" && (ev.positions || []).length) {   // FILL UP has no freeSpinTrigger: its tokens light up here
       const cells = ev.positions.map(at);
@@ -9471,8 +9482,10 @@ const handlers = {
     paintFsWin();
     musicTo("total", .8);
     Trans.prime("leave");   // (decoded while the total shows)
+    World.will(state.mode === "nitro" ? "nog" : "base");
     await totalWinScreen(cents(ev.amount), { total: true });
     await Trans.leave(() => bonusOver(true));
+    World.did();
     musicTo("base", 2.2);
   },
 
@@ -11647,8 +11660,8 @@ function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", und
         fitToScreen();                          // the counter grew the page; re-fit while the transition covers it
       };
       const gameBack = () => document.documentElement.classList.remove("biwall");   // the game steps back in front of the scene
-      if (REDUCED_MOTION) { counterOn(); wrap.remove(); gameBack(); resolve(); return; }
-      Trans.bonusOut(kind, () => { counterOn(); wrap.remove(); gameBack(); }).then(resolve);
+      if (REDUCED_MOTION) { counterOn(); wrap.remove(); gameBack(); World.did(); resolve(); return; }
+      Trans.bonusOut(kind, () => { counterOn(); wrap.remove(); gameBack(); }).then(() => { World.did(); resolve(); });
     };
     wrap.addEventListener("click", go);
     document.addEventListener("keydown", onKey, true);
