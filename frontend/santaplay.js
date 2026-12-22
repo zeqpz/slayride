@@ -289,7 +289,12 @@
     if (window.MOBILE || !window.Yeti || !Yeti.up()) return;
     if (w !== there && HIS[w]) {                                      // new surroundings: the first thing he does is that world's own
       const own = Object.keys(HIS[w])[0];
-      setTimeout(() => { if (world() === w && can() && !Yeti.busy() && !Yeti.held()) { last = own; Yeti.act.now = Yeti.act(own); plan(7500); } }, 2400);
+      const first = left => setTimeout(() => {
+        if (world() !== w || !left) return;
+        if (!can() || Yeti.busy() || Yeti.held() || !(Yeti.act.now = Yeti.act(own))) { first(left - 1); return; }
+        last = own; plan(7500);
+      }, 1700);
+      first(5);
     }
     there = w;
     if (k === worn) return;

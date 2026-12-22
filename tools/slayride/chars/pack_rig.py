@@ -9,6 +9,7 @@ Groups: core (him standing there, and the sprites his effects use), acts (the ot
 drawings, at .62 at most: they are only ever seen moving). A smear is packed at a third of the density: nothing in it is sharp.
 --skin: the same pages drawn again from that outfit's pieces (parts_act/<skin>, cut_skin.py; a piece it does not have is the
 base one) -> frontend/assets/santa/skin/<skin>/ - every picture in the same place, so a change of clothes is a change of pages.
+--clips: only the motion (rig.json, clips.bin, geo.bin); the pages and their layout stay as they are.
 --fast: one density, quick compression (a look at the motion, not for shipping)."""
 import json, os, shutil, sys
 
@@ -128,10 +129,15 @@ def main():
     part_src = {p["tex"]: p["src"] for p in SR.parts()}
     spr = sprites()
     only_skins = bool(skins)
+    keep = None
+    if "--clips" in a:
+        old = json.load(open(os.path.join(DST, "rig.json")))
+        assert [(p["tex"], p["box"]) for p in old["parts"]] == [(p["tex"], p["box"]) for p in man["parts"]], "the pieces changed: pack in full"
+        keep = old["atlas"]
     if not only_skins:
-        if os.path.isdir(DST):
+        if os.path.isdir(DST) and not keep:
             shutil.rmtree(DST)
-        os.makedirs(DST)
+        os.makedirs(DST, exist_ok=True)
         shutil.copyfile(os.path.join(SRC, "geo.bin"), os.path.join(DST, "geo.bin"))
         blob = bytearray()
         for c, C in man["clips"].items():
@@ -140,7 +146,9 @@ def main():
             assert len(blob) - C["o"] == C["frames"] * len(C["b"]) * 12, c
         open(os.path.join(DST, "clips.bin"), "wb").write(bytes(blob))
         man["geo"], man["clips_bin"], man["atlas"] = "geo.bin", "clips.bin", {}
-    for skin in [None] if not only_skins else skins:
+    if keep:
+        man["atlas"] = keep
+    for skin in skins if only_skins else [] if keep else [None]:
         out = DST if not skin else os.path.join(ROOT, "frontend", "assets", rig, "skin", skin)
         if skin:
             shutil.rmtree(out, ignore_errors=True)
