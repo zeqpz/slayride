@@ -149,6 +149,7 @@ try:
     ok = b.wait("!document.body.classList.contains('features-up') && typeof RGS !== 'undefined' && RGS.state.authenticated", 30)
     check("the features screen closes on a touch", ok)
     time.sleep(3.0)
+    b.wait("!document.getAnimations().some(x => x.playState === 'running')", 8)   # (warm.js shows the effects once, unseen, in the first seconds)
     shot("board")
 
     # ---------------------------------------------------------------- the tier
