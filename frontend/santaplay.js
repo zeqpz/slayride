@@ -56,7 +56,7 @@
   };
 
   // ---- his small acts: one at a time, never the same twice running, at uneven gaps, only while the game waits
-  const ACTS = { cigar: 3, watch: 2, ring: 2, tug: 2.4, scratch: 2, eye: 2.2, beckon: 1.6, stare: 2.2, b_snow: 2.6, b_paw: 1.8, b_bark: .8, b_smug: 1, front: 2.4 };
+  const ACTS = { cigar: 3, watch: 2, ring: 2, tug: 2.4, scratch: 2, eye: 2.2, beckon: 1.6, flip: .9, stare: 2.2, b_snow: 2.6, b_paw: 1.8, b_bark: .8, b_smug: 1, front: 2.4 };
   const HIS = { naughty: { list: 6 }, nog: { mug: 6 }, snowed: { b_snow: 4 }, stash: { scratch: 2 } };        // a world's own
   let last = null, before = null, actT = 0;
   const world = () => document.documentElement.dataset.world || "base";
@@ -102,8 +102,8 @@
     return Yeti.react(kind);
   };
   SP.tier = i => { if (!window.Yeti || !Yeti.up()) return; plan(6500); Yeti.look("g_look"); Yeti.react(["big_win", "mega", "epic"][i] || "epic"); };
-  // which way he throws a single coin: off the thumb, or without looking
-  SP.toss = () => (cast() < .34 && Yeti.react("toss_cool")) || Yeti.react("toss");
+  // a single coin: always off his thumb, where it can be seen
+  SP.toss = () => Yeti.react("toss");
   // after a throw his eyes go up to the sack
   SP.sack = el => { if (can() && el) lean(centre(el), 1100); };
 
