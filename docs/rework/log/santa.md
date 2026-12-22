@@ -52,6 +52,16 @@ answers null and the old waits run.
 Download at 1200x675: 0.2 MB of atlas with him, then 0.9 MB (his other hands and heads, the whole-body drawings) a moment after;
 motion and meshes 1.9 MB (were 0.9). An outfit 1.1-1.3 MB, fetched when its world is announced.
 
+## 4b. Round two (ghosts, second beats)
+- Every change of drawing is a CUT on one frame now; the player can show only one drawing of a hand, head or figure. Take A, a hard
+  cut where the dissolve had been: 5/10, the resting hand and the raised one pointed 40-160 degrees apart, so the arm jumped. Take B:
+  both drawings lined up at the same angle round the elbow on the cut (`arm(via=...)`), smeared one frame before and two after: 9/10.
+- Heads turn too slowly to hide a cut: one frame of light smear, the eyes shut, a dip into the turn and past it (`turn()`).
+- An act cut short takes its raised hand down the way it always does (`Yeti.idle`), instead of swapping it in the air.
+- BIG, second beat: fist over his whole face for a second read as crying (5) / a knuckle in and out at the corner of his eye, still
+  laughing, Brutus roaring along, two slaps on the gut (9). MEGA: he plucks a coin out of the air, bites it twice, shows you (9, one take).
+- snowed and stash through the real World.to (premium 5, fillup 0): worn 87 and 37 ms after the cover, while the screen is covered.
+
 ## 5. Notes for the other streams
 - Hooks (frontend/santaplay.js): `lighter(cell)`, `cracker(cell, gold)`, `draw()` then `smoke({x, y, w, h})` (window px), `cue(nextEvent)`,
   `at(cell)`, `column(r)`, `spin()`, `tier(0..2)`, `react(kind)`. A promise resolves at the contact; null means "use your own wait".
