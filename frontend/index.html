@@ -10206,7 +10206,9 @@ function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", und
     // (staged: the board keeps its wooden frame until it is back on screen, and turns there: WorldTrans.turn)
     const liveScene = () => { WorldLook.staged = !REDUCED_MOTION && !window.MOBILE; Scene.to(BONUS_SCENE[kind] || "zombie", true); document.documentElement.classList.add("biwall"); };
     if (REDUCED_MOTION) { restyle(wrap); wrap.classList.add("black"); liveScene(); step(560, enter); }
-    else Trans.bonusIn(kind, () => {
+    // (painted ahead, all but invisible, while its omen and its wall are on their way: world.css .warm)
+    else wrap.classList.add("warm"), Trans.bonusIn(kind, () => {
+      wrap.classList.remove("warm");
       liveScene();
       wrap.classList.add("cut", "black");
       restyle(wrap);

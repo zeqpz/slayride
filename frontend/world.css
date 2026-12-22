@@ -90,3 +90,5 @@ html:is([data-world="snowed"], [data-world="naughty"], [data-world="stash"]) #fs
 /* (the posts of the red sign stood in its borders; these have none, so the words sit in the middle) */
 html:is([data-world="snowed"], [data-world="naughty"], [data-world="stash"]) #fsCard :is(.fsplate, .fuelrow) { border-top-width: calc(28px * var(--pk)); border-bottom-width: calc(28px * var(--pk)); }
 html[data-world="naughty"] #fsCard::before, html[data-world="naughty"] #fsCard::after { background-image: url("assets/world/naughty/chain_v.webp"); }
+.bonusintro.warm { opacity: .004 !important; transition: none !important; pointer-events: none; }
+.bonusintro.warm .wall, .bonusintro.warm .inner { opacity: 1 !important; transition: none !important; }
