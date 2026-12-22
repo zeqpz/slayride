@@ -12,26 +12,25 @@ Sheets: `tools/slayride/chars/sheet.py` (the packed rig in the game's own player
   drawing's own angle.
 
 ## 2. Acts (frames at 30 a second)
+"v3" is what shipped before. Where only one take is listed, one take was made and kept.
 | Act | Takes | Score | Verdict |
 |---|---|---|---|
-| idle (240) | the raised "come here" hand for ever / hand on his gut, weight rolled hip to hip | 5 / 9 | the raised hand was half of the statue; it is an act now |
-| head: board, you, Brutus, over his glasses | one drawing turned / four drawings, swapped in a dip with the eyes shut | 4 / 10 | |
-| cigar (150) | puff through the teeth / takes it out, holds it, rolls the smoke at the board | 5 / 9 | |
-| watch, ring, scratch, beckon | | 8-9 | beckon: IK pulled the belly hand off his body on the way in; keyed by the joints instead |
+| idle (240) | v3: the raised "come here" hand for ever / hand on his gut, weight rolled hip to hip / the same, 1.7x the breath and sway | 4 / 7 / 9 | the raised hand was half of the statue; it is an act now |
+| head: board, you, Brutus, over his glasses | v3: one drawing turned / four drawings swapped in a dip with the eyes shut | 3 / 10 | |
+| cigar (150) | v3: a pull through the teeth / takes it out, holds it, rolls the smoke at the board | 4 / 9 | |
+| watch, ring, scratch, stare, tug | one take each | 8-10 | tug: Brutus roars in his face, he looks at you |
+| beckon | arm placed by IK: it dragged the belly hand off his body / keyed at the joints | 4 / 8 | |
 | eye (118) | lean and point: the finger went behind the post / shorter forearm, pointing up at the board | 5 / 9 | |
-| tug (128) | tug / tug, tug, Brutus roars in his face, he looks at you | 6 / 10 | |
-| stare (118) | | 9 | the comedy is the hold |
-| Brutus: snow, paw, bark, smug, rise | paw: 40 px lift was invisible / 74 px | 6 / 8 | |
-| lighter (contact +4 f) | thumb on the wheel at the cell's time / already lit, one flick throws the flame | 6 / 10 | |
-| cracker (contact +4 f) | fist hauled past his face: a muddle / down to his chest, whole back in it | 5 / 9 | |
-| bong (contact +5 f) | old exhale sprites read as torn paper / the billows, thirteen, rolling over each other | 4 / 8 | |
-| toss, no-look toss, handful | | 8-9 | |
-| lean (anticipation) | rig lean / whole-body drawing | 5 / 10 | |
-| BIG laugh | shaking on the spot / three gusts, folding up between them | 7 / 9 | |
-| MEGA rain | arms held up / "more! more!", three heaves | 6 / 9 | whole-figure smear on the heaves blurred his planted feet: only on the swap now |
-| EPIC rodeo | | 10 | |
-| bonus: the chain cracked twice | | 10 | |
-| lose | slump and shoo / looks at the board, at you, ash falls, "well?" | 5 / 10 | |
+| Brutus: snow, paw, bark, smug, rise | paw 40 px, invisible at game size / 74 px; the rest one take | 6 / 8 | |
+| lighter (contact +4 f) | follow-through carried the hand behind the post / stopped short of it | 7 / 10 | |
+| cracker (contact +4 f) | fist hauled past his face: a muddle / down to his chest, his whole back in it | 5 / 9 | |
+| bong (contact +5 f) | the old exhale sprites: torn paper / thirteen billows rolling over each other | 4 / 8 | |
+| toss, no-look toss, handful | toss by IK / keyed at the joints; the others one take | 6 / 8 | |
+| lean (anticipation) | v3: rig lean / whole-body drawing | 4 / 10 | |
+| BIG laugh | v3 / shaking on the spot / three gusts, folding up between them | 2 / 7 / 9 | |
+| MEGA rain | arms held up / "more! more!", three heaves / the same without a whole-figure smear on the heaves | 6 / 7 / 9 | the smear blurred his planted feet |
+| EPIC rodeo, bonus whip | one take each (rodeo's bucks made a third bigger) | 10 | |
+| lose | v3: slump and shoo / looks at the board, at you, ash falls, "well?" | 5 / 10 | |
 
 ## 3. Outfits
 snowed 10 (every drawing edited; under 1 px off the base's linework), stash 9 (no coat, braces, rolled sleeves; the edit drew a

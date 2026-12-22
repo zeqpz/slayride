@@ -652,6 +652,8 @@ def simulate_springs(arm_ob, R, frames, loop, clip, only=None):
         k, c = w * w, 2 * zeta * w
         hd, tl = pb.bone.head_local, pb.bone.tail_local
         rest_dir = math.atan2(tl.z - hd.z, tl.x - hd.x)
+        ph, pt = pb.parent.bone.head_local, pb.parent.bone.tail_local
+        rest_par = math.atan2(pt.z - ph.z, pt.x - ph.x)       # what hangs hangs from the DRAWING's angle, whatever frame 0 is
         cycles = 3 if loop else 1
         a = av = 0.0
         out = [0.0] * n
@@ -671,9 +673,9 @@ def simulate_springs(arm_ob, R, frames, loop, clip, only=None):
                     out[i] = lim * math.tanh(a / lim)
                     continue
                 pacc = dang(D[inn][1], D[i][1]) - dang(D[i][1], D[ip][1])
-                ang = rest_dir + dang(D[i][1], D[0][1]) + a
+                ang = rest_dir + dang(D[i][1], rest_par) + a
                 t = Vector((-math.sin(ang), math.cos(ang)))         # where the tip moves for +angle (CCW)
-                target = -keep * dang(D[i][1], D[0][1])
+                target = -keep * dang(D[i][1], rest_par)
                 drive = (-(acc.x * t.x + acc.y * t.y) / L - pacc * .6) * gain
                 for _ in range(SUB):
                     # a soft wall past the limit (a chain link, a tail tip, a coat flap only bends so far)
@@ -768,7 +770,7 @@ def smear_track(R, clip, atts, boxes, names, vals, bone_of, extra):
     for slot, keys in atts.items():
         for ax in ("h", "v"):
             amt = np.zeros(n)
-            for f in range(n):
+            for f in range(n if slot != "fig" else 0):      # (a whole figure smears only where the act says so: his feet are planted)
                 a = att_at(keys, f)
                 key = (slot, a, ax)
                 if a is None or key not in boxes:

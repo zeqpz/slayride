@@ -111,9 +111,11 @@ def naughty():
             name = f[:-4].split("~")[0]
             if char == "santa":
                 red = np.clip((S - 165) / 45, 0, 1) * (((H < 5) | (H > 172)) & (V > 60))
-                if name.startswith(("a_", "l_")):                       # (not the rubies or the lighter's flame: small and bright)
-                    big = cv2.morphologyEx((red > .5).astype(np.uint8), cv2.MORPH_OPEN, cp.disk(9))
-                    red = red * (cv2.dilate(big, cp.disk(15)) > 0)
+                if name.startswith("a_"):                               # (his sleeve, round the elbow: not the rubies out on his hand)
+                    x, y, w, h = json.load(open(os.path.join(src, "parts.json")))["parts"][f[:-4]]["box"]
+                    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32)
+                    d = np.hypot(x + xx * w / a.shape[1] - ca.ELBOW[0], y + yy * h / a.shape[0] - ca.ELBOW[1])
+                    red = red * np.clip((215 - d) / 20, 0, 1)
                 red = cv2.GaussianBlur(red.astype(np.float32), (0, 0), .8)[..., None]
                 coat = np.stack([rgb[..., 0] * .56, rgb[..., 1] * .42 + 4, rgb[..., 2] * .62 + 16], -1)
                 out = rgb * (1 - red) + coat * red

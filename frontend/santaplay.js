@@ -25,9 +25,10 @@
   const pace = () => Math.max(.7, Math.min(1.2, tempo() / .82));
 
   // ---- his dice: seeded, so a replay plays the same acts at the same moments
-  let s0 = (Date.now() % 2147483645) + 1;
-  const rnd = () => ((s0 = (s0 * 16807) % 2147483647) - 1) / 2147483646;
-  SP.seed = n => { s0 = (Math.abs(n | 0) % 2147483645) + 1; last = null; if (window.Yeti) Yeti.seed(n); plan(3200); };
+  // (two of them: his small acts run on the clock, his part in the round on its events, and neither may shift the other)
+  const dice = n => { let s = n; const f = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; f.set = v => { s = (Math.abs(v | 0) % 2147483645) + 1; f(); }; return f; };
+  const rnd = dice((Date.now() % 2147483645) + 1), cast = dice((Date.now() % 2147480000) + 77);
+  SP.seed = n => { rnd.set(n); cast.set(n * 31 + 7); last = null; if (window.Yeti) Yeti.seed(n); plan(3200); };
 
   // ---- where he looks: the head turns with a clip (g_look the board, g_front you, g_peer over his glasses), and leans a little
   // toward the very spot
@@ -96,13 +97,13 @@
     if (!window.Yeti || !Yeti.up()) return false;
     plan(5000);
     if (kind === "count") { if (!quick()) { Yeti.look("g_peer"); Yeti.act("b_rise"); } return true; }
-    if (kind === "win") return Yeti.react(rnd() < .5 ? "win" : "win2");
+    if (kind === "win") return Yeti.react(cast() < .5 ? "win" : "win2");
     if (kind === "lose") { const c = Yeti.react("lose"); if (c) setTimeout(() => Yeti.act("b_smug"), 1500); return c; }
     return Yeti.react(kind);
   };
   SP.tier = i => { if (!window.Yeti || !Yeti.up()) return; plan(6500); Yeti.look("g_look"); Yeti.react(["big_win", "mega", "epic"][i] || "epic"); };
   // which way he throws a single coin: off the thumb, or without looking
-  SP.toss = () => (rnd() < .34 && Yeti.react("toss_cool")) || Yeti.react("toss");
+  SP.toss = () => (cast() < .34 && Yeti.react("toss_cool")) || Yeti.react("toss");
   // after a throw his eyes go up to the sack
   SP.sack = el => { if (can() && el) lean(centre(el), 1100); };
 
@@ -290,7 +291,7 @@
     Yeti.wear(set); coming = null;
     if (HIS[k]) { const own = Object.keys(HIS[k])[0]; setTimeout(() => { if (can() && !Yeti.busy()) { last = own; Yeti.act.now = Yeti.act(own); plan(7000); } }, 2600); }
   }
-  SP.skin = () => (worn === "base" ? null : spec(worn));
+  SP.skin = () => { worn = skinOf(world()); return worn === "base" ? null : spec(worn); };          // (what he is mounted in)
   if (!window.MOBILE) {
     document.addEventListener("world:will", e => { const k = skinOf(e.detail && e.detail.to); if (k !== worn && window.Yeti && Yeti.up()) fetchSkin(k); });
     document.addEventListener("world:cover", e => dress(e.detail && e.detail.to));

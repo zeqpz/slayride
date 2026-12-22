@@ -343,6 +343,15 @@ def outfit(char, skin):
         al = np.clip(t[..., 3:4], 0, 255)
         pic = np.dstack([np.clip(np.where(al > 0, t[..., :3] * 255 / np.maximum(al, 1), 0), 0, 255), al]).astype(np.uint8)
         out.put(name, pic, [x, y, w, h], SMEAR.get(name) or B_SMEAR.get(name))
+    if skin == "stash" and char == "santa":                     # (the edit took the raised arm's fur off without a sleeve in its
+        x, y, w, h = old["a_open"]["box"]                       #  place: the rolled one of the open hand's drawing, at the same elbow)
+        pic = np.asarray(Image.open(os.path.join(out.d, "a_open.png")).convert("RGBA")).copy()
+        yy = y + np.mgrid[0:h, 0:w][0]
+        pic[..., 3] = (pic[..., 3] * np.clip((yy - (ELBOW[1] - 36)) / 10, 0, 1)).astype(np.uint8)
+        full = np.zeros((H, W + 300, 4), np.uint8)
+        full[y:y + h, x:x + w] = pic
+        bx = json.load(open(os.path.join(OUT, "santa", "parts_v3", "parts.json")))["parts"]["cuff_r"]["box"]
+        out.put("cuff_r", full[bx[1]:bx[1] + bx[3], bx[0]:bx[0] + bx[2]], bx)
     out.done()
     faces(char, skin)
     return out
