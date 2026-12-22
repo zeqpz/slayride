@@ -8,15 +8,15 @@ The prompts are in cues.py. Takes land in %TEMP%/music_gen/<cue>/<stamp>_<n>.mp3
 sends back: MP3, 44.1 kHz stereo, 192 kbps - each with a .json beside it (model, prompt, cost). Copy
 the keeper to art/music-src/<cue>.mp3 and run tools/music/build.py to cut it into the game's loop.
 
-The key is read from ~/.highpeaks/openrouter-key.txt (never printed, never committed),
-as tools/icon_redraw does.
+The key is read from the file named in SLOT_ART_KEY_FILE, else ~/.xmasslot/openrouter-key.txt (never printed, never
+committed), as tools/slayride/sfx/orapi.py does.
 """
 import base64, json, os, sys, tempfile, threading, time, urllib.error, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cues import CUES
 
-KEY_FILE = os.path.join(os.path.expanduser("~"), ".highpeaks", "openrouter-key.txt")
+KEY_FILE = os.environ.get("SLOT_ART_KEY_FILE") or os.path.join(os.path.expanduser("~"), ".xmasslot", "openrouter-key.txt")
 URL = "https://openrouter.ai/api/v1/chat/completions"
 MODELS = {"pro": "google/lyria-3-pro-preview", "clip": "google/lyria-3-clip-preview"}
 OUT = os.path.join(tempfile.gettempdir(), "music_gen")
@@ -27,10 +27,10 @@ def generate(prompt, model):
     Returns (audio bytes, the model's text, usage)."""
     body = {"model": model, "messages": [{"role": "user", "content": prompt}],
             "modalities": ["text", "audio"], "stream": True}
-    key = open(KEY_FILE, encoding="utf-8").read().strip()
+    key = open(KEY_FILE, encoding="utf-8-sig").read().strip()
     req = urllib.request.Request(URL, data=json.dumps(body).encode("utf-8"), headers={
         "Authorization": "Bearer " + key, "Content-Type": "application/json",
-        "User-Agent": "highpeaks-music/1.0", "X-Title": "High Peaks music"})
+        "User-Agent": "slot-music/1.0", "X-Title": "Slay Ride music"})
     audio, text, usage = [], [], None
     try:
         with urllib.request.urlopen(req, timeout=900) as r:

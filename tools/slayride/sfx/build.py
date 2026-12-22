@@ -1354,7 +1354,6 @@ SETS.update({
     'sfx_land_can': (lambda: land2('jar_set', .3, 3, lpf=6000), -25, .03, 'H3 Stash Jar lands: a heavy glass jar set down, its lid rattling'),
     'sfx_land_chain': (land_chain, -27, .06, 'H1 Brutus lands: a hoof down and his collar chain clanking'),
     'sfx_land_coin': (lambda: land2('coin_drop', .38, 2, lpf=7000, tune_it=True, min_s=.15), -26, .05, 'L1 A (gold foil) lands: a gold coin ringing on the table'),
-    'sfx_land_baggie': (lambda: land2('baggie', .23, 3, lpf=6000), -27, .03, 'A little zip baggie tossed down (loaded, no symbol plays it now)'),
     # the HUD
     'sfx_spin': (lambda: spin2(), -27, .08, 'Spin: a whip snapping, the sleigh bells shaken off, air, a soft D4-A4 rise'),
     'sfx_skip': (skip, -28, .05, 'Skip: a record scratch'),

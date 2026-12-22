@@ -46,7 +46,6 @@ EVENTS = {
     'sfx_land_can': ('landCan', 'H3 Stash Jar lands'),
     'sfx_land_chain': ('landChain', 'H1 Brutus lands'),
     'sfx_land_coin': ('landCoin', 'L1 "A" lands'),
-    'sfx_land_baggie': ('landBaggie', 'Loaded, not played by any symbol'),
     'sfx_land_brick': ('landBrick', 'SMUKIEZ ident letters landing; the base game board dropping in'),
     'sfx_ui_click': ('uiClick', 'Any button pressed'),
     'sfx_ui_hover': ('uiHover', 'Mouse pointer arriving on a button'),

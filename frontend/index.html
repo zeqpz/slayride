@@ -3349,6 +3349,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 <script src="boardgl.js"></script>
 <script src="hud.js"></script>
 <script src="hudfit.js"></script>
+<script src="soundworld.js"></script>
 <script>if (!window.MOBILE) document.write('<script src="charrig.js"><\/script><script src="yeti.js"><\/script>');</script>
 <script>
 "use strict";
@@ -4738,7 +4739,7 @@ function boardThud(r) {
     { offset: .7, transform: `translateY(${(-.8 * k).toFixed(2)}px)`, easing: ease },
     { transform: "none" },
   ], { duration: 240 });
-  if (!state.skip) sfx("bet", 0.5 + r * 0.04);
+  if (!state.skip) sfx("bet", 0.5 + r * 0.04, { vol: .5 });   // (half: the hoof is the low end of a landing)
 }
 
 /* ---------- the camera ---------- */
@@ -5540,17 +5541,17 @@ const SFX_SETS = {
   glowPulse: ["sfx_glow_pulse", 2, .26],        // a winning symbol lighting up: a soft swell
   shine: ["sfx_shine", 2, .3],                  // a shine sweeping across a symbol, two glints at its end
   sparkle: ["sfx_sparkle", 3, .28],             // a run of glitter twinkles
-  glint: ["sfx_glint", 4, .24],                 // one bright ting (one per lit symbol; rate it for a scale)
+  glint: ["sfx_glint", 3, .24],                 // one bright ting (one per lit symbol; rate it for a scale)
   countTick: ["sfx_count_tick", 3, .26],        // the win figure counting: one tick
   countEnd: ["sfx_count_end", 1, .5],           // the figure lands: register ka-chunk and bell
   multSlam: ["sfx_mult_slam", 3, .62],          // the x<N> slamming onto the figure
   countWhoosh: ["sfx_count_whoosh", 2, .4],     // the figure counting up again after the slam: a rising whoosh
   floatAway: ["sfx_float_away", 2, .36],        // the figure floating away
   // board foley: what each symbol is made of, as it lands (landFoley)
-  landSoft: ["sfx_land_soft", 3, .26], landCan: ["sfx_land_can", 3, .26],
-  landChain: ["sfx_land_chain", 3, .24], landCoin: ["sfx_land_coin", 2, .24], landBaggie: ["sfx_land_baggie", 3, .24],
+  landSoft: ["sfx_land_soft", 3, .32], landCan: ["sfx_land_can", 3, .32],
+  landChain: ["sfx_land_chain", 3, .3], landCoin: ["sfx_land_coin", 2, .3],
   landBrick: ["sfx_land_brick", 3, .34],
-  landMetal: ["sfx_land_metal", 3, .24], landCard: ["sfx_land_card", 2, .24],
+  landMetal: ["sfx_land_metal", 3, .24], landCard: ["sfx_land_card", 2, .3],
   cascade: ["sfx_cascade", 2, .3],              // a tumble's refill starting to fall
   reelStop: ["sfx_reel_stop", 3, .3],           // a column's last tile down
   // the HUD
@@ -5573,14 +5574,14 @@ const SFX_SETS = {
   scratchReveal: ["sfx_scratch_reveal", 3, .45, FALCOS_WOBBLE],// ... and its reveal
   goldScratch: ["sfx_gold_scratch", 3, .5, FALCOS_WOBBLE],     // a Gold Scratch Ticket
   pumpRoll: ["sfx_pump_roll", 3, .45, FALCOS_WOBBLE],          // a Gas Pump rolling its grade
-  pumpRegular: ["sfx_pump_regular", 3, .5, FALCOS_WOBBLE], pumpPlus: ["sfx_pump_plus", 3, .5, FALCOS_WOBBLE],
+  pumpRegular: ["sfx_pump_regular", 2, .5, FALCOS_WOBBLE], pumpPlus: ["sfx_pump_plus", 2, .5, FALCOS_WOBBLE],
   pumpPremium: ["sfx_pump_premium", 3, .52, FALCOS_WOBBLE], pumpFullTank: ["sfx_pump_fulltank", 3, .55, FALCOS_WOBBLE],
   multDouble: ["sfx_mult_double", 3, .3, FALCOS_WOBBLE],       // a cell multiplier doubling (many overlap: mixed low)
   burnClear: ["sfx_burn_clear", 3, .4, FALCOS_WOBBLE],         // symbols burning away
   dropLand: ["sfx_drop_land", 3, .4, FALCOS_WOBBLE],           // a Fuel Drop landing
   dropCollect: ["sfx_drop_collect", 3, .45, FALCOS_WOBBLE],    // Fuel Drops collected
-  gaugeRefill: ["sfx_gauge_refill", 3, .45, FALCOS_WOBBLE],    // the fuel gauge back to 3 bars
-  gaugeTick: ["sfx_gauge_tick", 3, .4, FALCOS_WOBBLE],         // the fuel gauge losing a bar
+  gaugeRefill: ["sfx_gauge_refill", 2, .45, FALCOS_WOBBLE],    // the fuel gauge back to 3 bars
+  gaugeTick: ["sfx_gauge_tick", 2, .4, FALCOS_WOBBLE],         // the fuel gauge losing a bar
   tokenLand: ["sfx_token_land", 3, .5, FALCOS_WOBBLE],         // a FALCOS Token lands
   midnightLand: ["sfx_midnight_land", 3, .52, FALCOS_WOBBLE],  // a Midnight Token lands
   bonusTrigger: ["sfx_bonus_trigger", 3, .55, FALCOS_WOBBLE],  // a bonus triggered: a short fanfare in D
@@ -5589,8 +5590,8 @@ const SFX_SETS = {
   // redo, docs/sfx_redo.md): baubles and ice, snow, wood and glass - the
   // exit clip's shatter (six takes), a multiplier's frosty ding (pitched by its value), what each symbol is made of
   // as it lands, and the tumble's whoosh of powder
-  iceBreak: ["sfx_ice_break", 6, .6, .05], iceMult: ["sfx_ice_mult", 4, .34, .008],
-  landSnow: ["sfx_land_snow", 4, .32], landWood: ["sfx_land_wood", 3, .28], landGlass: ["sfx_land_glass", 3, .25], landCloth: ["sfx_land_cloth", 3, .3],
+  iceBreak: ["sfx_ice_break", 6, .6, .05], iceMult: ["sfx_ice_mult", 3, .34, .008],
+  landSnow: ["sfx_land_snow", 4, .36], landWood: ["sfx_land_wood", 3, .35], landGlass: ["sfx_land_glass", 3, .32], landCloth: ["sfx_land_cloth", 3, .36],
   snowWhoosh: ["sfx_snow_whoosh", 3, .36],
   // the ice bong being hit - water bubbling under the draw - and the hit let go; NOG BOMB's thunder (skyfx.js)
   bongRip: ["sfx_bong_rip", 3, .6, .04], bongOut: ["sfx_bong_out", 2, .5, .04], thunder: ["sfx_thunder", 3, .42, .06],
@@ -5697,8 +5698,10 @@ const fetchMusic = name => musicRaw[name] || (musicRaw[name] =
 // came as a cue was being decoded. A phone only brings the cue files into the browser's cache, one after another;
 // nothing of them is held. ?musicstream=0 decodes the music as before (QA).
 const MUSIC_STREAM = !!window.MOBILE && !/[?&]musicstream=0\b/.test(location.search);
-if (MUSIC_STREAM) audioLater.then(() => Object.values(MUSIC).reduce((p, m) => p.then(() => fetch(OPUS_OK ? m.ogg : m.aac).then(r => r.blob()).catch(() => {})), Promise.resolve()));
-else audioLater.then(() => fetchMusic("base")).then(() => Object.keys(MUSIC).forEach(name => fetchMusic(name)));
+// (2026-12-22: only the base game's loop and the intro, which has to hit the moment a bonus lands. The menu's comes as the pointer
+// nears its button, the total while a bonus plays, a world's own when that world is coming: soundworld.js)
+if (MUSIC_STREAM) audioLater.then(() => [MUSIC.base, MUSIC.intro].reduce((p, m) => p.then(() => fetch(OPUS_OK ? m.ogg : m.aac).then(r => r.blob()).catch(() => {})), Promise.resolve()));
+else audioLater.then(() => fetchMusic("base")).then(() => fetchMusic("intro"));
 // Decoded sound on a phone: every decoded sample is a 32-bit float at the context's rate, and Slay Ride has 222
 // effects - 64 MB of them as 48 kHz stereo. A phone's context runs at 32 kHz (the sister games' rate) and each effect
 // is kept in mono (monoOf: a plain copy, no second context), a third of that: 21 MB. At most two decode at once.
@@ -5724,7 +5727,8 @@ const musicTrack = {};   // name -> Promise<{ buf, at } | null>; at: where the c
 function loadTrack(name) {
   if (musicTrack[name]) return musicTrack[name];
   const m = MUSIC[name];
-  const fromOgg = () => fetchMusic(name).then(b => decodeSnd(b)).then(buf => ({ buf, at: 0 }));
+  // (the bytes go with the decode, which empties them: a second decode of the same ones failed over to the AAC copy)
+  const fromOgg = () => fetchMusic(name).then(b => { delete musicRaw[name]; return decodeSnd(b); }).then(buf => ({ buf, at: 0 }));
   const fromAac = () => (OPUS_OK ? fetch(m.aac).then(r => r.arrayBuffer()) : fetchMusic(name)).then(b => decodeSnd(b))
     .then(buf => ({ buf, at: Math.max(0, (m.aacStart - Math.max(0, m.aacFrames - buf.duration * MUSIC_RATE)) / MUSIC_RATE) }));
   musicTrack[name] = (OPUS_OK ? fromOgg().catch(fromAac) : fromAac()).catch(() => null);   // silence, never a broken round
@@ -5743,6 +5747,7 @@ const MUSIC_KEEP = window.MOBILE ? ["base"] : ["base", "intro"], MUSIC_NEXT = { 
 // from its top, hit first; a cue on the beat of the one it takes over from (the free spins after
 // their intro) drops in on that one's next beat.
 function musicTo(name, fade = 1.6) {
+  if (window.SoundWorld) name = SoundWorld.musicFor(name);   // ("bonus" in SNOWED IN is SNOWED IN's own)
   music.want = name;
   if (!music.on || !actx) return;
   if (stream.el) { streamTo(name, fade); return; }   // (phones: streamed, never decoded)
@@ -5787,7 +5792,7 @@ function musicTo(name, fade = 1.6) {
       zero = when - from;
     }
     music.playing[name] = { srcs, g, zero, len };
-    if (MUSIC_NEXT[name]) loadTrack(MUSIC_NEXT[name]);
+    if (MUSIC_NEXT[name]) loadTrack(window.SoundWorld ? SoundWorld.musicFor(MUSIC_NEXT[name]) : MUSIC_NEXT[name]);
   });
 }
 // Fade a cue out over `fade` seconds from `when` (now, or the beat a new cue drops in on).
@@ -5804,7 +5809,7 @@ function musicFadeOut(name, fade, when) {
   p.srcs[0].onended = () => {
     if (music.playing[name] === p) delete music.playing[name];
     p.g.disconnect();
-    if (!MUSIC_KEEP.includes(name) && music.want !== name && !music.playing[name]) delete musicTrack[name];   // the bytes stay
+    if (!MUSIC_KEEP.includes(name) && music.want !== name && !music.playing[name]) delete musicTrack[name];   // (the browser's cache keeps the file)
   };
   for (const src of p.srcs) src.stop(gone + .05);
 }
@@ -5975,6 +5980,7 @@ function audio() {
     // single gain each rather than a change to every source
     sfxBus = actx.createGain(); sfxBus.connect(actx.destination);
     musicBus = actx.createGain(); musicBus.connect(actx.destination);
+    if (window.SoundWorld) SoundWorld.wire(actx, sfxBus, musicBus);   // the groups, the ducking, the worlds (soundworld.js)
     applyVolumes();
     const names = Object.keys(SFX);
     if (!window.MOBILE) for (const name of names) sfxDecodeOne(name);
@@ -6029,14 +6035,16 @@ function sfx(name, rate = 1, o) {
   src.buffer = sfxBuf[name];
   src.playbackRate.value = rate;           // resampled, so the pitch shifts with it
   const g = ctx.createGain();
-  g.gain.value = (SFX_VOL[name] ?? .4) * (o && o.vol != null ? Math.max(0, Math.min(1.8, o.vol)) : 1);
+  g.gain.value = (SFX_VOL[name] ?? .4) * (o && o.vol != null ? Math.max(0, Math.min(1.8, o.vol)) : 1) * (window.SoundWorld ? SoundWorld.vary() : 1);
+  const to = (window.SoundWorld && SoundWorld.out(name)) || sfxBus;   // its group in the mix
   if (o && o.pan && ctx.createStereoPanner) {
     const pn = ctx.createStereoPanner();
     pn.pan.value = Math.max(-1, Math.min(1, o.pan));
-    src.connect(g).connect(pn).connect(sfxBus);
-  } else src.connect(g).connect(sfxBus);
+    src.connect(g).connect(pn).connect(to);
+  } else src.connect(g).connect(to);
   src.start();
   src._gain = g;   // so sfxFade can take it out softly
+  if (window.SoundWorld) SoundWorld.playing(name, src);   // counted (never a pile of one sound), and the music ducks under the big ones
   return src;   // the caller can stop it: some of these clips run for ten seconds
 }
 
