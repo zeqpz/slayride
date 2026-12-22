@@ -17,7 +17,7 @@ times, keep the best result.
 | Where | What reads as sloppy / AI |
 |---|---|
 | Bonus | only the backdrop changed; same frame, tiles, HUD, Santa |
-| HUD | the studio's grey see-through outline bar, shared with our other games |
+| HUD | right shape, unfinished surface: flat see-through grey, hairline outline, no depth, abrupt states |
 | Info, Bonus Buy, replay, pop-ups | black rounded web panels |
 | Santa | one 8 s idle loop; "big win" barely moves him in 4 s |
 | Snow transition | flakes clump into pink patches, a still picture holds ~4 s, the top never covered |
@@ -26,9 +26,21 @@ times, keep the best result.
 | Loading | 4 s of black before the ident |
 
 ## 3. The look: locked concepts (docs/rework/concepts/*.webp) - match these
-`hud` base HUD · `snowed` SNOWED IN · `naughty` NAUGHTY LIST (Santa as in `naughty_santa`) · `stash` SANTA'S STASH · `nog` NOG BOMB ·
+`snowed` SNOWED IN · `naughty` NAUGHTY LIST (Santa as in `naughty_santa`) · `stash` SANTA'S STASH · `nog` NOG BOMB ·
 `book` Game Information · `menu` Bonus menu. Gritty adult underground-comix Christmas: heavy hand-inked outlines of varied
 weight, cross-hatching, saturated flat colour with inked shading.
+
+## 3b. The HUD (owner, 2026-12-22, overrides the concepts' bars)
+"Keep the same simple hud we had before just polish the hud up way more and give it some simple shading and more
+smoothness optimized and easy flow."
+- SAME silhouette, layout, order, size and plain Fredoka text. No props, wood, bells, snow or pictures on it.
+- Polish: a solid, confident surface with simple shading from one light (upper left): a soft top-to-bottom tone, one crisp
+  lit top edge, a darker lower edge, an even inked outline that matches the art's line, a small contact shadow; readouts
+  sit slightly inset; the spin button is the clear hero. Restrained, no glow, no glass blur.
+- Smoothness: every state (rest, hover, press, disabled, spinning, autoplay, skip) eases on transform/opacity, 80-180 ms, press
+  is instant and settles; numbers roll without jumping width (tabular figures); the spin arrow accelerates and settles.
+- In a bonus the same bar only takes a quiet matching tone (a token per world), eased over with the world.
+- Lighter than before: no backdrop-filter, no box-shadow animation, no repaints at rest.
 
 **Banned (instant fail):** blurred or gradient glow blobs; web panels (rounded translucent boxes, backdrop blur, 1 px
 borders); flat CSS/canvas circles standing in for drawn things; stretched pictures; a zoom of a still as a transition;
@@ -45,7 +57,7 @@ Everybody else READS it. Assets: `assets/world/<world>/...` (frame, tiles, sign)
 | Stream | Owns | Never touches |
 |---|---|---|
 | Worlds | world.js, frames, tile look, plates, transitions (`Trans`), bonus intro/outro, sacks' look per world | HUD markup/CSS, Santa's rig |
-| HUD | the bottom bar, spin, bonus button, FS counter plate, autoplay/volume pop-ups, notice, and their five skins | the board, panels |
+| HUD | the bottom bar, spin, bonus button, FS counter plate, autoplay/volume pop-ups, notice (see 3b) | the board, panels |
 | Panels | Game Information book, Bonus menu, replay card, error card | HUD, board |
 | Santa | charrig.js, yeti.js, tools/slayride/chars, assets/santa, new santaplay.js | the board's own drawing |
 | Effects | symbols' clips and board effects (fire, cracker, burst, win act), win screens | worlds, HUD |
