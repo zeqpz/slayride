@@ -301,6 +301,26 @@
 .gtag.flat .rphead { flex-direction: row; align-items: center; justify-content: center; gap: 14px; } .gtag.flat .rptag { order: 2; } .gtag.flat h3 { font-size: 40px; } .gtag.flat .rptag { font-size: 17px; }
 .gtag.flat .rpbox { gap: 4px 18px; padding: 9px 4px 7px; } .gtag.flat .rpbox span { font-size: 18px; } .gtag.flat .rpbox b { font-size: 26px; line-height: 1.15; } .gtag.flat .rpbox + .rpbox b { font-size: 31px; } .gtag.flat .rpfine { font-size: 17px; } .gtag.flat .ibtn { font-size: 29px; } .gtag.flat.err > .gin { font-size: 24px; }
 
+/* ---------- the three cards before the game ----------
+   (their boards, sizes and motion: index.html) Titles in the ledger's inked capitals, and the sacks' prizes, which went round
+   over the present's bow where nobody could read them, on a price tag of their own under it. */
+.fbox h3 { height: 15cqw; width: 90%; align-self: center; margin: 0 0 2.6cqw; font: 400 6.7cqw/1 "Slay Ink", "Fredoka", sans-serif; letter-spacing: .02em; text-wrap: balance;
+  color: #c22a20; -webkit-text-stroke: 1.15cqw #160c0b; paint-order: stroke fill; text-shadow: none; }
+.fbox:first-child .ficon { margin-bottom: 7.4cqw; }
+.fbox .fjp { position: absolute; left: 50%; bottom: -8.6cqw; translate: -50% 0; box-sizing: border-box; min-width: 44cqw; height: 11.4cqw; padding: 0 3.4cqw 0 8cqw; display: flex; align-items: center; justify-content: center; gap: 1.6cqw; white-space: nowrap;
+  border-image: url("assets/panels/price.webp") 0 40 0 84 fill / 0 4.2cqw 0 8.8cqw stretch; color: color-mix(in srgb, var(--heat, #FFD23F) 42%, #1d0b06); }
+.fbox .fjp .jl { font: 400 5cqw/1 "Slay Ink", "Fredoka", sans-serif; letter-spacing: .03em; }
+.fbox .fjp .jv { font: 700 5.6cqw/1 "Hud Digits", "Fredoka", sans-serif; color: #2a1812; } .fbox .fjp .jv.long { font-size: 5cqw; }
+.fbox .fjp.tick { animation: rsTick .3s cubic-bezier(.2, .9, .3, 1.25); }
+@container (min-width: 300.5px) { .fbox:first-child h3 { height: 11cqw; margin-bottom: 1cqw; } .fbox:first-child .ficon { width: 34%; margin-top: 0; margin-bottom: 8.4cqw; } .fbox:first-child p { font-size: 3.72cqw; line-height: 1.34; } }   /* (the full wording, on a big card) */
+@container (max-width: 230px) { .fbox h3 { font-size: 7.6cqw; margin-top: 0; } }
+@container (max-width: 170px) { .fbox h3 { margin-bottom: 1.5cqw; } }
+@media (max-height: 320px) { .fboxes .fbox .fin { top: 19%; bottom: 9%; } .fboxes .fbox:nth-child(2) .fin { top: 22%; } .fbox h3 { font-size: max(7.2cqw, 9px); height: auto; margin: 0 0 1.2cqw; } .fbox p.fshort { font-size: max(6.6cqw, 8.6px); line-height: 1.14; margin-top: 0; } .fboxes .fbox p.fshort b { letter-spacing: .02em; } }
+.features .fcont { font-family: "Slay Ink", "Fredoka", sans-serif; font-weight: 400; letter-spacing: .05em; font-size: clamp(18px, 3.2vh, 30px); color: #fff3da; }
+.features .fcont .ftxt { -webkit-text-stroke: .2em #160c0b; paint-order: stroke fill; text-shadow: calc(var(--mx) * -5px) calc(3px - var(--my) * 5px) 0 #160c0b; }
+@media (max-height: 520px) { .features .fcont { font-size: clamp(12px, 4.6vh, 22px); } }
+@media (prefers-reduced-motion: reduce) { .fbox .fjp { animation: none !important; } }
+
 @media (prefers-reduced-motion: reduce) {
   .ibtn, .ibtn::before, .ringbtn, .arrowbtn, .bcin, .bcin::before, .lg-tab { transition: none; }
   .bc.armed .bcprice, .rs-cell .multi.tick { animation: none; }

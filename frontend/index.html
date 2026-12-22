@@ -865,17 +865,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   /* Slay Ride: every face on Power Outage's cards is Fredoka (its other font names all point at Fredoka); ours
      are real fonts, so the cards ask for Fredoka by name */
   .features .fcont { font-family: "Fredoka", var(--disp); }
-  /* the sacks' card: the ? coin, with the four prizes going round under its ? in their own colours */
-  .fbox .fjp {
-    position: absolute; left: -8%; right: -8%; bottom: -4%; display: flex; flex-direction: column; align-items: center;
-    font-family: "Fredoka", var(--num); font-weight: 700; line-height: .95; color: var(--heat, #FFD23F);
-    -webkit-text-stroke: 1.15cqw #141B33; paint-order: stroke fill; text-shadow: 0 .7cqw 0 #141B33;
-  }
-  .fbox .fjp .jl { font-size: 5.6cqw; letter-spacing: .12em; }
-  .fbox .fjp .jv { font-size: 9.5cqw; letter-spacing: .02em; white-space: nowrap; }   /* a sack's prize range: "x125-x500" */
-  .fbox .fjp .jv.long { font-size: 7.4cqw; letter-spacing: 0; }
-  .fbox .fjp.tick { animation: fmultpop .38s cubic-bezier(.2,.9,.3,1.3); }
-  @media (prefers-reduced-motion: reduce) { .fbox .fjp { animation: none !important; } }
 
   .info {
     width: 26px; height: 26px; border-radius: 50%; line-height: 1;
@@ -2350,15 +2339,14 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      (assets/cards/card_*.webp, tools/slayride/install_feature_cards.py, which writes the block after this). Before: the
      board's own log frame, a carved plank for the title, a pale frosted panel for the copy, snow on top and icicles.
      They DROP in one after another, land with a bounce and a puff of snow (fanPlates), and then hang and sway like
-     signs on a nail - turning about their top edge, each at its own pace - instead of floating. Each icon bobs over
-     a slow wheel of rays in its feature's colour. */
+     signs on a nail - turning about their top edge, each at its own pace - instead of floating. Each icon bobs.
+     (their titles, and the sacks' prize tag: panels.css) */
   .fbox { animation: fsway 4.2s ease-in-out infinite; filter: drop-shadow(0 12px 14px rgba(4, 12, 40, .5)); }
-  .fbox:nth-child(1) { --fa: #B77BFF; }
-  .fbox:nth-child(2) { --fa: #6BD052; animation-duration: 4.9s; animation-delay: -1.3s; }
-  .fbox:nth-child(3) { --fa: #5CC8FF; animation-duration: 4.5s; animation-delay: -2.6s; }
+  .fbox:nth-child(2) { animation-duration: 4.9s; animation-delay: -1.3s; }
+  .fbox:nth-child(3) { animation-duration: 4.5s; animation-delay: -2.6s; }
   /* a sign turning about its top edge: its middle swings the other way by half its height times the angle */
   @keyframes fsway { 0%, 100% { rotate: 1.3deg; translate: -1.55% 0; } 50% { rotate: -1.3deg; translate: 1.55% 0; } }
-  .fbox:hover { filter: drop-shadow(calc(var(--mx) * -22px) calc(16px - var(--my) * 14px) 22px rgba(4, 12, 40, .7)) drop-shadow(0 0 20px color-mix(in srgb, var(--fa, #fff) 55%, transparent)); }
+  .fbox:hover { filter: drop-shadow(calc(var(--mx) * -22px) calc(16px - var(--my) * 14px) 22px rgba(4, 12, 40, .7)); }
   .fbox .fin { left: var(--fin-l, 13.5%); right: var(--fin-r, 13.5%); top: var(--fin-t, 11.4%); bottom: var(--fin-b, 15.5%); }
   /* CARDS-BEGIN */
   /* (install_feature_cards.py) the three intro cards: one box, one aspect, each its own picture and text box */
@@ -2367,18 +2355,9 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .fbox:nth-child(2) { --cimg: url("assets/cards/card_bonus.webp"); --fin-l: 15.24%; --fin-r: 15.07%; --fin-t: 20.64%; --fin-b: 11.09%; }
   .fbox:nth-child(3) { --cimg: url("assets/cards/card_extreme.webp"); --fin-l: 15.28%; --fin-r: 15.06%; --fin-t: 16.34%; --fin-b: 11.14%; }
   /* CARDS-END */
-  /* the title is inked on the parchment (2026-12-17, the wood-and-ice cards: cream letters on cream paper were lost):
-     deep red letters with a cream edge and a soft drop */
-  .fbox h3 { height: 15cqw; width: 86%; align-self: center; margin: 0 0 3.2cqw; font-size: 5.3cqw; letter-spacing: .07em; line-height: 1.08;
-    color: #8A1C0E; -webkit-text-stroke: .7cqw #FFF6DE; paint-order: stroke fill; text-shadow: 0 .45cqw 0 rgba(70, 30, 8, .35); }
   .fbox p, .fbox p.fshort { color: #1C3260; }
   .fbox p b, .fbox p.fshort b { color: #C4430A; }
   .fbox .ficon { isolation: isolate; margin-top: 1cqw; }
-  .fbox .ficon::before { content: ""; position: absolute; inset: -20%; z-index: -1; border-radius: 50%; opacity: .85;
-    background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--fa, #5CC8FF) 70%, transparent) 0 10deg, transparent 10deg 24deg);
-    -webkit-mask: radial-gradient(circle, #000 24%, transparent 68%); mask: radial-gradient(circle, #000 24%, transparent 68%);
-    animation: fhalo 16s linear infinite; }
-  @keyframes fhalo { to { rotate: 360deg; } }
   .fbox .ficon img { animation: ficonBob 2.8s ease-in-out infinite; }
   .fbox:nth-child(2) .ficon img { animation-delay: -.9s; }
   .fbox:nth-child(3) .ficon img { animation-delay: -1.8s; }
@@ -2387,7 +2366,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   @container (max-width: 170px) { .fbox .ficon { width: 36%; margin-top: 0; } .fbox h3 { margin-bottom: 1.5cqw; } }   /* (a phone's card) */
   /* the puff of snow a card kicks up as it lands (fanPlates) */
   .fpuff { position: fixed; z-index: 3; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff 35%, rgba(255, 255, 255, .55) 62%, rgba(255, 255, 255, 0) 72%); }
-  @media (prefers-reduced-motion: reduce) { .fbox .ficon::before, .fbox .ficon img { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .fbox .ficon img { animation: none !important; } }
 
   /* THE BONUS BUY MENU keeps its black-and-white glass (owner rule, 2026-11-10) and comes alive: the cards rise in
      one after another, their pictures breathe (a slow push-in, each on its own beat), the lettering floats, snow
@@ -2490,7 +2469,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   html.mob .features:not(.up) { visibility: hidden; }
   html.mob body.features-up #app, html.mob body:has(> #intro:not(.gone)) #app { visibility: hidden; }
   html.mob .fbox, html.mob .features .fcont .ftxt { transform: none !important; }
-  html.mob .fbox, html.mob .fbox::after, html.mob .fbox .ficon::before, html.mob .fbox .ficon img, html.mob .fbox .fjp { animation: none !important; }
+  html.mob .fbox, html.mob .fbox::after, html.mob .fbox .ficon img, html.mob .fbox .fjp { animation: none !important; }
   html.mob .bonusintro, html.mob .bonusintro .wall, html.mob .bonusintro .inner { transition: none !important; }
   html.mob .bonusintro .inner { transform: none !important; }
   /* ---------- Slay Ride transitions (contracts/screens.json; owner 2026-12-09: "add transitions for everything
@@ -9012,7 +8991,7 @@ function assetUrls() {
 // What the loading screen and the first board do not show waits until the game is up (perf, 2026-11-10: the
 // load bar carried ~16 MB of pictures, a third of them the buy menu, the win screens and the bonus scenes);
 // it comes down right after, long before any of it can be asked for, and is held the same way.
-const LATER_PIC = /assets\/(trans\/(?!puffs|flakes|snow)|glacier\/[ABCDGHJKLMQTVXZ]\.|last_chance|menu\/|panels\/|fillup\/|scene\/plate_|scene\/clouds_|(big|mega|xtreme|total)_win|win\/|list\/|bonus_panel|info_panel|banner_box)/;
+const LATER_PIC = /assets\/(trans\/(?!puffs|flakes|snow)|glacier\/[ABCDGHJKLMQTVXZ]\.|last_chance|menu\/|panels\/(?!price)|fillup\/|scene\/plate_|scene\/clouds_|(big|mega|xtreme|total)_win|win\/|list\/|bonus_panel|info_panel|banner_box)/;
 function preloadLater() {
   // (phones: brought into the browser's cache one at a time and not held - a held picture keeps its decoded pixels
   // once it has been on screen, and these are the win screens, the buy menu and every bonus scene)
@@ -9854,11 +9833,11 @@ function runFeatures() {
         T(`A <b>?</b> can drop onto the board on any spin, and more often in the bonuses. When the spin has played out, one of Santa’s four sacks bursts and pays its hidden prize: <b>MINI x5 to x20</b>, <b>MINOR x25 to x100</b>, <b>MAJOR x125 to x500</b> or <b>MAX x1,000 to x5,000</b> the bet. The coins Santa tosses into them are for show.`),
         T(`A <b>?</b> bursts one of Santa’s sacks for a hidden prize: <b>MINI</b> to <b>MAX</b>, up to <b>x5,000</b>.`)) +
       box(`<img src="${SYM.BS.img}" alt="${T("FS scatter")}" draggable="false">`,
-        T("FS scatter \u00b7 Bonus"),
+        `${T("FS scatter")}<br>${T("Bonus")}`,
         T(`<b>3</b> anywhere start <b>SANTA’S STASH</b>: sticky Ornaments worth <b>x0.2</b> to <b>x500</b> pile up while the spin baubles last. <b>4</b> or more start <b>SNOWED IN</b>: <b>10</b> free spins where every cell multiplier stays for the whole bonus.`),
         T(`<b>3</b> start <b>SANTA’S STASH</b>, <b>4</b> or more <b>SNOWED IN</b>: <b>10</b> free spins, sticky multipliers.`)) +
       box(`<img src="${SYM.DS.img}" alt="${T("XFS scatter")}" draggable="false">`,
-        T("XFS scatter \u00b7 Extreme"),
+        `${T("XFS scatter")}<br>${T("Extreme")}`,
         T(`<b>3</b> anywhere - or <b>3</b> or more tokens of both kinds together - start <b>NAUGHTY LIST</b>: <b>10</b> free spins with sticky cell multipliers, every cell starting at <b>x4</b>, and Christmas Bongs landing far more often.`),
         T(`<b>3</b> start <b>NAUGHTY LIST</b>: <b>10</b> free spins, every cell from <b>x4</b>.`)) +
     `</div>` +
