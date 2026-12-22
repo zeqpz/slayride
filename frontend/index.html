@@ -7688,9 +7688,10 @@ async function presentRound(round, { settle = true } = {}) {
   }
   if (state.bonus) bonusOver();   // (a bonus without its end screen)
   Sacks.spinEnd(round.mode || state.mode, mult);   // (a spin of 10x or more: a coin for MAX)
-  // the street race stays up between spins while NITRO SPIN is on (owner, 2026-11-17: "whenever you select it keep it
-  // there until it is turned off"); setActive takes it down when NITRO goes off
-  if (Scene.now === "nitro" && spinMode() !== "nitro") Scene.to("normal");
+  // NOG BOMB's world stays up between spins while it is on (owner, 2026-11-17: "whenever you select it keep it there until it
+  // is turned off"); setActive takes it down when it goes off. A round of it that was only shown - a replay, a resumed one -
+  // leaves it at its end, once its win has been counted in it (the nog used to run down over the figure)
+  const homeFromNog = () => Scene.now === "nitro" && spinMode() !== "nitro" ? Scene.to("normal") : null;
 
   // teased a bonus and never got there
   if (state.anticipated && !state.bonusHit) charReact("lose");
@@ -7707,6 +7708,7 @@ async function presentRound(round, { settle = true } = {}) {
       await RGS.endRound();
       setBalance(RGS.state.balance, win > 0 ? "up" : null);
     } catch (err) {
+      homeFromNog();
       throw err;   // playRound tells it and marks the round failed - so autoplay stops instead of playing on unsettled
     }
   }
@@ -7732,6 +7734,8 @@ async function presentRound(round, { settle = true } = {}) {
     // own small tragedy, though: that gets the bust.
     tick("No win — run it back.");
   }
+  const home = homeFromNog();
+  if (home) await Promise.race([home, hold(3200)]);
 }
 
 // The bonus chooser. High-cost modes are never one click: opening the panel, picking a
