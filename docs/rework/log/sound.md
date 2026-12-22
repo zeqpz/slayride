@@ -99,3 +99,31 @@ finished take scores under .045 for speech (talk scores .18-.20).
   sounds at once. It also came out 3.4 dB quieter (the boom had carried the level), so the landings went up 2 dB after that.
 - With the worlds branch's world.js put in for a test (it applies cleanly): intro -> NAUGHTY LIST's own loop on the press, no console errors.
 
+## 8. Bytes (Opus; AAC in brackets)
+
+| | Before | Now |
+|---|---|---|
+| Comes by itself in the first seconds | 6,457 KB (7,519): 232 effects, all five music loops | 4,177 KB (4,981): 223 effects 1,753, base + intro music 1,786, yard air + small packs 638 |
+| Of that, with the page (the ident) | 214 KB | 146 KB |
+| SNOWED IN / NAUGHTY LIST / STASH / NOG BOMB, when it is coming | 0, one loop shared by all, already loaded (and 1,262 KB of AAC again on the second bonus) | 665 / 765 / 766 / 520 KB, let go after |
+| Bonus menu loop, total loop | in the first load | 692 KB as the pointer nears the button, 407 KB during a bonus |
+
+(KB = 1,000 bytes.) Where it went: the other three music loops wait until they are wanted (2,126 KB); the older effects went from 96 to
+64 or 80 kb/s where the mel picture moved under .8 dB (96 kb/s itself moves it .1-.6), loudness within .4 dB; six sets whose takes were
+.95-.98 alike lost one (glint, iceMult, gaugeRefill, gaugeTick, pumpRegular, pumpPlus).
+
+## Money
+
+178 + 11 foley takes and 14 music calls, one of them empty: see the total in the report. The OpenRouter account ran into its credit limit at
+01:54 (402 "would exceed your available credits"); missing takes were made two at a time after that.
+
+## What still needs a human ear
+
+1. The four world loops, twice round each: the seam (snowed's is the least sure, correlation -.08), any stray voice, and whether they are what the
+   world should feel like. NAUGHTY LIST is 81 BPM after its move to B minor, not the 70 asked.
+2. The landings on headphones: is each its own material, and is the board still satisfying with less boom.
+3. The air: loud enough to notice, quiet enough to forget; snowed's hiss.
+4. Every tr_*_hit against the picture, and the ducking depth.
+5. brutus_growl and brutus_bellow: animal, not a man doing one. santa_laugh with the animation: enough without a voice?
+6. santa_exhale, santa_draw and santa_lighter: half synthetic.
+7. The older effects at 64 kb/s: bells and fuzz chords (`line`, `trophy`, `bonusTrigger`, the jackpots).

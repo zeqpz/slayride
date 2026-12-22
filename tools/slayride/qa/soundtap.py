@@ -1,7 +1,7 @@
 """Record what the game really sounds like: headless Chrome plays a scene, a worklet on the effects bus and the music bus
 keeps the samples, and every sound started is logged with its time. Then the mix is measured. Needs rgs/mock_rgs.py.
 
-  python tools/slayride/qa/soundtap.py OUT SCENE [--port 8915] [--secs 16] [--extra "&x=1"]
+  python tools/slayride/qa/soundtap.py OUT SCENE [--port 8915] [--secs 16] [--extra "&x=1"] [--aac] [--phone]
 
 SCENE  spin:N            N live base spins          replay:MODE:ID    a book (base 28457, premium 5, midnight 0, ...)
        js:FILE           a snippet run in the game
@@ -14,6 +14,8 @@ A_ = sys.argv[1:]
 def opt(k, d):
     if k not in A_: return d
     i = A_.index(k); A_.pop(i); return A_.pop(i)
+PHONE = '--phone' in A_ and not A_.remove('--phone')
+AAC = '--aac' in A_ and not A_.remove('--aac')
 PORT, SECS, EXTRA = opt('--port', '8915'), opt('--secs', None), opt('--extra', '')
 os.environ['SLOT_MOCK'] = f'http://localhost:{PORT}'
 import numpy as np
@@ -48,7 +50,11 @@ def main():
     k, _, arg = sc.partition(':'); name = sc.replace(':', '_').replace('/', '_').replace('\\', '_')
     b = cdp.Browser(1200, 675)
     try:
-        b.preload(HOOK)
+        if PHONE:      # (the phone tier: the music streams through one element, the effects are mono at 32 kHz)
+            b.ws.call('Emulation.setDeviceMetricsOverride', width=844, height=390, deviceScaleFactor=2, mobile=True)
+            b.ws.call('Emulation.setUserAgentOverride', userAgent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1')
+            b.ws.call('Emulation.setTouchEmulationEnabled', enabled=True, maxTouchPoints=5)
+        b.preload(HOOK + ("HTMLMediaElement.prototype.canPlayType=()=>'';" if AAC else ''))      # (--aac: a browser with no Opus, an old iPhone)
         if k == 'replay':
             mode, ev = arg.split(':'); b.open(cdp.replay_url(mode=mode, event=int(ev), extra=EXTRA), 1)
             if not b.wait("(()=>{const p=document.getElementById('replayPlay');return p&&!p.hidden&&(!document.getElementById('intro')||document.getElementById('intro').classList.contains('gone'))})()", 60): raise RuntimeError('replay card never ready')
@@ -56,10 +62,10 @@ def main():
         else:
             b.open(cdp.game_url(extra=EXTRA), 1)
             if not b.wait("!!document.querySelector('.features.up')", 60): raise RuntimeError('feature cards never came up')
-            time.sleep(1); click(b, 600, 330)
+            time.sleep(1); click(b, 420 if PHONE else 600, 200 if PHONE else 330)
             b.wait("!document.querySelector('.features') && RGS.state.authenticated && !state.playing", 30)
         if not b.wait("!!actx && actx.state==='running'", 10): raise RuntimeError('no audio context')
-        b.wait("Object.keys(sfxBuf).length>200", 25)
+        b.wait("Object.keys(sfxBuf).length>" + ("40" if PHONE else "200"), 25)
         b.js(TAP); time.sleep(.8)
         if k == 'spin':
             n = int(arg or 1); js = f"(async()=>{{for(let i=0;i<{n};i++){{while(state.playing)await new Promise(r=>setTimeout(r,30));document.getElementById('spinBtn').click();await new Promise(r=>setTimeout(r,400))}}}})()"

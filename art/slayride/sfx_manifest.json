@@ -76,7 +76,8 @@
     "chain_rattle_3"
    ]
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_win_h2": {
   "takes": [
@@ -155,7 +156,8 @@
     "glug_1"
    ]
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_win_h3": {
   "takes": [
@@ -231,7 +233,8 @@
     "jar_lid_5"
    ]
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_win_h4": {
   "takes": [
@@ -310,7 +313,8 @@
     "flask_pour_5"
    ]
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_win_l1": {
   "takes": [
@@ -386,7 +390,8 @@
     "coin_drop_6"
    ]
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_win_l2": {
   "takes": [
@@ -462,7 +467,8 @@
     "gift_rip_6"
    ]
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_win_l3": {
   "takes": [
@@ -538,7 +544,8 @@
     "sleigh_shake_7"
    ]
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_win_l4": {
   "takes": [
@@ -614,7 +621,8 @@
     "ice_crack_2"
    ]
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_win_l5": {
   "takes": [
@@ -690,7 +698,8 @@
     "snow_crunch_2"
    ]
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_line": {
   "takes": [
@@ -734,90 +743,79 @@
   "sources": [
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 80
  },
  "sfx_ice_mult": {
   "takes": [
    "sfx_ice_mult_1.wav",
    "sfx_ice_mult_2.wav",
-   "sfx_ice_mult_3.wav",
-   "sfx_ice_mult_4.wav"
+   "sfx_ice_mult_3.wav"
   ],
   "ogg": [
    "sfx_ice_mult_1.ogg",
    "sfx_ice_mult_2.ogg",
-   "sfx_ice_mult_3.ogg",
-   "sfx_ice_mult_4.ogg"
+   "sfx_ice_mult_3.ogg"
   ],
   "aac": [
    "sfx_ice_mult_1.aac",
    "sfx_ice_mult_2.aac",
-   "sfx_ice_mult_3.aac",
-   "sfx_ice_mult_4.aac"
+   "sfx_ice_mult_3.aac"
   ],
   "seconds": [
    0.475,
    0.479,
-   0.479,
-   0.48
+   0.479
   ],
   "lufs": [
    -24.52,
    -24.5,
-   -24.52,
-   -24.5
+   -24.52
   ],
   "peak_db": [
    -9.62,
    -9.07,
-   -10.35,
-   -10.32
+   -10.35
   ],
   "peak_db_ogg": [
    -9.71,
    -8.93,
-   -10.42,
-   -10.0
+   -10.42
   ],
   "peak_db_aac": [
    -7.76,
    -8.93,
-   -7.0,
-   -9.38
+   -7.0
   ],
   "tail_floor_db": [
    -90.7,
    -92.1,
-   -92.0,
-   -93.3
+   -92.0
   ],
   "centroid_hz": [
    1046,
    1099,
-   1461,
-   1600
+   1461
   ],
   "hf_floor_db": [
    -102.8,
    -104.2,
-   -104.3,
-   -104.1
+   -104.3
   ],
   "source_speech_score": [
    0.0,
    0.011,
-   0.003,
-   0.0
+   0.003
   ],
   "target_lufs": -24.5,
   "purpose": "A real win ringing (rated by value from D5): a bauble tap, glock D5 + octave, a jingle",
   "sources": [
    "bauble_tink_2",
    "bauble_tink_4",
-   "bauble_tink_7",
-   "bauble_tink_3"
+   "bauble_tink_7"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_mult_double": {
   "takes": [
@@ -887,90 +885,79 @@
    "synth",
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_glint": {
   "takes": [
    "sfx_glint_1.wav",
    "sfx_glint_2.wav",
-   "sfx_glint_3.wav",
-   "sfx_glint_4.wav"
+   "sfx_glint_3.wav"
   ],
   "ogg": [
    "sfx_glint_1.ogg",
    "sfx_glint_2.ogg",
-   "sfx_glint_3.ogg",
-   "sfx_glint_4.ogg"
+   "sfx_glint_3.ogg"
   ],
   "aac": [
    "sfx_glint_1.aac",
    "sfx_glint_2.aac",
-   "sfx_glint_3.aac",
-   "sfx_glint_4.aac"
+   "sfx_glint_3.aac"
   ],
   "seconds": [
    0.774,
    0.778,
-   0.782,
-   0.784
+   0.782
   ],
   "lufs": [
    -28.07,
    -28.04,
-   -28.03,
-   -28.02
+   -28.03
   ],
   "peak_db": [
    -10.23,
    -10.6,
-   -10.88,
-   -10.74
+   -10.88
   ],
   "peak_db_ogg": [
    -10.42,
    -10.76,
-   -10.89,
-   -10.76
+   -10.89
   ],
   "peak_db_aac": [
    -9.34,
    -10.45,
-   -10.18,
-   -9.68
+   -10.18
   ],
   "tail_floor_db": [
    -77.9,
    -80.1,
-   -78.7,
-   -81.1
+   -78.7
   ],
   "centroid_hz": [
    1692,
    1688,
-   1739,
-   1820
+   1739
   ],
   "hf_floor_db": [
    -108.0,
    -107.9,
-   -107.9,
-   -108.0
+   -107.9
   ],
   "source_speech_score": [
    0.0,
    0.011,
-   0.003,
-   0.0
+   0.003
   ],
   "target_lufs": -28,
   "purpose": "One ting per lit symbol, tuned so GLINT_SCALE x .92 lands on D6 E6 F#6 G6 A6 B6: glass + glock + a bauble tap",
   "sources": [
    "bauble_tink_2",
    "bauble_tink_4",
-   "bauble_tink_7",
-   "bauble_tink_3"
+   "bauble_tink_7"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_sparkle": {
   "takes": [
@@ -1040,7 +1027,8 @@
    "synth",
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_shine": {
   "takes": [
@@ -1097,7 +1085,8 @@
    "synth",
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_glow_pulse": {
   "takes": [
@@ -1154,7 +1143,8 @@
    "synth",
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_win_text": {
   "takes": [
@@ -1198,7 +1188,8 @@
   "sources": [
    "cracker_snap_8"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_count_tick": {
   "takes": [
@@ -1268,7 +1259,8 @@
    "synth",
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_count_end": {
   "takes": [
@@ -1312,7 +1304,8 @@
   "sources": [
    "sack_drop_2"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_mult_slam": {
   "takes": [
@@ -1391,7 +1384,8 @@
     "boot_heel_4"
    ]
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_count_whoosh": {
   "takes": [
@@ -1448,7 +1442,8 @@
    "synth",
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_float_away": {
   "takes": [
@@ -1505,7 +1500,8 @@
    "synth",
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_medium_win": {
   "takes": [
@@ -1549,7 +1545,8 @@
   "sources": [
    "hand_bell_4"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_trophy": {
   "takes": [
@@ -1593,7 +1590,8 @@
   "sources": [
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_coins_rain": {
   "takes": [
@@ -1637,7 +1635,8 @@
   "sources": [
    "coins_pour_4"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_money_tick": {
   "takes": [
@@ -1682,7 +1681,8 @@
    "synth"
   ],
   "replaces_original": true,
-  "loop": true
+  "loop": true,
+  "kbps": 80
  },
  "sfx_reels": {
   "takes": [
@@ -1727,7 +1727,8 @@
    "synth"
   ],
   "replaces_original": true,
-  "loop": true
+  "loop": true,
+  "kbps": 64
  },
  "sfx_reel_stop": {
   "takes": [
@@ -1854,7 +1855,8 @@
    "chimney_6",
    "chimney_2"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_snow_whoosh": {
   "takes": [
@@ -1924,7 +1926,8 @@
    "snow_dump_3",
    "snow_dump_6"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 80
  },
  "sfx_pop": {
   "takes": [
@@ -1968,7 +1971,8 @@
   "sources": [
    "cork_pop_4"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 80
  },
  "sfx_break": {
   "takes": [
@@ -2038,7 +2042,8 @@
    "bauble_smash_6",
    "bauble_smash_3"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_ice_break": {
   "takes": [
@@ -2165,7 +2170,8 @@
     "ice_crack_4"
    ]
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_thunder": {
   "takes": [
@@ -2235,7 +2241,8 @@
    "whip_8",
    "whip_6"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_land_snow": {
   "takes": [
@@ -2598,7 +2605,8 @@
    "lighter_shut_4",
    "lighter_shut_6"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_land_card": {
   "takes": [
@@ -2966,7 +2974,8 @@
   "sources": [
    "whip_4"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 80
  },
  "sfx_skip": {
   "takes": [
@@ -3010,7 +3019,8 @@
   "sources": [
    "record_scratch_2"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_bet": {
   "takes": [
@@ -3054,7 +3064,8 @@
   "sources": [
    "wood_knock_3"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_toggle": {
   "takes": [
@@ -3098,7 +3109,8 @@
   "sources": [
    "tin_lid_5"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_ui_click": {
   "takes": [
@@ -3168,7 +3180,8 @@
    "lighter_shut_5",
    "lighter_shut_2"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_ui_hover": {
   "takes": [
@@ -3225,7 +3238,8 @@
    "synth",
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_slider_tick": {
   "takes": [
@@ -3282,7 +3296,8 @@
    "synth",
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_swish_in": {
   "takes": [
@@ -3339,7 +3354,8 @@
    "synth",
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_swish_out": {
   "takes": [
@@ -3396,7 +3412,8 @@
    "synth",
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_menu_open": {
   "takes": [
@@ -3440,7 +3457,8 @@
   "sources": [
    "jingle_tap_4"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_menu_close": {
   "takes": [
@@ -3484,7 +3502,8 @@
   "sources": [
    "jingle_tap_4"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_auto_start": {
   "takes": [
@@ -3531,7 +3550,8 @@
     "hoof_stomp_4"
    ]
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_auto_stop": {
   "takes": [
@@ -3577,7 +3597,8 @@
     "snort_3"
    ]
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_hover_loop": {
   "takes": [
@@ -3622,7 +3643,8 @@
    "synth"
   ],
   "replaces_original": true,
-  "loop": true
+  "loop": true,
+  "kbps": 64
  },
  "sfx_buy_confirm": {
   "takes": [
@@ -3666,7 +3688,8 @@
   "sources": [
    "cork_pop_3"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_fs_tick": {
   "takes": [
@@ -3723,7 +3746,8 @@
    "jingle_tap_3",
    "jingle_tap_4"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_zippo_flick": {
   "takes": [
@@ -3802,7 +3826,8 @@
     "fire_whoomp_2"
    ]
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 80
  },
  "sfx_zippo_burn": {
   "takes": [
@@ -3872,7 +3897,8 @@
    "fire_whoomp_6",
    "fire_whoomp_2"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_burn_clear": {
   "takes": [
@@ -4024,7 +4050,8 @@
     "gift_rip_2"
    ]
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 80
  },
  "sfx_scratch_reveal": {
   "takes": [
@@ -4094,7 +4121,8 @@
    "cracker_snap_3",
    "cracker_snap_7"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_gold_scratch": {
   "takes": [
@@ -4173,7 +4201,8 @@
     "gift_rip_4"
    ]
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_pump_roll": {
   "takes": [
@@ -4255,7 +4284,8 @@
     "fire_crackle_1"
    ]
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_bong_rip": {
   "takes": [
@@ -4387,61 +4417,49 @@
  "sfx_pump_regular": {
   "takes": [
    "sfx_pump_regular_1.wav",
-   "sfx_pump_regular_2.wav",
-   "sfx_pump_regular_3.wav"
+   "sfx_pump_regular_2.wav"
   ],
   "ogg": [
    "sfx_pump_regular_1.ogg",
-   "sfx_pump_regular_2.ogg",
-   "sfx_pump_regular_3.ogg"
+   "sfx_pump_regular_2.ogg"
   ],
   "aac": [
    "sfx_pump_regular_1.aac",
-   "sfx_pump_regular_2.aac",
-   "sfx_pump_regular_3.aac"
+   "sfx_pump_regular_2.aac"
   ],
   "seconds": [
    0.679,
-   0.679,
-   0.678
+   0.679
   ],
   "lufs": [
-   -25.01,
    -25.01,
    -25.01
   ],
   "peak_db": [
    -12.61,
-   -11.63,
-   -11.28
+   -11.63
   ],
   "peak_db_ogg": [
    -12.6,
-   -11.75,
-   -11.11
+   -11.75
   ],
   "peak_db_aac": [
    -11.8,
-   -9.83,
-   -10.73
+   -9.83
   ],
   "tail_floor_db": [
    -92.0,
-   -91.0,
-   -92.7
+   -91.0
   ],
   "centroid_hz": [
    980,
-   1134,
-   967
+   1134
   ],
   "hf_floor_db": [
    -105.2,
-   -105.3,
-   -105.4
+   -105.3
   ],
   "source_speech_score": [
-   0.0,
    0.0,
    0.0
   ],
@@ -4449,69 +4467,57 @@
   "purpose": "Bong grade TOKE (x2/x4): glock A4 D5, a palm-muted D, a jingle",
   "sources": [
    "synth",
-   "synth",
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_pump_plus": {
   "takes": [
    "sfx_pump_plus_1.wav",
-   "sfx_pump_plus_2.wav",
-   "sfx_pump_plus_3.wav"
+   "sfx_pump_plus_2.wav"
   ],
   "ogg": [
    "sfx_pump_plus_1.ogg",
-   "sfx_pump_plus_2.ogg",
-   "sfx_pump_plus_3.ogg"
+   "sfx_pump_plus_2.ogg"
   ],
   "aac": [
    "sfx_pump_plus_1.aac",
-   "sfx_pump_plus_2.aac",
-   "sfx_pump_plus_3.aac"
+   "sfx_pump_plus_2.aac"
   ],
   "seconds": [
    0.813,
-   0.813,
-   0.812
+   0.813
   ],
   "lufs": [
-   -24.5,
    -24.5,
    -24.5
   ],
   "peak_db": [
    -14.82,
-   -14.69,
-   -14.31
+   -14.69
   ],
   "peak_db_ogg": [
    -14.98,
-   -14.33,
-   -14.24
+   -14.33
   ],
   "peak_db_aac": [
    -14.59,
-   -14.09,
-   -14.21
+   -14.09
   ],
   "tail_floor_db": [
    -93.4,
-   -93.4,
-   -90.9
+   -93.4
   ],
   "centroid_hz": [
    1836,
-   1845,
-   1779
+   1845
   ],
   "hf_floor_db": [
    -106.8,
-   -106.5,
-   -104.8
+   -106.5
   ],
   "source_speech_score": [
-   0.0,
    0.0,
    0.0
   ],
@@ -4519,10 +4525,10 @@
   "purpose": "Bong grade RIP (x8/x16): two fuzz chugs, glock D5 F#5 A5, bells",
   "sources": [
    "synth",
-   "synth",
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 80
  },
  "sfx_pump_premium": {
   "takes": [
@@ -4592,7 +4598,8 @@
    "synth",
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 80
  },
  "sfx_pump_fulltank": {
   "takes": [
@@ -4662,7 +4669,8 @@
    "whip_8",
    "whip_6"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 80
  },
  "sfx_drop_land": {
   "takes": [
@@ -4732,7 +4740,8 @@
    "bauble_tink_4",
    "bauble_tink_8"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_drop_collect": {
   "takes": [
@@ -4802,66 +4811,55 @@
    "sack_drop_3",
    "sack_drop_6"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_gauge_refill": {
   "takes": [
    "sfx_gauge_refill_1.wav",
-   "sfx_gauge_refill_2.wav",
-   "sfx_gauge_refill_3.wav"
+   "sfx_gauge_refill_2.wav"
   ],
   "ogg": [
    "sfx_gauge_refill_1.ogg",
-   "sfx_gauge_refill_2.ogg",
-   "sfx_gauge_refill_3.ogg"
+   "sfx_gauge_refill_2.ogg"
   ],
   "aac": [
    "sfx_gauge_refill_1.aac",
-   "sfx_gauge_refill_2.aac",
-   "sfx_gauge_refill_3.aac"
+   "sfx_gauge_refill_2.aac"
   ],
   "seconds": [
    0.653,
-   0.652,
    0.652
   ],
   "lufs": [
-   -24.0,
    -24.0,
    -24.0
   ],
   "peak_db": [
    -11.54,
-   -9.9,
-   -12.09
+   -9.9
   ],
   "peak_db_ogg": [
    -11.77,
-   -10.19,
-   -12.0
+   -10.19
   ],
   "peak_db_aac": [
    -10.56,
-   -10.11,
-   -9.55
+   -10.11
   ],
   "tail_floor_db": [
    -92.9,
-   -93.3,
    -93.3
   ],
   "centroid_hz": [
    2718,
-   2972,
-   2829
+   2972
   ],
   "hf_floor_db": [
    -105.3,
-   -105.3,
-   -105.7
+   -105.3
   ],
   "source_speech_score": [
-   0.0,
    0.0,
    0.0
   ],
@@ -4869,69 +4867,57 @@
   "purpose": "Stash meter back to 3: three jingles stepping up D5 F#5 A5",
   "sources": [
    "synth",
-   "synth",
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_gauge_tick": {
   "takes": [
    "sfx_gauge_tick_1.wav",
-   "sfx_gauge_tick_2.wav",
-   "sfx_gauge_tick_3.wav"
+   "sfx_gauge_tick_2.wav"
   ],
   "ogg": [
    "sfx_gauge_tick_1.ogg",
-   "sfx_gauge_tick_2.ogg",
-   "sfx_gauge_tick_3.ogg"
+   "sfx_gauge_tick_2.ogg"
   ],
   "aac": [
    "sfx_gauge_tick_1.aac",
-   "sfx_gauge_tick_2.aac",
-   "sfx_gauge_tick_3.aac"
+   "sfx_gauge_tick_2.aac"
   ],
   "seconds": [
    0.339,
-   0.343,
-   0.345
+   0.343
   ],
   "lufs": [
-   -25.51,
    -25.51,
    -25.51
   ],
   "peak_db": [
    -10.91,
-   -12.04,
-   -10.47
+   -12.04
   ],
   "peak_db_ogg": [
    -10.86,
-   -12.37,
-   -10.6
+   -12.37
   ],
   "peak_db_aac": [
    -10.94,
-   -12.06,
-   -10.73
+   -12.06
   ],
   "tail_floor_db": [
    -88.9,
-   -93.1,
-   -93.5
+   -93.1
   ],
   "centroid_hz": [
    227,
-   237,
-   188
+   237
   ],
   "hf_floor_db": [
    -105.5,
-   -106.2,
-   -105.9
+   -106.2
   ],
   "source_speech_score": [
-   0.0,
    0.0,
    0.0
   ],
@@ -4939,10 +4925,10 @@
   "purpose": "Stash meter loses a bar / LAST CHANCE heartbeat: a boot stamp, a low dark A3 bell",
   "sources": [
    "boot_heel_5",
-   "boot_heel_2",
-   "boot_heel_1"
+   "boot_heel_2"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_token_land": {
   "takes": [
@@ -5012,7 +4998,8 @@
    "coin_drop_2",
    "coin_drop_7"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_midnight_land": {
   "takes": [
@@ -5082,7 +5069,8 @@
    "chain_rattle_6",
    "chain_rattle_8"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_bonus_trigger": {
   "takes": [
@@ -5152,7 +5140,8 @@
    "whip_8",
    "whip_6"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 80
  },
  "sfx_bonus_end": {
   "takes": [
@@ -5196,7 +5185,8 @@
   "sources": [
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_jp_drop": {
   "takes": [
@@ -5240,7 +5230,8 @@
   "sources": [
    "coin_drop_4"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_jp_land": {
   "takes": [
@@ -5284,7 +5275,8 @@
   "sources": [
    "whip_4"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_jp_tick_mini": {
   "takes": [
@@ -5328,7 +5320,8 @@
   "sources": [
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_jp_tick_minor": {
   "takes": [
@@ -5372,7 +5365,8 @@
   "sources": [
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_jp_tick_major": {
   "takes": [
@@ -5416,7 +5410,8 @@
   "sources": [
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_jp_tick_grand": {
   "takes": [
@@ -5460,7 +5455,8 @@
   "sources": [
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_jp_win_mini": {
   "takes": [
@@ -5504,7 +5500,8 @@
   "sources": [
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_jp_win_minor": {
   "takes": [
@@ -5548,7 +5545,8 @@
   "sources": [
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_jp_win_major": {
   "takes": [
@@ -5592,7 +5590,8 @@
   "sources": [
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_jp_win_grand": {
   "takes": [
@@ -5636,7 +5635,8 @@
   "sources": [
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_intro_whoosh": {
   "takes": [
@@ -5706,7 +5706,8 @@
    "sleigh_pass_2",
    "sleigh_pass_3"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_intro_hit": {
   "takes": [
@@ -5763,7 +5764,8 @@
    "sack_drop_2",
    "sack_drop_3"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_intro_shimmer": {
   "takes": [
@@ -5833,7 +5835,8 @@
    "synth",
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_intro_out": {
   "takes": [
@@ -5890,7 +5893,8 @@
    "synth",
    "synth"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_land_brick": {
   "takes": [
@@ -5960,7 +5964,8 @@
    "boot_heel_2",
    "boot_heel_4"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_sack_toss": {
   "takes": [
@@ -6030,7 +6035,8 @@
    "coin_flick_3",
    "coin_flick_7"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_sack_coin": {
   "takes": [
@@ -6100,7 +6106,8 @@
    "coin_sack_4",
    "coin_sack_5"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_sack_swell": {
   "takes": [
@@ -6157,7 +6164,8 @@
    "sack_stretch_3",
    "sack_stretch_4"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  },
  "sfx_sack_stuff": {
   "takes": [
@@ -6214,6 +6222,7 @@
    "coins_stuff_2",
    "coins_stuff_1"
   ],
-  "replaces_original": true
+  "replaces_original": true,
+  "kbps": 64
  }
 }

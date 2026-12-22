@@ -6342,7 +6342,7 @@ const SFX_SETS = {
   glowPulse: ["sfx_glow_pulse", 2, .26],        // a winning symbol lighting up: a soft swell
   shine: ["sfx_shine", 2, .3],                  // a shine sweeping across a symbol, two glints at its end
   sparkle: ["sfx_sparkle", 3, .28],             // a run of glitter twinkles
-  glint: ["sfx_glint", 4, .24],                 // one bright ting (one per lit symbol; rate it for a scale)
+  glint: ["sfx_glint", 3, .24],                 // one bright ting (one per lit symbol; rate it for a scale)
   countTick: ["sfx_count_tick", 3, .26],        // the win figure counting: one tick
   countEnd: ["sfx_count_end", 1, .5],           // the figure lands: register ka-chunk and bell
   multSlam: ["sfx_mult_slam", 3, .62],          // the x<N> slamming onto the figure
@@ -6375,14 +6375,14 @@ const SFX_SETS = {
   scratchReveal: ["sfx_scratch_reveal", 3, .45, FALCOS_WOBBLE],// ... and its reveal
   goldScratch: ["sfx_gold_scratch", 3, .5, FALCOS_WOBBLE],     // a Gold Scratch Ticket
   pumpRoll: ["sfx_pump_roll", 3, .45, FALCOS_WOBBLE],          // a Gas Pump rolling its grade
-  pumpRegular: ["sfx_pump_regular", 3, .5, FALCOS_WOBBLE], pumpPlus: ["sfx_pump_plus", 3, .5, FALCOS_WOBBLE],
+  pumpRegular: ["sfx_pump_regular", 2, .5, FALCOS_WOBBLE], pumpPlus: ["sfx_pump_plus", 2, .5, FALCOS_WOBBLE],
   pumpPremium: ["sfx_pump_premium", 3, .52, FALCOS_WOBBLE], pumpFullTank: ["sfx_pump_fulltank", 3, .55, FALCOS_WOBBLE],
   multDouble: ["sfx_mult_double", 3, .3, FALCOS_WOBBLE],       // a cell multiplier doubling (many overlap: mixed low)
   burnClear: ["sfx_burn_clear", 3, .4, FALCOS_WOBBLE],         // symbols burning away
   dropLand: ["sfx_drop_land", 3, .4, FALCOS_WOBBLE],           // a Fuel Drop landing
   dropCollect: ["sfx_drop_collect", 3, .45, FALCOS_WOBBLE],    // Fuel Drops collected
-  gaugeRefill: ["sfx_gauge_refill", 3, .45, FALCOS_WOBBLE],    // the fuel gauge back to 3 bars
-  gaugeTick: ["sfx_gauge_tick", 3, .4, FALCOS_WOBBLE],         // the fuel gauge losing a bar
+  gaugeRefill: ["sfx_gauge_refill", 2, .45, FALCOS_WOBBLE],    // the fuel gauge back to 3 bars
+  gaugeTick: ["sfx_gauge_tick", 2, .4, FALCOS_WOBBLE],         // the fuel gauge losing a bar
   tokenLand: ["sfx_token_land", 3, .5, FALCOS_WOBBLE],         // a FALCOS Token lands
   midnightLand: ["sfx_midnight_land", 3, .52, FALCOS_WOBBLE],  // a Midnight Token lands
   bonusTrigger: ["sfx_bonus_trigger", 3, .55, FALCOS_WOBBLE],  // a bonus triggered: a short fanfare in D
@@ -6391,7 +6391,7 @@ const SFX_SETS = {
   // redo, docs/sfx_redo.md): baubles and ice, snow, wood and glass - the
   // exit clip's shatter (six takes), a multiplier's frosty ding (pitched by its value), what each symbol is made of
   // as it lands, and the tumble's whoosh of powder
-  iceBreak: ["sfx_ice_break", 6, .6, .05], iceMult: ["sfx_ice_mult", 4, .34, .008],
+  iceBreak: ["sfx_ice_break", 6, .6, .05], iceMult: ["sfx_ice_mult", 3, .34, .008],
   landSnow: ["sfx_land_snow", 4, .36], landWood: ["sfx_land_wood", 3, .35], landGlass: ["sfx_land_glass", 3, .32], landCloth: ["sfx_land_cloth", 3, .36],
   snowWhoosh: ["sfx_snow_whoosh", 3, .36],
   // the ice bong being hit - water bubbling under the draw - and the hit let go; NOG BOMB's thunder (skyfx.js)
