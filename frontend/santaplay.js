@@ -138,7 +138,7 @@
     if (live.length) raf = requestAnimationFrame(step); else cv.remove();
   }
   const run = fn => { live.push(fn); layer(); };
-  const bounded = p => Promise.race([p, wait(LIMIT)]);
+  const bounded = (p, limit = LIMIT) => Promise.race([p, wait(limit)]);
   // a drawn flame: a teardrop with an ink edge, lying along its flight
   const drop = (x, y, r, a, k) => {
     g.save(); g.translate(x, y); g.rotate(a);
@@ -216,6 +216,7 @@
         on = true;
         const v = Math.min(1, u), e = 1 - (1 - v) ** 1.7, side = i % 2 ? 1 : -1;
         const x = from.x + (to.x - from.x) * e + side * 7 * e * Math.sin(u * 6 + i), y = from.y + (to.y - from.y) * e ** 2.2 - 30 * Math.sin(Math.PI * v) + side * 9 * e;
+        if (window.FX && FX.smokeAt) { FX.smokeAt(g, .10 + .52 * u, x, y, to.w * (.20 + .34 * e) * (.8 + .12 * (i % 4)), side, side * (.2 + .8 * u), u > 1 ? 1 - (u - 1) / .3 : Math.min(1, u * 8)); continue; }   // the bong's own simulated smoke (effects.js): it goes into the glass as what is in it
         const k = kinds[i % 2], c = window.SmokeFX && SmokeFX.clips[k];
         if (!c) continue;
         const z = size * (.34 + .9 * e) * (.85 + .1 * (i % 4)) / (c.info.fh * .62), t = .1 + .46 * u + (u > 1 ? (u - 1) * 1.3 : 0);
@@ -236,7 +237,7 @@
     if (!ev || ev.type !== "featureFire" || !KIND[ev.kind]) return;
     const cur = (state.evs[state.evi] || {}).type;
     if (cur === "reveal") { due = ev; return; }                       // (column() sends for it)
-    dueT = setTimeout(prepare, cur === "winInfo" ? 760 : 380, ev);
+    dueT = setTimeout(prepare, cur === "winInfo" ? 760 : 120, ev);      // (380 left the lighter half out: the board waited out its LIMIT and burned before the ember flew)
   };
   const prepare = ev => {
     if (!can() || Yeti.held()) return;
@@ -254,7 +255,7 @@
   SP.lighter = cell => {
     const ms = go("g_light");
     if (ms === null) return null;
-    return bounded(wait(ms).then(() => { const f = Yeti.clientPoint("flame"); if (f && !state.skip) return throwEmber(f, centre(cell), 160 * pace()); }));
+    return bounded(wait(ms).then(() => { const f = Yeti.clientPoint("flame"); if (f && !state.skip) return throwEmber(f, centre(cell), 160 * pace()); }), Math.min(1300, ms + 160 * pace() + 200));      // (the fire never starts before the ember lands)
   };
   SP.cracker = (cell, gold) => {
     if (!can()) return null;

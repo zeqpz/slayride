@@ -85,3 +85,12 @@ Shutter: Blender's motion blur at 180 degrees on the win and the exit, shut on t
 pieces (the first pass showed both, half there) and on the last two (a spin's 360-to-0 wrap smeared the rest pose).
 Scatters: FS rocks round to its edge and back, XFS winds, slips a tooth and rattles; they rest about 1-2 s where the others rest
 4-11 s and do not count against the "few at a time" cap. The falling smears were judged good and kept; phones now have them too.
+
+## 7. Santa's hands on it (measured in real replays, `performance.now()`)
+| Moment | Before the change | Now |
+|---|---|---|
+| Cracker: the cord lets go -> SNAP | 390 ms apart (the cord flew home before the bang) | 12 ms: he hauls on the second tug; if he is late the cracker trembles, held (`FX.show().gate`) |
+| Lighter: the ember lands -> the fire starts | the fire started ~100-230 ms BEFORE the ember flew (his 0.9 s limit ran out while he was still getting the lighter out) | 2-3 ms after it lands, and 0.6 s sooner: he gets it out 260 ms earlier and the limit is the act's own length |
+| Bong: his smoke -> the pull | 226 ms late, in the old popcorn smoke | he blows at 215, it arrives as the belly fills, in the bong's own simulated smoke |
+
+`createRadialGradient ... r1 less than 0` in base 28457: Sacks' `star()` was given a frame time a hair before its own start. Guarded.

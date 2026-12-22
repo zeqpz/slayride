@@ -400,6 +400,11 @@
     }
     remove() { this.back.remove(); this.front.remove(); this.sIn = this.sOut = null; }
   }
+  // one lump of the same smoke for somebody else's hand (Santa's breath, santaplay.js): p 0-1 through its life, about `size` px across, on g at (x, y)
+  FX.smokeAt = (g, p, x, y, size, flip = 1, rot = 0, al = 1) => {
+    const P = FX.sheets.bongpuffs, c = P && P.clips.ring; if (!c) return false;
+    g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = clamp(al); frames(g, P, c, "ring", c.at[0] + (c.at[c.n - 1] - c.at[0]) * clamp(p, 0, .99), 0, size * .12, size / 130, flip, 1); g.restore(); return true;
+  };
   Object.assign(Bong, { LAND, CATCH, PULL, SLAM, BLOW });
   FX.Bong = Bong;
   const TAKES = window.MOBILE ? ["in_a"] : ["in_a", "in_b", "in_c"];     // (phones hold one take, mirrored for a second)
@@ -694,6 +699,7 @@
   FX.rehearse = async () => {
     const w = document.createElement("div"); w.setAttribute("aria-hidden", "true"); w.style.cssText = "position:fixed;left:0;top:0;width:1600px;height:1600px;zoom:.12;z-index:2147483000;opacity:.004;pointer-events:none;overflow:hidden";
     document.body.append(w);
+    const first = FX.canvas(8, 8), fg = first.getContext("2d"); w.append(first); for (const n in FX.sheets) fg.drawImage(FX.sheets[n].img, 0, 0, 8, 8);   // (every sheet onto the graphics card)
     const k = .3, next = () => new Promise(r => { const id = setTimeout(r, 200); requestAnimationFrame(() => { clearTimeout(id); setTimeout(r, 12); }); }), acts = [];
     if (FX.sheets.bong) acts.push([() => { const b = new Bong(w, { x: 500, y: 390, w: 150, h: 694 }, { label: "x8", tube: 166, numW: 200, chip: 90, seed: 1, dir: 1, k }); b.leave(2480, [{ x: 575, y: 460 }, { x: 575, y: 900 }]); return b; }, [150, 300, 340, 420, 600, 700, 800, 1000, 1090, 1150, 1240, 1310, 1420, 1600, 2000, 2520, 2620, 2700, 2760, 2900]]);
     if (FX.sheets.fire) acts.push([() => new Fire(w, [0, 1, 2].map(i => ({ x: 300 + i * 166, y: 500, w: 150, h: 134, at: i * .7, img: FX.sheets.fire.img })), { k, seed: 1 }), [30, 120, 220, 260, 330, 420, 600, 800, 950, 1050, 1200, 1600, 1900]]);
@@ -767,13 +773,13 @@ async function bongShow(group, { stash = false, land = bongLand, targets = ev =>
     return Math.max(0, burnEnd - performance.now());
   }
   const show = FX.show(t => bongs.forEach((b, i) => b.draw(Math.max(0, t - i * 38))), pace);   // (each a hair after the last: ba-dum)
+  if (window.SantaPlay && SantaPlay.smoke) show.at(215).then(() => {     // ... and blows it at where the belly will stand: it leaves him before the pull and gets there as the belly fills
+    const b = bongs[0], h = layer.getBoundingClientRect(), k = h.width / layer.offsetWidth, w = b.o.tube * 1.6;
+    SantaPlay.smoke({ x: h.left + b.cx * k, y: h.top + (b.lip + b.by * b.u) * k, w: w * k, h: w * k });
+  });
   for (let y = 0; y < ROWS; y++) {
     await show.at(LAND * Math.sqrt((y + .55) / ROWS)); row(y);
     if (y === ROWS - 1) { sfx("pumpRoll", 1, { pan: sndPan(reels[0]) }); Cam.quake(.3); }
-  }
-  if (window.SantaPlay && SantaPlay.smoke) {                             // ... and lets it go into the belly: it gets there with the pull
-    const b = bongs[0], h = layer.getBoundingClientRect(), k = h.width / layer.offsetWidth, w = b.o.tube * 1.6;
-    SantaPlay.smoke({ x: h.left + b.cx * k, y: h.top + (b.lip + b.by * b.u) * k, w: w * k, h: w * k });
   }
   await show.at(PULL); sfx("bongRip", 1, { pan: sndPan(reels[0]) });
   await show.at(FX.Bong.BLOW); sfx("bongOut", 1, { pan: sndPan(top.reel) });
@@ -823,7 +829,10 @@ async function crackerShow(ev, gold) {
   B.classList.add("spotlight");
   const c = new FX.Cracker($("fxLayer"), from, area, { gold, img: pic && pic.im, k: FX.density($("fxLayer")), seed: (state.evi || 0) * 17 + me[0] * 5 + me[1] });
   const show = FX.show(t => c.draw(t), tempo); setCell(...me, { name: "X" });
-  const his = window.SantaPlay && SantaPlay.cracker ? SantaPlay.cracker(at(ev), gold) : null;   // Santa hauls the cord: the cracker trembles, held, until it lets go in his fist
+  // Santa hauls the cord on the second tug (his arm takes about 130 ms): the paper splits, and it snaps as the cord lets go in
+  // his fist; if he is late with it the cracker trembles, held, until he has it
+  await show.at(FX.Cracker.SNAP - 175);
+  const his = window.SantaPlay && SantaPlay.cracker ? SantaPlay.cracker(at(ev), gold) : null;
   if (his) { show.gate = { at: FX.Cracker.SNAP - 8, back: 63 }; his.then(() => { show.gate = null; }); }
   await show.at(FX.Cracker.SNAP); sfx("scratchReveal"); said(); Cam.quake(gold ? .7 : .35); if (gold) boardFlash("fs");
   const out = FX.Cracker.SNAP + (gold ? 420 : pic ? 620 : 380), gap = gold ? 15 : Math.min(46, 420 / Math.max(1, cells.length));
