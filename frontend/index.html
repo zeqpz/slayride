@@ -8175,7 +8175,7 @@ function totalWinScreen(amount, { total = true } = {}) {
           $("fsWin").innerHTML = ""; state.fsWinShown = -1;
         }
         wrap.classList.remove("on");
-        step(340, () => { wrap.remove(); resolve(); });
+        step(340, () => { wrap.remove(); if (window.MOBILE) Warm.let("win"); resolve(); });
       });
     };
     wrap.addEventListener("click", go);

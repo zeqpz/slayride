@@ -178,7 +178,9 @@
           for (let k = 0; k * tl < (speed ? span + tl : span) + tl; k++) img(name, `left:${k * tl + (speed ? 0 : tl)}px;top:0;height:100%;width:${tl + 1}px;will-change:transform`, r);
           if (speed) r.animate([{ transform: x(0) }, { transform: x(tl) }], { duration: tl / speed, iterations: Infinity });
         };
-        run("snow_body" + m, tile, ahead ? 0 : 1.15);
+        // (a phone: its inside lies still in the wall's one layer - moving in there it was four more of up to 108 MB each)
+        if (MOB) for (let k = 0; k * tile < span; k++) img("snow_body" + m, `left:${k * tile}px;top:0;height:100%;width:${tile + 1}px`, in_);
+        else run("snow_body" + m, tile, ahead ? 0 : 1.15);
         if (!ahead && !MOB) run("snow_wisps", bh * 1.7, 2.5);
         img("snow_trail" + m, `left:0;top:0;height:100%;width:${tw}px`, s);
         img("snow_lead" + m, `right:0;top:0;height:100%;width:${lw}px`, s);

@@ -21,11 +21,11 @@
   /* ---- pictures ---- */
   const atlases = {};
   const viaImg = blob => new Promise((res, rej) => { const im = new Image(), u = URL.createObjectURL(blob); im.onload = () => res(im); im.onerror = () => rej(new Error("picture")); im.src = u; });
-  const bitmap = blob => window.createImageBitmap ? createImageBitmap(blob).catch(() => viaImg(blob)) : viaImg(blob);
+  const bitmap = (blob, w) => window.createImageBitmap ? createImageBitmap(blob, w ? { resizeWidth: w, resizeQuality: "high" } : {}).catch(() => viaImg(blob)) : viaImg(blob);
   FX.atlas = name => atlases[name] || (atlases[name] = Promise.all([
     fetch(`assets/fx/${name}.json`).then(r => { if (!r.ok) throw new Error(name + ".json " + r.status); return r.json(); }),
     // (decoded once, off the page's thread, and kept decoded: an <img> can be thrown away and decoded again mid-show)
-    fetch(`assets/fx/${name}.webp`).then(r => { if (!r.ok) throw new Error(name + ".webp " + r.status); return r.blob(); }).then(bitmap),
+    fetch(`assets/fx/${name}.webp`).then(r => { if (!r.ok) throw new Error(name + ".webp " + r.status); return r.blob(); }).then(b => bitmap(b)),
   ]).then(([j, img]) => FX.sheets[name] = Object.assign(j, { img })).catch(e => { delete atlases[name]; throw e; }));
   FX.sheets = {};
   // one picture of an atlas, its own full box's (ax, ay) - a share of its size - at (x, y), drawn k times its atlas size
@@ -677,7 +677,7 @@
   FX.winReady = () => Promise.all([FX.atlas("coin"), FX.atlas("scraps")]);
 
   // the flat pictures of the symbols, decoded and kept (what chars in the fire, what a cracker throws out)
-  const pics = {}; FX.pic = url => pics[url] || (pics[url] = { im: null, p: null }, pics[url].p = fetch(url).then(r => r.blob()).then(bitmap).then(im => pics[url].im = im, () => null), pics[url]);
+  const pics = {}; FX.pic = url => pics[url] || (pics[url] = { im: null, p: null }, pics[url].p = fetch(url).then(r => r.blob()).then(b => bitmap(b, MOB ? 256 : 0)).then(im => pics[url].im = im, () => null), pics[url]);   // (a phone's tile is 140 px: 256 are enough of the 400)
   const symPics = () => { for (const k in SYM) if (SYM[k].img) FX.pic(SYM[k].img); };
   FX.fireReady = () => FX.atlas("fire");
   /* What a show needs before its first time: its pictures, then a dress rehearsal. The first time Chrome draws in a way it has not

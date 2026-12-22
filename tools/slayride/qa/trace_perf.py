@@ -2,7 +2,7 @@
 Needs the mock RGS and slowlink.py (which serves the builds).
 
   python tools/slayride/qa/trace_perf.py OUT.json SCENE before=8922 after=8921 [--runs 5] [--throttle 4] [--phone] [--size 1600x900]
-                                          [--why | --shaders] [--secs N] [--warm SCENE] [--extra "&x=1"]
+                                          [--why | --shaders] [--secs N] [--warm SCENE] [--extra "&x=1"] [--calm (reduced motion)]
 SCENE
   idle                 the base game at rest, 5 s                       js:FILE        a snippet, --secs long (default 6)
   spin:MODE:ID         a live round from the press of Spin to the bar coming back, its book taken from the replay route
@@ -26,7 +26,7 @@ def opt(k, d=None, flag=False):
     i = A.index(k); A.pop(i)
     return True if flag else A.pop(i)
 RUNS = int(opt("--runs", "3")); THR = float(opt("--throttle", "1")); PHONE = opt("--phone", flag=True); WHY = opt("--why", flag=True); SHADERS = opt("--shaders", flag=True); SECS = opt("--secs"); WARM = opt("--warm"); EXTRA = opt("--extra", "")
-SIZE = opt("--size", "390x844" if PHONE else "1600x900"); SETTLE = float(opt("--settle", "5")); KEEP = opt("--keep")
+SIZE = opt("--size", "390x844" if PHONE else "1600x900"); SETTLE = float(opt("--settle", "5")); KEEP = opt("--keep"); CALM = opt("--calm", flag=True)
 import cdp
 OUT, SCENE, BUILDS = A[0], A[1], [a.split("=") for a in A[2:]]
 W, H = (int(v) for v in SIZE.split("x"))
@@ -71,6 +71,7 @@ def run(port):
         ws.call("Emulation.setDeviceMetricsOverride", width=W, height=H, deviceScaleFactor=3 if PHONE else 1, mobile=PHONE, screenWidth=W if PHONE else 1920, screenHeight=H if PHONE else 1080)
         if PHONE: ws.call("Emulation.setUserAgentOverride", userAgent=IPHONE); ws.call("Emulation.setTouchEmulationEnabled", enabled=True, maxTouchPoints=5)
         b.preload(PRE)
+        if CALM: ws.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce"}])
         start = lambda: ws.call("Tracing.start", transferMode="ReturnAsStream", traceConfig={"recordMode": "recordAsMuchAsPossible", "includedCategories": CATS, "excludedCategories": ["*"]})
         url = f"{u}/?sessionID={cdp.sid()}&rgs_url={u}{EXTRA}"
         rush = SCENE.split(":")[0] in ("replay", "first"); offered = None
