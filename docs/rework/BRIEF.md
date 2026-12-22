@@ -57,7 +57,24 @@ mesh -> armature -> weights -> keys -> baked jiggle -> fit pass -> contact-sheet
 runtime. Page code only picks clips, blends them, adds small look-at offsets and times contacts. No CSS wiggles standing in
 for a clip.
 
-**Banned (instant fail):** blurred or gradient glow blobs; web panels (rounded translucent boxes, backdrop blur, 1 px
+## 3e. Blur and light (owner, 2026-12-22)
+"Add realistic blur / dynamic blur to movement animations in everything, add slight blur in the background and a dynamic
+glow blur for realism."
+- **Motion blur on everything that moves fast:** falling and dropping symbols, coins, ember, thrown props, whipping chains,
+  flying numbers, camera kicks. Directional, along the path, its length from the real speed (about a 180 degree shutter:
+  half the distance covered in one 60 fps frame, exaggerated up to 2x), gone the moment the thing lands. A slow thing has none.
+- **How:** pre-smeared copies of the picture (box or gaussian along one axis, 2-4 strengths, turned to the direction of
+  travel and cross-faded with the sharp one by speed), or 3-5 trailing ghosts, or Blender's own motion blur baked into
+  clip frames. Never a live CSS/SVG/Pixi blur filter in motion.
+- **Depth of field:** the FAR plane slightly soft (baked, about 2-3 px at 1920 wide), MID sharp or barely soft, STAGE and
+  Santa sharp, NEAR corners a touch soft. Baked into the pictures, never a live filter. The ink must still read as ink.
+- **Dynamic glow:** real light sources only (bulbs, windows, neon, fire, ember, candles, lit numbers): a soft baked halo in
+  the light's own colour, additive, whose size and strength follow the source as it flickers, flares and dies, plus a
+  little of its colour on what stands next to it. Tight and believable, never a neon haze over the board or a glow outline
+  round UI.
+- **Phones:** the smears and baked softness yes, extra glow layers no.
+
+**Banned (instant fail):** glow blobs with no light source, or a gradient blob standing in for a drawn thing (fire, smoke, coins); web panels (rounded translucent boxes, backdrop blur, 1 px
 borders); flat CSS/canvas circles standing in for drawn things; stretched pictures; a zoom of a still as a transition;
 white or magenta fringes on cut-outs; system fonts; emoji; elements that fade in all together; linear motion;
 everything starting or stopping on the same frame; words drawn on an effect.
