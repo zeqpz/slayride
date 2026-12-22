@@ -2963,55 +2963,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   }
   .fxlayer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
   .fxlayer > * { position: absolute; }
-  /* a column lit by a Christmas Bong (and a SANTA’S STASH pump) */
-  .colglow { border-radius: 16px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 22%, transparent), transparent 22%, transparent 78%, color-mix(in srgb, var(--c) 22%, transparent));
-    box-shadow: 0 0 24px var(--c), inset 0 0 30px color-mix(in srgb, var(--c) 60%, transparent);   /* soft, no outline (2026-11-13) */
-    opacity: 0; transition: opacity .25s ease; }
-  .colglow.on { opacity: 1; animation: colPulse .5s ease-in-out infinite alternate; }
-  @keyframes colPulse { from { opacity: .62; } to { opacity: 1; } }   /* (perf) opacity, not a filter over a box-shadow */
-  .colglow.fulltank { --c: #FFA640; animation: colPulse .18s ease-in-out infinite alternate; }
-  /* the CHRISTMAS BONG (bongShow, owner 2026-12-10: "get rid of the snowman feature make it a bong like ski resort but
-     make the bong match our art theme"): it drops into its column from above the board, breaking each row as its foot
-     passes, lands with a squash, RIPS - the cherry flares, the water boils, Blender-simulated smoke climbs the tube -
-     blows its cloud out of the mouthpiece as the multiplier lands, and lifts back out of the board.
-     (owner, 2026-12-10: "The bong should be facing towards us and fit inside its cells nicely" ... "less circular ...
-     thicker ... a bottom part like the base of the bong thats flat") A front-facing beaker bong, its bowl toward us.
-     (owner, 2026-12-10: "the bongs don't fit on the board correctly and the top and bottom is to small") It fills its
-     column now: drawn in three (art/slayride/jobs/b10_trans2_bong.json, tools/slayride/cut_b10.py) - the big
-     snow-capped mouthpiece at the top cell's top, the beaker on its flat foot, as wide as a cell, on the bottom cell's
-     floor, and between them the candy-cane tube repeated a whole number of times (background-repeat: round), so it is
-     the column's height on every screen without stretching either end */
-  .fxlayer > .bongshow { z-index: 7; transform-origin: 50% 100%; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .5));
-    animation: bongDrop calc(.52s * var(--tempo, 1)) cubic-bezier(.55, 0, .85, .6) both; }
-  .bongshow > .btop { position: absolute; left: 0; top: 0; width: 100%; height: var(--ht); background: url("assets/bong/top.webp") 0 0 / 100% 100% no-repeat; }
-  .bongshow > .btube { position: absolute; left: 0; width: 100%; top: calc(var(--ht) - 1px); bottom: calc(var(--hb) - 1px);
-    background: url("assets/bong/tube.webp") 50% 0 / 100% auto; background-repeat: no-repeat round; }
-  .bongshow > .bbase { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--hb); background: url("assets/bong/base.webp") 0 0 / 100% 100% no-repeat; }
-  @keyframes bongDrop {
-    0% { transform: translateY(-112%) scale(.96, 1.06); opacity: 0; } 12% { opacity: 1; }
-    62% { transform: translateY(0) scale(1.06, .95); animation-timing-function: ease-out; } 80% { transform: translateY(-2.2%) scale(.985, 1.02); } 100% { transform: none; opacity: 1; }
-  }
-  .bongshow.rip { animation: bongShake calc(.1s * var(--tempo, 1)) ease-in-out infinite alternate; }
-  @keyframes bongShake { from { transform: translateX(-.7%) rotate(-.5deg) scale(1.01, .995); } to { transform: translateX(.7%) rotate(.5deg) scale(.995, 1.01); } }
-  .bongshow.landed { animation: bongKick calc(.5s * var(--tempo, 1)) cubic-bezier(.2, .9, .3, 1.4) both; }
-  @keyframes bongKick { 0% { transform: scale(1.06, .92); } 40% { transform: translateY(-3%) scale(.97, 1.05); } 100% { transform: none; } }
-  .bongshow.out { animation: bongLift calc(.42s * var(--tempo, 1)) cubic-bezier(.5, 0, .9, .4) both; }
-  @keyframes bongLift { 0% { transform: none; opacity: 1; } 25% { transform: translateY(2%) scale(1.04, .96); opacity: 1; } 100% { transform: translateY(-115%) scale(.96, 1.05); opacity: 0; } }
-  /* the cherry: the light of the burning bowl (a light, not smoke), flaring with every pull */
-  .bongshow .cherry { position: absolute; left: 50%; top: 45.4%; width: 92%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(255, 244, 200, .95), rgba(255, 150, 40, .7) 28%, rgba(255, 60, 20, .28) 58%, transparent);
-    mix-blend-mode: screen; opacity: 0; scale: .3; transition: opacity .2s, scale .25s; }
-  .bongshow.rip .cherry { opacity: 1; scale: 1; animation: cherryPull calc(.22s * var(--tempo, 1)) ease-in-out infinite alternate; }
-  .bongshow.landed .cherry { opacity: 0; scale: .5; transition-duration: .5s; }
-  @keyframes cherryPull { from { opacity: .62; scale: .86; } to { opacity: 1; scale: 1.14; } }
-  /* the water in the bulb boils while it rips: inked bubbles rising from the downstem to the surface */
-  .bongshow .water { position: absolute; left: 6.5%; width: 86.6%; top: 67.8%; height: 19.8%; overflow: hidden; clip-path: polygon(11.3% 0, 88.7% 0, 100% 100%, 0 100%); }   /* (the water in the cone) */
-  .bongshow .bub { position: absolute; bottom: -12%; width: 7%; aspect-ratio: 1; border-radius: 50%; border: 1.5px solid #0f240c;
-    background: radial-gradient(circle at 32% 30%, #fff 0 22%, rgba(220, 255, 210, .55) 26% 100%); opacity: 0; }
-  .bongshow.rip .bub { animation: bubUp calc(var(--d, .5s) * var(--tempo, 1)) linear var(--w, 0s) infinite; }
-  @keyframes bubUp { 0% { transform: translateY(0) scale(.5); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-115%) scale(1.1); opacity: 0; } }
-  /* the tube: the smoke (Blender's, smokefx.js) climbs inside the glass, clipped to it */
-  .bongshow .tube { position: absolute; left: 35%; width: 29.5%; overflow: hidden; border-radius: 30% / 3%; opacity: .62; }   /* (its top and height: bongEl) */
   /* the Blender effect sprites (spriteFx): a frame of a grid sheet, stepped by script */
   .fxsprite { position: absolute; display: block; pointer-events: none; background-repeat: no-repeat; }
   .twburst { left: 50%; top: 50%; width: max(100vw, 177.78vh); aspect-ratio: 16 / 9; translate: -50% -50%; z-index: 0; }
@@ -3206,7 +3157,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .modesplash img { width: min(70vw, 900px); height: auto; filter: drop-shadow(0 0 30px rgba(91, 140, 255, .9)); animation: splashIn calc(1.4s * var(--tempo, 1)) cubic-bezier(.2, .9, .3, 1.2) both; }
   @keyframes splashIn { 0% { opacity: 0; scale: .4; } 25% { opacity: 1; scale: 1.06; } 75% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.15; } }
   @media (prefers-reduced-motion: reduce) {
-    .badgelayer .badge.bump > span, .colglow.on, .firebox, .firebox::before, .firebox::after, .bongshow, .bongshow *, .scratchcard, .goldsweep::before, .cell.tflash::after, .modesplash img { animation: none !important; }
+    .badgelayer .badge.bump > span, .firebox, .firebox::before, .firebox::after, .scratchcard, .goldsweep::before, .cell.tflash::after, .modesplash img { animation: none !important; }
   }
   /* ---------- the bonus-buy menu (2026-11-10, a premium Stake game's) ----------
      Two wide cards on top (NAUGHTY CHANCE, NOG BOMB) and three tall ones under them (SANTA’S STASH, SNOWED IN,
@@ -4141,9 +4092,11 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 <script src="assets/spine/pixi.min.js"></script>
 <script src="rgs.js"></script>
 <script src="smokefx.js"></script>
+<script src="effects.js"></script>
 <script src="rules.js"></script>
 <!-- (phones, window.MOBILE: the scene is its one still plate - no neon stutter, no weather canvas (snow, spindrift, the
      northern lights), and the yeti's rig, a WebGL canvas of its own posed every frame, is not loaded) -->
+<link rel="stylesheet" href="effects.css">
 <script>if (!window.MOBILE) document.write('<script src="scenefx.js"><\/script><script src="skyfx.js"><\/script>');</script>
 <script src="layers.js"></script>
 <script src="framelights.js"></script>
@@ -7070,135 +7023,6 @@ function flashCells(list, colour = "#FF7A1A") {
 }
 const syncMax = cells => { state.max = new Set((cells || []).map(p => rc(p).join(","))); };
 
-/* ---------- the CHRISTMAS BONG (the GP symbol's show; the Shredder Snowman before it, High Peaks' ice bong before that) ---------- */
-// (owner, 2026-12-10: "Get rid of the snowman feature make it a bong like ski resort but make the bong match our art
-// theme") The GP symbol is a glass Christmas bong (art/slayride/raw/sym_GP_bong.png); its show is the same bong drawn
-// tall for a reel column (bong_beaker_e.png, front-facing, a flat-footed beaker, cut in three to fill the column: see
-// .bongshow and tools/slayride/cut_b10.py). It drops into its column(s) from above the board -
-// every row breaking as its foot passes - lands with a squash and RIPS: the cherry flares, the water boils and smoke
-// (the Blender fluid sim, smokefx.js "wisp_b_bongtube") climbs the tube; the multiplier lands with the cloud blown out
-// of the mouthpiece ("burst" + "billow_b"); it lifts back out and the column's cells take the multiplier from the top.
-// Grades: TOKE / RIP / CLOUD / HOT BOX (the last: the whole column is a MAX cell).
-const BONG_PARTS = ["assets/bong/top.webp", "assets/bong/tube.webp", "assets/bong/base.webp"];
-// its pieces' sizes, and where things are on them (x: of the width; y: of that piece's height) - tools/slayride/cut_b10.py
-const BONG_GEO = { top: [300, 246], tube: [300, 113], base: [300, 433], mouth: .091, tubeTop: .512, holly: .13 };
-const BONG_SMOKE = ["wisp_b_bongtube", "burst", "billow_b"];
-const PUMP_GRADES = {
-  regular: { name: "TOKE", c: "#58D44A", sfx: "pumpRegular" },
-  plus: { name: "RIP", c: "#FFC93C", sfx: "pumpPlus" },
-  premium: { name: "CLOUD", c: "#FF6A3B", sfx: "pumpPremium" },
-  fulltank: { name: "HOT BOX", c: "#FFA640", sfx: "pumpFullTank" },
-};
-let bongPreload = null, bongArt = null;   // (bongArt: held, so a bong is drawn on its first frame, as heldPics)
-function bongReady() {
-  if (!bongPreload) {
-    bongArt = BONG_PARTS.map(u => { const im = new Image(); im.decoding = "async"; im.src = u; return im; });
-    bongPreload = Promise.all([...bongArt.map(im => (im.decode ? im.decode().catch(() => {}) : null)), window.SmokeFX ? SmokeFX.load(BONG_SMOKE) : null]);
-  }
-  return bongPreload;
-}
-function bongEl(col) {
-  // it fills its column's cells: the beaker's foot as wide as a cell on the bottom cell's floor, the mouthpiece at the
-  // top cell's top, the tube between them (a column too short for both ends at a cell's width - none on this board -
-  // gets a narrower bong)
-  const G = BONG_GEO, h = col.h * .985;
-  let w = col.w * .98;
-  const fixed = w * (G.top[1] / G.top[0] + G.base[1] / G.base[0] + G.tube[1] / G.tube[0]);
-  if (fixed > h) w *= h / fixed;
-  const ht = w * G.top[1] / G.top[0], hb = w * G.base[1] / G.base[0];
-  const el = fxEl("bongshow", { x: col.x + (col.w - w) / 2, y: col.y + (col.h - h) / 2, w, h });
-  el.style.setProperty("--ht", ht.toFixed(1) + "px");
-  el.style.setProperty("--hb", hb.toFixed(1) + "px");
-  el.dataset.ht = ht.toFixed(1);
-  const bubs = Array.from({ length: 13 }, (_, i) =>
-    `<i class="bub" style="left:${(8 + 82 * ((i * 37) % 13) / 13).toFixed(1)}%;--d:${(.38 + .22 * ((i * 5) % 7) / 7).toFixed(2)}s;--w:-${(.05 * i).toFixed(2)}s;width:${(4 + (i * 3) % 4)}%"></i>`).join("");
-  // the smoke climbs inside the glass from the holly to the mouthpiece
-  const tTop = ht * G.tubeTop, tBot = h - hb + hb * G.holly;
-  el.innerHTML = `<i class="btube"></i><i class="btop"></i><div class="bbase"><div class="water">${bubs}</div><i class="cherry"></i></div>` +
-    `<div class="tube" style="top:${tTop.toFixed(1)}px;height:${(tBot - tTop).toFixed(1)}px"></div>`;
-  el.setAttribute("aria-hidden", "true");
-  return el;
-}
-async function bongShow(group) {
-  const reels = [...new Set(group.map(e => e.reel))].sort((a, b) => a - b);
-  await Promise.race([bongReady(), hold(2200)]);   // (normally long loaded - fetched 3 s after launch; a slow link waits for the glass rather than show smoke with no bong)
-  const B = $("board"), bw = B.offsetWidth, fx = $("fxLayer"), T = tempo();
-  const cols = reels.map(r => cellsBox(Array.from({ length: ROWS }, (_, y) => [r, y])));
-  const glows = cols.map(col => {
-    const g = fxEl("colglow", { x: col.x - 4, y: col.y - 4, w: col.w + 8, h: col.h + 8 });
-    g.style.setProperty("--c", "#FF8A3B");
-    requestAnimationFrame(() => g.classList.add("on"));
-    return g;
-  });
-  for (const ev of group) rigPlay(at(ev), "hit");
-  // the drop: each bong falls into its column; a row breaks as its foot passes it (the burned symbols and the GP icons)
-  const bongs = cols.map(bongEl);
-  sfx("swishIn");
-  const breaks = group.flatMap(ev => [...(ev.burned || []), ev]);
-  const dropMs = REDUCED_MOTION ? 0 : 520 * T;
-  let burnEnd = 0;
-  const rowsDone = Array.from({ length: ROWS }, (_, y) => {
-    const when = dropMs * .62 * Math.sqrt((y + .55) / ROWS);
-    return hold(when).then(() => {
-      flashCells(reels.map(r => [r, y]), "#FFE2A8");
-      const mine = breaks.filter(p => rc(p)[1] === y);
-      if (mine.length) burnEnd = Math.max(burnEnd, performance.now() + burnCells(mine));
-      if (y === ROWS - 1) { sfx("pumpRoll", 1, { pan: sndPan(reels[0]) }); Cam.quake(.25); }
-    });
-  });
-  await Promise.all(rowsDone);
-  await hold(REDUCED_MOTION ? 0 : dropMs * .38 + 160 * T);
-  // the rip: the cherry flares, the water boils, the smoke climbs the tube
-  sfx("bongRip", 1, { pan: sndPan(reels[0]) });
-  for (const b of bongs) {
-    b.classList.add("rip");
-    const tube = b.querySelector(".tube"), tw = tube.offsetWidth, th = tube.offsetHeight;
-    const clip = window.SmokeFX && SmokeFX.clips["wisp_b_bongtube"];
-    if (clip && !REDUCED_MOTION) {
-      const k = th * 1.05 / clip.info.fh;
-      [0, 170, 360].forEach((d, i) => setTimeout(() => SmokeFX.spawn("wisp_b_bongtube", tube, tw / 2, th + 4, { scale: k * (1 - i * .06), flip: i === 1, speed: 1.35 / T }), d * T));
-    }
-  }
-  await hold(REDUCED_MOTION ? 0 : 1000 * T);
-  // the exhale: the multiplier lands with the cloud blown out of the mouthpiece
-  const shows = [];
-  for (const ev of group) {
-    const g = PUMP_GRADES[ev.grade] || PUMP_GRADES.regular, full = ev.grade === "fulltank";
-    const k = reels.indexOf(ev.reel);
-    if (glows[k]) { glows[k].style.setProperty("--c", g.c); if (full) glows[k].classList.add("fulltank"); }
-    shows.push({ ev, g, full, glow: glows[k], dial: { remove() {} } });
-  }
-  bongs.forEach((b, i) => {
-    b.classList.remove("rip"); restyle(b); b.classList.add("landed");
-    if (!window.SmokeFX || REDUCED_MOTION) return;
-    const bx = b.offsetLeft + b.offsetWidth * .5, by = b.offsetTop + (+b.dataset.ht || 0) * BONG_GEO.mouth, k = b.offsetHeight * .256 / 150;   // (the mouthpiece's rim; the cloud as big as it was for the old bong)
-    SmokeFX.spawn("burst", fx, bx, by, { scale: k * .9, z: 8 });
-    SmokeFX.spawn("billow_b", fx, bx, by + b.offsetHeight * .02, { scale: k * .55, z: 8, flip: (cols[i].x + cols[i].w / 2) > bw / 2 });
-  });
-  const top = shows.find(x => x.full) || shows.reduce((a, b) => ((b.ev.mult || 0) > (a.ev.mult || 0) ? b : a));
-  sfx("bongOut", 1, { pan: sndPan(top.ev.reel) });
-  sfx(top.g.sfx);
-  boardFlash(top.full ? "fs" : "multi", top.ev.mult || 2);
-  Cam.quake(top.full ? 1 : .35);
-  if (top.full) {
-    if (window.SceneFX) SceneFX.surge();
-    const pb = cellBox(top.ev.reel, 0);
-    sparkBurst(fx, { x: (pb.x + pb.w / 2) / bw, y: .5, n: 34, reach: 1.6, colors: ["#FFF6CF", "#FFA640", "#FF3B3B", "#7CFF5B"] });
-    tick(`<b>HOT BOX</b> — the whole column is MAX`);
-  } else tick(group.length > 1 ? `<b>${group.length} BONGS</b> x${top.ev.mult}` : `<b>BONG x${top.ev.mult}</b> on reel ${top.ev.reel + 1}`);
-  await hold(REDUCED_MOTION ? 0 : (top.full ? 1050 : 720) * T);
-  // it lifts back out; only then do the columns take their multipliers
-  for (const b of bongs) { b.classList.remove("landed"); restyle(b); b.classList.add("out"); }
-  await hold(REDUCED_MOTION ? 0 : 340 * T);
-  setTimeout(() => bongs.forEach(b => b.remove()), REDUCED_MOTION ? 0 : 200);
-  await Promise.all(shows.map(async x => {
-    flashCells(Array.from({ length: ROWS }, (_, y) => [x.ev.reel, y]), x.g.c);
-    if (!x.full) await applyCells(x.ev.cells, 80);
-  }));
-  await hold(220);
-  const burnMs = Math.max(0, burnEnd - performance.now());
-  return shows.map(x => ({ glow: x.glow, dial: x.dial, burnMs, full: x.full }));
-}
 /* ---------- Crackers ---------- */
 // a foil card over the ticket, scratched away in a few quick strokes to reveal the target symbol
 function scratchCard(ev, gold) {
@@ -8891,12 +8715,11 @@ const handlers = {
       // every pump of this step goes together: take the ones that follow straight on
       const group = [ev];
       while (state.evs[state.evi + 1] && state.evs[state.evi + 1].type === "featureFire" && state.evs[state.evi + 1].kind === "pump" && state.evs[state.evi + 1].step === ev.step) group.push(state.evs[++state.evi]);
-      const shows = await bongShow(group);
+      const burnMs = await bongShow(group);
       const last = group[group.length - 1];
       state.grid = (last.gridMults || state.grid).map(col => col.slice());
       paintGrid();
-      await hold(Math.max(250, ...shows.map(s => s.burnMs)) );
-      for (const s of shows) { s.dial.remove(); s.glow.classList.remove("on"); setTimeout(() => s.glow.remove(), 300); }
+      await hold(Math.max(180, burnMs / tempo()));
       return;
     }
     const me = at(ev);
@@ -9336,30 +9159,15 @@ const handlers = {
   },
 
   async pumpBoost(ev) {
-    const r = ev.reel, me = at(ev), g = ev.mult >= 32 ? PUMP_GRADES.premium : ev.mult >= 8 ? PUMP_GRADES.plus : PUMP_GRADES.regular;
-    const col = cellsBox(Array.from({ length: ROWS }, (_, y) => [r, y]));
-    const glow = fxEl("colglow", { x: col.x - 4, y: col.y - 4, w: col.w + 8, h: col.h + 8 });
-    glow.style.setProperty("--c", g.c);
-    requestAnimationFrame(() => glow.classList.add("on"));
-    rigPlay(me, "hit");
-    sfx(g.sfx);
-    const b = cellBox(r, ev.row - 1);
+    const r = ev.reel, me = at(ev);
+    const name = d => d.name === "FD" ? fdArt(d.to) : d.name;
     tick(`<b>BONG x${ev.mult}</b> — reel ${r + 1}`);
-    await hold(600);
-    for (const d of ev.boosted || []) {
-      const [x, y] = rc(d);
-      fillSet(x, y, { name: d.name, value: d.to }, true);
-      fillSplash(x, y, d.name === "FD" ? fdArt(d.to) : d.name);
-      sfxGap("multDouble", 60);
-      await hold(110);
-    }
-    await hold(300);
-    const ms = winClipMs([me], "burn") || 300;
-    rigPlay(me, "burn");
-    await hold(Math.min(ms, 600));
+    let ms = 0;
+    await bongShow([Object.assign({}, ev, { grade: ev.mult >= 32 ? "premium" : ev.mult >= 8 ? "plus" : "regular" })], { stash: true, targets: () => ev.boosted || [],
+      pass: () => { ms = performance.now() + Math.min(winClipMs([me], "burn") || 300, 600); rigPlay(me, "burn"); },
+      land: (_, d) => { const [x, y] = rc(d); fillSet(x, y, { name: d.name, value: d.to }, true); fillSplash(x, y, name(d)); sfxGap("multDouble", 60); } });
+    await hold(Math.max(0, ms - performance.now()) / tempo());
     fillSet(r, ev.row - 1, null);
-    glow.classList.remove("on");
-    setTimeout(() => glow.remove(), 400);
     fillTotal(ev.boardTotal);
     await hold(200);
   },
@@ -10828,7 +10636,7 @@ if (window.SkyFX) SkyFX.start($("bgwall"));
 // the simulated smoke clips (smokefx.js): the tile burst now; the cigar and chimney emitters start with their art
 if (window.SmokeFX && !REDUCED_MOTION) SmokeFX.load(["burst"]);
 // the Christmas Bong's picture and smoke (bongShow): loaded while the player looks at the board, so its first show starts on time
-setTimeout(() => { try { bongReady(); } catch (e) { /* the show loads them itself */ } }, 3000);   // Slay Ride: clouds, hut smoke and windows, spindrift and snow (no people)
+setTimeout(() => FX.bongReady().catch(() => { /* the show loads them itself */ }), 3000);   // Slay Ride: clouds, hut smoke and windows, spindrift and snow (no people)
 if (window.Layers) Layers.start($("bgwall"), $("camfar"));   // the scene in depth: far peaks, clouds, the summit, the lift, the flag; close drifts in the corners
 // the bonus's counter plate wanders gently, more gently, on a path of its own (its jumps are on scale)
 setGlacier(document.querySelector("#fsCard .fscount .fslbl"), T("Free spins"));   // the counter's label in the glacier letters
