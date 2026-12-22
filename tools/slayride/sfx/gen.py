@@ -9,6 +9,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 RAW = os.path.join(ROOT, 'art', 'slayride', 'sfx_raw')
 LOG = os.path.join(RAW, 'log.jsonl')
 BUDGET = float(os.environ.get('SFX_BUDGET', '8.0'))   # dollars, every call in log.jsonl included
+TAKES = int(os.environ.get('SFX_TAKES', '99'))        # at most this many takes of each for now (top up the poor ones after a look)
 _lock = threading.Lock()
 
 
@@ -74,7 +75,7 @@ def main():
     if args[:1] == ['--max']:
         mx = int(args[1]); args = args[2:]
     work = [(n, p, t) for n, p, k, _ in spec.jobs() if not args or n in args
-            for t in range(1, k + 1) if not os.path.exists(os.path.join(RAW, f'{n}_{t}.pcm'))]
+            for t in range(1, min(k, TAKES) + 1) if not os.path.exists(os.path.join(RAW, f'{n}_{t}.pcm'))]
     if mx is not None:
         work = work[:mx]
     if os.path.exists(LOG):
@@ -84,7 +85,7 @@ def main():
             print(f'would pass the budget (${est:.2f} > ${BUDGET})'); return
     print(f'{len(work)} takes', flush=True)
     secs = 0
-    with cf.ThreadPoolExecutor(6) as ex:
+    with cf.ThreadPoolExecutor(int(os.environ.get("SFX_PAR", "6"))) as ex:
         for i, (n, t, r, d) in enumerate(ex.map(lambda w: one(*w), work)):
             secs += d
             print(f'[{i + 1}/{len(work)}] {n}_{t}: {r}', flush=True)
