@@ -93,6 +93,16 @@
     "qa/shots/worlds/ref_f_nog.png"
    ],
    "prompt": "A broad sheet of thick cream-coloured spiked eggnog pouring straight down a window, filling the picture's whole width from the left edge to the right edge. Its BOTTOM edge, at about four fifths of the picture's height, is a row of fat heavy drips of very different lengths and widths with round swollen ends, running down over the magenta. Its TOP edge, at about one fifth of the picture's height, is the last of the pour: a thick rolled wavy lip with a few high tongues, bubbles and thrown drops above it. Between them the nog is one solid, completely opaque, calm sheet with only soft vertical inked flow lines and a sprinkle of brown nutmeg. Thick glossy liquid like image 1's drips, NOT snow and NOT icicles. Colours: warm cream, buttery yellow shading, brown nutmeg, dark brown ink outline. Above the top edge and below the drips only the flat magenta background. The background is flat, even, pure magenta #FF00FF with no shadow or glow on it, and no magenta or pink light on the drawing."
+  },
+  {
+   "name": "wx_tags",
+   "aspect_ratio": "3:2",
+   "refs": [
+    "qa/shots/worlds/ref_f_base.png",
+    "qa/shots/worlds/ref_f_naughty.png",
+    "qa/shots/worlds/ref_f_stash.png"
+   ],
+   "prompt": "A sheet of FIVE small blank name plates, all the same size and the same simple outline (a wide low plate, 2.6 times as wide as tall), one above the other in a single column with wide gaps, each seen flat from the front. They will be nailed under small sacks and carry a dark word, so each face is EMPTY, calm, even and LIGHT, with a bold clear silhouette and a thick black ink outline that still reads when the plate is only 50 pixels wide. From top to bottom: 1) a piece of pale sawn pine board with two nail heads and a little snow on its top edge; 2) a slab of pale clear ice with chipped edges and a little frost on its top edge; 3) a torn strip of old cream parchment held by two black iron nails on a thin black iron plate that shows all round it; 4) a polished yellow brass plate with a rivet at each end; 5) a pale barrel stave with a copper rim and one small drip of cream eggnog at its top edge. No text, no letters. The background is flat, even, pure magenta #FF00FF with no shadow or glow on it, and no magenta or pink light on the drawing."
   }
  ]
 }

@@ -20,3 +20,21 @@
 .board[data-cells="nog"] .boardplate { background: #170b05 !important; }
 /* no sheen of glass over drawn wood, ice, paper and velvet */
 .board[data-cells] .glassfx { display: none; }
+
+/* ---- the sacks' name plates: a blank plate of the world's own material (assets/world/<w>/tag.webp) with the level's name
+   as real text on it, sized from the frame (--skw: a sack's cell over the frame's width) */
+.sktag {
+  width: calc(var(--skw) * 72%); aspect-ratio: 226 / 84; margin-top: calc(var(--skw) * -9%); translate: -50% 0;
+  display: grid; place-items: center; background: var(--tag, none) center / contain no-repeat; rotate: var(--lean, 0deg);
+}
+.sktag.mini { --lean: -2deg; } .sktag.minor { --lean: 1.4deg; } .sktag.major { --lean: -1.2deg; } .sktag.max { --lean: 2.2deg; }
+.sktag b {
+  font: 700 calc(var(--frw) * var(--skw) * .185) / 1 "Fredoka", sans-serif; letter-spacing: .02em; color: #2a130a;
+  -webkit-text-stroke: 0; text-shadow: none; translate: 0 6%;
+}
+.board[data-cells="snowed"] .sktag b { color: #0c2a52; }
+.board[data-cells="naughty"] .sktag b { color: #3a0f16; }
+.board[data-cells="stash"] .sktag b { color: #1d2a12; }
+/* two sacks stand close together each side of the sign: the outer one a little behind */
+.sk.mini, .sk.max { z-index: 0; }
+.sk.mini.out, .sk.max.out { z-index: 5; } .sk.mini.lit, .sk.mini.won, .sk.max.lit, .sk.max.won { z-index: 2; }

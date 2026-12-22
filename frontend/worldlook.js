@@ -104,10 +104,12 @@
     if (cells === w) return;
     cells = w;
     $("board").dataset.cells = w;
+    plates(w);
     const p = have(w);
     if (!p || !p.tiles) load(w).then(() => { if (cells === w) repaint(); });
     repaint();
   }
+  const plates = w => { const b = $("board"); if (b) b.style.setProperty("--tag", `url("${dir(w)}tag.webp")`); };   // the sacks' name plates
   function repaint() {
     if (typeof tileStamps !== "undefined") tileStamps.clear();
     if (typeof paintTiles === "function") paintTiles(true);
@@ -141,7 +143,7 @@
     set turning(v) { turning = v; }, get turning() { return turning; },
     stats: () => ({ shown, cells, staged, held: [...packs.keys()] }),   // QA
   };
-  const first = () => { const b = $("board"); if (b && !b.dataset.cells) b.dataset.cells = "base"; };
+  const first = () => { const b = $("board"); if (b && !b.dataset.cells) { b.dataset.cells = "base"; plates("base"); } };
   first();
   load("base").then(() => { first(); repaint(); });
 })();

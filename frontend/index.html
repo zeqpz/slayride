@@ -107,7 +107,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     --sg-l: 0.28025; --sg-t: 0.16946; --sg-w: 0.43884; --sg-h: 0.13847;
     /* Santa's sacks on the frame's top beam (tools/slayride/install_wood_frames.py: frame_*.json "sacks"): a sack's
        width over the picture's, and each sack's middle and foot, as fractions of the picture */
-    --skw: 0.19000; --skx-mini: 0.12149; --sky-mini: 0.14635; --skx-minor: 0.37428; --sky-minor: 0.14980; --skx-major: 0.62708; --sky-major: 0.14777; --skx-max: 0.87987; --sky-max: 0.14594;
+    --skw: 0.21500; --skx-mini: 0.12149; --sky-mini: 0.14803; --skx-minor: 0.37428; --sky-minor: 0.15148; --skx-major: 0.62708; --sky-major: 0.14945; --skx-max: 0.87987; --sky-max: 0.14762;
   }
   /* A wider board on a landscape screen (owner, 2026-11-10: "make it wider"): there the board is as tall as it
      can be, so it grows sideways - square cells in frame_wide.webp, whose glass is cut for that grid (1.475:1,
@@ -116,7 +116,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      the symbols smaller: it keeps the 106 px cells and frame_sq. */
   @media (orientation: landscape) and (min-aspect-ratio: 4/3) {
     /* 150 px cells (owner, 2026-11-17: "make it wider"; was 134): frame_wide's opening is that glass (1168 x 716 CSS px) */
-    :root { --cell-w: 150px; --fo-l: 0.11214; --fo-t: 0.28221; --fo-w: 0.77474; --fo-h: 0.53296; --sg-l: 0.34369; --sg-t: 0.07637; --sg-w: 0.31213; --sg-h: 0.12768; --skw: 0.10500; --skx-mini: 0.18007; --sky-mini: 0.13778; --skx-minor: 0.27572; --sky-minor: 0.12233; --skx-major: 0.72379; --sky-major: 0.12467; --skx-max: 0.81944; --sky-max: 0.13336; }
+    :root { --cell-w: 150px; --fo-l: 0.11214; --fo-t: 0.28221; --fo-w: 0.77474; --fo-h: 0.53296; --sg-l: 0.34369; --sg-t: 0.07637; --sg-w: 0.31213; --sg-h: 0.12768; --skw: 0.13200; --skx-mini: 0.18007; --sky-mini: 0.14051; --skx-minor: 0.27572; --sky-minor: 0.12506; --skx-major: 0.72379; --sky-major: 0.12740; --skx-max: 0.81944; --sky-max: 0.13609; }
   }
   @media (max-width: 900px) and (max-height: 1000px), (max-height: 500px) {
     :root { --wall-img: url("assets/bonus_wall_m.webp"); --zombie-img: url("assets/scene/plate_zombie_m.webp"); --stash-img: url("assets/scene/plate_stash_m.webp");
@@ -3429,8 +3429,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   @keyframes skplop { 0% { transform: scale(1.05, .92); } 55% { transform: scale(.985, 1.03); } 100% { transform: none; } }
   /* its nameplate nailed to the sleigh's side just under the rim, below it (the rim: 9% of a cell above the cell's
      bottom - a margin's % is of the width) */
-  .sktag { position: absolute; z-index: 4; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); margin-top: calc(var(--skw) * -6%);
-           width: calc(var(--skw) * 58%); height: auto; translate: -50% 0; pointer-events: none; filter: drop-shadow(0 2px 0 rgba(30, 8, 4, .55)); }
+  .sktag { position: absolute; z-index: 4; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); pointer-events: none; }   /* (its plate and its word: world.css) */
   .sktag.mini { --x: var(--skx-mini); --y: var(--sky-mini); } .sktag.minor { --x: var(--skx-minor); --y: var(--sky-minor); }
   .sktag.major { --x: var(--skx-major); --y: var(--sky-major); } .sktag.max { --x: var(--skx-max); --y: var(--sky-max); }
   /* the pick: a drawn burst behind the sack the highlight is on, two drawings flipped between */
@@ -3984,7 +3983,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
          as coins are tossed into them (Sacks), riding in Santa's sleigh - the frame's top - in the board (#jpBar). A "?" dropped on the board (jackpotDrop) sets the pick running round
          them at the end of its spin and the chosen one bursts (jackpotWin, EVENTS.md); the level and the prize come
          from the book. -->
-    <div class="board" id="board"><div class="boardplate" aria-hidden="true"></div><div class="glassfx" aria-hidden="true"></div><div class="frameglow" aria-hidden="true"></div><div class="jpbar" id="jpBar" role="group" aria-label="Santa’s Sacks">  <div class="sk mini" data-lvl="mini" role="img" aria-label="Mini sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk minor" data-lvl="minor" role="img" aria-label="Minor sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk major" data-lvl="major" role="img" aria-label="Major sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk max" data-lvl="max" role="img" aria-label="Max sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <img class="sktag mini" src="assets/jackpot/mini.webp" alt="" draggable="false">  <img class="sktag minor" src="assets/jackpot/minor.webp" alt="" draggable="false">  <img class="sktag major" src="assets/jackpot/major.webp" alt="" draggable="false">  <img class="sktag max" src="assets/jackpot/max.webp" alt="" draggable="false"></div><picture style="display: contents"><source media="(orientation: landscape) and (min-aspect-ratio: 4/3)" srcset="assets/frame_wide.webp"><img id="paintframe" src="assets/frame_sq.webp" alt="" draggable="false"></picture><img id="worldframe" alt="" draggable="false"><canvas id="framelights" aria-hidden="true"></canvas><img id="framelogo" src="assets/logo.webp" alt="Slay Ride" draggable="false"></div>
+    <div class="board" id="board"><div class="boardplate" aria-hidden="true"></div><div class="glassfx" aria-hidden="true"></div><div class="frameglow" aria-hidden="true"></div><div class="jpbar" id="jpBar" role="group" aria-label="Santa’s Sacks">  <div class="sk mini" data-lvl="mini" role="img" aria-label="Mini sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk minor" data-lvl="minor" role="img" aria-label="Minor sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk major" data-lvl="major" role="img" aria-label="Major sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk max" data-lvl="max" role="img" aria-label="Max sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <span class="sktag mini" aria-hidden="true"><b>MINI</b></span>  <span class="sktag minor" aria-hidden="true"><b>MINOR</b></span>  <span class="sktag major" aria-hidden="true"><b>MAJOR</b></span>  <span class="sktag max" aria-hidden="true"><b>MAX</b></span></div><picture style="display: contents"><source media="(orientation: landscape) and (min-aspect-ratio: 4/3)" srcset="assets/frame_wide.webp"><img id="paintframe" src="assets/frame_sq.webp" alt="" draggable="false"></picture><img id="worldframe" alt="" draggable="false"><canvas id="framelights" aria-hidden="true"></canvas><img id="framelogo" src="assets/logo.webp" alt="Slay Ride" draggable="false"></div>
     <div class="ticker" id="ticker"></div>
     <div class="banner" id="banner"><div class="big" id="bannerBig"></div><div class="sub2" id="bannerSub"></div><img id="bannerMural" class="muralimg" alt=""></div>
     <div class="tally" id="tally">0.00</div>

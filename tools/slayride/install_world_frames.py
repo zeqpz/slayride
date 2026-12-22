@@ -112,7 +112,7 @@ def install(w, k, dbg):
         sacks[lv] = {"x": b["x"], "y": round(float(((top + cell * HIDE) - oy) / s / BH), 5), "w": b["w"]}
     J = {"size": [Wo, Ho], "box": [round(v, 5) for v in box], "sacks": sacks}
     old = json.load(open(p + ".json")) if os.path.exists(p + ".json") else {}
-    for q_ in ("lights", "off"):
+    for q_ in ("lights", "off", "lit"):
         if q_ in old: J[q_] = old[q_]
     json.dump(J, open(p + ".json", "w"))
     print(f"{w:8} {k}: {Wo}x{Ho}, scale {s:.4f} (x {sx:.4f}, y {sy:.4f}: {abs(sx / sy - 1) * 100:.1f} % off square), box {J['box']}, {os.path.getsize(p + '.webp') // 1024} KB")

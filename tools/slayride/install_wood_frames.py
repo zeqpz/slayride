@@ -41,7 +41,7 @@ KEY = np.array([243, 6, 246], np.float32)
 SIGN = {"wide": (.345, .165, .655, .278), "sq": (.282, .098, .716, .246)}
 # Santa's sacks: their middles on the frame's top (fractions of the generated picture's width) and a sack's width.
 # Wide: two on the top beam each side of the sign, between it and the post's snowy top; sq: four along the top beam.
-SACKS = {"wide": {"w": .105, "x": (.1825, .2775, .7225, .8175)}, "sq": {"w": .19, "x": (.125, .375, .625, .875)}}
+SACKS = {"wide": {"w": .132, "x": (.1825, .2775, .7225, .8175)}, "sq": {"w": .215, "x": (.125, .375, .625, .875)}}
 LEVELS = ("mini", "minor", "major", "max")
 FOOT, HIDE = 12 / 256, .09      # the sack art's empty strip under its foot; how deep a sack sits in the snow
 COLOURS = ("red", "green", "gold", "blue", "white")
