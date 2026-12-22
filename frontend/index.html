@@ -1999,6 +1999,8 @@ window.Ident = (() => {
   .skcoin { position: absolute; left: 0; top: 0; width: var(--c, 28px); height: var(--c, 28px); margin: calc(var(--c, 28px) / -2) 0 0 calc(var(--c, 28px) / -2); will-change: transform; }
   .skcoin i { position: absolute; inset: 0; background: url("assets/sacks/coin.webp") 0 0 / 800% 100% no-repeat; }
   .skcoin b { position: absolute; left: -100%; top: 0; width: 300%; height: 100%; opacity: 0; background: url("assets/sacks/coin_mb.webp") center / 100% 100% no-repeat; }
+  /* the coin exactly as it lay on Santa's thumb, for the first moments of its flight (it lies flat there; the spin sheet stands) */
+  .skcoin s { position: absolute; left: 9.4%; top: 24.6%; width: 81.2%; height: 50.8%; background: url("assets/santa/coin_hand.webp") center / 100% 100% no-repeat; transform: rotate(-90deg) scaleX(-1); }
   .sktrail { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   @media (prefers-reduced-motion: reduce) { .sk .skart, .sk .skpick, .skburst { animation: none !important; } .sk { transition: none; } }
 
@@ -5859,7 +5861,7 @@ const Sacks = (() => {
   const RATE = { mini: 1, minor: 1.122, major: 1.26, max: 1.498 };   // the clink, a note per sack: D E F# A
   const TABLE = JP_PRIZES;
   // when the coin leaves his hand in the toss, and the three armfuls in the shove (tools/slayride/chars/char_rig.py, 30 fps)
-  const TOSS_AT = 11 / 30 * 1000;
+  const TOSS_AT = 21 / 30 * 1000;
   const n = { mini: 0, minor: 0, major: 0, max: 0 };
   const el = l => document.querySelector(`#jpBar .sk.${l}`);
   const art = l => { const e = el(l); return e && e.querySelector(".skart"); };
@@ -5935,6 +5937,7 @@ const Sacks = (() => {
   }
   function launch(c) {
     c.el = coinEl(c.size); c.b = c.el.firstChild; c.i = c.el.lastChild; c.f0 = Math.random() * 8;
+    if (c.off) { c.f0 = 1; c.s = document.createElement("s"); c.el.appendChild(c.s); c.i.style.visibility = "hidden"; }   // (off his thumb: his coin, then the spin from there)
     c.hist = [];
     air.push(c);
     if (!raf) raf = requestAnimationFrame(step);
@@ -5989,7 +5992,8 @@ const Sacks = (() => {
         c.i.style.opacity = (t > .72 ? (1 - t) / .28 : 1).toFixed(2);
         continue;
       }
-      const s = (now - c.t0) / 1000;
+      const s = Math.max(0, now - c.t0) / 1000;
+      if (c.s && s > .045) { c.s.remove(); c.s = null; c.i.style.visibility = ""; }
       if (s >= c.T) {                                  // in: the sack takes it (and a puff of sparks out of its mouth)
         air.splice(j, 1); c.el.remove();
         if (c.then) c.then(c);
@@ -6070,8 +6074,8 @@ const Sacks = (() => {
     const turn = Math.random() < .5 ? -1 : 1;
     return launch({ l, k, x0: p.x, y0: p.y, x1, y1: m.y, t0: performance.now() + (o.wait || 0), then: o.then, size, T, g,
                     vx: (x1 - p.x) / T, vy: -Math.sqrt(2 * g * h1), glint: !!o.loft,
-                    z0: o.loft ? 1.5 : 1.06, rps: o.loft ? 4.4 + Math.random() * 1.6 : 2.6 + Math.random(),
-                    r0: Math.PI / 2 + (Math.random() - .5) * .6, rw: turn * (o.loft ? .9 + Math.random() * 1.3 : .5 + Math.random() * .6) });
+                    off: !!o.coin, z0: o.coin ? o.coin.w / (size * .812) : o.loft ? 1.5 : 1.06, rps: o.loft ? 4.4 + Math.random() * 1.6 : 2.6 + Math.random(),
+                    r0: Math.PI / 2 + (o.coin ? 0 : (Math.random() - .5) * .6), rw: turn * (o.loft ? .9 + Math.random() * 1.3 : .5 + Math.random() * .6) });
   }
   // Santa's hand where he is drawn (the rig's "toss" point in the pose now showing), else nothing
   const santa = () => (window.Yeti && Yeti.clientPoint && !$("yetiBox").hidden ? Yeti.clientPoint("toss") : null);
@@ -6106,8 +6110,8 @@ const Sacks = (() => {
     if (kind && q[0]) SantaPlay.sack(el(q[0].l));   // his eyes follow it up
     if (p) { sfx("sackToss", 1.08, { vol: .8 }); handful(p, q); return; }
     q.forEach((c, j) => {
-      const h = santa();
-      send(h || spot(c.cell), c.l, c.k, { wait: j * 70, loft: !!h });
+      const h = santa(), coin = h && kind === "toss" && !j ? Yeti.coin() : null;
+      send(h || spot(c.cell), c.l, c.k, { wait: j * 70, loft: !!h, coin });
       if (h && !j) flash(h.x, h.y, 26, 180);   // the ting off his thumb
     });
   }

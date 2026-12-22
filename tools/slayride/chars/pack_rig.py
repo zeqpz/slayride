@@ -165,6 +165,7 @@ def main():
             if not skin:
                 man["atlas"][g] = row
     if not only_skins:
+        man["coin"] = SR.HN.COIN if rig == "santa" else 0          # how wide the coin on his thumb is (art px): the one that flies takes over from it
         json.dump(man, open(os.path.join(DST, "rig.json"), "w"), separators=(",", ":"))
         sz = lambda f: os.path.getsize(os.path.join(DST, f)) // 1024
         print(f"rig.json {sz('rig.json')} KB  geo.bin {sz('geo.bin')} KB  clips.bin {sz('clips.bin')} KB; verts {sum(p['verts'] for p in man['parts'])}  bones {len(man['bones'])}")

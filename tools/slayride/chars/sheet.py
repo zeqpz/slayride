@@ -14,8 +14,8 @@ import cdp  # noqa: E402
 
 PAGE = """<!doctype html><base href="/frontend/"><style>html,body{margin:0;background:%s}#h{position:absolute;left:600px;top:420px;width:%dpx;height:%dpx}</style>
 <div id=h></div><script>window.__errs=[];addEventListener('error',e=>__errs.push(e.message+' @'+e.lineno));addEventListener('unhandledrejection',e=>__errs.push(String(e.reason&&e.reason.stack||e.reason)))</script>
-<script src="assets/spine/pixi.min.js"></script><script src="smokefx.js"></script><script src="charrig.js"></script>
-<script>CharRig.make({host:h,flip:true,headroom:1.04,reducedMotion:false}).then(async p=>{window.P=p;if(!p)return;for(let i=0;i<400&&p.state().groups.length<3;i++)await new Promise(r=>setTimeout(r,25));
+<script src="frameloop.js"></script><script src="loader.js"></script><script src="assets/spine/pixi.min.js"></script><script src="smokefx.js"></script><script src="charrig.js"></script>
+<script>Load.go();CharRig.make({host:h,flip:true,headroom:1.04,reducedMotion:false}).then(async p=>{window.P=p;if(!p)return;for(let i=0;i<400&&p.state().groups.length<3;i++)await new Promise(r=>setTimeout(r,25));
 const sk=%s;if(sk)p.wear(await p.fetch({name:sk,base:'assets/santa/skin/'+sk+'/'}));window.UP=1})</script>"""
 
 
@@ -62,7 +62,7 @@ def main():
           const spec=%s;const every=%d,cols=%d,live=%d;const shots=[];const grab=l=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(cv,cr[0]*W,cr[1]*H,w,h,0,0,w,h);shots.push([l,c])};
           for(const s of spec){const [n,r]=s.split(':');const C=P.man.clips[n];if(!C){shots.push([n+'?',document.createElement('canvas')]);continue}
             if(live){P.resume();await new Promise(r=>setTimeout(r,400));P.play(n);const t0=performance.now();while(performance.now()-t0<live){grab(n+' '+Math.round((performance.now()-t0)/10)/100);await new Promise(r=>setTimeout(r,every*1000/30))}}
-            else{let [a,z]=(r||'0-'+(C.frames-1)).split('-').map(Number);if(z===undefined)z=a;for(let f=a;f<=z;f+=every){P.pose(n,f);grab(n+' '+f)}}}
+            else{let [a,z]=(r||'0-'+(C.frames-1)).split('-').map(Number);if(z===undefined)z=a;for(let f=a;f<=z;f+=every){if(!P.pose(n,f))throw new Error(n+": its drawings are not in");grab(n+' '+f)}}}
           const rows=Math.ceil(shots.length/cols),S=document.createElement('canvas');S.width=cols*w;S.height=rows*(h+14);const g=S.getContext('2d');g.fillStyle='%s';g.fillRect(0,0,S.width,S.height);g.font='12px monospace';
           shots.forEach(([l,c],i)=>{const x=i%%cols*w,y=(i/cols|0)*(h+14);if(c.width>1)g.drawImage(c,x,y+14);g.fillStyle='#ffe65a';g.fillText(l,x+3,y+11);g.strokeStyle='#33333c';g.strokeRect(x,y,w,h+14)});return S.toDataURL('image/jpeg',.88)})()""" % (
             json.dumps([float(v) for v in crop.split(",")]) if crop else "null", json.dumps(clips), every, cols, live, back)

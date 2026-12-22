@@ -14,8 +14,8 @@
    } */
 (function () {
   "use strict";
-  const RANK = { win: 1, win2: 1, toss: 1, toss_cool: 1, lose: 2, toss_many: 2, g_light: 2, g_rope: 2, g_smoke: 2, big_win: 3, mega: 4, epic: 5, bonus: 6 };
-  let rig = null, host = null, rank = 0, until = 0, lit = null, thrown = null, held = null, tall = -1, eye = null;
+  const RANK = { win: 1, win2: 1, toss: 1, lose: 2, toss_many: 2, g_light: 2, g_rope: 2, g_smoke: 2, big_win: 3, mega: 4, epic: 5, bonus: 6 };
+  let rig = null, host = null, rank = 0, until = 0, lit = null, held = null, tall = -1, eye = null;
   const Y = (window.Yeti = {});
   const now = () => performance.now();
   Y.mount = async (hostEl, opts = {}) => {
@@ -60,7 +60,6 @@
     const r = RANK[name];
     if (!r || (now() < until && r < rank) || (held && held !== "anticipation" && r <= RANK[held])) return false;
     const c = begin(name, r);
-    if (c && name.startsWith("toss")) thrown = c;
     if (c && rig.clip("brutus") === "b_rise") rig.idle("brutus");
     return c;
   };
@@ -93,8 +92,9 @@
   };
   Y.look = c => !!rig && rig.look(c);
   Y.lookAt = (r, x) => { if (rig) rig.lookAt(r, x); };
-  Y.releaseAt = kind => { if (!rig) return null; const r = rig.releases(kind === "toss" && thrown ? thrown : kind); return r.length ? Math.max(0, r[0] - came * 1000 / rig.man.fps) : null; };
+  Y.releaseAt = kind => { if (!rig) return null; const r = rig.releases(kind); return r.length ? Math.max(0, r[0] - came * 1000 / rig.man.fps) : null; };
   Y.clientPoint = name => (rig ? rig.clientPoint(name) : null);
+  Y.coin = () => (rig ? rig.clientCoin() : null);            // the coin on his thumb, where it is and how wide (window px)
   Y.emit = k => { if (rig) rig.emit(k); };
   Y.fetch = sk => (rig ? rig.fetch(sk) : Promise.resolve(null));
   Y.wear = set => !!rig && rig.wear(set);

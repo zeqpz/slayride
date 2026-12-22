@@ -287,6 +287,10 @@
     cutSprites();
     const add = (t, blend) => { const s = new PIXI.Sprite(t); s.anchor.set(.5); s.blendMode = blend; s.visible = false; glowLayer.addChild(s); return s; };
     const halo = add(LT.halo, "add"), flameHalo = add(LT.halo, "add"), ember = add(LT.ember, "add");
+    // the cigar in his teeth burns behind a hand that passes in front of it: its glow lies just over his heads, and comes to the
+    // top only with the cigar that is in his hand (or in a whole-body drawing)
+    const teeth = bodyLayer.addChildAt(new PIXI.Container(), 1 + parts.reduce((k, q, i) => (q.p.slot === "head" ? i : k), 0));
+    const emberIn = top => { const L = top ? glowLayer : teeth; if (ember.parent !== L) { L.addChild(halo); L.addChild(ember); } };
 
     // ---- the cigar's smoke: the Blender fluid-sim puffs (smokefx.js), each a clip let go in the air
     const SIM = {}, SMOKE = man.smoke || {};
@@ -483,7 +487,7 @@
     const thrown = (t, p, vx, vy, o = {}) => {
       if (!t || !p) return;
       const s = sprite(Array.isArray(t) ? t[0] : t);
-      particles.push({ s, fr: Array.isArray(t) ? t : null, t0: performance.now() + (o.wait || 0), life: o.life || 900, x: p.x, y: p.y, vx, vy, g: o.g === undefined ? 2600 : o.g, r0: rnd() * 6.28,
+      particles.push({ s, fr: Array.isArray(t) ? t : null, t0: performance.now() + (o.wait || 0), life: o.life || 900, x: p.x, y: p.y, vx, vy, g: o.g === undefined ? 2600 : o.g, r0: o.r0 === undefined ? rnd() * 6.28 : o.r0,
                        vr: (rnd() - .5) * (o.spin === undefined ? 9 : o.spin), k: (o.size || 40) / (Array.isArray(t) ? t[0] : t).frame.height, floor: o.floor || 0, fps: o.fps || 0, whole: !!o.whole });
     };
     const COIN = () => LT.coin0 ? [0, 1, 2, 3, 4, 5, 6, 7].map(i => LT["coin" + i]) : null;
@@ -509,6 +513,11 @@
       if (kind === "coinfall") {                                    // the one he picks out of the air: over his open hand, in it when it closes
         const p = pointAt("palm");
         if (p) thrown(COIN(), { x: p.x, y: p.y - 438 }, 0, 1270, { size: 62, life: 266, fps: 18, spin: 0, whole: true });
+        return;
+      }
+      if (kind === "coinup") {                                      // his own game with it: up off the thumb and down into the hand 23 frames on
+        const p = pointAt("toss"), T = 22.5 / fps, up = 330;
+        if (p) thrown(COIN(), { x: p.x, y: p.y }, -46 / T, -4 * up / T, { size: 106, life: T * 1000, g: 8 * up / (T * T), fps: 30, spin: 0, r0: Math.PI / 2, whole: true });
         return;
       }
       if (kind === "bite") { const p = pointAt("toss"); for (let i = 0; i < 3; i++) thrown(LT.ember, p, 160 + 260 * rnd(), -160 - 260 * rnd(), { size: 12, life: 200, g: 1600 }); return; }
@@ -626,6 +635,7 @@
       glow += (g - glow) * .3;
       const fl = 1 + .07 * Math.sin(now / 107) + .04 * Math.sin(now / 68 + 1.3), q = still ? null : pointAt("tip");
       ember.visible = halo.visible = !!q && !onlySet;
+      emberIn(slots.fig.cur !== "main" || slots.hand.cur === "cigar");
       if (q) {
         const c = ember.texture.frame.width, w = halo.texture.frame.width;
         ember.position.set(q.x, q.y); ember.scale.set((.6 + .55 * glow) * fl * 46 / c); ember.alpha = Math.min(1, .4 + .6 * glow);
@@ -773,6 +783,8 @@
       releases: clip => ((man.clips[clip] && man.clips[clip].release) || []).map(fr => fr * 1000 / fps),
       point: name => pointAt(name),
       clientPoint: name => toPage(pointAt(name)),
+      // the coin on his thumb: { x, y, w } window px, w how wide it is drawn - the one that flies takes over from it
+      clientCoin() { const p = pointAt("toss"), a = toPage(p), b = p && toPage({ x: p.x + 100, y: p.y }); return a && b ? { x: a.x, y: a.y, w: Math.abs(b.x - a.x) / 100 * (man.coin || 86) } : null; },
       destroy() {
         if (!alive) return;
         alive = false;

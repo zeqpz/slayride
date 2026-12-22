@@ -473,8 +473,8 @@ def build_part(R, rig_name, arm_ob, idx, part):
             break
         x = v.co.x * 100 + R["art"][0] / 2
         y = R["art"][1] / 2 - v.co.z * 100
-        if kind == "stack":
-            ws = stack_weights(src_char, weights, x, y)
+        if kind == "stack":                     # (a hand brought to size: its weights are read where it was drawn)
+            ws = stack_weights(src_char, weights, *SR.HN.untaper(part.get("drawn"), x, y))
             top = sorted(ws.values(), reverse=True)
             if len(top) > 4 and top[4] > WSTAT["dropped"]:
                 WSTAT["dropped"], WSTAT["where"] = top[4], (tex, round(x), round(y))
@@ -764,7 +764,7 @@ SMEAR_AT = (26, 95)              # art px a frame: a smear begins to show, and s
 CUT = {"hand": {-1: .9, 0: 1, 1: .7}, "arml": {-1: .9, 0: 1, 1: .7}, "fig": {-1: 1, 0: 1, 1: .8}, "head": {0: .42}, "bhead": {0: .42}}
 
 
-def smear_track(R, clip, atts, boxes, names, vals, bone_of, extra):
+def smear_track(R, clip, atts, boxes, names, vals, bone_of, extra, snap=None):
     """How much of each slot's smear shows on every frame: from how fast the drawing really moves (its middle's speed along the
     smear's own axis, which turns with the drawing), and round every cut. {slot: {axis: [[frame, amount]]}}."""
     n, idx = len(vals), {b: i for i, b in enumerate(names)}
@@ -772,6 +772,8 @@ def smear_track(R, clip, atts, boxes, names, vals, bone_of, extra):
     for slot, keys in atts.items():
         amt = {"h": np.zeros(n), "v": np.zeros(n)}
         cuts = [k[0] for j, k in enumerate(keys) if j and k[1] != keys[j - 1][1]]
+        snap_ = (snap or {}) if slot == "hand" else {}
+        soft = [c for c in cuts if c not in snap_]
         ex = [track(f, [tuple(k) for k in extra[slot]]) for f in range(n)] if slot in extra else None
         took = {}
         for f in range(n):
@@ -794,7 +796,9 @@ def smear_track(R, clip, atts, boxes, names, vals, bone_of, extra):
             along, all_ = sp[ax]
             if slot != "fig" and along > .62 * all_:              # (a whole figure smears only on its cuts: his feet are planted)
                 amt[ax][f] = .86 * ease((along - SMEAR_AT[0]) / (SMEAR_AT[1] - SMEAR_AT[0]))
-            near = max([CUT[slot].get(f - c, 0) for c in cuts], default=0)
+            near = max([CUT[slot].get(f - c, 0) for c in soft] + [snap_[c].get(f - c, 0) for c in snap_], default=0)
+            if any(-3 <= f - c <= 5 for c in snap_):               # (a snap: only its own smear, however fast the arm goes)
+                amt[ax][f] = 0
             amt[ax][f] = max(amt[ax][f], near, ex[f] if ex else 0)
         for ax, v in amt.items():
             if v.max() > .06:
@@ -971,7 +975,7 @@ def main():
                 c[k] = C[k]
         em = [ember(rig_name, clip, f, n) for f in range(frames)]
         c["ember"] = simplify(em, .03)
-        sm = smear_track(R, clip, atts, boxes, cn, vals, bone_of, C["sm"])
+        sm = smear_track(R, clip, atts, boxes, cn, vals, bone_of, C["sm"], C["snap"])
         if sm:
             c["sm"] = sm
         need = sorted({part["group"] for part in R["parts"] if part["slot"] and shows(part, atts, None)} - {"core"})

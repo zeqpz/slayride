@@ -5,6 +5,7 @@ only has a touch on the cut itself. Exit code 1 if one shows sharp in the middle
 import json, os, sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+SNAP = {("hold", "flick")}                         # two drawings of one hand in one place: smeared on the cut only
 LEAST = {"hand": .6, "arml": .6, "fig": .6, "head": .3, "bhead": .3}
 
 
@@ -31,7 +32,7 @@ def main():
                 if old == new or (slot in ("hand", "arml", "head") and whole != "main"): continue       # (inside a whole-body drawing: not on show)
                 n += 1
                 low = 9
-                a, b = (c - 1, c + 1) if slot in ("hand", "arml", "fig") else (c - .1, c + .1)
+                a, b = (c - 1, c + 1) if slot in ("hand", "arml", "fig") and (old, new) not in SNAP else (c, c + .1)
                 for i in range(int((b - a) * 32) + 1):
                     f = a + i / 32
                     d = old if f < c else new
