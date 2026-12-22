@@ -83,7 +83,7 @@ for _n in S_PIECES:
 SMEAR["p_rain"] = ("v", 110)
 # (across the forearm: how a hand moves as the arm swings about the elbow; along it too where an act pumps it)
 SMEAR.update(h_away=("h", 58), a_light=("h", 80), a_rope=("h", 90), a_point=("hv", 80), a_coin=("h", 80), a_fist=("hv", 80), a_open=("hv", 80),
-             a_cigar=("hv", 70), a_belly=("v", 80), a_watch=("h", 80), a_mug=("h", 80), a_list=("h", 80), a_own=("h", 80), hold=("hv", 80),
+             a_cigar=("hv", 70), a_belly=("v", 80), a_watch=("h", 80), a_mug=("h", 80), a_list=("h", 80), hold=("hv", 80),
              flick=("hv", 90), many=("hv", 80), arm_l=("h", 70), l_pull=("v", 80), p_main=("h", 110))
 B_SMEAR = dict(b_scowl=("h", 90), b_bellow=("h", 90), b_glance=("h", 90), b_shake=("h", 130), b_smug=("h", 90))
 
@@ -109,28 +109,16 @@ def placing(name):
     return M, [float(dst[0]), float(dst[1]), float(d[0] / L), float(d[1] / L), 0.0, L - 34.0, end, REACH.get(name, 0.0)]      # (whole at the watch's lower edge)
 
 
-# the master's own raised arm: up from the elbow, the hand at its size from the watch on
-OWN_TAPER = [858.0, 612.0, 0.0, -1.0, 26.0, 92.0, HN.SIZE["own"], 44.0]
-HELD_TAPER = OWN_TAPER[:6] + [HN.HELD, 34.0]               # (the coin hands: drawn a little smaller than his empty one)
-
-
 def lone(a, name):
     """One drawing of a sheet, alone on it."""
     o = a.copy(); o[~component(a, S_PIECES[name][1])] = 0
     return o
 
 
-def hand_drawing(name, get):
-    """hands.py's version of a forearm drawing; get(sheet) -> that sheet's picture."""
+def hand_drawing(name, get, part=None):
+    """hands.py's version of a forearm drawing; get(sheet) -> that sheet's picture; part: of the rope (hands.d_rope)."""
     sheet = S_PIECES[name][0]
-    return HN.drawing(name, lone(get(sheet), name), lambda n: lone(get(S_PIECES[n][0]), n), lambda t, n: lone(get(t), n))
-
-
-def tapered(pic, box, tp):
-    """A piece cut at the art's own size, its hand brought to size: (picture, box)."""
-    M = np.array([[1.0, 0, box[0]], [0, 1.0, box[1]]])
-    b = HN.bounds(pic[..., 3] > 8, M, tp)
-    return HN.lay(pic, M, tp, b), b
+    return HN.drawing(name, lone(get(sheet), name), lambda n: lone(get(S_PIECES[n][0]), n), lambda t, n: lone(get(t), n), part)
 
 
 def load_src(char, name, skin="", raw=False):
@@ -356,6 +344,79 @@ def faces(char, skin):
         Image.fromarray(f.clip(0, 255).astype(np.uint8)).save(os.path.join(d1, n + ".png"))
 
 
+def forearm(out, name, get, old=None):
+    """A raised hand on the arm: hands.py's drawing of it, brought to size. old: the base's boxes (an outfit goes into them)."""
+    M, tp = placing(name)
+    more = {} if old else dict(m=[[round(float(v), 5) for v in r] for r in M], taper=[round(v, 4) for v in tp])
+    a = hand_drawing(name, get)
+    loose = HN.LOOSE.get(name)
+    put_arm(out, name, a, M, tp, old, more, None if loose else SMEAR.get(name))
+    if loose:                                                  # (the rope's end, the lighter's flame: a piece of its own behind his hand; the smear is of both)
+        put_arm(out, loose, hand_drawing(name, get, "loose"), M, tp, old, more)
+        pics = [np.asarray(Image.open(os.path.join(out.d, n + ".png")).convert("RGBA")) for n in (loose, name)]
+        out.smear_of(name, pics, [out.meta[n]["box"] for n in (loose, name)], SMEAR[name])
+
+
+def put_arm(out, name, a, M, tp, old, more, sm=None):
+    box = old[name]["box"] if old else HN.bounds(a[..., 3] > 8, M, tp, HN.PAD)
+    pic = HN.lay(a, M, tp, box, HN.PAD)
+    if old and name not in HN.LOOSE.values():
+        pic = within(pic, name, box)
+    out.put(name, pic, box, sm, **more)
+    return pic, box
+
+
+def within(pic, name, box):
+    """An outfit's sleeve is drawn wider than the coat's (snow, icicles), and the piece's box cut it off straight: trimmed to the
+    coat's own round outline, the ink drawn again along the trim. The hand is left as it is."""
+    b = np.asarray(Image.open(os.path.join(OUT, "santa", "parts_act", name + ".png")).convert("RGBA"))[..., 3].astype(np.float32) / 255
+    y, x = np.mgrid[0:b.shape[0], 0:b.shape[1]]
+    hand = np.clip((np.hypot(x + box[0] - ELBOW[0], y + box[1] - ELBOW[1]) - 150) / 12, 0, 1)
+    hand = hand * np.clip((ELBOW[1] - 40 - y - box[1]) / 12, 0, 1)
+    near = cv2.GaussianBlur(cv2.dilate((b > .3).astype(np.uint8), cp.disk(3)).astype(np.float32), (0, 0), .8)
+    hand = hand * near                                          # (what stands beside the cuff up there is snow, not his hand)
+    lost = ((pic[..., 3] > 90) & (b < .3) & (hand < .5)).astype(np.uint8)
+    if not lost.any():
+        return pic
+    lost = cv2.GaussianBlur(cv2.dilate(lost, cp.disk(7)).astype(np.float32), (0, 0), 1.5)
+    pad = lambda v: cv2.copyMakeBorder(v, 4, 4, 4, 4, cv2.BORDER_CONSTANT, value=0)
+    kept = HN.cut(pic, np.maximum(b, hand))
+    n, lab, st, _ = cv2.connectedComponentsWithStats((kept[..., 3] > 40).astype(np.uint8), connectivity=8)
+    if n > 2:                                                   # (and no crumb of it is left hanging in the air)
+        one = cv2.dilate((lab == 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))).astype(np.uint8), cp.disk(2)).astype(np.float32)
+        kept, lost = HN.cut(kept, one), lost * one
+    return HN.ink_edge(pad(kept), pad(lost), 5)[4:-4, 4:-4]
+
+
+def coin_hands(out, get, old=None):
+    """hold, flick, many: his fists with the coins, on the lighter hand's watch, forearm and sleeve (hands.coin_hand)."""
+    H, W = 1536, 1024
+    light = hand_drawing("a_light", get)
+    M, tp = placing("a_light")
+    more = {} if old else dict(m=[[round(float(v), 5) for v in r] for r in M], taper=[round(v, 4) for v in tp])
+    for new in ("hold", "flick", "many"):
+        full = box_paste(np.zeros((H, W, 4), np.uint8), "santa", "parts", "fore_r_" + new)
+        if new == "hold":
+            full = HN.bare_thumb(full)
+        if new == "flick":                                     # (the drawn ticks of the snap: a piece of their own, there for a blink)
+            hand = biggest(full)
+            if not old:
+                ting = full.copy(); ting[hand[..., 3] > 0] = 0
+                put_arm(out, "ting", HN.fist_lay(HN.pad(ting), light.shape), M, tp, None, {})
+            full = hand
+        pic, box = put_arm(out, "a_" + new, HN.coin_hand("a_" + new, full, light), M, tp, old, more, None if new == "hold" else SMEAR[new])
+        if new == "hold":
+            # the coin sits where the hand at its size has its thumb, itself no smaller
+            src = Image.open(os.path.join(OUT, "santa", "src", "coin_hand.webp")).convert("RGBA")
+            c, cb = HN.coin(np.asarray(src).copy())
+            tx, ty = HN.taper(tp, *(M @ (*HN.fist_to(*HN.COIN_SITS), 1)))
+            cb = [int(round(cb[0] + tx - HN.COIN_SITS[0])), int(round(cb[1] + ty - HN.COIN_SITS[1])), cb[2], cb[3]]
+            if not old:
+                out.put("tcoin", c, cb)
+                src.crop((4, 3, 196, 123)).save(os.path.join(ca_root(), "frontend", "assets", "santa", "coin_hand.webp"), "WEBP", quality=90, alpha_quality=100, method=6)      # ... and for its first moments in the air (index.html .skcoin s)
+            out.smear_of("a_hold", [pic, c], [box, cb], SMEAR["hold"])
+
+
 def outfit(char, skin):
     """The same cuts from an outfit's sheets (cut_skin.py): only what the outfit draws again; every box is the base's."""
     out = Sink(char, skin)
@@ -398,7 +459,7 @@ def outfit(char, skin):
                 pic[..., 3] = (pic[..., 3] * np.clip(cp.soft(grow, 1.0), 0, 1)).astype(np.uint8)
             bx = old[name]["box"] if name in old else json.load(open(os.path.join(OUT, "santa", "parts_v3", "parts.json")))["parts"][name]["box"]
             if name == "cuff_r":
-                pic, bx = HN.cuff(pic, json.load(open(os.path.join(OUT, "santa", "parts_v3", "parts.json")))["parts"][name]["box"])
+                continue                                       # (the raised arm it was for is gone: hands.coin_hand)
             out.put(name, pic, bx, SMEAR.get(name) or B_SMEAR.get(name))
     cache = {}
     for name, (sh, seed, k, src, dst, turn) in (S_PIECES if char == "santa" else B_PIECES).items():
@@ -412,8 +473,9 @@ def outfit(char, skin):
                 if t not in cache:
                     cache[t] = load_src(char, t, skin)
                 return cache[t]
-            a = hand_drawing(name, get)
-            out.put(name, HN.lay(a, np.array(old[name]["m"]), old[name]["taper"], [x, y, w, h], HN.PAD), [x, y, w, h], SMEAR.get(name))
+            forearm(out, name, get, old)
+            if name == "a_light":
+                coin_hands(out, get, old)
             continue
         m = np.float32(old[name]["m"]); m[:, 2] -= (x, y)
         pm = cache[sh].astype(np.float32) * component(cache[sh], seed, 2)[..., None]
@@ -422,15 +484,6 @@ def outfit(char, skin):
         al = np.clip(t[..., 3:4], 0, 255)
         pic = np.dstack([np.clip(np.where(al > 0, t[..., :3] * 255 / np.maximum(al, 1), 0), 0, 255), al]).astype(np.uint8)
         out.put(name, pic, [x, y, w, h], SMEAR.get(name) or B_SMEAR.get(name))
-    if skin == "stash" and char == "santa":                     # (the edit took the raised arm's fur off without a sleeve in its
-        x, y, w, h = old["a_open"]["box"]                       #  place: the rolled one of the open hand's drawing, at the same elbow)
-        pic = np.asarray(Image.open(os.path.join(out.d, "a_open.png")).convert("RGBA")).copy()
-        yy = y + np.mgrid[0:h, 0:w][0]
-        pic[..., 3] = (pic[..., 3] * np.clip((yy - (ELBOW[1] - 36)) / 10, 0, 1)).astype(np.uint8)
-        full = np.zeros((H, W + 300, 4), np.uint8)
-        full[y:y + h, x:x + w] = pic
-        bx = json.load(open(os.path.join(OUT, "santa", "parts_v3", "parts.json")))["parts"]["cuff_r"]["box"]
-        out.put("cuff_r", *HN.cuff(full[bx[1]:bx[1] + bx[3], bx[0]:bx[0] + bx[2]].copy(), bx))
     if char == "santa":
         out.standing()
     out.done()
@@ -460,34 +513,6 @@ def santa():
     ch = arm.copy(); ch[..., 3] = (arm[..., 3] * np.clip((yy - 1000) / 5, 0, 1)).astype(np.uint8)
     arm[..., 3] = (arm[..., 3] * np.clip((1008 - yy) / 5, 0, 1)).astype(np.uint8)
     out.crop("arm_l", arm, SMEAR["arm_l"]); out.crop("chain_l", ch)
-    for old, new in (("fore_r_hold", "hold"), ("fore_r_flick", "flick"), ("fore_r_many", "many")):
-        full = box_paste(np.zeros((H, W, 4), np.uint8), "santa", "parts", old)
-        if new == "hold":
-            full = HN.bare_thumb(full)
-        if new == "flick":                                     # (the drawn ticks of the snap: a piece of their own, there for a blink)
-            hand = biggest(full)
-            ting = full.copy(); ting[hand[..., 3] > 0] = 0
-            pic, box = cp.crop(ting); pic, box = tapered(pic, [int(v) for v in box], HELD_TAPER)
-            out.put("ting", pic, box)
-            full = hand
-        pic, box = cp.crop(full)
-        pic, box = tapered(pic, [int(v) for v in box], HELD_TAPER)
-        out.put("a_" + new, pic, box, None if new == "hold" else SMEAR[new], taper=HELD_TAPER)
-        if new == "hold":
-            # the coin sits where the hand at its size has its thumb, itself no smaller
-            c, cb = HN.coin(np.asarray(Image.open(os.path.join(OUT, "santa", "src", "coin_hand.webp")).convert("RGBA")).copy())
-            tx, ty = HN.taper(HELD_TAPER, *HN.COIN_SITS)
-            cb = [int(round(cb[0] + tx - HN.COIN_SITS[0])), int(round(cb[1] + ty - HN.COIN_SITS[1])), cb[2], cb[3]]
-            out.put("tcoin", c, cb)
-            Image.open(os.path.join(OUT, "santa", "src", "coin_hand.webp")).crop((4, 3, 196, 123)).save(os.path.join(ca_root(), "frontend", "assets", "santa", "coin_hand.webp"), "WEBP", quality=90, alpha_quality=100, method=6)      # ... and for its first moments in the air (index.html .skcoin s)
-            out.smear_of("a_hold", [pic, c], [box, cb], SMEAR["hold"])
-    v3b = json.load(open(os.path.join(OUT, "santa", "parts_v3", "parts.json")))["parts"]
-    own = ("fore_r", "f_pinky", "f_ring", "f_middle", "f_index")
-    for n in own:
-        pic, box = tapered(np.asarray(Image.open(os.path.join(OUT, "santa", "parts_v3", n + ".png")).convert("RGBA")).copy(), v3b[n]["box"], OWN_TAPER)
-        out.put("own_" + n, pic, box, taper=OWN_TAPER)
-    pic, box = HN.cuff(np.asarray(Image.open(os.path.join(OUT, "santa", "parts_v3", "cuff_r.png")).convert("RGBA")).copy(), v3b["cuff_r"]["box"])
-    out.put("cuff_r", pic, box)
     src_of = {}
 
     def get(sheet):
@@ -496,10 +521,9 @@ def santa():
         return src_of[sheet]
     for name, (sheet, seed, k, src, dst, turn) in S_PIECES.items():
         if name in WRISTS:
-            M, tp = placing(name)
-            a = hand_drawing(name, get)
-            box = HN.bounds(a[..., 3] > 8, M, tp, HN.PAD)
-            out.put(name, HN.lay(a, M, tp, box, HN.PAD), box, SMEAR.get(name), m=[[round(float(v), 5) for v in r] for r in M], taper=[round(v, 4) for v in tp])
+            forearm(out, name, get)
+            if name == "a_light":
+                coin_hands(out, get)
             continue
         a = get(sheet)
         pic, box, M = place(a, component(a, seed), k, src, dst, turn)
@@ -543,7 +567,6 @@ def santa():
     ox, oy = np.array(out.meta["p_whip"]["m"]) @ (975 + HN.WHIP_CHAIN[0], 45 + HN.WHIP_CHAIN[1], 1)
     pic, box, _ = place(strip, strip[..., 3] > 0, k, (10, h / 2), (ox, oy), 0)
     out.put("whipchain", pic, box)
-    out.smear_of("a_own", [np.asarray(Image.open(os.path.join(out.d, "own_" + n + ".png")).convert("RGBA")) for n in own], [out.meta["own_" + n]["box"] for n in own], SMEAR["a_own"])
     out.standing()
     out.done()
     return out

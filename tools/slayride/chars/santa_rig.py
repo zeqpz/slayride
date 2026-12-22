@@ -17,11 +17,10 @@ ONE = ("y", -4000, -3999)
 _load = lambda *p: json.load(open(os.path.join(CHARS, *p))) if os.path.exists(os.path.join(CHARS, *p)) else {}
 ACT = _load("santa", "parts_act", "parts.json").get("parts", {})
 BACT = _load("brutus", "parts_act", "parts.json").get("parts", {})
-_HAND = _load("santa", "parts_v3", "parts.json")
 
 SLOTS = {"fig": ["main", "lean", "laugh", "rain", "rodeo", "whip"],
          "head": ["away", "look", "front", "peer", "laugh", "blow", "roar"],
-         "hand": ["own", "hold", "flick", "many", "belly", "watch", "point", "light", "rope", "cigar", "open", "fist",
+         "hand": ["hold", "flick", "many", "belly", "watch", "point", "light", "rope", "cigar", "open", "fist",
                   "coin", "mug", "list"],
          "arml": ["hang", "pull"],
          "bhead": ["scowl", "bellow", "glance", "shake", "smug"]}
@@ -38,22 +37,12 @@ def at(piece, x, y, turned=False):         # a point of a source sheet -> art px
     return (float(X), float(Y_))
 
 
-OWN_T = ACT.get("own_fore_r", {}).get("taper")
-HELD_T = ACT.get("a_hold", {}).get("taper")
-
-
-def held(x, y):                            # the same for the hands with coins (hold, flick, many): their own scale
-    X, Y_ = HN.taper(HELD_T, x, y)
-    return (float(X), float(Y_))
+def held(x, y):                            # a point of the old fists with coins (hold, flick, many: art px) -> on the arm they stand on now
+    return at("a_hold", *HN.fist_to(x, y), turned=True) if "m" in ACT.get("a_hold", {}) else (float(x), float(y))
 
 
 def pull(x, y):                            # the same for the leash arm bent across (its bones as first drawn, art px)
     X, Y_ = HN.taper(ACT.get("l_pull", {}).get("taper"), x, y)
-    return (float(X), float(Y_))
-
-
-def own(x, y):                             # a point of the master's own raised hand -> where it is with that hand at its size
-    X, Y_ = HN.taper(OWN_T, x, y)
     return (float(X), float(Y_))
 
 
@@ -69,38 +58,21 @@ def bt_inv(x, y):
 
 
 # ------------------------------------------------------------------ bones
-FINGERS = ("f_index", "f_middle", "f_ring", "f_pinky")
-FJ = {f: [tuple(p) for p in _HAND.get("fingers", {}).get(f, [(0, 0)] * 4)] for f in FINGERS}      # as drawn: the weights (char_rig.py
-TJ = [tuple(p) for p in _HAND.get("thumb", [(0, 0)] * 3)]                                         # "drawn"); the bones go through own()
 ELBOW = (868, 596)
 # the forearm drawings: wrist and the middle of the hand (sheet px)
 ARMS = {"point": ((1245, 745), (1240, 620)), "light": ((770, 250), (800, 120)), "rope": ((1270, 235), (1290, 110)),
         "cigar": ((225, 780), (290, 600)), "open": ((740, 770), (760, 640)), "fist": ((1245, 745), (1240, 620)),
         "belly": ((310, 225), (150, 270)), "watch": ((760, 190), (690, 90)), "mug": ((1190, 235), (1230, 150)),
-        "list": ((160, 615), (250, 520)), "coin": ((1260, 725), (1330, 560))}
+        "list": ((160, 615), (250, 520)), "coin": ((1260, 725), (1330, 560)),
+        "hold": ((770, 250), (800, 120)), "flick": ((770, 250), (800, 120)), "many": ((770, 250), (800, 120))}      # (they stand on the lighter's arm)
 
 
 # where each hand lies as drawn: degrees round the elbow, counted from the reels up (the resting hand on his gut: 187)
 HAND_NOW = {a: math.degrees(math.atan2(ELBOW[1] - at("a_" + a, *h)[1], at("a_" + a, *h)[0] - ELBOW[0])) for a, (w, h) in ARMS.items()} if ACT else {}
 # ... and where the acts know it to lie: they were written for the drawings as first made. One that has been turned over since
 # (hands.py) is leaned back by the difference in every act (santa_acts.pose), so its hand still goes where the act sends it
-HAND_DIR = {"point": 10.0, "light": 78.0, "rope": 94.0, "cigar": 75.0, "open": 81.0, "fist": 92.0, "belly": -173.0, "watch": 125.0, "mug": 78.0, "list": 67.0, "coin": 76.0, "own": 93.0}
+HAND_DIR = {"point": 10.0, "light": 78.0, "rope": 94.0, "cigar": 75.0, "open": 81.0, "fist": 92.0, "belly": -173.0, "watch": 125.0, "mug": 78.0, "list": 67.0, "coin": 76.0, "hold": 93.0, "flick": 93.0, "many": 93.0}
 LEAN = {a: HAND_DIR[a] - ((v + 180) % 360 - 180) for a, v in HAND_NOW.items() if a not in ("belly", "watch", "open", "fist", "list")}      # (the parchment hangs straight)
-
-
-def _seg_len(a, b, c):
-    ux, uy = b[0] - a[0], b[1] - a[1]
-    n = math.hypot(ux, uy) or 1.0
-    return ((c[0] - a[0]) * ux + (c[1] - a[1]) * uy) / n
-
-
-def finger_bones():
-    out = []
-    for f in FINGERS:
-        j = FJ[f]
-        j = [own(*p) for p in j]
-        out += [(f + "1", j[0], j[1], "hand_r"), (f + "2", j[1], j[2], f + "1"), (f + "3", j[2], j[3], f + "2")]
-    return out
 
 
 def arm_bones():
@@ -120,6 +92,8 @@ def arm_bones():
     a, b, c, d = A("a_list", (322, 585), (322, 720), (322, 850), (345, 985))
     out += [("list1", a, b, "list_h"), ("list2", b, c, "list1"), ("list3", c, d, "list2")]
     a, b = A("a_mug", (1400, 96), (1400, 40)); out.append(("nog", a, b, "mug_h"))
+    out += [("tcoin", COIN_AT, (COIN_AT[0], COIN_AT[1] - 40), "hold_h"),      # the coin on his thumb, a piece of its own: it hops, and it leaves
+            ("ting", held(925, 254), held(945, 225), "flick_h")]                 # the snap's drawn ticks
     return out
 
 
@@ -178,7 +152,8 @@ POSES = {
 # bone heat gives a drawing's parts to whichever bone is nearest: his raised hands in "rain" had their thumbs tied to the hat's
 # pom-pom beside them, and it tore them. Inside these boxes (sheet px) only the arm's own bones may hold: (drawing, box, bones, to)
 HEAT_ONLY = [("rain", (792, -20, 1060, 160), ("ar_u", "ar_f", "ar_h"), "ar_h"), ("rain", (-40, -20, 205, 165), ("al_u", "al_f", "al_h"), "al_h"),
-             ("whip", (838, -20, 1060, 262), ("ar_u", "ar_f", "ar_h", "lk"), "ar_h")]
+             ("whip", (838, -20, 1060, 262), ("ar_u", "ar_f", "ar_h", "lk"), "ar_h"),
+             ("whip", (838, 138, 915, 262), ("ar_u", "ar_f", "ar_h"), "ar_h"), ("whip", (838, 153, 1060, 262), ("ar_u", "ar_f", "ar_h"), "ar_h")]      # (his fist; the chain above it swings)
 
 
 def pose_bones():
@@ -227,14 +202,6 @@ BONES = [
     ("pull_c3", pull(374, 1110), pull(374, 1310), "pull_c2"),
     ("shoulder_r", (600, 420), (700, 340), "chest"),
     ("arm_r", (700, 340), (856, 616), "shoulder_r"),
-    ("fore_r", (856, 616), held(849, 447), "arm_r"),
-    ("hand_r", held(849, 447), held(852, 250), "fore_r"),
-] + finger_bones() + [
-    ("thumb1", own(*TJ[0]), own(*TJ[1]), "hand_r"),
-    ("thumb2", own(*TJ[1]), own(*TJ[2]), "thumb1"),
-    ("thumb_t", held(924, 364), held(924, 300), "hand_r"),
-    ("tcoin", COIN_AT, (COIN_AT[0], COIN_AT[1] - 40), "thumb_t"),          # the coin on it, a piece of its own: it hops, and it leaves
-    ("ting", held(925, 254), held(945, 225), "thumb_t"),                     # the snap's drawn ticks
     ("coat_l", (236, 700), (170, 1300), "hips"),
     ("coat_r", (690, 600), (880, 1290), "hips"),
 ] + arm_bones() + pose_bones() + [
@@ -316,44 +283,21 @@ HEADS = {"look": ((78, 248), (180, 70), (330, 470), ((392, 264), (462, 282))),
          "laugh": ((56, 637), (170, 540), (820, 985), ((400, 728), (458, 712))),
          "blow": ((570, 740), (690, 540), (850, 985), None),
          "roar": ((1075, 738), (1190, 540), (880, 990), ((1400, 790), (1452, 808)))}
-FCURL = {1: (6.0, 2.0, .02, .01), 2: (12.0, 5.0, .09, .04), 3: (14.0, 6.0, .10, .05)}
 
-
-def finger_weights(f):
-    m, p, d, t = FJ[f]
-    lp, ld = _seg_len(m, t, p), _seg_len(m, t, d)
-    return ("stack", f + "1", [(f + "2", ("ax", m, t, lp - 8, lp + 8)), (f + "3", ("ax", m, t, ld - 7, ld + 7)),
-                               ("@fore_r", ("ax", m, t, 16, -6))])
-
-
-WRIST = ("ax", (849, 447), (829, 349), -8, 16)
-W_CUFF_R = ("stack", "arm_r", [])
 W_ARM_L = ("stack", "arm_l", [("fore_l", Y(566, 650)), ("hand_l", Y(856, 900)), ("grip_l", "grip_l"), ("@body", Y(520, 380))])
 W_CHAIN = ("stack", "hand_l", [("chain_l1", Y(1000, 1016)), ("chain_l2", Y(1088, 1104)), ("chain_l3", Y(1186, 1204))])
-W_FORE_R = ("stack", "fore_r", [("hand_r", WRIST), ("thumb1", ("mul", "thumb", ("ax", TJ[0], TJ[2], 2, 24))),
-                                ("thumb2", ("mul", "thumb", ("ax", TJ[0], TJ[2], 54, 86))), ("@cuff_r", Y(548, 614))])
-W_HOLD = ("stack", "fore_r", [("hand_r", WRIST), ("thumb_t", ("mul", ("poly", [(846, 258), (940, 258), (946, 300), (944, 350), (928, 372),
-                                                                                  (896, 352), (872, 326), (846, 312)], 5), ("dist", (930, 366), 12, 40))),
-                              ("@cuff_r", Y(548, 614))])
-W_FLICK = ("stack", "fore_r", [("hand_r", WRIST), ("thumb_t", ("mul", ("poly", [(900, 300), (912, 262), (936, 246), (972, 204), (1004, 214),
-                                                                                   (1000, 262), (962, 296), (950, 340), (932, 374), (906, 360)], 5), ("dist", (920, 372), 12, 40))),
-                               ("@cuff_r", Y(548, 614))])
-W_MANY = ("stack", "fore_r", [("hand_r", WRIST), ("@cuff_r", Y(548, 614))])
 
 
 def w_arm(a):
-    """A forearm drawing with its own cuff: the sleeve on the upper arm, the cuff turning half way, forearm, wrist."""
+    """A forearm drawing with its own cuff: one stiff piece round the elbow, sleeve and all (a cuff turned half way folded and tore
+    at its inner corner), and the hand at the wrist. The body's own sleeve lies under it."""
     W, H = at("a_" + a, *ARMS[a][0]), at("a_" + a, *ARMS[a][1])
-    ov = [(a + "_f", ("ax", ELBOW, W, -50, 64)), (a + "_h", ("ax", W, H, -16, 18))]
+    ov = [(a + "_h", ("ax", W, H, -16, 18))]
     P = lambda *q: [at("a_" + a, *v) for v in q]
-    if a == "light":
-        ov.append(("flame", ("poly", P((800, 78), (800, 5), (862, 5), (862, 78)), 5)))
     if a == "rope":
         T = lambda dx, dy, *q: [at("a_rope", x + dx, y + dy, turned=True) for x, y in q]
-        lo, hi = (2 * HN.FLIP["a_rope"] - 1332 - 1192, 108 - 158), (HN.CORD_AT[0] - 1345, HN.CORD_AT[1] - 108)
-        ov += [("rope_t1", ("mul", ("poly", T(*lo, (1196, 128), (1196, 184), (1120, 262), (1140, 380), (1020, 380), (1030, 260), (1120, 130)), 6), ("dist", T(*lo, (1200, 155))[0], 6, 40))),
-               ("rope_t2", ("mul", ("poly", T(*lo, (1150, 236), (1150, 380), (1020, 380), (1020, 236)), 7), ONE)),
-               ("rope_e", ("mul", ("poly", T(*hi, (1345, 70), (1400, 70), (1530, 130), (1530, 210), (1480, 210), (1360, 130)), 5), ("dist", T(*hi, (1345, 100))[0], 6, 40)))]
+        hi = (HN.CORD_AT[0] - 1345, HN.CORD_AT[1] - 108)
+        ov += [("rope_e", ("mul", ("poly", T(*hi, (1345, 70), (1400, 70), (1530, 130), (1530, 210), (1480, 210), (1360, 130)), 5), ("dist", T(*hi, (1345, 100))[0], 6, 40)))]
     if a == "list":
         x0 = at("a_list", 214, 0)[0]
         yy = lambda v: at("a_list", 0, v)[1]
@@ -361,7 +305,14 @@ def w_arm(a):
         ov += [("list1", ("mul", side, Y(yy(575), yy(625)))), ("list2", ("mul", side, Y(yy(690), yy(750)))), ("list3", ("mul", side, Y(yy(820), yy(890))))]
     if a == "mug":
         ov.append(("nog", ("mul", ("poly", P((1308, 0), (1496, 0), (1496, 100), (1440, 156), (1400, 120), (1308, 100)), 6), ONE)))
-    return ("stack", "arm_r", ov)
+    return ("stack", a + "_f", ov)
+
+
+def w_cord():
+    """The rope's loose end, out of his fist: it hangs from his thumb and swings, the tassel after it."""
+    lo = (2 * HN.FLIP["a_rope"] - 1332 - 1192, 108 - 158)
+    y = lambda v: at("a_rope", 1100 + lo[0], v + lo[1], turned=True)[1]
+    return ("stack", "rope_h", [("rope_t1", ("dist", at("a_rope", 1200 + lo[0], 155 + lo[1], turned=True), 6, 40)), ("rope_t2", Y(y(236), y(262)))])
 
 
 W_PULL = ("stack", "arm_l", [("pull_f", ("ax", (96, 650), (290, 700), -20, 70)), ("pull_h", ("ax", (290, 700), (420, 650), -14, 24)),
@@ -429,21 +380,16 @@ def parts():
     L += [P("chain_l", "santa", "parts_act", "chain_l", W_CHAIN, 24, "arml", "hang"),
           P("arm_l", "santa", "parts_act", "arm_l", W_ARM_L, 24, "arml", "hang"),
           P("l_pull", "santa", "parts_act", "l_pull", W_PULL, 19, "arml", "pull", group="acts", drawn=ACT.get("l_pull", {}).get("taper"))]
-    mine = ["own", "hold", "flick", "many"]
-    L += [P("cuff_r", "santa", "parts_act", "cuff_r", W_CUFF_R, 30, "hand", mine, group="acts"),
-          P("fore_r", "santa", "parts_act", "own_fore_r", W_FORE_R, 15, "hand", "own", group="acts", drawn=OWN_T)]
-    for f in ("f_pinky", "f_ring", "f_middle", "f_index"):
-        L.append(P(f, "santa", "parts_act", "own_" + f, finger_weights(f), 7, "hand", "own", group="acts", drawn=OWN_T))
-    for a, w in (("hold", W_HOLD), ("flick", W_FLICK), ("many", W_MANY)):
-        L.append(P("a_" + a, "santa", "parts_act", "a_" + a, w, 15, "hand", a, group="acts", drawn=HELD_T))
-    L += [P("tcoin", "santa", "parts_act", "tcoin", ("rigid", "tcoin"), 40, "hand", "hold", group="acts"),
-          P("ting", "santa", "parts_act", "ting", ("rigid", "ting"), 40, "hand", "flick", group="acts")]
+    L.append(P("a_cord", "santa", "parts_act", "a_cord", w_cord(), 14, "hand", "rope", group="acts"))
+    L.append(P("a_flame", "santa", "parts_act", "a_flame", ("rigid", "flame"), 24, "hand", "light", group="acts"))
     for a in ARMS:
         L.append(P("a_" + a, "santa", "parts_act", "a_" + a, w_arm(a), 24, "hand", a, group="core" if a == "belly" else "acts"))
+    L += [P("tcoin", "santa", "parts_act", "tcoin", ("rigid", "tcoin"), 40, "hand", "hold", group="acts"),
+          P("ting", "santa", "parts_act", "ting", ("rigid", "ting"), 40, "hand", "flick", group="acts")]
     for k in ACT:
         if "~" in k and k.startswith("a_"):
             b, ax = k.split("~")
-            L.append(P(k, "santa", "parts_act", k, ("like", "fore_r" if b == "a_own" else b), 70, "hand", b[2:], sm=ax, group="acts"))
+            L.append(P(k, "santa", "parts_act", k, ("like", b), 70, "hand", b[2:], sm=ax, group="acts"))
     L += [P("arm_l~h", "santa", "parts_act", "arm_l~h", ("like", "arm_l"), 70, "arml", "hang", sm="h", group="acts"),
           P("l_pull~v", "santa", "parts_act", "l_pull~v", ("like", "l_pull"), 70, "arml", "pull", sm="v", group="acts"),
           P("p_main~h", "santa", "parts_act", "p_main~h", ("like", "body"), 90, "fig", "main", sm="h", group="figs")]
@@ -476,8 +422,6 @@ SPRINGS = {
     "chain_l1": (.95, .4, .35, 100, .7, 16), "chain_l2": (.8, .42, .35, 100, .5, 14), "chain_l3": (.7, .44, .35, 105, .45, 14),
     "pull_c1": (.6, .4, .8, 110, .8, 24), "pull_c2": (.55, .42, .8, 110, .6, 20), "pull_c3": (.5, .44, .8, 110, .5, 20),
     "coat_l": (.75, .32, .35, 420, 7.0, 4), "coat_r": (.8, .32, .35, 520, 7.0, 4), "belly": ("y", .34, .26, .9, 9),
-    "f_index3": (.16, .42, 0, 34, .22, 7), "f_middle3": (.16, .42, 0, 34, .22, 7),
-    "f_ring3": (.16, .42, 0, 34, .22, 7), "f_pinky3": (.16, .42, 0, 30, .22, 7), "thumb2": (.18, .42, 0, 40, .2, 6),
     "rope_t1": (.5, .3, .6, 100, .9, 26), "rope_t2": (.36, .3, .6, 90, .8, 26),
     "list1": (.7, .34, .7, 160, .5, 7), "list2": (.6, .34, .5, 160, .5, 8), "list3": (.5, .34, .4, 160, .5, 9),
     "nog": (.4, .16, .9, 60, .9, 9),
@@ -515,8 +459,8 @@ def points():
                   "head:laugh": h("laugh", 350, 700), "head:blow": h("blow", 922, 748), "head:roar": h("roar", 1345, 780),
                   "fig:lean": g("lean", 890, 310, "head"), "fig:laugh": g("laugh", 420, 190, "head"), "fig:rain": g("rain", 440, 205, "head"),
                   "fig:rodeo": g("rodeo", 350, 215, "head"), "fig:whip": g("whip", 620, 265, "head")},
-        "toss": {"*": ("tcoin", COIN_AT), "hand:coin": a("coin", 1400, 498), "hand:open": a("open", 800, 640)},
-        "palm": {"*": ("hand_r", held(869, 342)), "hand:open": a("open", 780, 660)},
+        "toss": {"*": ("tcoin", COIN_AT), "hand:flick": ("flick_h", COIN_AT), "hand:coin": a("coin", 1400, 498), "hand:open": a("open", 800, 640)},
+        "palm": {"*": ("many_h", held(869, 342)), "hand:hold": ("hold_h", held(869, 342)), "hand:flick": ("flick_h", held(869, 342)), "hand:fist": a("fist", 1240, 620), "hand:open": a("open", 780, 660)},
         "flame": {"hand:light": a("light", 830, 50, "flame")},
         "rope": {"hand:rope": ("rope_e", at("a_rope", 1500 + HN.CORD_AT[0] - 1345, 172 + HN.CORD_AT[1] - 108, turned=True))},
         "fist": {"hand:rope": a("rope", 1290, 110), "hand:fist": a("fist", 1240, 620)},      # (the open hand and the fist are not turned over)
