@@ -313,7 +313,7 @@
 .fbox .fjp .jl { font: 400 5cqw/1 "Slay Ink", "Fredoka", sans-serif; letter-spacing: .03em; }
 .fbox .fjp .jv { font: 700 5.6cqw/1 "Hud Digits", "Fredoka", sans-serif; color: #2a1812; } .fbox .fjp .jv.long { font-size: 5cqw; }
 .fbox .fjp.tick { animation: rsTick .3s cubic-bezier(.2, .9, .3, 1.25); }
-@container (min-width: 300.5px) { .fbox:first-child h3 { height: 11cqw; margin-bottom: 1cqw; } .fbox:first-child .ficon { width: 34%; margin-top: 0; margin-bottom: 8.4cqw; } .fbox:first-child p { font-size: 3.72cqw; line-height: 1.34; } }   /* (the full wording, on a big card) */
+@container (min-width: 300.5px) { .fbox:first-child .ficon { width: 38%; margin-top: 0; margin-bottom: 9cqw; } .fbox h3 { font-size: 7.4cqw; } }
 @container (max-width: 230px) { .fbox h3 { font-size: 7.6cqw; margin-top: 0; } }
 @container (max-width: 170px) { .fbox h3 { margin-bottom: 1.5cqw; } }
 @media (max-height: 320px) { .fboxes .fbox .fin { top: 19%; bottom: 9%; } .fboxes .fbox:nth-child(2) .fin { top: 22%; } .fbox h3 { font-size: max(7.2cqw, 9px); height: auto; margin: 0 0 1.2cqw; } .fbox p.fshort { font-size: max(6.6cqw, 8.6px); line-height: 1.14; margin-top: 0; } .fboxes .fbox p.fshort b { letter-spacing: .02em; } }
