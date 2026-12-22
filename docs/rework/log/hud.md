@@ -122,3 +122,8 @@ sizes; reduced motion; a replay of base 28457. Console clean in all of them.
   taken out so its ends meet in a round, inked again) with Santa's sack bursting out in front. Two pictures: the plaque stays nailed, the sack
   swells from its foot under the pointer, is squashed by the press and gives its shove now and then. Its name stays for screen readers.
 - Built from drawings already in the game by `tools/slayride/bonus_btn.py`; sizes and states: `qa/bonus_btn_shots.py`.
+
+## Menus step aside, and the sound box (2026-12-22, evening)
+- Bonus and information menus: the game behind is blurred, and Santa, the board and the bar fade out while one is open and come back when
+  it closes (`qa/menus_aside.py`, `qa/panels_shots.py`). The blur is a small picture made beforehand, not a live filter.
+- The sound and music box opens straight above the bar; it may overlap the scene.

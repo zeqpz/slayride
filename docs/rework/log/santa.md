@@ -129,3 +129,23 @@ motion and meshes 1.9 MB (were 0.9). An outfit 1.1-1.3 MB, fetched when its worl
   `at(cell)`, `column(r)`, `spin()`, `tier(0..2)`, `react(kind)`. A promise resolves at the contact; null means "use your own wait".
 - His part ends at the contact: the fire, the torn cracker and the bong's own smoke are the board's.
 - Two servers must not share a port on Windows: a second one binds silently and answers some of the first one's requests.
+
+## Beard, face and hands, third round (2026-12-22, evening)
+The owner: still glitched; different physics for each face angle; do not stretch the face; make the beard a layer of its own.
+- **Why the second round did not help.** Hair and skin were one picture on one mesh; weights only chose how much of the pull reached
+  the face. The skull bone itself also took the squash of a big move: measured 32 % on the anticipation, 28 % on big wins.
+- **Now** (`chars/beards.py` holds the outlines and the springs, `chars/cut_beard.py` cuts): every drawing (7 heads, 5 whole-body) is a
+  beard layer, painted on underneath the face, and a face plate over it. The moustache stays with the face. Each drawing has its own beard
+  bones and springs: five for a head, three for a figure. An act carries only the beards of the faces it shows; the others follow the skull.
+- **His face is bone**: the skull and the figure heads do not take scale from their parents, and a face plate hangs on nothing else. The
+  cigar's bone moves the cigar only (the heat had given it half his mouth on the whole-body drawings).
+- `chars/check_beard.py`: skull stretched 0.00 % in every act, no point of a face over 1.3 px off it, the cut edge under 3.5 px (40 px of
+  hair is painted beneath it), beard tips swing 11-36 px. Before believing it on the figures, note that it skips points held by a hinge.
+- Bone numbers are 16 bit in geo.bin now (253 bones are exported, but the numbering while it is built passes 255).
+- The stash outfit's shorter beard: his shirt and braces had been cut out with it (`shirtless`), in its smears too.
+- **Hands**: `hands.py ACT = 1.25` for every hand that acts; the resting hand and the leash hand keep their size (`REST`).
+- **Cigar hand** redrawn: the cigar passes between two fingers that stay whole.
+- **No blowing on the bong**: `g_smoke` is gone; `g_bong` points at the column and counts it filling (`qa/bong_act.py` watches a real round).
+
+Order: `cut_acts.py [skin]`, `cut_skin.py naughty`, `cut_beard.py [skins]`, `cut_face.py`, Blender with `--python-exit-code 3` (without it a
+failed script still exits 0), `pack_rig.py santa`, then once per `--skin`.
