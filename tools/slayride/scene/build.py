@@ -48,6 +48,14 @@ def parts_of(m, share=.07):
     keep = np.isin(lab, [i for i in range(1, n) if st[i, 4] > big * share]).astype(np.uint8); return m * cv2.dilate(keep, np.ones((3, 3), np.uint8))
 
 
+def stand(base, a, x, foot, P):
+    """Set a cut thing down on the snow, its foot at (x, foot): its shadow first - one flat, hard-edged pool thrown a little
+    to the right and toward us, in the scene's own shadow colour - then the thing"""
+    ys, xs = np.nonzero(a[..., 3] > .5); a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; h, w = a.shape[:2]; X, Y = round(x * K - w / 2), round(foot * K - h)
+    sh = cv2.warpAffine(a[..., 3], np.float32([[1, -.34, .34 * h + 4], [0, .15, h * .86]]), (w + h // 2 + 20, h + 24)); sh = blur(cv2.morphologyEx((sh > .4).astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41))).astype(np.float32), 11)
+    over(base, np.dstack([np.full(sh.shape + (3,), P.get('shadow', (.26, .22, .46)), np.float32), smooth(sh, .44, .56) * .4]), X, Y); over(base, a, X, Y)
+
+
 def farmask(P, img):
     """Where the far plane shows (sky, hills): everything above the ground line that is not the near pines, cabin, post"""
     h, w = 540, 960; small = (cv2.resize(img[..., :3], (w, h), interpolation=cv2.INTER_AREA) * 255).astype(np.uint8)
@@ -78,16 +86,16 @@ def main(w, soft):
     for r in P.get('heal', []):                                       # a painted wisp of smoke that would hang there frozen
         x, y, ww, hh = (int(v * K) for v in r); a = (base[y:y + hh, x:x + ww].clip(0, 1) * 255).astype(np.uint8); d = a.max(2).astype(int) - cv2.medianBlur(a, 41).max(2)
         base[y:y + hh, x:x + ww] = cv2.inpaint(a, cv2.dilate((np.abs(d) > 9).astype(np.uint8), np.ones((5, 5), np.uint8)), 7, cv2.INPAINT_TELEA).astype(np.float32) / 255
-    for extra in P.get('patch', []):                                  # a piece of another take, laid in where it differs
-        a = load(f'{RAW}{extra["from"]}.png')[..., :3]; r = extra['rect']; mm = whole(smooth(np.abs(a - clean).max(2), .12, .28) * rectmask(r, 2, lit.shape))
-        s = np.dstack([a, mm]); s = fit(sub(s, r), extra['scale']); over(base, s, round(extra['x'] * K - s.shape[1] / 2), round(extra['foot'] * K - s.shape[0]))
-    for r, x, foot, sc in P.get('move', []):
-        a = np.dstack([lit, whole(smooth(d_clean, .1, .24) * rectmask(r, 2, lit.shape))]); a = fit(sub(a, r), sc)
-        ys, xs = np.nonzero(a[..., 3] > .3); a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; h, ww = a.shape[:2]; X, Y = round(x * K - ww / 2), round(foot * K - h)
-        # its shadow on the snow: flat, hard-edged, thrown to the right and toward us, broken into hatching at its edge
-        sh = cv2.warpAffine(a[..., 3], np.float32([[1, -.42, .42 * h + 4], [0, .2, h * .82]]), (ww + h // 2 + 20, h + 24)); yy, xx = np.mgrid[:sh.shape[0], :sh.shape[1]]
-        near_edge = blur((sh > .5).astype(np.float32), 9); hatch = ((xx + yy * 1.7) % 11 < 5.5); m2 = blur(((near_edge > .62) | ((near_edge > .22) & hatch)).astype(np.float32), .8) * .5
-        over(base, np.dstack([np.full(sh.shape + (3,), P.get('shadow', (.26, .22, .46)), np.float32), m2]), X, Y); over(base, a, X, Y)
+    for extra in P.get('patch', []):                                  # a thing from another take of the same scene, cut along its own outline
+        a = load(f'{RAW}{extra["from"]}.png')[..., :3]; poly = np.int32(extra['poly']); x0, y0 = poly.min(0) - 40; x1, y1 = poly.max(0) + 40; c = a[y0:y1, x0:x1]
+        m0 = np.zeros(c.shape[:2], np.uint8); cv2.fillPoly(m0, [poly - [x0, y0]], 1); k = np.ones((17, 17), np.uint8)
+        g = np.where(cv2.erode(m0, k), cv2.GC_FGD, np.where(m0, cv2.GC_PR_FGD, np.where(cv2.dilate(m0, k), cv2.GC_PR_BGD, cv2.GC_BGD))).astype(np.uint8)
+        cv2.grabCut((c[..., ::-1] * 255).astype(np.uint8).copy(), g, None, np.zeros((1, 65)), np.zeros((1, 65)), 6, cv2.GC_INIT_WITH_MASK)
+        stand(base, fit(np.dstack([c, whole(np.isin(g, (1, 3)).astype(np.float32))]), extra['scale']), extra['x'], extra['foot'], P)
+    for r, x, foot, sc, *outline in P.get('move', []):
+        m = whole(smooth(d_clean, .1, .24) * rectmask(r, 2, lit.shape)) * rectmask((r[0] + 8, r[1], r[2] - 16, r[3] - 6), 9, lit.shape)
+        if outline: q = np.zeros(m.shape, np.uint8); cv2.fillPoly(q, [np.int32(outline[0])], 1); m = m * blur(q.astype(np.float32), 3)
+        stand(base, fit(sub(np.dstack([lit, m]), r), sc), x, foot, P)
     # ---- far: a touch out of focus (baked), so the middle and the stage are where the eye goes
     far = farmask(P, clean) if P.get('far') else np.zeros(lit.shape[:2], np.float32)
     if P.get('farmap'): far = P['farmap'](lit)

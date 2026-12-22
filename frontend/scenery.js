@@ -377,7 +377,7 @@
     // treasure settling: a coin slips off the heap, hops down it and rolls away; a glint pops here and there on the gold
     coins(P, pl, R) {
       const t = clock, U = W / S.k, V = H / S.k, q = P.coins || (P.coins = { next: t + 2, c: [], g: [], gn: t + 1 });
-      if (t > q.next) { const R1 = rnd() < .5; q.c.push({ t, d: R1 ? -1 : 1, x: R1 ? U - S.bx - rand(120, 190) : S.bx + rand(250, 330), y: V - S.by - rand(120, 150), h: [rand(20, 34), rand(12, 20), rand(7, 12)], w: rand(34, 50), s: rand(7, 11), k: rand(.8, 1.1) }); q.next = t + rand(3.5, 9); }
+      if (t > q.next) { const right = rnd() < .6; q.c.push({ t, d: -1, x: right ? U - S.bx - rand(56, 92) : S.bx + rand(424, 476), y: V - S.by - rand(94, 108), h: [rand(20, 34), rand(12, 20), rand(7, 12)], w: rand(34, 50), s: rand(7, 11), k: rand(.8, 1.1) }); q.next = t + rand(3.5, 9); }
       for (let i = q.c.length - 1; i >= 0; i--) {
         const c = q.c[i]; let u = t - c.t, x = c.x, y = c.y, sp = 0; const slip = .55;
         if (u < slip) { const e = u / slip; x += c.d * 26 * e * e; y += 22 * e * e; sp = e * .4; }
@@ -413,7 +413,7 @@
     const w0 = .1 + .1 * noise(t * .2, 7) + Math.min(.55, A.wind / 330) + .6 * clamp(blow(cx), -.2, 1.2); lean[0] += (w0 - lean[0]) * .3; for (let i = SM - 1; i > 0; i--) lean[i] += (lean[i - 1] - lean[i]) * .62;
     let x = cx, y = cy; const seg = L / (SM - 1);
     for (let i = 0; i < SM; i++) {
-      const a = i / (SM - 1), k = lean[i] * (.35 + a) + .05 * Math.sin(t * .8 - a * 5) * a, wd = cw * (.62 + .75 * a) * (.94 + .06 * Math.sin(t * 1.1 - a * 9));
+      const a = i / (SM - 1), k = 1.12 * Math.tanh(lean[i] * (.35 + a)) + .05 * Math.sin(t * .8 - a * 5) * a, wd = cw * (.56 + .72 * a) * (.94 + .06 * Math.sin(t * 1.1 - a * 9));
       if (i) { x += seg * Math.sin(k * 1.15); y -= seg * Math.cos(k * 1.15); }
       const nx = Math.cos(k * 1.15) * wd, ny = Math.sin(k * 1.15) * wd, o = i * 10, v = a * L / 250 - t * .13;
       smokeV.set([x - nx, y - ny, 0, v, a, x + nx, y + ny, 1, v, a], o);
