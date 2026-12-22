@@ -78,6 +78,19 @@ def base(k):
     return j, al
 
 
+def tuck_horns(a, l, r):
+    """NAUGHTY LIST, upright phones: the rams' outer horn tips stood past the screen's edge. Curled in: the last stretch on
+    each side is drawn shorter, more and more toward the tip, so the horn keeps its thickness and its ink. l, r: the columns
+    nothing may pass."""
+    H, W = a.shape[:2]; x = np.arange(W, dtype=np.float32); mp = x.copy()
+    for lim, sg, piv in ((l, -1, 150.0), (W - r, 1, 150.0)):
+        D = piv - lim; k = (piv - D) / D ** 2; d = (piv - x) if sg < 0 else (x - (W - 1 - piv))
+        f = np.where(d > 0, d + k * d * d, d); mp = np.where(d > 0, (piv - f) if sg < 0 else (W - 1 - piv) + f, mp)
+    f = a.astype(np.float32); pm = np.dstack([f[..., :3] * f[..., 3:] / 255, f[..., 3]])
+    o = cv2.remap(pm, np.repeat(mp[None].astype(np.float32), H, 0), np.repeat(np.arange(H, dtype=np.float32)[:, None], W, 1), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    return np.clip(np.dstack([o[..., :3] / np.maximum(o[..., 3:] / 255, 1e-3), o[..., 3]]), 0, 255).astype(np.uint8)
+
+
 def nog_tops(a):
     """NOG BOMB, wide: the gauges and the fuses stood on the barrels' tops, above what a window shows (the board is fitted to
     the base frame's height). Repainted by hand: each gauge now sits on its barrel's face, each fuse comes out of the
@@ -159,6 +172,9 @@ def install(w, k, dbg):
     q = np.clip(pm[..., 3:] / 255, 0, 1)
     out = np.dstack([np.clip(pm[..., :3] / np.maximum(q, 1e-3), 0, 255), pm[..., 3]]).astype(np.uint8)
     if (w, k) == ("nog", "wide"): out = nog_tops(out)
+    if (w, k) == ("naughty", "sq"):
+        left, wide = (ox - x0) * f, BW * s * f                      # the base frame's own edges in this picture
+        out = tuck_horns(out, left - wide * .013, left + wide * 1.013)
     box = [float(v) for v in ((x0 - ox) / s / BW, (y0 - oy) / s / BH, (x1 - ox) / s / BW, (y1 - oy) / s / BH)]
     os.makedirs(os.path.join(A, "world", w), exist_ok=True)
     p = os.path.join(A, "world", w, f"frame_{k}")
