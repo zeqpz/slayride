@@ -1,13 +1,13 @@
 """OpenRouter text-to-audio for the Slay Ride SFX pass. Key from ~/.xmasslot/openrouter-key.txt (never printed)."""
 import json, os, time, urllib.request, urllib.error
 
-KEY_FILE = os.path.expanduser('~/.xmasslot/openrouter-key.txt')
+KEY_FILE = os.environ.get('SLOT_ART_KEY_FILE') or os.path.expanduser('~/.xmasslot/openrouter-key.txt')
 BASE = 'https://openrouter.ai/api/v1'
 MODEL = 'bytedance-seed/seed-audio-1-0'
 
 
 def _key():
-    return open(KEY_FILE, encoding='utf-8').read().strip()
+    return open(KEY_FILE, encoding='utf-8-sig').read().strip()
 
 
 def _req(path, body=None, timeout=240):

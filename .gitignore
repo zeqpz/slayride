@@ -27,3 +27,7 @@ art/slayride/renders/
 art/slayride/lobby/media/cover_*.png
 # sound effect raw takes, cleaned takes and builds: rebuilt by tools/slayride/sfx (gen.py only pays for missing takes)
 art/slayride/sfx_raw/
+
+# rework 2026-12-22: raw generations stay local (shipped cuts, job files and concepts are committed)
+art/slayride/raw/
+.worktrees/

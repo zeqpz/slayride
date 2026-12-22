@@ -172,3 +172,17 @@
 {"name": "splash_mega", "file": "art\\slayride\\raw\\splash_mega.png", "size": [2528, 1696], "mode": "RGB", "cost": 0.13974, "model": "google/gemini-3-pro-image", "secs": 131.7, "t": "2026-12-17 21:12:39"}
 {"name": "paper_wide", "file": "art\\slayride\\raw\\paper_wide.v2.png", "size": [2752, 1536], "mode": "RGB", "cost": 0.139038, "model": "google/gemini-3-pro-image", "secs": 35.6, "t": "2026-12-17 21:14:53"}
 {"name": "splash_mega_ice", "file": "art\\slayride\\raw\\splash_mega_ice.png", "size": [2528, 1696], "mode": "RGB", "cost": 0.139218, "model": "google/gemini-3-pro-image", "secs": 30.1, "t": "2026-12-17 21:52:57"}
+{"name": "c_naughty", "file": "art\\slayride\\raw\\c_naughty.png", "size": [2720, 1530], "mode": "RGB", "cost": 0.0690915, "model": "google/gemini-nano-banana-3", "secs": 26.4, "t": "2026-12-22 01:25:57"}
+{"name": "c_book", "file": "art\\slayride\\raw\\c_book.png", "size": [2720, 1530], "mode": "RGB", "cost": 0.0742365, "model": "google/gemini-nano-banana-3", "secs": 31.1, "t": "2026-12-22 01:26:02"}
+{"name": "c_stash", "file": "art\\slayride\\raw\\c_stash.png", "size": [2720, 1530], "mode": "RGB", "cost": 0.0816735, "model": "google/gemini-nano-banana-3", "secs": 35.7, "t": "2026-12-22 01:26:07"}
+{"name": "c_menu", "file": "art\\slayride\\raw\\c_menu.png", "size": [2720, 1530], "mode": "RGB", "cost": 0.072894, "model": "google/gemini-nano-banana-3", "secs": 36.1, "t": "2026-12-22 01:26:07"}
+{"name": "c_hud", "file": "art\\slayride\\raw\\c_hud.png", "size": [2720, 1530], "mode": "RGB", "cost": 0.084483, "model": "google/gemini-nano-banana-3", "secs": 42.4, "t": "2026-12-22 01:26:13"}
+{"name": "c_snowed", "file": "art\\slayride\\raw\\c_snowed.png", "size": [2720, 1530], "mode": "RGB", "cost": 0.07614, "model": "google/gemini-nano-banana-3", "secs": 42.7, "t": "2026-12-22 01:26:14"}
+{"name": "c_nog", "file": "art\\slayride\\raw\\c_nog.png", "size": [2720, 1530], "mode": "RGB", "cost": 0.0828255, "model": "google/gemini-nano-banana-3", "secs": 45.0, "t": "2026-12-22 01:26:16"}
+{"name": "g_book", "file": "art\\slayride\\raw\\g_book.png", "size": [1536, 864], "mode": "RGB", "cost": 0.045545, "model": "openai/gpt-image-2.6-sunburst", "secs": 56.3, "t": "2026-12-22 01:26:27"}
+{"name": "g_menu", "file": "art\\slayride\\raw\\g_menu.png", "size": [1536, 864], "mode": "RGB", "cost": 0.045355, "model": "openai/gpt-image-2.6-sunburst", "secs": 57.3, "t": "2026-12-22 01:26:29"}
+{"name": "g_hud", "file": "art\\slayride\\raw\\g_hud.png", "size": [1536, 864], "mode": "RGB", "cost": 0.0457, "model": "openai/gpt-image-2.6-sunburst", "secs": 61.1, "t": "2026-12-22 01:26:32"}
+{"name": "g_snowed", "file": "art\\slayride\\raw\\g_snowed.png", "size": [1536, 864], "mode": "RGB", "cost": 0.04554, "model": "openai/gpt-image-2.6-sunburst", "secs": 70.4, "t": "2026-12-22 01:26:41"}
+{"name": "g_naughty", "file": "art\\slayride\\raw\\g_naughty.png", "size": [1536, 864], "mode": "RGB", "cost": 0.045535, "model": "openai/gpt-image-2.6-sunburst", "secs": 76.1, "t": "2026-12-22 01:26:47"}
+{"name": "g_nog", "file": "art\\slayride\\raw\\g_nog.png", "size": [1536, 864], "mode": "RGB", "cost": 0.04541, "model": "openai/gpt-image-2.6-sunburst", "secs": 76.2, "t": "2026-12-22 01:26:47"}
+{"name": "g_stash", "file": "art\\slayride\\raw\\g_stash.png", "size": [1536, 864], "mode": "RGB", "cost": 0.045615, "model": "openai/gpt-image-2.6-sunburst", "secs": 79.3, "t": "2026-12-22 01:26:50"}

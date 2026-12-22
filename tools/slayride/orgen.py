@@ -10,16 +10,17 @@ import base64, io, json, os, sys, time, urllib.request, urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # the owner's OpenRouter key for this game (2026-12-09), kept outside the repo
-KEY_FILE = os.path.expanduser('~/.xmasslot/openrouter-key.txt')
+KEY_FILE = os.environ.get('SLOT_ART_KEY_FILE') or os.path.expanduser('~/.xmasslot/openrouter-key.txt')
 BASE = 'https://openrouter.ai/api/v1'
 RAW = os.path.join(ROOT, 'art', 'slayride', 'raw')
 LOG = os.path.join(ROOT, 'art', 'slayride', 'cost_log.jsonl')
 PROV = os.path.join(ROOT, 'art', 'provenance.jsonl')
+SPEND = os.path.expanduser('~/.slayride/spend.jsonl')
 MODEL = 'openai/gpt-image-2.6-sunburst'
 
 
 def _key():
-    return open(KEY_FILE, encoding='utf-8').read().strip()
+    return open(KEY_FILE, encoding='utf-8-sig').read().strip()
 
 
 def call(path, body=None, timeout=900):
@@ -91,6 +92,11 @@ def generate(job):
 
 
 def _log(rec):
+    try:   # one running spend for every worktree of this pass (orbatch's cap reads it)
+        with open(SPEND, 'a') as f:
+            f.write(json.dumps(rec) + '\n')
+    except OSError:
+        pass
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
     with open(LOG, 'a') as f:
         f.write(json.dumps(rec) + '\n')

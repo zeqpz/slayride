@@ -1,0 +1,86 @@
+# Slay Ride rework, 2026-12-22: the brief every worker builds from
+
+Owner: "it needs alot of rework ... improve animations, dynamic animations, sounds, transitions, lag, performance and
+everything else ... fix everything thats making it sloppy and come off as AI". Work one step at a time, redo it several
+times, keep the best result.
+
+## 1. The reviewer's bar (Engine, quoted in short)
+- **Character:** not static, not a simple back-and-forth loop. Lively, varied, natural, and tied INTO the gameplay, not
+  only reacting beside it.
+- **Symbols:** idle, win and drop life with a purpose, inside the theme. More motion is not better.
+- **UI and bonus:** polished and detailed everywhere, info pages and menus included. Entering a bonus is a real
+  transformation - frame, background, buttons, everything - not a colour shift or a glow.
+- **Originality:** its own identity; no UI or assets reused from our earlier games.
+- **Polish:** core game and secondary screens at one level of quality.
+
+## 2. What was wrong on 2026-12-22 (captures: tools/slayride/qa/capture.py)
+| Where | What reads as sloppy / AI |
+|---|---|
+| Bonus | only the backdrop changed; same frame, tiles, HUD, Santa |
+| HUD | the studio's grey see-through outline bar, shared with our other games |
+| Info, Bonus Buy, replay, pop-ups | black rounded web panels |
+| Santa | one 8 s idle loop; "big win" barely moves him in 4 s |
+| Snow transition | flakes clump into pink patches, a still picture holds ~4 s, the top never covered |
+| Fire (Lighter) | a blurred orange gradient blob on inked art |
+| Win screen | flat yellow discs for coins; frames missing as MEGA WIN lands |
+| Loading | 4 s of black before the ident |
+
+## 3. The look: locked concepts (docs/rework/concepts/*.webp) - match these
+`hud` base HUD · `snowed` SNOWED IN · `naughty` NAUGHTY LIST (Santa as in `naughty_santa`) · `stash` SANTA'S STASH · `nog` NOG BOMB ·
+`book` Game Information · `menu` Bonus menu. Gritty adult underground-comix Christmas: heavy hand-inked outlines of varied
+weight, cross-hatching, saturated flat colour with inked shading.
+
+**Banned (instant fail):** blurred or gradient glow blobs; web panels (rounded translucent boxes, backdrop blur, 1 px
+borders); flat CSS/canvas circles standing in for drawn things; stretched pictures; a zoom of a still as a transition;
+white or magenta fringes on cut-outs; system fonts; emoji; elements that fade in all together; linear motion;
+everything starting or stopping on the same frame; words drawn on an effect.
+
+## 4. How the pieces fit: the world contract
+`frontend/world.js` (Worlds stream) sets `<html data-world="base|snowed|naughty|stash|nog">` and fires on `document`:
+`world:will` {from,to} (start loading and decoding), `world:cover` {to} (the screen is covered: swap now), `world:did` {to}.
+Kinds map: premium/zombie -> snowed, midnight -> naughty, fillup/stash -> stash, nitro -> nog, otherwise base.
+Everybody else READS it. Assets: `assets/world/<world>/...` (frame, tiles, sign), `assets/hud/<world>/...`,
+`assets/santa/skin/<world>/...`. QA hook: `World.to("snowed", {instant:true})`.
+
+| Stream | Owns | Never touches |
+|---|---|---|
+| Worlds | world.js, frames, tile look, plates, transitions (`Trans`), bonus intro/outro, sacks' look per world | HUD markup/CSS, Santa's rig |
+| HUD | the bottom bar, spin, bonus button, FS counter plate, autoplay/volume pop-ups, notice, and their five skins | the board, panels |
+| Panels | Game Information book, Bonus menu, replay card, error card | HUD, board |
+| Santa | charrig.js, yeti.js, tools/slayride/chars, assets/santa, new santaplay.js | the board's own drawing |
+| Effects | symbols' clips and board effects (fire, cracker, burst, win act), win screens | worlds, HUD |
+| Sound | every cue, the mix, music layers | visuals |
+
+index.html is shared: put new code in your own file, touch only your own region, keep the diff small, delete code you replace.
+
+## 5. How to work: step, takes, pick
+1. One element at a time. Write down in one line what it must say to the player.
+2. Make 2-4 real takes (art: `orbatch.py --takes`; motion: different timing or staging, not a tweak).
+3. Capture each with `capture.py` (sheets show real frames with times), look at every sheet, score 0-2 on: reads at game
+   size in one second · fits the inked world · weight and timing · belongs to this moment of the game · no AI tell.
+4. Keep the best, say why in `docs/rework/log/<stream>.md` (take, score, verdict - one line each). Under 8/10: redo.
+5. Commit each finished element on your branch.
+
+## 6. Motion rules (docs/rework/craft/*.md in full)
+- Every action: anticipation (opposite way, 15-25 %) -> fast main move -> overshoot 5-8 % -> settle. Rise eases out, falls ease in.
+- Overlap: body 0, head +2 f, arms +4 f, loose parts +6 f; they stop later than the body. No twins.
+- Squash keeps volume and scales from the contact point. Arcs, not lines.
+- Effects: anticipation -> contact (brightest) -> dissipation that ERODES in inked steps, never a soft fade. Stagger the layers.
+- Holds are timing too; a held pose still breathes. The biggest change lands on the point of the moment.
+- Compositor-only properties (transform, opacity) or one canvas; one shared clock; nothing loops off screen.
+
+## 7. Hard rules
+- Results come from the book. Nothing visual changes a payout, waits beyond the tempo clock (`tempo()`, Rapid, Skip) or
+  hides a result. Cosmetic randomness is seeded in replays.
+- Texts stay real DOM text through `T()`, in both real-money and social wording; no BUY/BET/PAY lettering inside art.
+- Works at 1600x900, 1200x675, 800x450, 400x225, 1024x768, 390x844, 844x390. Phones (`window.MOBILE`): no filters, one
+  full-screen layer at a time, phone-size copies of big art.
+- Reduced motion keeps working. Console clean. No external requests.
+- Keep the owner's earlier calls (docs/art_bible.md sections 10-14): never stretch art, normal skies, no rings in the sky,
+  background plates don't slide or bounce, no text labels on effects, plain poster pictures on the buy cards, the win
+  ladder stays one ice family.
+- Art: `tools/slayride/orbatch.py`, model `google/gemini-nano-banana-3` (~$0.08 a picture, takes references and holds
+  layout) or `openai/gpt-image-2.6-sunburst` (~$0.05, real transparency with `"background":"transparent"`). The key is
+  read from the file in `SLOT_ART_KEY_FILE`; never print, copy or commit it. Whole pass capped at $25.
+- Do not commit raw generations (`art/slayride/raw`), captures or keys. Commit shipped assets, job files and tools.
+- No push, no upload to Engine from a worker.
