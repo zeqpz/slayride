@@ -16,7 +16,7 @@ for timing) and names, for every frame gap over 90 ms and every task over 50 ms,
 before (a new visitor's first time: every run is a fresh profile), and which paints they were: what warm.js has to know.
 
 frames  = pictures the browser really put on screen (Display::DrawAndSwap), p50/p95/worst of the gaps between them;
-raf     = the same for the page's own animation frames; busy = main thread, ms a second; long = tasks over 50 ms.
+raf     = the same for the page's own animation frames (rafs a second; rlate = % of the time spent in gaps over 24 ms); busy = main thread, ms a second; long = tasks over 50 ms.
 """
 import base64, collections, json, os, statistics, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -141,7 +141,7 @@ def analyse(ev, raf, errs):
     fg = [(y - x) / 1000 for x, y in zip(swaps, swaps[1:])]; rg = [y - x for x, y in zip(raf, raf[1:])]
     long = sorted((e for e in tasks if e["dur"] > 50000), key=lambda e: e["ts"])
     ms = lambda n: round(sum(e.get("dur", 0) for e in xs if e["name"] in n) / 1000 / dur, 1)
-    R = {"secs": round(dur, 2), "frames": len(swaps), "fps": round(len(swaps) / dur, 1), "f50": pct(fg, .5), "f95": pct(fg, .95), "fmax": max(fg or [0]), "r50": pct(rg, .5), "r95": pct(rg, .95), "rmax": max(rg or [0]),
+    R = {"secs": round(dur, 2), "frames": len(swaps), "fps": round(len(swaps) / dur, 1), "f50": pct(fg, .5), "f95": pct(fg, .95), "fmax": max(fg or [0]), "rafs": round(len(raf) / dur, 1), "r50": pct(rg, .5), "r95": pct(rg, .95), "rmax": max(rg or [0]), "rlate": round(100 * sum(g for g in rg if g > 24) / max(1, sum(rg))),
          "over33": sum(g > 33.4 for g in fg), "busy": round(sum(e["dur"] for e in tasks) / 1000 / dur, 1), "script": round(sum(v for k, v in self_t.items() if k in ("FunctionCall", "EvaluateScript", "FireAnimationFrame", "TimerFire", "EventDispatch", "RunMicrotasks", "v8.compile", "V8.CompileCode")) / 1000 / dur, 1),
          "style": ms({"UpdateLayoutTree"}), "layout": ms({"Layout"}), "paint": ms({"Paint", "PrePaint", "Layerize", "Commit"}), "gc": ms({"MinorGC", "MajorGC"}), "raster": ms({"RasterTask"}), "decode": ms({"Decode Image", "ImageDecodeTask"}),
          "gpu": round(sum(e.get("dur", 0) for k, v in by.items() if names.get(k) == "CrGpuMain" for e in v if e["name"] == "GPUTask") / 1000 / dur, 1), "long": len(long), "longest": round(max([e["dur"] for e in long] or [0]) / 1000),
@@ -203,7 +203,7 @@ def analyse(ev, raf, errs):
 
 
 res = {n: [] for n, _ in BUILDS}
-KEYS = ("secs", "frames", "fps", "f50", "f95", "fmax", "over33", "r50", "r95", "rmax", "busy", "script", "style", "layout", "paint", "gc", "raster", "decode", "gpu", "long", "longest")
+KEYS = ("secs", "frames", "fps", "f50", "f95", "fmax", "over33", "rafs", "r50", "r95", "rmax", "rlate", "busy", "script", "style", "layout", "paint", "gc", "raster", "decode", "gpu", "long", "longest")
 for i in range(RUNS):
     for n, port in (BUILDS if i % 2 == 0 else BUILDS[::-1]):
         try: res[n].append(run(int(port)))

@@ -522,7 +522,7 @@
     raf = 0; if (idle()) { last = 0; timer = setTimeout(next, 250); return; }
     const dt = last ? Math.min(.1, (ts - last) / 1000) : TICK / 1000; last = ts; clock += dt; if (shown.stut.length && clock > shown.stut[shown.stut.length - 1] + .2) shown.stut.length = 0;
     moveWind(dt); drawMid(shown, dt); drawNear(shown, dt);
-    timer = setTimeout(next, Math.max(0, TICK - 7 - (performance.now() - ts)));
+    raf = FrameLoop.raf(tick, TICK - (performance.now() - ts));
   }
   const next = () => { timer = 0; if (!raf) raf = requestAnimationFrame(tick); };
   function kick() { if (!mid || RM) { if (mid && shown && shown.live) { drawMid(shown, 0); drawNear(shown, 0); } return; } if (!timer && !raf) next(); }

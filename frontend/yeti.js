@@ -15,13 +15,16 @@
 (function () {
   "use strict";
   const RANK = { win: 1, win2: 1, toss: 1, toss_cool: 1, lose: 2, toss_many: 2, g_light: 2, g_rope: 2, g_smoke: 2, big_win: 3, mega: 4, epic: 5, bonus: 6 };
-  let rig = null, host = null, rank = 0, until = 0, lit = null, thrown = null, held = null;
+  let rig = null, host = null, rank = 0, until = 0, lit = null, thrown = null, held = null, tall = -1, eye = null;
   const Y = (window.Yeti = {});
   const now = () => performance.now();
   Y.mount = async (hostEl, opts = {}) => {
     if (rig) Y.destroy();
     if (!hostEl || !window.CharRig) return false;
     host = hostEl;
+    // his box's height as the page last laid it out: up() is asked in the middle of the round's work, where measuring costs a layout
+    if (eye) eye.disconnect();
+    tall = -1; eye = window.ResizeObserver ? new ResizeObserver(() => { tall = host ? host.clientHeight : 0; }) : null; if (eye) eye.observe(host);
     try { rig = await CharRig.make({ host: hostEl, base: opts.base || "assets/santa/rig/", flip: !!opts.flip, headroom: opts.headroom || 1.06, maxFps: opts.maxFps || 60, skin: opts.skin || null }); } catch (e) { rig = null; }
     rank = 0; until = 0;
     if (rig && lit) { rig.tint(lit.body, 0); rig.weather(lit.flakes === undefined ? 9 : lit.flakes); }
@@ -29,7 +32,7 @@
   };
   // the scene's light on him and how hard it snows in front of him ({ body: "#rrggbb", flakes }: scenery.js Layers.mood)
   Y.mood = (m, ms) => { if (!m) return; lit = m; if (rig) { rig.tint(m.body, ms === undefined ? 900 : ms); rig.weather(m.flakes === undefined ? 9 : m.flakes); } };
-  Y.up = () => !!rig && !!host && !host.hidden && host.clientHeight > 0;
+  Y.up = () => !!rig && !!host && !host.hidden && (tall < 0 ? host.clientHeight : tall) > 0;
   Y.busy = () => now() < until || held !== null || !!(rig && (rig.busy("santa") || rig.busy("head")));
   let came = 0;
   const begin = (clip, r, wait, o = {}) => {

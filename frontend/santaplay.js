@@ -42,12 +42,12 @@
     if (ms) gazeT = setTimeout(() => Yeti.lookAt(0, 0), ms);
   };
   SP.at = el => { if (!can() || !el) return; Yeti.look("g_look"); lean(centre(el), 1500); };
-  SP.column = r => {
+  SP.column = r => requestAnimationFrame(() => {                  // (in the frame's own turn: asked from the landing's timer it laid the page out once more)
     if (!can()) return;
     if (due && r >= REELS - 3) { const ev = due; due = null; prepare(ev); return; }
     const b = $("board").getBoundingClientRect();
     lean({ x: b.left + b.width * (r + .5) / REELS, y: b.top + b.height * (.86 - .03 * r) }, 520);
-  };
+  });
   SP.spin = () => {
     if (!window.Yeti || !Yeti.up()) return;
     plan(6500);

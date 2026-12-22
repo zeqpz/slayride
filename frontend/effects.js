@@ -36,11 +36,11 @@
     g.drawImage(A.img, f[0], f[1], f[2], f[3], (f[4] - f[6] * ax) * k, (f[5] - f[7] * ay) * k, f[2] * k, f[3] * k); g.restore();
   };
 
-  /* ---- the clock: one requestAnimationFrame for every show, never more than about 63 pictures a second ---- */
-  const shows = new Set(); let raf = 0, last = 0;
+  /* ---- the clock: one requestAnimationFrame for every show (frameloop.js: about sixty a second on any screen) ---- */
+  const shows = new Set(); let raf = 0;
   function frame(now) {
     raf = 0;
-    if (now - last >= 14.5) { last = now; for (const s of shows) s.step(now); }
+    for (const s of shows) s.step(now);
     if (shows.size && !raf) raf = requestAnimationFrame(frame);
   }
   FX.show = (draw, pace = () => 1) => {

@@ -8,7 +8,7 @@
 <!-- the code is asked for before the parser meets the first picture further down: everything else waits for it -->
 <link rel="preload" as="script" href="assets/spine/pixi.min.js">
 <link rel="preload" as="style" href="world.css"><link rel="preload" as="style" href="hud.css"><link rel="preload" as="style" href="panels.css"><link rel="preload" as="style" href="effects.css">
-<link rel="preload" as="script" href="loader.js"><link rel="preload" as="script" href="rgs.js"><link rel="preload" as="script" href="smokefx.js"><link rel="preload" as="script" href="effects.js"><link rel="preload" as="script" href="warm.js"><link rel="preload" as="script" href="rules.js"><link rel="preload" as="script" href="world.js"><link rel="preload" as="script" href="scenery.js"><link rel="preload" as="script" href="framelights.js"><link rel="preload" as="script" href="worldlook.js"><link rel="preload" as="script" href="worldtrans.js"><link rel="preload" as="script" href="boardgl.js"><link rel="preload" as="script" href="hud.js"><link rel="preload" as="script" href="panels.js"><link rel="preload" as="script" href="hudfit.js"><link rel="preload" as="script" href="soundworld.js">
+<link rel="preload" as="script" href="frameloop.js"><link rel="preload" as="script" href="loader.js"><link rel="preload" as="script" href="rgs.js"><link rel="preload" as="script" href="smokefx.js"><link rel="preload" as="script" href="effects.js"><link rel="preload" as="script" href="warm.js"><link rel="preload" as="script" href="rules.js"><link rel="preload" as="script" href="world.js"><link rel="preload" as="script" href="scenery.js"><link rel="preload" as="script" href="framelights.js"><link rel="preload" as="script" href="worldlook.js"><link rel="preload" as="script" href="worldtrans.js"><link rel="preload" as="script" href="boardgl.js"><link rel="preload" as="script" href="hud.js"><link rel="preload" as="script" href="panels.js"><link rel="preload" as="script" href="hudfit.js"><link rel="preload" as="script" href="soundworld.js">
 <script>
 // The phone tier (Engine live test, 2026-11-30, front v14: "on an iPhone 12 the game page refreshed on its own and then
 // crashed"). Safari kills a page that outgrows its memory, and on iOS every animating, 3D-transformed, will-change or
@@ -1234,10 +1234,19 @@ window.Ident = (() => {
     90%  { transform: translateY(0) scale(calc(1 + .035 * var(--bnc, 1)), calc(1 - .035 * var(--bnc, 1))); animation-timing-function: ease-out; }   /* a smaller second landing */
     100% { transform: none; }
   }
+  /* (perf, 2026-12-22) A tile the board's canvas draws only keeps time here: an animation of the same length with nothing in it,
+     and boardgl.js works the fall out from it (FLY, the same keyframes). Thirty-five cells moved by the style sheet that nobody
+     sees were half of a spin's work on a slow machine. (:where: as strong as the rules they follow, so what came after them still does) */
+  .cell.tdrop:where(#board.gl .drawn) { animation-name: tileFall; }
+  .cell.tdrop:where(#board.gl .drawn) > .smear { animation: none; }
+  @keyframes tileFall {}
+  @keyframes tileOut {}
   /* the reveal: the column on the board drops out through the floor under the same gravity (the
      lower tiles are out sooner), and each cell comes straight back in from above (dropReel) */
   .cell.fallout { animation: fallOut calc(.3s * var(--tempo, 1) * var(--droptime, 1)) linear forwards; transform-origin: 50% 100%; }
   .cell.fallout > .smear { animation: smearOut calc(.3s * var(--tempo, 1) * var(--droptime, 1)) linear forwards; }
+  .cell.fallout:where(#board.gl .drawn) { animation-name: tileOut; }
+  .cell.fallout:where(#board.gl .drawn) > .smear { animation: none; }
   @keyframes fallOut {
     0%   { transform: none; animation-timing-function: cubic-bezier(.333, 0, .667, .333); }
     100% { transform: translateY(var(--out, 700px)) scale(calc(1 - .06 * var(--blur, 1)), calc(1 + .09 * var(--blur, 1))); }
@@ -2447,6 +2456,7 @@ window.Ident = (() => {
   </div>
 </div>
 
+<script src="frameloop.js"></script>
 <script src="loader.js"></script>
 <script src="assets/spine/pixi.min.js"></script>
 <script src="rgs.js"></script>
@@ -2787,7 +2797,7 @@ function buildBoard() {
   spray.className = "spraylayer"; spray.id = "sprayLayer";
   board.appendChild(spray);
   // a Multi that dropped in bare gets its value sprayed on the moment it has landed
-  board.addEventListener("animationend", e => { if (e.animationName === "tumbleDrop") sprayDue(e.target); });
+  board.addEventListener("animationend", e => { if (e.animationName === "tumbleDrop" || e.animationName === "tileFall") sprayDue(e.target); });
   prepareSpray();   // normally already under way behind the loading screen
   multIdle();
   startRims();
@@ -2906,6 +2916,7 @@ function fillCell(cell, sym) {
   const el = cell.ico || cell;   // a board cell fills its lasting icon box
   el.replaceChildren();
   const rig = cell.ico ? rigEl(artOf(sym.name), def.label) : null;   // an animated symbol, once the rigs have loaded
+  if (cell.ico) cell.classList.toggle("drawn", !!rig && !!BoardGL.on && def.cls !== "booster");   // all of it is on the board's canvas
   // the Multi shows its value as the tile itself - that number is what the player cares about
   if (def.cls === "booster") {
     if (rig) el.append(rig);
@@ -3577,6 +3588,7 @@ function makeSmears() {
         pic.src = url;
         return pic.decode().catch(() => {}).then(() => {   // decoded before a cell shows it, and held so it stays so
           smearPics.push(pic);
+          if (window.BoardGL && BoardGL.smear && BoardGL.on !== false) BoardGL.smear(url, pic);
           SMEARS[name] = url;
           eachCell((el, r, y) => { if (shownSym[r] && shownSym[r][y] && shownSym[r][y].name === name) smearOn(el, name); });
         });

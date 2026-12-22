@@ -210,7 +210,7 @@
     try {
       await Load.gpu(() => app.init({ backgroundAlpha: 0, antialias: true, autoDensity: true, resolution: res, resizeTo: stageEl, preference: "webgl", hello: false }));
     } catch (e) { stageEl.remove(); return null; }
-    app.ticker.maxFPS = maxFps;
+    app.ticker.maxFPS = window.FrameLoop && maxFps >= 60 ? 0 : maxFps;   // (frameloop.js already gives about 60 a second)
     app.canvas.style.display = "block";
     stageEl.appendChild(app.canvas);
     let alive = true, dirty = true, frozen = false;
@@ -612,8 +612,8 @@
       viewBox = { x0: man.cx - app.screen.width / 2 / k, x1: man.cx + app.screen.width / 2 / k, y0: man.ground_y - h * (1 + ROOM.top) / k, y1: man.ground_y + h * ROOM.bottom / k };
       touch();
     };
-    let ro = null;
-    if (window.ResizeObserver) { ro = new ResizeObserver(fit); ro.observe(host); }
+    let ro = null, boxH = -1;   // boxH: his box's height as the observer last had it (asking the page every frame laid it out twice)
+    if (window.ResizeObserver) { ro = new ResizeObserver(() => { boxH = host.clientHeight; fit(); }); ro.observe(host); }
     app.renderer.on("resize", fit);
     fit();
 
@@ -638,7 +638,7 @@
     const tick = () => {
       const now = performance.now();
       // nothing at all while he is not on the screen
-      if (host.hidden || !host.clientHeight || document.documentElement.classList.contains("biwall")) { gone = true; return; }      // (biwall: under a bonus intro)
+      if (host.hidden || !(boxH < 0 ? host.clientHeight : boxH) || document.documentElement.classList.contains("biwall")) { gone = true; return; }      // (biwall: under a bonus intro)
       if (gone) { gone = false; fit(); }
       // his quiet base moves a couple of pixels a second: half the frames are enough until something happens
       const busy = T.some(t => !t.C.loop && !(t.i === 1 && t.wait) || t.fade !== null) || particles.some(p => !p.sim) || light.to !== null || look.vr * look.vr + look.vx * look.vx > 4;
