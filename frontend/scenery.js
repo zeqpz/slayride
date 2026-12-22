@@ -88,7 +88,7 @@
     float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + vec2(1., 1.)), f.x), f.y); }
     void main() { float y = abs(mod(va.y, 2.) - 1.); vec4 t = texture2D(tex, cell.xy + cell.zw * vec2(va.x, y));
       vec2 q = mod(vp - drift, 512.) ; float g = n(q * .035) * .62 + n(q * .09) * .38, th = smoothstep(.34, 1., va.z) * 1.02 - .02;
-      float k = smoothstep(th, th + .025, g), e = 1. - smoothstep(th + .025, th + .085, g); t.rgb = mix(t.rgb, ink.rgb * t.a, e * step(.36, va.z)); gl_FragColor = t * k * ink.a * smoothstep(0., .04, va.z); }`;
+      float k = smoothstep(th, th + .025, g), e = 1. - smoothstep(th + .025, th + .085, g); t.rgb = mix(t.rgb, ink.rgb * t.a, e * step(.36, va.z)); gl_FragColor = t * k * ink.a; }`;
 
   class Plane {
     constructor(id) {
@@ -255,12 +255,12 @@
   // the yard's small sounds (soundworld.js), quiet and seldom: never the same one twice within its own rest
   const said = {};
   function say(name, rest, vol, x) {
-    if (!window.SoundWorld || document.hidden || !document.getElementById("app") || (said[name] || -99) + rest > clock) return;
+    if (!window.SoundWorld || document.hidden || (said[name] || -99) + rest > clock) return;
     said[name] = clock; SoundWorld.cue(name, { vol, pan: clamp((x / 1920 - .5) * 1.4, -.8, .8) });
   }
 
   // ---------------------------------------------------------------- what a gust sets loose
-  const wisps = [], falls = [], puffs = [];
+  const wisps = [], falls = [], puffs = [], PUFF = [.05, .12, .24, .4, .6, .85];     // (the burst's six drawings, seconds)
   let nextClump = 6;
   function spill(a, t) {
     const P = shown; if (!P || !P.live || RM) return; const A = P.J.air;
@@ -457,7 +457,7 @@
       const al = smooth(u, 0, .05), an = 1.57 - .1; pl.turn(r, x, y, f.k * .9, f.r + fall * 1.5, al * (1 - bl)); pl.turn(s, x, y, f.k * .9, an, al * bl);
     }
     for (let i = puffs.length - 1; i >= 0; i--) {
-      const f = puffs[i], u = (t - f.t) * 13, n = Math.floor(u); if (n > 5) { puffs.splice(i, 1); continue; }
+      const f = puffs[i], w = t - f.t, n = PUFF.findIndex(v => w < v), u = w * 9; if (n < 0) { puffs.splice(i, 1); continue; }   // (thrown up fast, torn apart slowly)
       const r = R[`puff${n}`], k = f.k * .92 * (1 + .1 * Math.min(1, u / 2)); if (r) pl.quad(r, k, 0, 0, k, f.x - r[2] * k / 2 + u * 3, f.y - r[3] * k * .965, 1);
     }
     for (const e of (J.air.extraNear || [])) EXTRA[e](P, pl, R, dt);
@@ -524,7 +524,8 @@
 
   // ---------------------------------------------------------------- the doors
   async function show(w) {
-    now = w; const P = await load(w); if (now !== w || P.gone) return P;
+    now = w; if (mid && !(worlds.get(w) || {}).live) mid.cv.style.visibility = near.cv.style.visibility = "hidden";   // (never the old scene's bushes over the new one's picture)
+    const P = await load(w); if (now !== w || P.gone) return P;
     if (MOB && thin) thin.world = w;
     if (!MOB && P.live) { shown = P; wind.cfg = P.J.air; wind.gusts.length = 0; wisps.length = falls.length = puffs.length = 0; elf = null; nextElf = clock + rand(6, 14); wind.next = clock + rand(1, 2.5); nextClump = clock + 3; if (at0) standAt(at0); mid.cv.style.visibility = near.cv.style.visibility = "visible"; kick(); }
     clearTimeout(show.t); show.t = setTimeout(() => { for (const k of [...worlds.keys()]) if (k !== now && k !== coming) release(k); }, 1500);   // the world left is let go
@@ -554,7 +555,7 @@
   const MOODS = { base: { body: "#cfcbe0", ground: "#c1c7cd", shade: "#b9c4ee", snow: "#f2f0fe", flakes: 7 }, snowed: { body: "#c3d0e2", ground: "#c6c7cd", shade: "#cce2f9", snow: "#f4faff", flakes: 20 },
                   naughty: { body: "#b7a9d4", ground: "#9bb1cd", shade: "#b0a2e6", snow: "#d9cffd", flakes: 5 }, nog: { body: "#e8c9b4", ground: "#c1c5cd", shade: "#e2a88a", snow: "#ffe3cc", flakes: 0 }, stash: { body: "#e6d2b4", ground: "#c4cbc2", shade: "#a08058", snow: "#ffe9b0", flakes: 0 } };
   window.Scenery = { start, show, load, release, layout, gust: a => gust(a === undefined ? 1 : a), surge, hold: (why, on) => { if (on) holds.add(why); else holds.delete(why); kick(); }, stand: standAt, EXTRA,
-                     get world() { return now; }, get ready() { return started; }, set clock(v) { clock = v; }, get clock() { return clock; }, _: { worlds, wind, S, wisps, falls, puffs, step: dt => { clock += dt; moveWind(dt); drawMid(shown, dt); drawNear(shown, dt); } },   // (QA: tools/slayride/qa)
+                     get world() { return now; }, get ready() { return started; }, set clock(v) { clock = v; }, get clock() { return clock; }, _: { worlds, wind, S, wisps, falls, puffs, soon: () => { nextElf = nextClump = 0; }, step: dt => { clock += dt; moveWind(dt); drawMid(shown, dt); drawNear(shown, dt); } },   // (QA: tools/slayride/qa)
                      debugPics: () => [...worlds.keys()].flatMap(w => ["mid.webp", "near.webp", "far.webp"].map(f => BASE + w + "/" + f)) };
   window.Layers = { start, layout, scene: n => show(OF[n] || "base"), mood: n => MOODS[OF[n] || "base"], stand: standAt, get config() { return shown && shown.J; }, get ready() { return started; } };
   window.SceneFX = { start() {}, layout() {}, surge };
