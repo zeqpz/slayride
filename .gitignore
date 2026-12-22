@@ -36,3 +36,8 @@ art/slayride/raw/
 art/slayride/scene/*/plate.png
 art/slayride/scene/*/far.png
 art/slayride/scene/*/mid/
+
+# the acting pieces are cut from src/ by tools/slayride/chars/cut_acts.py (and cut_skin.py)
+art/slayride/chars/*/parts_act/
+art/slayride/chars/santa/parts_rig/
+art/slayride/chars/santa/rig_build/rig/

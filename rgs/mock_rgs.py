@@ -72,7 +72,7 @@ class Mode:
         idx = self.jsonl + ".idx"
         src = os.path.join(PUBLISH, f"books_{self.name}.jsonl.zst")
         # the cache is rebuilt whenever the published books are newer (a stale cache served old math)
-        stale = os.path.exists(idx) and os.path.getmtime(idx) < os.path.getmtime(src)
+        stale = os.path.exists(idx) and os.path.exists(src) and os.path.getmtime(idx) < os.path.getmtime(src)   # (a sparse checkout has the cache only)
         if stale or not (os.path.exists(self.jsonl) and os.path.exists(idx)):
             print(f"[{self.name}] decompressing books (first run)...", flush=True)
             os.makedirs(CACHE, exist_ok=True)

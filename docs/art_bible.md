@@ -35,18 +35,21 @@ open over a striped shirt, cigar, tattoo NAUGHTY on the forearm, black boots. Br
 bloodshot eyes, green-tinted crooked antlers, spiked collar on a chain Santa holds. Snowman: lumpy, mean, jagged
 coal-teeth scowl, carrot nose, bowler hat with a red band, green scarf, stick arms, a red electric guitar.
 Turnarounds and expressions: Stage 6.
-Santa's live rig (v3, 2026-12-16, `tools/slayride/chars/char_rig.py` + `cut_v3.py`): Santa and Brutus are each one
-connected mesh deformed by blended bone weights, so joints bend and stretch with no gaps between parts; the beckoning
-hand has four three-bone fingers and a two-bone thumb that curl one after another. The toss keeps its drawn coin-hold
-and flick hands, dissolved in and out. Toss release frame 11 and shove armfuls 15/31/46 are unchanged.
-The raised arm's fur cuff (2026-12-17) is its own rigid layer, `cuff_r`, that moves with the upper arm, drawn over the
-body and under the forearm (the forearm and both toss hands hang from it). Under it the coat has a drawn hanging sleeve
-and only a light pull from the arm (`arm_r_coat`, at most 0.35), and the elbow rises with the wrist so the upper arm
-hardly swings. The coat under the arm used to stretch up to 17x in the toss and turn inside out; it is now at most 1.7x
-in every clip (numbers and pictures in `art/slayride/work/santa_armpit/`).
-Brutus (2026-12-17) is drawn at Santa's left foot, which the mirror put toward the reels, under the frame. He is shown
-turned round at Santa's other side, his collar under the chain hanging from Santa's fist (`BRUTUS` in index.html: the
-rig's `move` option shifts his mesh and his paws' shadows in the art, `charrig.js`).
+Santa's live rig (v4, 2026-12-22, `tools/slayride/chars`): one skeleton, and SLOTS that swap drawings on it the way a
+cut-out animator does - seven heads (away, look, front, peer, laugh, blow, roar), fifteen hands, five Brutus heads and five
+whole-body key drawings (lean, laugh, rain, rodeo, whip), every one an edit of his own master so he stays the same man. He
+faces the reels now; the master's head (drawn looking the other way) is how he looks down at Brutus.
+- Pipeline: `cut_acts.py` (drawings -> pieces) -> `char_rig.py` in Blender with `santa_rig.py` (bones, weights, slots, springs)
+  and `santa_acts.py` (every act, pose to pose) -> `pack_rig.py` -> `assets/santa/rig`. Look at any clip with `sheet.py`.
+- A drawing is swapped on the fastest frame of a move, under a smear of itself (`~h` / `~v` pieces: the picture dragged along one
+  axis); how much smear shows is measured in Blender from how fast the piece moves. Standing still he is always sharp.
+- Three tracks play at once: his body, his head, Brutus. `frontend/santaplay.js` decides what and when: small acts while the game
+  waits, his eyes on the columns and on what pays, and the board's features out of his hands (lighter, cord, smoke, coins).
+- The big moments are shapes with one-word names: LEAN (two scatters down), LAUGH (BIG), Y (MEGA), RODEO (EPIC: he is on the
+  reindeer), WHIP (a bonus is won). A teased bonus that does not come: he looks at the board, at you, and his ash falls off.
+- Outfits are the same pieces drawn again (`cut_skin.py`: snowed, stash; naughty is a recolour), packed to the same places, so a
+  change of clothes is a change of atlas (`assets/santa/skin/<world>`). nog keeps his clothes and gets the mug.
+- Brutus stands at Santa's far side facing out, on the chain from his fist; he turns his head to the reels and to Santa.
 
 ## 9. Technical limits
 Masters: symbols 512 (1024 high/scatter/feature), backgrounds 3840x2160 + 2160x3840. Transparent output keyed from flat
@@ -162,7 +165,21 @@ Drawn art, moved by script (`Trans` in index.html, pictures in `assets/trans/`, 
 - Re-running `install_art.py` would put back the old menu pictures and plates: these installers (`install_win_art.py`,
   `install_boxes.py`, `sky_normal.py`) are the source now.
 
-## 15. Scenes in four planes (2026-12-22)
+## 15. The bonus worlds on the board (2026-12-22)
+(Replaces section 11's snow, list and gift-wrap transitions.) Each bonus rebuilds the board in its own material: SNOWED IN glacier
+ice, NAUGHTY LIST Krampus's iron with chains, skulls and candles, SANTA'S STASH a green and brass treasure crate, NOG BOMB an oak and
+copper still running over. Frame, sign, reel cells, the sacks' name plates and the lights all change; the opening, the sacks' places
+and the board's size never do.
+- **A world's frame is an edit of the base frame** and is laid over it by its opening (`install_world_frames.py`). It may stand out
+  sideways a little; above the base frame there is no room in the window.
+- **Light falls on things:** every light has a baked patch of what stands round it, lit in its colour, the ink still black
+  (`world_lights.py`), as strong as the light is at that moment. No free-floating haze.
+- **Cells are drawn things** with a calm, even middle. Check all 18 symbols with `qa/cells_contrast.py` after touching one.
+- **A transition is the world's material moving with weight** (avalanche, iron doors, crate lid, pouring nog), never a zoom, never a
+  cross-fade. Pictures move on the compositor only, painted before they move; smears are baked and gone on landing.
+- Takes and reasons: `docs/rework/log/worlds.md`.
+
+## 16. Scenes in four planes (2026-12-22)
 Sections 10, 12 and 14 describe the scenes before this pass; the pictures and scripts they name (layers.js, skyfx.js, scenefx.js,
 `bonus_wall*`, `scene/layers`, `plate_<k>`) are gone. Every world is now FAR (soft), MID, STAGE and NEAR, painted at 4K, built by
 `tools/slayride/scene/` and played by `frontend/scenery.js`; places and numbers live in `tools/slayride/scene/worlds.py`, the takes

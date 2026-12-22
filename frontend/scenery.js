@@ -26,15 +26,15 @@
 //                            if they were not asked for)       Scenery.load(world) -> Promise, pictures decoded and
 //                            on the card                       Scenery.gust(strength 0..1)  Scenery.surge()
 //   Scenery.hold(why, on)    stop drawing while something covers the scene
-//   Layers / SceneFX         the names the rest of the page already calls (start, layout, scene, mood, surge)
-// It follows the world events (world.js: world:will loads, world:cover swaps, world:did lets the old one go) and
-// Scene.to (index.html). A phone (window.MOBILE) keeps one flat picture with the near plane painted in and gets one
+//   Layers / SceneFX         the names the rest of the page already calls (start, layout, mood, stand, surge)
+// It follows the world events (world.js) and nothing else: world:will loads - the transition's cover waits for it -,
+// world:cover swaps the plate and all that lives in it in one step, world:did lets the old world go. (WorldTrans.early, at the
+// start of a round that holds a bonus and at the press that buys one, starts the loading sooner still.) A phone (window.MOBILE) keeps one flat picture with the near plane painted in and gets one
 // light layer of snow; reduced motion gets one still frame.
 (function () {
   "use strict";
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches, MOB = !!window.MOBILE;
   const BASE = "assets/scene/", TICK = 1000 / 30;
-  const OF = { normal: "base", zombie: "snowed", midnight: "naughty", stash: "stash", nitro: "nog" };   // Scene.to's names
   const q = new URLSearchParams(location.search);
   // (cosmetic dice, seeded: a replayed round is blown about alike every time)
   let seed = (q.get("replay") === "true" ? 7919 * (+(q.get("event") || 0) + 1) : (Date.now() ^ 0x5bd1e995)) >>> 0;
@@ -95,7 +95,7 @@
       this.cv = document.createElement("canvas"); this.cv.id = id; this.cv.setAttribute("aria-hidden", "true");
       this.on = false; this.lost = false;
       this.cv.addEventListener("webglcontextlost", e => { e.preventDefault(); this.lost = true; });
-      this.cv.addEventListener("webglcontextrestored", () => { this.lost = false; try { this.boot(); } catch (e) { return; } shown = null; for (const [n, w] of worlds) { w.gone = true; worlds.delete(n); } show(now); });   // (every picture again, from the browser's cache)
+      this.cv.addEventListener("webglcontextrestored", () => { this.lost = false; try { this.boot(); } catch (e) { return; } for (const [n, w] of worlds) { w.gone = true; worlds.delete(n); } show(now); });   // (every picture again, from the browser's cache)
       this.boot();
     }
     boot() {
@@ -184,12 +184,13 @@
   function load(w) {
     let P = worlds.get(w); if (P) return P.ready;
     P = { w, J: null, live: false, gone: false }; worlds.set(w, P);
-    const pic = new Image(); pic.src = plateOf(w); P.pic = pic;               // the plate, decoded before it is shown
+    const pic = new Image(); pic.src = plateOf(w); P.pic = pic; pic.decoding = "sync";               // the plate, decoded before it is shown
     if (MOB) { P.ready = pic.decode().catch(() => {}).then(() => P); return P.ready; }
     P.ready = Promise.all([fetch(`${BASE}${w}/scene.json`).then(r => r.json()), bitmap(`${BASE}${w}/mid.webp`), bitmap(`${BASE}${w}/near.webp`), bitmap(`${BASE}${w}/far.webp`), pic.decode().catch(() => {})])
-      .then(([J, a, b, f]) => {
-        if (P.gone || !mid) return P;
-        P.J = J; build(P, a, b, f); for (const x of [a, b, f]) if (x.close) x.close(); P.live = true; return P;
+      .then(async ([J, a, b, f]) => {                                          // (onto the card in three bites, a frame apart: it may be mid-spin)
+        for (const step of [() => { P.J = J; atlases(P, "mid", a, f); }, () => atlases(P, "near", b), () => plants(P)]) { if (P.gone || !mid) return P; step(); await new Promise(r => setTimeout(r, 24)); }
+        for (const x of [a, b, f]) if (x.close) x.close();
+        P.live = !P.gone; return P;
       }).catch(e => { worlds.delete(w); console.warn("scenery:", e.message); return P; });
     return P.ready;
   }
@@ -209,13 +210,14 @@
     const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, D, g.STATIC_DRAW); return { b, n };
   }
   const cells = (rects, S) => { const c = new Float32Array(72); for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { const r = rects[`fl${i}_${j}`]; c.set([r[0] * S[0], r[1] * S[1], r[2] * S[0], r[3] * S[1]], (i * 3 + j) * 4); } return c; };
-  function build(P, a, b, f) {
-    const J = P.J, A = J.air, N = A.flakes, im = [1 / J.midSize[0], 1 / J.midSize[1]], ia = [1 / J.nearSize[0], 1 / J.nearSize[1]];
-    const M = P.mid = { g: mid.g, tex: [mid.texture(a), mid.texture(f, 1)], buf: [], inv: im, cell: cells(J.mid, im) };
-    const F = P.near = { g: near.g, tex: [near.texture(b)], buf: [], inv: ia, cell: cells(J.nearAtlas, ia) };
-    const sz = A.size || [[3.2, 5.4], [6, 11], [17, 27]];
-    M.far = flakes(mid, N[0], sz[0], [.5, .95]); M.snow = flakes(mid, N[1], sz[1], [.7, 1]); F.snow = flakes(near, N[2], sz[2], [.75, 1]);
-    M.buf.push(M.far.b, M.snow.b); F.buf.push(F.snow.b);
+  function atlases(P, which, pic, far) {
+    const J = P.J, A = J.air, N = A.flakes, sz = A.size || [[3.2, 5.4], [6, 11], [17, 27]], isMid = which === "mid", pl = isMid ? mid : near, [w, h] = isMid ? J.midSize : J.nearSize, inv = [1 / w, 1 / h];
+    const G = P[which] = { g: pl.g, tex: [pl.texture(pic)], buf: [], inv, cell: cells(isMid ? J.mid : J.nearAtlas, inv) };
+    if (isMid) { G.tex.push(pl.texture(far, 1)); G.far = flakes(pl, N[0], sz[0], [.5, .95]); G.buf.push(G.far.b); }
+    G.snow = flakes(pl, N[isMid ? 1 : 2], sz[isMid ? 1 : 2], isMid ? [.7, 1] : [.75, 1]); G.buf.push(G.snow.b);
+  }
+  function plants(P) {
+    const J = P.J, F = P.near, ia = F.inv;
     // the plants: each its own small mesh, laid out where it stands, its bones' heads with it
     const g = near.g; P.plants = [];
     for (const side of ["L", "R"]) for (const it of J.near[side]) {
@@ -469,6 +471,7 @@
 
   // ---------------------------------------------------------------- the clock
   let timer = 0, raf = 0, last = 0;
+  const hidden = () => document.hidden || document.body.classList.contains("features-up") && !document.documentElement.classList.contains("biwall");
   const idle = () => document.hidden || holds.size || !shown || !shown.live || document.body.classList.contains("features-up") && !document.documentElement.classList.contains("biwall") || covers.some(i => { const e = document.getElementById(i); return e && !e.hidden; });
   function tick(ts) {
     raf = 0; if (idle()) { last = 0; timer = setTimeout(next, 250); return; }
@@ -525,15 +528,27 @@
   }
 
   // ---------------------------------------------------------------- the doors
-  async function show(w) {
-    now = w; if (mid && !(worlds.get(w) || {}).live) mid.cv.style.visibility = near.cv.style.visibility = "hidden";   // (never the old scene's bushes over the new one's picture)
-    const P = await load(w); if (now !== w || P.gone) return P;
-    if (MOB && thin) thin.world = w;
-    if (!MOB && P.live && P !== shown) { shown = P; wind.cfg = P.J.air; wind.gusts.length = 0; wisps.length = falls.length = puffs.length = 0; elf = null; nextElf = clock + rand(6, 14); wind.next = clock + rand(1, 2.5); nextClump = clock + 3; if (at0) standAt(at0); mid.cv.style.visibility = near.cv.style.visibility = "visible"; kick(); }
-    clearTimeout(show.t); show.t = setTimeout(() => { for (const k of [...worlds.keys()]) if (k !== now && k !== coming) release(k); }, 1500);   // the world left is let go
-    return P;
+  // the plate: the base scene's is #bgwall's own background, a bonus's lies over it (#bgalt); only one of them is ever drawn
+  let alt = null;
+  function plate(w) {
+    if (!alt) { if (w === "base") return; alt = document.createElement("div"); alt.id = "bgalt"; alt.setAttribute("aria-hidden", "true"); host.insertBefore(alt, host.firstChild); }
+    const on = w !== "base"; if (on) alt.style.setProperty("--alt", `url("${plateOf(w)}")`); else alt.style.removeProperty("--alt");
+    alt.classList.toggle("on", on); host.classList.toggle("altup", on);
   }
-  let coming = null, started = null;
+  function swap(P) {
+    shown = P; wind.cfg = P.J.air; wind.gusts.length = 0; wisps.length = falls.length = puffs.length = 0; elf = null; nextElf = clock + rand(6, 14); wind.next = clock + rand(1, 2.5); nextClump = clock + 3;
+    if (at0) standAt(at0); if (!hidden()) { drawMid(P, 0); drawNear(P, 0); }                 // (its first frame is there with its plate, not a tick later)
+    mid.cv.style.visibility = near.cv.style.visibility = "visible"; kick();
+  }
+  // the word has been given: plate and life change in the same step. Pictures not in yet (a very slow line): the plate alone,
+  // never the old scene's bushes over it, and the rest as soon as it is there
+  function show(w) {
+    now = w; if (host) plate(w); if (thin) thin.world = w; if (MOB || !mid) return load(w);
+    const P = worlds.get(w); if (P && P.live) { if (P !== shown) swap(P); return Promise.resolve(P); }
+    shown = null; mid.cv.style.visibility = near.cv.style.visibility = "hidden";
+    return load(w).then(P => { if (now === w && P.live && P !== shown) swap(P); return P; });
+  }
+  let started = null;
   function start(h, n) {
     if (started) return started; host = h; front = n;
     if (!MOB) try {
@@ -548,9 +563,9 @@
     setTimeout(async () => { for (const w of ["snowed", "naughty", "stash", "nog"]) for (const f of MOB ? [] : ["scene.json", "mid.webp", "near.webp", "far.webp"]) try { await (await fetch(`${BASE}${w}/${f}`, { priority: "low" })).blob(); } catch (e) { return; } }, 12000);
     return started;
   }
-  document.addEventListener("world:will", e => { const d = e.detail; coming = d.to; const p = load(d.to); if (d.wait) d.wait(p); });
-  document.addEventListener("world:cover", e => { coming = null; show(e.detail.to); });
-  document.addEventListener("world:did", e => { coming = null; for (const k of [...worlds.keys()]) if (k !== e.detail.to) release(k); });
+  document.addEventListener("world:will", e => e.detail.wait(load(e.detail.to)));
+  document.addEventListener("world:cover", e => show(e.detail.to));
+  document.addEventListener("world:did", e => { for (const w of [...worlds.keys()]) if (w !== e.detail.to) release(w); });
 
   function surge() { if (!shown || !shown.stut) return; let u = clock; shown.stut = []; for (let i = 0; i < 7; i++) { u += rand(.05, .2); shown.stut.push(u); } if (!RM) gust(.8); }
   // the light of each scene on Santa, his ground and his shadow (Yeti.mood)
@@ -559,6 +574,6 @@
   window.Scenery = { start, show, load, release, layout, gust: a => gust(a === undefined ? 1 : a), surge, hold: (why, on) => { if (on) holds.add(why); else holds.delete(why); kick(); }, stand: standAt, EXTRA,
                      get world() { return now; }, get ready() { return started; }, set clock(v) { clock = v; }, get clock() { return clock; }, _: { worlds, wind, S, wisps, falls, puffs, soon: () => { nextElf = nextClump = 0; }, step: dt => { clock += dt; moveWind(dt); drawMid(shown, dt); drawNear(shown, dt); } },   // (QA: tools/slayride/qa)
                      debugPics: () => [...worlds.keys()].flatMap(w => ["mid.webp", "near.webp", "far.webp"].map(f => BASE + w + "/" + f)) };
-  window.Layers = { start, layout, scene: n => show(OF[n] || "base"), mood: n => MOODS[OF[n] || "base"], stand: standAt, get config() { return shown && shown.J; }, get ready() { return started; } };
+  window.Layers = { start, layout, mood: w => MOODS[w] || MOODS.base, stand: standAt, get config() { return shown && shown.J; }, get ready() { return started; } };
   window.SceneFX = { start() {}, layout() {}, surge };
 })();

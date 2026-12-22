@@ -1,36 +1,27 @@
-/* Live cut-out character rigs (High Peaks, 2026-11-19; ported from Voodoo on Bourbon's charrig.js).
+/* Live character rigs (Slay Ride rig v4, 2026-12-22): Santa and Brutus, made and animated in Blender
+   (tools/slayride/chars: santa_rig.py what they are, santa_acts.py what they do, char_rig.py, pack_rig.py).
 
-   A character made and animated in Blender (tools/highpeaks/yeti/yeti_rig.py) and packed by yeti_pack.py comes as a
-   rig, not baked frames: its pieces (an atlas per density, a mesh per piece, 4 bone weights per vertex) and, for every
-   clip, each bone's 2D transform on every frame Blender keyed (30 a second). The page poses the meshes itself every
-   screen refresh, easing the bones between Blender's frames on a Catmull-Rom curve - smooth at 60, 120 or 165 Hz,
-   and a few MB rather than hundreds of frames.
+   The rig is its pieces (an atlas per group and density, a mesh per piece, 4 bone weights per vertex) and, for every clip,
+   the 2D transform of each bone the clip uses on every frame Blender keyed (30 a second). The page poses the meshes every
+   frame, easing the bones between Blender's frames on a Catmull-Rom curve.
 
-   Live effects (2026-11-20, owner: "the flame coming from the joint ... it's floating"): the joint's ember, the smoke
-   curling off it, the puffs he exhales and the sweat on his brow are NOT keyed sprites. They hang off points on his
-   bones (rig.json "points": a bone and a spot in the rest drawing) and are placed from the very bone transforms the
-   meshes are skinned with, every frame - through Catmull-Rom easing and clip cross-fades alike - so the ember sits
-   on the joint's lit tip, a wisp leaves from it and an exhale from his lips. Sparks and kicked-up snow are keyed in
-   Blender (rig.json clips[].fx).
+   TRACKS: his body ("santa"), his head ("head") and Brutus ("brutus") each play a clip of their own at the same time; a clip
+   names the tracks it takes (rig.json clips[].tracks) and gives them back when it ends. The head's clips are made in his
+   chest's space, so it rides the body whatever the body does, and the page may lean it a little toward a target (lookAt).
+   SLOTS: some pieces are one of several drawings (his head, his hand, the whole figure: rig.json slots). A clip says which
+   is on show from which frame, and the two dissolve in a frame or two, on the fastest part of the move.
+   SMEARS: a drawing dragged along one axis, cross-faded in by the amount Blender measured for that frame (clips[].sm).
+   Live effects (ember and its halo, flame light, cigar smoke, coins, snow, ash) hang off points on his bones.
 
-   CharRig.make({ host, base, flip, headroom, maxFps, reducedMotion }) -> Promise<player | null>
-     host      the element he stands in: he is sized by its HEIGHT (his standing figure = height / headroom) and stands
-               on its bottom edge, centred; his canvas runs past the box at the sides and above it (smoke, sparks,
-               arms thrown up), never shrinking him
-     base      the rig's folder ("assets/santa/rig/")
-     flip      mirror him (he faces a little to the viewer's left as drawn)
-     move      (2026-12-17) a piece drawn in one place shown in another, along the ground: { parts: [names], prefix: every
-               part whose name starts with it too, bone: a
-               prefix (contact spots on its bones go with it), spots: [the x of contact spots without a bone that go
-               with it], a: 1 or -1 (-1: turned round), b: art px } - each of its points x -> a*x + b in the art
-   player = { play(clip, {hold}), idle(), length(clip), has(clip), state(), resize(), destroy(), canvas,
-              pose(clip, f), resume(), only(names), point(name),   (the last four for QA)
-              face(look, ms), faces(), seed(n), releases(clip), clipPoint(name, clip, f), blink(), faceState() }
-     play     cuts to a clip from whatever pose is showing, the two poses eased across the rig's `cut` frames; a
-              one-shot goes back to the idle by itself; a looping clip asked with {hold: true} loops until told
-     idle     back to the idle loop (eased)
-   null when Pixi or WebGL is not there, or the rig fails to load - the page carries on without him, nothing thrown,
-   nothing in the console but one warning for a missing file. With reduced motion he stands still on his first pose. */
+   CharRig.make({ host, base, flip, headroom, maxFps, reducedMotion, skin }) -> Promise<player | null>
+     host      the element he stands in: sized by its HEIGHT, standing on its bottom edge, centred; his canvas runs past it
+     base      the rig's folder ("assets/santa/rig/");  flip: mirror him;  skin: { base, name } another set of the same atlases
+   player = { play(clip, { wait, from }), go(), look(clip), lookAt(pitch, reach), idle(track), length(clip), has(clip), busy(track),
+              contactIn(), state(), resize(), tint(), weather(), wear(skin), seed(n), releases(clip), clientPoint(name),
+              emit(kind, point), destroy(), canvas, pose(clip, f), resume(), only(names), point(name) }        (the last four: QA)
+     play      a clip with a loop_at waits in it when asked to ({ wait: true }) until go(); go() returns the ms to its contact frame
+   null when Pixi or WebGL is not there, or the rig fails to load: the page carries on without him. With reduced motion he
+   stands still. He costs nothing while his host is hidden or the page is. */
 (function () {
   "use strict";
   const CR = (window.CharRig = {});
@@ -42,67 +33,36 @@
   const ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
   const image = url => new Promise((ok, no) => {
     const im = new Image();
-    im.decoding = "async"; im.fetchPriority = "high";
-    im.onload = () => ok(im);
+    im.decoding = "async";
+    im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => ok(im));
     im.onerror = () => no(new Error(url + " did not load"));
     im.src = url;
   });
   const bytes = url => fetch(url, { priority: "high" }).then(r => { if (!r.ok) throw new Error(url + " -> HTTP " + r.status); return r.arrayBuffer(); });
   const webgl = () => {
-    try {
-      const c = document.createElement("canvas");
-      return !!(c.getContext("webgl2") || c.getContext("webgl"));
-    } catch (e) { return false; }
+    try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; }
   };
-
-  async function load(base, figurePx) {
-    const r = await fetch(base + "rig.json", { priority: "high" });
-    if (!r.ok) throw new Error(base + "rig.json -> HTTP " + r.status);
-    const man = await r.json();
-    const want = figurePx / man.rest_height;                 // texels per art px that draw him a texel per screen px
-    const D = man.densities.find(d => d.d >= want) || man.densities[man.densities.length - 1];
-    const [geo, clips, pages] = await Promise.all([bytes(base + man.geo), bytes(base + man.clips_bin),
-      Promise.all(D.pages.map(p => image(base + p)))]);
-    return { man, D, geo, clips: clipData(man, clips), pages };
-  }
-  // the clips as floats: stored as they are, or as int16 (rig.json clips_q: [scale of a,b,c,d, scale of tx,ty] - half
-  // the bytes); each clip's "o" then counts float32 bytes again, as sample() reads it
-  const clipData = (man, buf) => {
-    if (!man.clips_q) return new Float32Array(buf);
-    const q = new Int16Array(buf), out = new Float32Array(q.length), qa = man.clips_q[0], qt = man.clips_q[1];
-    for (let i = 0; i < q.length; i++) out[i] = q[i] * (i % 6 < 4 ? qa : qt);
-    for (const C of Object.values(man.clips)) C.o *= 2;
-    return out;
+  // keys [[frame, value]], linear between
+  const keyAt = (keys, f) => {
+    const n = keys.length;
+    if (!n) return 0;
+    if (f <= keys[0][0]) return keys[0][1];
+    if (f >= keys[n - 1][0]) return keys[n - 1][1];
+    let lo = 0, hi = n - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (keys[m][0] <= f) lo = m; else hi = m; }
+    const a = keys[lo], b = keys[hi];
+    return a[1] + (b[1] - a[1]) * (f - a[0]) / ((b[0] - a[0]) || 1);
   };
 
   // the room his canvas has round his box: a fraction of the box's height each side, above and below
-  const ROOM = { side: .42, top: .3, bottom: .12 };
-
-  // The page scales its layout to the window (#app's --fit), so the host's layout height is not what the screen
-  // shows: a phone drew him on a 2316 x 1916 antialiased buffer, from a 4096 x 2048 atlas, for a figure ~500 px
-  // tall (2026-11-23: an iPhone showed smeared texture beside and under the board). His canvas and his atlas are
-  // now sized by the pixels he really covers.
+  const ROOM = { side: .2, top: .24, bottom: .06 };
+  // The page scales its layout to the window (#app's --fit): his canvas and atlas are sized by the pixels he really covers.
   const shownScale = host => {
-    const h = host.clientHeight;
-    const k = h ? host.getBoundingClientRect().height / h : 1;
+    const h = host.clientHeight, k = h ? host.getBoundingClientRect().height / h : 1;
     return k > 0 && isFinite(k) ? k : 1;
   };
-  const MAX_DPR = 2;
-  const resFor = host => Math.max(.5, Math.min(MAX_DPR, (window.devicePixelRatio || 1) * shownScale(host)));
+  const resFor = host => Math.max(.5, Math.min(2, (window.devicePixelRatio || 1) * shownScale(host)));
 
-  // his contact shadow: one soft disc, drawn flat on the snow under him
-  let shadowCv = null;
-  const shadowCanvas = () => {
-    if (shadowCv) return shadowCv;
-    const N = 128, cv = document.createElement("canvas");
-    cv.width = cv.height = N;
-    const g = cv.getContext("2d"), rg = g.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
-    rg.addColorStop(0, "rgba(255,255,255,1)");
-    rg.addColorStop(.55, "rgba(255,255,255,.62)");
-    rg.addColorStop(1, "rgba(255,255,255,0)");
-    g.fillStyle = rg; g.fillRect(0, 0, N, N);
-    return (shadowCv = cv);
-  };
   // a contact shadow: dense where the sole meets the snow, feathering out to nothing (no edge to read as a disc)
   let contactCv = null;
   const contactCanvas = () => {
@@ -115,24 +75,12 @@
     return (contactCv = cv);
   };
 
-  // his shadow as the scene draws shadows: one flat ellipse with a crisp edge
-  let flatCv = null;
-  const flatShadowCanvas = () => {
-    if (flatCv) return flatCv;
-    const cv = document.createElement("canvas");
-    cv.width = 512; cv.height = 96;
-    const g = cv.getContext("2d");
-    g.fillStyle = "#fff"; g.beginPath(); g.ellipse(256, 48, 252, 45, 0, 0, 6.2832); g.fill();
-    return (flatCv = cv);
-  };
-
   /* Faces (2026-12-17, owner: "make santa claus blink and the dog blink and give thme some different facial
      expressions"). rig.json "face" (tools/slayride/chars/char_rig.py FACE): face bones after the clips' bones, posed
      here every frame - never keyed - so an expression eases in and out over any clip and the blinks come at random:
        channels   expressions (s_grin, s_jaw, s_surprise, s_scowl, s_squint; b_happy, b_jaw, b_alert, b_growl), each a
                   set of face-bone moves (turn, shift, scale about the bone's head); weights add up
-       clips      each clip's channel keys [[frame, weight]] (linear), cross-faded with the clip's own fade
-       presets    looks the page may hold over any clip (player.face)
+       clips      each clip's channel keys { channel: [[frame, weight]] } (linear); a face eases from what it showed (hold)
        blink      per face: every [a, b] ms, now and then twice, its own seeded random (player.seed); a blink pulls the
                   brows down a touch too, and a squint channel brings the lids part way
        lids       the painted shut lids: each lid bone presses its lid up to the eye's top edge when open (its column
@@ -141,25 +89,15 @@
                   face at rest costs no skinning at all
      M: every bone's affine (clip bones sampled, then these written after them). */
   const faceRig = (man, M) => {
-    const F = man.face, nc = F.channels.length, nd = F.drive.length, nw = F.who.length;
+    const F = man.face, blinkG = man.face.groups.indexOf("s_blink"), nc = F.channels.length, nd = F.drive.length, nw = F.who.length;
     const W = new Float32Array(nc), Wlast = new Float32Array(nc), D = new Float32Array(nd * 5);
     const vis = new Float32Array(F.groups.length), act = new Float32Array(nw), lidc = new Float32Array(nw);
-    const shut = new Float32Array(nw), ov = new Array(nw).fill(null);
+    const shut = new Float32Array(nw);
     const [LF0, LF1] = F.lidfade || [.07, .3], ACT = .02;
-    const keyAt = (keys, f) => {                     // linear between keys (binary search: big_win has ~70)
-      const n = keys.length;
-      if (f <= keys[0][0]) return keys[0][1];
-      if (f >= keys[n - 1][0]) return keys[n - 1][1];
-      let lo = 0, hi = n - 1;
-      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (keys[m][0] <= f) lo = m; else hi = m; }
-      const k0 = keys[lo], k1 = keys[hi];
-      return k0[1] + (k1[1] - k0[1]) * (f - k0[0]) / ((k1[0] - k0[0]) || 1);
-    };
-    const addClip = (clip, f, k) => {
-      const T = F.clips[clip], C = man.clips[clip];
-      if (!T || k <= 0) return;
-      if (C.loop) f = ((f % C.frames) + C.frames) % C.frames;
-      for (let c = 0; c < nc; c++) if (T[c].length) W[c] += k * keyAt(T[c], f);
+    const from = new Float32Array(nc), fade = new Float64Array(nw);
+    const addClip = (clip, f, who) => {
+      const K = F.clips[clip];
+      if (K) for (const c in K) { const i = F.channels.indexOf(c); if (F.chwho[i] === who) W[i] += keyAt(K[c], f); }
     };
     // blinks: a Park-Miller generator per face (seeded from rig.json, or the page's seed: replays blink alike)
     const bl = F.blink.map(b => ({ b, s0: b.seed, s: b.seed, t0: -1, next: 0, dbl: false }));
@@ -183,19 +121,11 @@
     };
     const R = {
       vis,
-      // pose the face bones in M: the clip's expression (and the clip it is fading from, at a), the page's look over
-      // it, this moment's blinks (blink = false: none - a QA still)
-      update(clip, f, fclip, ff, a, now, blink = true) {
+      // pose the face bones in M: his face by his head's clip, Brutus's by his; the page's look over it; this moment's blinks
+      update(T, fs, now, blink) {
         W.fill(0);
-        addClip(clip, f, fclip ? 1 - a : 1);
-        if (fclip) addClip(fclip, ff, a);
-        for (let w = 0; w < nw; w++) {
-          const o = ov[w];
-          if (!o) continue;
-          let e = Math.min(1, (now - o.t0) / o.ms); e = e * e * (3 - 2 * e);
-          for (let c = 0; c < nc; c++) if (F.chwho[c] === w) W[c] = o.from[c] + ((o.to ? o.to[c] : W[c]) - o.from[c]) * e;
-          if (e >= 1 && !o.to) ov[w] = null;
-        }
+        addClip(T[1].clip, fs[1], 0); addClip(T[2].clip, fs[2], 1);
+        for (let c = 0; c < nc; c++) { const w = F.chwho[c], k = fade[w] ? Math.min(1, (now - fade[w]) / 200) : 1; if (k < 1) W[c] = from[c] + (W[c] - from[c]) * k; }
         Wlast.set(W);
         shut.fill(0);
         for (const o of bl) {
@@ -222,6 +152,7 @@
           const u = Math.max(0, Math.min(1, (cl - LF0) / (LF1 - LF0)));
           vis[L[3]] = u > 0 && act[w] > ACT ? u * u * (3 - 2 * u) : 0;
         }
+        vis[blinkG] = Math.max(0, Math.min(1, (shut[0] - .25) / .3));
         for (let i = 0; i < nd; i++) {
           const dr = F.drive[i], t = dr[0], s = dr[1], px = dr[2], py = dr[3], o = i * 5;
           const r = D[o], dx = D[o + 1], dy = D[o + 2], sx = 1 + D[o + 3], sy = 1 + D[o + 4];
@@ -235,35 +166,12 @@
           M[q + 4] = a0 * Dtx + c0 * Dty + tx; M[q + 5] = b0 * Dtx + d0 * Dty + ty;
         }
       },
-      // hold a look over whatever plays: a preset name, or { channel: weight }; null lets every face go back to its
-      // clip. Eased over ms from whatever the face shows now (no pop).
-      set(spec, ms, now) {
-        ms = Math.max(1, ms === undefined ? 250 : +ms || 1);
-        const tos = new Array(nw).fill(undefined);
-        if (spec === null || spec === undefined) { for (let w = 0; w < nw; w++) if (ov[w]) tos[w] = null; }
-        else if (typeof spec === "string") {
-          const P = F.presets[spec];
-          if (!P) return false;
-          const v = new Float32Array(nc);
-          for (const [ch, x] of Object.entries(P[1])) v[F.channels.indexOf(ch)] = x;
-          tos[P[0]] = v;
-        } else {
-          for (const [ch, x] of Object.entries(spec)) {
-            const c = F.channels.indexOf(ch);
-            if (c < 0) continue;
-            const w = F.chwho[c];
-            if (!tos[w]) tos[w] = new Float32Array(nc);
-            tos[w][c] = +x || 0;
-          }
-        }
-        for (let w = 0; w < nw; w++) if (tos[w] !== undefined) ov[w] = { from: Wlast.slice(), to: tos[w], t0: now, ms };
-        return true;
-      },
       // the blinks' random from here on: (seed) - the page passes book data, so a replay blinks the same
       seed(n, now) {
         for (const o of bl) { o.s = ((o.s0 ^ Math.imul(n | 0, 0x9E3779B1)) >>> 0) % 2147483646 + 1; o.t0 = -1; o.next = 0; }
       },
-      blinkNow(now) { for (const o of bl) if (o.t0 < 0) { o.next = now; } },
+      blinkNow(now, who) { for (const o of bl) if (o.t0 < 0 && (who === undefined || o.b.who === who)) o.next = now; },
+      hold(track) { const w = track === 1 ? 0 : track === 2 ? 1 : -1; if (w < 0) return; for (let c = 0; c < nc; c++) if (F.chwho[c] === w) from[c] = Wlast[c]; fade[w] = performance.now(); },
       state: () => ({ weights: Object.fromEntries(F.channels.map((c, i) => [c, +Wlast[i].toFixed(3)])),
                       shut: Array.from(shut, v => +v.toFixed(3)), shown: Array.from(vis, v => +v.toFixed(3)),
                       next: bl.map(o => Math.round(o.next)) }),
@@ -271,18 +179,23 @@
     return R;
   };
 
-  CR.make = async function ({ host, base = "assets/santa/rig/", flip = false, headroom = 1.06, maxFps = 60, reducedMotion, hide = [], ground = null, move = null } = {}) {
+  CR.make = async function ({ host, base = "assets/santa/rig/", flip = false, headroom = 1.06, maxFps = 60, reducedMotion, skin = null } = {}) {
     if (!host || typeof PIXI === "undefined" || !PIXI.MeshSimple || !PIXI.Application || !webgl()) return null;
-    const still = reducedMotion !== undefined ? reducedMotion
-      : !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-    let res = resFor(host);
-    let R;
-    try { R = await load(base, Math.max(80, host.clientHeight) / headroom * res); }
-    catch (e) { console.warn("character rig failed to load:", e.message); return null; }
-    const { man, D } = R;
-    const B = man.bones.length, fps = man.fps;
-    const mv = move && (move.parts || move.prefix) ? { set: new Set(move.parts || []), prefix: move.prefix || null, a: move.a === -1 ? -1 : 1, b: +move.b || 0, bone: move.bone || null, spots: move.spots || [] } : null;
-    const mx = x => mv.a * x + mv.b;
+    const still = reducedMotion !== undefined ? reducedMotion : !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    let res = resFor(host), man, geoBuf, clipBuf;
+    const wantOf = () => Math.max(80, host.clientHeight) / headroom * resFor(host) / man.rest_height;   // texels per art px
+    const pick = (g, want) => man.atlas[g].find(d => d.d >= want) || man.atlas[g][man.atlas[g].length - 1];
+    // a group's atlas pages, from a skin's folder where it has them
+    const pagesOf = (g, D, sk) => Promise.all(D.pages.map(p => sk ? image(sk.base + p).catch(() => image(base + p)) : image(base + p)));
+    let D = null, corePages;
+    try {
+      const r = await fetch(base + "rig.json", { priority: "high" });
+      if (!r.ok) throw new Error(base + "rig.json -> HTTP " + r.status);
+      man = await r.json();
+      D = Object.fromEntries(Object.keys(man.atlas).map(g => [g, pick(g, wantOf())]));
+      [geoBuf, clipBuf, corePages] = await Promise.all([bytes(base + man.geo), bytes(base + man.clips_bin), pagesOf("core", D.core, skin)]);
+    } catch (e) { console.warn("character rig failed to load:", e.message); return null; }
+    const raw = new Int16Array(clipBuf), QA = man.clips_q[0], QT = man.clips_q[1], fps = man.fps, B = man.bones.length;
     if (!man.clips.idle) return null;
 
     const stageEl = document.createElement("div");
@@ -292,361 +205,362 @@
     host.appendChild(stageEl);
     const place = () => {
       const h = host.clientHeight, w = host.clientWidth;
-      Object.assign(stageEl.style, { left: (-ROOM.side * h) + "px", top: (-ROOM.top * h) + "px",
-        width: (w + 2 * ROOM.side * h) + "px", height: (h * (1 + ROOM.top + ROOM.bottom)) + "px" });
+      Object.assign(stageEl.style, { left: (-ROOM.side * h) + "px", top: (-ROOM.top * h) + "px", width: (w + 2 * ROOM.side * h) + "px", height: (h * (1 + ROOM.top + ROOM.bottom)) + "px" });
     };
     place();
     const app = new PIXI.Application();
     try {
-      await app.init({ backgroundAlpha: 0, antialias: true, autoDensity: true, resolution: res, resizeTo: stageEl,
-                       preference: "webgl", hello: false });
+      await app.init({ backgroundAlpha: 0, antialias: true, autoDensity: true, resolution: res, resizeTo: stageEl, preference: "webgl", hello: false });
     } catch (e) { stageEl.remove(); return null; }
     app.ticker.maxFPS = maxFps;
     app.canvas.style.display = "block";
     stageEl.appendChild(app.canvas);
-    let dirty = true;
+    let alive = true, dirty = true, frozen = false;
     const touch = () => { dirty = true; };
     app.ticker.remove(app.render, app);
     app.ticker.add(() => { if (dirty) { dirty = false; app.render(); } }, null, PIXI.UPDATE_PRIORITY.LOW);
 
-    // ---- the pieces: one mesh each, on the density's atlas pages
-    const pages = R.pages.map(im => {
-      const t = PIXI.Texture.from(im);
-      t.source.autoGenerateMipmaps = true;
-      t.source.style.minFilter = "linear"; t.source.style.mipmapFilter = "linear";
-      return t;
-    });
     const actor = new PIXI.Container();
     app.stage.addChild(actor);
-    // the shadow he casts on the snow: under every piece, at his ground line, as wide as his mound
-    const shade = new PIXI.Sprite(PIXI.Texture.from(shadowCanvas()));
-    shade.anchor.set(.5);
-    shade.tint = man.shadow_tint === undefined ? 0x16305e : man.shadow_tint;
-    shade.alpha = .5;
-    shade.width = man.art[0] * 1.2; shade.height = man.rest_height * .12;
-    shade.position.set(man.cx, man.ground_y + man.rest_height * .006);
-    actor.addChild(shade);
-    // (rig.json contact) or his feet's and hooves' own shadows on the snow, under every piece: soft, in the snow's own
-    // cool shade (tint x the scene's light on him), drawn normally - a multiply on this see-through canvas goes black.
-    // A spot on a bone follows it (a hoof pawing): it slides with it and shrinks and fades as it lifts.
-    const contact = [];
-    if (man.contact && man.contact.spots) {
-      shade.visible = false;
-      const ctint = parseInt(String(man.contact.tint || "#5b5898").replace("#", ""), 16);
-      for (const sp of man.contact.spots) {
-        const s = new PIXI.Sprite(PIXI.Texture.from(contactCanvas()));
-        const moved = !!mv && (sp.bone ? !!mv.bone && sp.bone.startsWith(mv.bone) : mv.spots.includes(sp.at[0]));
-        s.anchor.set(.5); s.alpha = sp.a; s.tint = ctint; s.width = sp.w; s.height = sp.h; s.position.set(moved ? mx(sp.at[0]) : sp.at[0], sp.at[1]);
-        actor.addChild(s);
-        contact.push({ s, sp, j: sp.bone ? man.bones.indexOf(sp.bone) * 6 : -1, sx: s.scale.x, sy: s.scale.y, tint: ctint, moved });
-      }
+    const layer = () => actor.addChild(new PIXI.Container());
+    // ---- his feet's and hooves' shadows on the snow, under every piece: soft, in the snow's own cool shade. A spot on a bone
+    // slides with it and fades as it lifts; a spot of one figure shows with that figure
+    const shadeLayer = layer(), contact = [];
+    const ctint = parseInt(String((man.contact || {}).tint || "#5b5898").replace("#", ""), 16);
+    for (const sp of (man.contact || { spots: [] }).spots) {
+      const s = new PIXI.Sprite(PIXI.Texture.from(contactCanvas()));
+      s.anchor.set(.5); s.alpha = sp.a; s.tint = ctint; s.width = sp.w; s.height = sp.h; s.position.set(sp.at[0], sp.at[1]);
+      shadeLayer.addChild(s);
+      contact.push({ s, sp, j: sp.bone === undefined ? -1 : sp.bone * 6, sx: s.scale.x, sy: s.scale.y });
     }
-    const hideSet = new Set(hide);
-    const parts = man.parts.map(p => {
-      const fr = D.frames[p.tex], page = pages[fr[0]], pw = page.source.width, ph = page.source.height;
-      const rest = new Float32Array(R.geo, p.o_pos, p.verts * 2);
-      const uv0 = new Float32Array(R.geo, p.o_uv, p.verts * 2), uvs = new Float32Array(p.verts * 2);
-      for (let i = 0; i < p.verts; i++) {
-        uvs[2 * i] = (fr[1] + uv0[2 * i] * fr[3]) / pw;
-        uvs[2 * i + 1] = (fr[2] + uv0[2 * i + 1] * fr[4]) / ph;
+
+    // ---- the pieces: one mesh each on its group's atlas page; a group's pages may come after him (they stay unseen till then)
+    const bodyLayer = layer(), pageTex = {}, groupUp = {};
+    const toTex = im => {
+      const t = PIXI.Texture.from(im);
+      t.source.autoGenerateMipmaps = true; t.source.autoGarbageCollect = false;
+      t.source.style.minFilter = "linear"; t.source.style.mipmapFilter = "linear";
+      return t;
+    };
+    const parts = man.parts.map(p => ({ p, mesh: null, rest: Float32Array.from(new Int16Array(geoBuf, p.o_pos, p.verts * 2), v => v / 8), bi: new Uint8Array(geoBuf, p.o_bi, p.verts * 4),
+      bw: new Uint8Array(geoBuf, p.o_bw, p.verts * 4), fv: p.fv === undefined || !man.face ? -1 : p.fv, a: 0, hidden: false,
+      fig: p.slot === "fig", b: p.who === "b" }));
+    const meshFor = q => {
+      const p = q.p, fr = D[p.group].frames[p.tex], page = pageTex[p.group][fr[0]], pw = page.source.width, ph = page.source.height;
+      const uv0 = Float32Array.from(new Uint16Array(geoBuf, p.o_uv, p.verts * 2), v => v / 65535), uvs = new Float32Array(p.verts * 2);
+      for (let i = 0; i < p.verts; i++) { uvs[2 * i] = (fr[1] + uv0[2 * i] * fr[3]) / pw; uvs[2 * i + 1] = (fr[2] + uv0[2 * i + 1] * fr[4]) / ph; }
+      const mesh = new PIXI.MeshSimple({ texture: page, vertices: new Float32Array(q.rest), uvs, indices: new Uint16Array(new Uint16Array(geoBuf, p.o_idx, p.tris * 3)) });
+      mesh.autoUpdate = false;                                   // (its vertices are sent only when it is on show: deform())
+      mesh.visible = false; mesh.tint = light.body;
+      q.mesh = mesh; q.buf = mesh.geometry.getBuffer("aPosition");
+      return mesh;
+    };
+    const light = { body: 0xffffff, from: 0, to: null, t0: 0, ms: 0 };
+    const holder = parts.map(() => bodyLayer.addChild(new PIXI.Container()));      // back to front: a piece that comes later goes in at its own place
+    const addGroup = (g, ims) => {
+      pageTex[g] = ims.map(toTex);
+      parts.forEach((q, i) => { if (q.p.group === g) holder[i].addChild(meshFor(q)); });
+      groupUp[g] = true;
+    };
+    addGroup("core", corePages);
+    // the other groups: a moment after he stands there, uploaded one page a frame, never in the way of a spin's first frames
+    let skinNow = skin;
+    const later = async () => {
+      for (const g of Object.keys(man.atlas)) {
+        if (groupUp[g] || !alive) continue;
+        try {
+          const ims = await pagesOf(g, D[g], skinNow);
+          if (!alive) return;
+          addGroup(g, ims);
+          for (const t of pageTex[g]) { await new Promise(r => requestAnimationFrame(r)); if (!alive) return; try { app.renderer.texture.initSource(t.source); } catch (e) { /* on first draw */ } }
+        } catch (e) { console.warn("character rig:", e.message); }
       }
-      const mesh = new PIXI.MeshSimple({ texture: page, vertices: new Float32Array(rest), uvs,
-        indices: new Uint16Array(new Uint16Array(R.geo, p.o_idx, p.tris * 3)) });   // 16-bit: every GL has them
-      actor.addChild(mesh);
-      return { p, mesh, rest, bi: new Uint8Array(R.geo, p.o_bi, p.verts * 4), bw: new Uint8Array(R.geo, p.o_bw, p.verts * 4),
-               face: p.face ? man.faces.indexOf(p.face) : -1, hidden: hideSet.has(p.name), moved: !!mv && (mv.set.has(p.name) || (!!mv.prefix && p.name.startsWith(mv.prefix))),
-               fv: p.fv === undefined || !man.face ? -1 : p.fv };      // a face piece: shown while its face moves (faceRig)
-    });
-    // The snow he stands in, when the scene gives him some (ground: { src, w, h, top } in art px; layers.js): a drift
-    // drawn over his boots and the foot of his board, in place of a piece hidden with `hide` (his own outlined mound)
-    // - so he stands IN the scene's snow, lit like it (tint), not on an island of his own.
-    let groundSpr = null, flatShade = null;
-    if (ground && ground.src) image(ground.src).then(im => {
-      if (!alive) return;
-      groundSpr = new PIXI.Sprite(PIXI.Texture.from(im));
-      groundSpr.anchor.set(.5, 0);
-      groundSpr.width = ground.w || man.art[0] * 1.42;
-      groundSpr.height = ground.h || man.rest_height * .17;
-      groundSpr.position.set(man.cx + (ground.dx || 0), ground.top !== undefined ? ground.top : man.ground_y - man.rest_height * .075);
-      groundSpr.tint = light.ground;
-      actor.addChildAt(groundSpr, actor.getChildIndex(fxLayer));
-      // His shadow on that snow, drawn the way the scene draws its own: one flat, hard-edged pale-blue shape, multiplied
-      // over the drift (its ink stays black), lying in front of his boots a little to his left - not a soft grey blur
-      // (owner, 2026-11-23: "our character still doesn't blend well with the background").
-      flatShade = new PIXI.Sprite(PIXI.Texture.from(flatShadowCanvas()));
-      flatShade.anchor.set(.5);
-      flatShade.blendMode = "multiply";
-      flatShade.width = man.art[0] * 1.02; flatShade.height = man.rest_height * .068;
-      flatShade.position.set(man.cx - man.art[0] * .045, man.ground_y + man.rest_height * .014);
-      flatShade.tint = light.shade;
-      actor.addChildAt(flatShade, actor.getChildIndex(fxLayer));
-      shade.visible = false;
-      touch();
-    }).catch(() => { /* he keeps standing without it */ });
+    };
+    const usable = clip => { const C = man.clips[clip]; return !!C && (C.groups || []).every(g => groupUp[g]); };
+
+    // ---- sprites off the core atlas (ember, halo, coin, snow, ash)
     const tex = key => {
-      const fr = D.frames["fx_" + key];
-      return fr ? new PIXI.Texture({ source: pages[fr[0]].source, frame: new PIXI.Rectangle(fr[1], fr[2], fr[3], fr[4]) }) : null;
+      const fr = D.core.frames["fx_" + key];
+      return fr ? new PIXI.Texture({ source: pageTex.core[fr[0]].source, frame: new PIXI.Rectangle(fr[1], fr[2], fr[3], fr[4]) }) : null;
     };
-    // the keyed effects (sparks, snow): sprites off the atlas, pooled by Blender's object id
-    const fxLayer = new PIXI.Container();
-    actor.addChild(fxLayer);
-    const additive = new Set(man.fx_add || []);
-    const fxTex = man.fx.map(tex);
-    const fxPool = new Map();
-    const fxSprite = (id, kind) => {
-      let s = fxPool.get(id);
-      if (!s) {
-        s = new PIXI.Sprite(); s.anchor.set(.5);
-        if (additive.has(man.fx[kind])) s.blendMode = "add";
-        fxLayer.addChild(s); fxPool.set(id, s);
-      }
-      return s;
-    };
-    // the live effects (ember, smoke, sweat): on bone points, every frame
-    const liveLayer = new PIXI.Container();
-    actor.addChild(liveLayer);
-    const LT = { smoke: tex("smoke"), ember: tex("ember"), sweat: tex("sweat") };
-    // (Slay Ride, owner 2026-12-10: "Make sure the smoke is computer generated in blender matching the art style drawing
-    // instead of just in the artwork itself") No painted smoke: his cigar smoke is the Blender fluid-sim puffs
-    // (smokefx.js - Mantaflow gas, toon-shaded and inked like the rest of the game), each puff one clip whose frames are
-    // cut from its sheet as textures here, released at the cigar's tip or his lips and left in the air where it was let go.
-    const SIM = {};
+    const liveLayer = layer(), glowLayer = layer();
+    let LT = {};
+    const cutSprites = () => { LT = {}; for (const k of man.live_fx) LT[k] = tex(k); };
+    cutSprites();
+    const add = (t, blend) => { const s = new PIXI.Sprite(t); s.anchor.set(.5); s.blendMode = blend; s.visible = false; glowLayer.addChild(s); return s; };
+    const halo = add(LT.halo, "add"), flameHalo = add(LT.halo, "add"), ember = add(LT.ember, "add");
+
+    // ---- the cigar's smoke: the Blender fluid-sim puffs (smokefx.js), each a clip let go in the air
+    const SIM = {}, SMOKE = man.smoke || {};
     let simOn = false;
-    const SMOKE = man.smoke || {};
-    if (window.SmokeFX && !still) SmokeFX.load(["wisp_a", "wisp_b", "wisp_c", "burst"].concat(SMOKE.load || [])).then(list => {
+    if (window.SmokeFX && !still) SmokeFX.load(["wisp_a", "wisp_b", "wisp_c"].concat(SMOKE.load || [])).then(list => {
       const up = [];
       for (const c of list) {
         if (!c) continue;
         const I = c.info, src = PIXI.Texture.from(c.img).source, fr = [];
-        // on the GPU before his first puff (one sheet a frame), and kept there - no stall mid-clip, nor after a quiet minute
-        src.autoGarbageCollect = false;
-        up.push(src);
-        for (let f = 0; f < I.frames; f++)
-          fr.push(new PIXI.Texture({ source: src, frame: new PIXI.Rectangle((f % I.cols) * I.fw, Math.floor(f / I.cols) * I.fh, I.fw, I.fh) }));
+        src.autoGarbageCollect = false; up.push(src);
+        for (let f = 0; f < I.frames; f++) fr.push(new PIXI.Texture({ source: src, frame: new PIXI.Rectangle((f % I.cols) * I.fw, Math.floor(f / I.cols) * I.fh, I.fw, I.fh) }));
         SIM[I.src.split("/").pop().replace(".webp", "")] = { I, fr };
       }
       simOn = Object.keys(SIM).length > 0;
-      const upload = () => {
-        const src = up.shift();
-        if (!src || !alive) return;
-        try { app.renderer.texture.initSource(src); } catch (e) { /* uploaded on first draw instead */ }
-        requestAnimationFrame(upload);
-      };
+      const upload = () => { const s = up.shift(); if (!s || !alive) return; try { app.renderer.texture.initSource(s); } catch (e) { /* on first draw */ } requestAnimationFrame(upload); };
       requestAnimationFrame(upload);
     }).catch(() => {});
-    const PX = man.fx_px || {};
-    const pts = {};
-    for (const [k, v] of Object.entries(man.points || {})) pts[k] = { j: man.bones.indexOf(v.bone) * 6, x: v.at[0], y: v.at[1] };
-    const ember = LT.ember && pts.tip ? new PIXI.Sprite(LT.ember) : null;
-    if (ember) { ember.anchor.set(.5); ember.blendMode = "add"; liveLayer.addChild(ember); }
 
-    // ---- posing
-    // (the face bones after the clip bones: rig.json face.drive, posed by faceRig)
+    // ---- the tracks
     const NB = man.face ? Math.max(B, ...man.face.drive.map(d => d[0] + 1)) : B;
-    const M = new Float32Array(NB * 6), M2 = new Float32Array(NB * 6), X = new PIXI.Matrix();
+    const M = new Float32Array(NB * 6), S = new Float32Array(B * 6);
+    const MB = M.subarray(0, B * 6);
+    for (let i = 0; i < NB; i++) M[6 * i] = M[6 * i + 3] = 1;
     const FR = man.face ? faceRig(man, M) : null, FV = FR ? FR.vis : null;
-    const sample = (clip, f, out) => {
-      const C = man.clips[clip], n = C.frames, base0 = C.o / 4, S = B * 6, d = R.clips;
-      const i1 = Math.floor(f), t = f - i1;
-      const at = k => base0 + (C.loop ? ((k % n) + n) % n : Math.max(0, Math.min(n - 1, k))) * S;
-      const a1 = at(i1);
-      if (t < 1e-4) { out.set(d.subarray(a1, a1 + S)); return; }
-      const a0 = at(i1 - 1), a2 = at(i1 + 1), a3 = at(i1 + 2);
-      for (let k = 0; k < S; k++) out[k] = catmull(d[a0 + k], d[a1 + k], d[a2 + k], d[a3 + k], t);
-    };
-    // a point of the rest drawing, carried by its bone in the pose now showing (art px)
-    const pointAt = (name, dx = 0, dy = 0) => {
-      const p = pts[name];
-      if (!p) return null;
-      const j = p.j, x = p.x + dx, y = p.y + dy;
-      return { x: M[j] * x + M[j + 2] * y + M[j + 4], y: M[j + 1] * x + M[j + 3] * y + M[j + 5] };
-    };
-    const skin = () => {
-      for (const q of parts) {
-        if (!q.mesh.visible) continue;
-        const v = q.mesh.vertices, rest = q.rest, bi = q.bi, bw = q.bw, n = rest.length / 2;
-        for (let i = 0; i < n; i++) {
-          const x = rest[2 * i], y = rest[2 * i + 1];
-          let sx = 0, sy = 0;
-          for (let k = 4 * i, e = k + 4; k < e; k++) {
-            const w = bw[k];
-            if (!w) continue;
-            const j = bi[k] * 6;
-            sx += w * (M[j] * x + M[j + 2] * y + M[j + 4]);
-            sy += w * (M[j + 1] * x + M[j + 3] * y + M[j + 5]);
-          }
-          v[2 * i] = q.moved ? mx(sx / 255) : sx / 255; v[2 * i + 1] = sy / 255;
+    const NAMES = ["santa", "head", "brutus"], HEADB = new Set(man.headbones), CHEST = man.chest * 6;
+    const trackOf = man.bones.map((b, i) => HEADB.has(i) ? 1 : b.startsWith("b_") ? 2 : 0);
+    for (const C of Object.values(man.clips)) { C.k = [[], [], []]; C.b.forEach((b, i) => C.k[trackOf[b]].push([i, b * 6])); C.chestAt = C.b.indexOf(man.chest); }
+    const T = NAMES.map((n, i) => ({ i, clip: null, t0: 0, last: -1, wait: false, held: false, fade: null, cut: 0, snap: new Float32Array(B * 6), live: new Uint8Array(B) }));
+    const BASE = ["idle", "g_look", "b_idle"];
+    const slots = {};
+    for (const s of Object.keys(man.slots)) slots[s] = { cur: null, prev: null, t0: 0, ms: 1, u: 1 };
+    const SLOT_T = { fig: 0, hand: 0, arml: 0, head: 1, bhead: 2 };
+    const REL = new Float32Array(B * 6);                          // the head's bones in his chest's space, as they stand
+    const inv = (m, j, out) => { const a = m[j], b = m[j + 1], c = m[j + 2], d = m[j + 3], e = 1 / (a * d - b * c || 1e-6), x = m[j + 4], y = m[j + 5];
+      out[0] = d * e; out[1] = -b * e; out[2] = -c * e; out[3] = a * e; out[4] = (c * y - d * x) * e; out[5] = (b * x - a * y) * e; };
+    const mul = (A, i, Bm, j, O, k) => { const a = A[i], b = A[i + 1], c = A[i + 2], d = A[i + 3], x = A[i + 4], y = A[i + 5], p = Bm[j], q = Bm[j + 1], r = Bm[j + 2], s = Bm[j + 3], u = Bm[j + 4], v = Bm[j + 5];
+      O[k] = a * p + c * q; O[k + 1] = b * p + d * q; O[k + 2] = a * r + c * s; O[k + 3] = b * r + d * s; O[k + 4] = a * u + c * v + x; O[k + 5] = b * u + d * v + y; };
+    const I6 = new Float32Array(6), L6 = new Float32Array(6);
+
+    // the clip's bone k on frame f, eased
+    const sampleTo = (C, ks, f, out) => {
+      const n = C.frames, W = C.b.length * 6, o = C.o / 2, i1 = Math.floor(f), t = f - i1;
+      const at = k => o + (C.loop ? ((k % n) + n) % n : C.wrap && k >= C.wrap[1] ? C.wrap[0] + (k - C.wrap[1]) : Math.max(0, Math.min(n - 1, k))) * W;
+      const a1 = at(i1), a0 = at(i1 - 1), a2 = at(i1 + 1), a3 = at(i1 + 2);
+      for (const [i, j] of ks) {
+        const k = i * 6;
+        for (let q = 0; q < 6; q++) {
+          const z = k + q, v = t < 1e-4 ? raw[a1 + z] : catmull(raw[a0 + z], raw[a1 + z], raw[a2 + z], raw[a3 + z], t);
+          out[j + q] = v * (q < 4 ? QA : QT);
         }
       }
     };
-    const drawFx = (C, f) => {
-      for (const s of fxPool.values()) s.visible = false;
-      const n = C.fx.length, i = Math.min(n - 1, Math.floor(f)), t = f - i;
-      const now = C.fx[i] || [], nxt = C.fx[C.loop ? (i + 1) % n : Math.min(n - 1, i + 1)] || [];
-      for (const dr of now) {
-        const tx = fxTex[dr[0]];
-        if (!tx) continue;
-        const nb = t > 0 ? nxt.find(e => e[1] === dr[1]) : null;
-        const g = k => nb ? dr[k] + (nb[k] - dr[k]) * t : dr[k];
-        const s = fxSprite(dr[1], dr[0]);
-        if (s.texture !== tx) s.texture = tx;
-        const tw = tx.frame.width, th = tx.frame.height;
-        X.set(g(2) / tw, g(3) / tw, g(4) / th, g(5) / th, g(6), g(7));
-        s.setFromMatrix(X);
-        s.alpha = g(8);
-        s.visible = true;
-      }
+    const frameOf = (t, now) => {
+      const C = man.clips[t.clip], f = (now - t.t0) * fps / 1000, L = C.loop_at;
+      C.wrap = null;
+      if (C.loop) return f % C.frames;
+      if (L && t.wait) { if (f < L[1]) return f; C.wrap = L; return L[0] + (f - L[0]) % (L[1] - L[0]); }
+      return Math.min(f, C.frames - 1);
     };
-    const glowAt = (clip, f) => {
-      const E = man.clips[clip].ember;
-      if (!E || !E.length) return .4;
-      const n = E.length, i = Math.floor(f), t = f - i, C = man.clips[clip];
-      const a = E[C.loop ? ((i % n) + n) % n : Math.min(n - 1, i)], b = E[C.loop ? ((i + 1) % n + n) % n : Math.min(n - 1, i + 1)];
-      return a + (b - a) * t;
+    const startOne = (t, clip, now, wait, from = 0) => {
+      const C = man.clips[clip];
+      if (t.clip) { (t.i === 1 ? t.snap.set(REL) : t.snap.set(MB)); t.fade = now; t.cut = C.cut || 6; if (FR) FR.hold(t.i); }
+      t.live.fill(0);
+      if (t.clip) for (const [, j] of man.clips[t.clip].k[t.i]) t.live[j / 6] = 1;
+      t.clip = clip; t.t0 = now - from * 1000 / fps; t.last = from - .001; t.wait = !!wait; t.C = C;
+    };
+    const start = (clip, now, wait, from) => { for (const tr of man.clips[clip].tracks) startOne(T[NAMES.indexOf(tr)], clip, now, wait, from); };
+    const setSlot = (s, a, now, frames) => {
+      const o = slots[s];
+      if (o.cur === a || !a) return;
+      if (o.u < 1 && o.prev === a) { o.prev = o.cur; o.cur = a; o.t0 = now - (1 - o.u) * o.ms; return; }      // (turned back half way)
+      o.prev = o.cur; o.cur = a; o.t0 = now; o.ms = Math.max(1, frames * 1000 / fps);
+    };
+    const attAt = (keys, f) => { let a = null; for (const k of keys) { if (k[0] <= f + .001) a = k; else break; } return a; };
+
+    // ---- where he looks: a little lean of the head over whatever it is doing (critically damped)
+    const look = { r: 0, x: 0, vr: 0, vx: 0, tr: 0, tx: 0, on: 1 };
+    const stepLook = dt => {
+      const w = 11, sp = (p, v, t) => { const e = Math.exp(-w * dt), d = p - t, q = (v + w * d) * dt; return [t + (d + q) * e, (v - w * q) * e]; };
+      const free = T[1].C && T[1].C.tracks.length === 1 ? 1 : .35;
+      [look.r, look.vr] = sp(look.r, look.vr, look.tr * free);
+      [look.x, look.vx] = sp(look.x, look.vx, look.tx * free);
     };
 
-    // ---- live particles: smoke off the tip, puffs out of his mouth, a bead of sweat sliding down his brow
-    const particles = [];
-    const pool = [];
-    const sprite = (t, add) => {
+    // ---- posing
+    let bodyFig = 1;
+    const poseTracks = (now, fs) => {
+      for (const t of T) {
+        const C = t.C, ks = C.k[t.i], f = fs[t.i];
+        let a = 0;
+        if (t.fade !== null) { a = 1 - (now - t.fade) * fps / 1000 / t.cut; if (a <= 0) { t.fade = null; a = 0; } else a = a * a * (3 - 2 * a); }
+        if (t.i !== 1) {
+          sampleTo(C, ks, f, M);
+          if (a) for (const [, j] of ks) if (t.live[j / 6]) for (let q = j; q < j + 6; q++) M[q] += (t.snap[q] - M[q]) * a;
+          continue;
+        }
+        // his head: into his chest's space, faded there, leaned toward what he looks at, and back onto the chest as it is now
+        sampleTo(C, ks, f, S);
+        if (C.chestAt >= 0 && T[0].clip === t.clip) { sampleTo(C, [[C.chestAt, CHEST]], f, S); inv(S, CHEST, I6); } else I6.set([1, 0, 0, 1, 0, 0]);
+        const th = look.r * Math.PI / 180, co = Math.cos(th), si = Math.sin(th), nx = man.neck[0], ny = man.neck[1];
+        L6.set([co, -si, si, co, nx + look.x - (co * nx + si * ny), ny - (-si * nx + co * ny)]);
+        for (const [, j] of ks) {
+          mul(I6, 0, S, j, REL, j);
+          if (a && t.live[j / 6]) for (let q = j; q < j + 6; q++) REL[q] += (t.snap[q] - REL[q]) * a;
+        }
+        for (const [, j] of ks) { mul(L6, 0, REL, j, S, 0); mul(M, CHEST, S, 0, M, j); }
+      }
+    };
+    const alphaOf = (s, has) => {                                  // how much of a slot's drawing(s) shows in a dissolve
+      const o = slots[s], inn = has(o.cur) ? o.u : 0, out = o.u < 1 && has(o.prev) ? Math.min(1, 2 - 2 * o.u) : 0;
+      return Math.max(inn, out);
+    };
+    const smAt = {};
+    let onlySet = null;
+    const show = (now, fs) => {
+      for (const [s, o] of Object.entries(slots)) o.u = o.prev === null ? 1 : Math.min(1, (now - o.t0) / o.ms);
+      for (const s in SLOT_T) { const t = T[SLOT_T[s]], K = t.C.sm && t.C.sm[s]; smAt[s] = K ? { h: K.h ? keyAt(K.h, fs[t.i]) : 0, v: K.v ? keyAt(K.v, fs[t.i]) : 0 } : null; }
+      const main = alphaOf("fig", a => a === "main"), noB = alphaOf("fig", a => man.skips_b.includes(a));
+      bodyFig = main;
+      for (const q of parts) {
+        if (!q.mesh) continue;
+        const p = q.p;
+        let a = q.b ? 1 - noB : q.fig ? 1 : main;
+        if (p.slot && a) a *= alphaOf(p.slot, v => v !== null && p.att.includes(v));
+        if (a && smAt[p.slot]) { const k = smAt[p.slot]; if (p.sm) a *= k[p.sm]; else if (q.sm) a *= 1 - .8 * Math.max(q.sm.h ? k.h : 0, q.sm.v ? k.v : 0); } else if (p.sm) a = 0;
+        if (a && q.fv >= 0) a *= FV[q.fv];
+        if (q.hidden) a = 0;
+        q.mesh.visible = a > .004;
+        q.mesh.alpha = a;
+      }
+      deform();
+      for (const c of contact) {
+        const sp = c.sp, fg = sp.fig ? alphaOf("fig", v => v === sp.fig) : sp.nofig ? 1 - alphaOf("fig", v => v === sp.nofig) : 1;
+        c.s.visible = fg > .01;
+        if (!c.s.visible) continue;
+        if (c.j < 0) { c.s.alpha = sp.a * fg; continue; }
+        const j = c.j, x = sp.at[0], y = sp.at[1], lift = Math.max(0, y - (M[j + 1] * x + M[j + 3] * y + M[j + 5])), k = Math.max(.45, 1 - lift / 90);
+        c.s.position.x = M[j] * x + M[j + 2] * y + M[j + 4];
+        c.s.scale.set(c.sx * k, c.sy * k); c.s.alpha = sp.a * Math.max(.22, 1 - lift / 70) * fg;
+      }
+      touch();
+    };
+    // which axes a drawing has a smear for (its sharp piece thins as the smear comes in)
+    for (const q of parts) if (!q.p.sm && q.p.slot && q.fv < 0) for (const z of parts) if (z.p.sm && z.p.slot === q.p.slot && z.p.att.some(a => q.p.att.includes(a))) (q.sm = q.sm || {})[z.p.sm] = true;
+    const deform = () => {
+      for (const q of parts) {
+        if (!q.mesh || !q.mesh.visible) continue;
+        const v = q.mesh.vertices, rest = q.rest, bi = q.bi, bw = q.bw, n = rest.length;
+        for (let i = 0, k = 0; i < n; i += 2, k += 4) {
+          const x = rest[i], y = rest[i + 1];
+          let sx = 0, sy = 0;
+          for (let e = k; e < k + 4; e++) {                        // (weights come heaviest first: a zero ends them)
+            const w = bw[e];
+            if (!w) break;
+            const j = bi[e] * 6;
+            sx += w * (M[j] * x + M[j + 2] * y + M[j + 4]); sy += w * (M[j + 1] * x + M[j + 3] * y + M[j + 5]);
+          }
+          v[i] = sx / 255; v[i + 1] = sy / 255;
+        }
+        q.buf.update();
+      }
+    };
+
+    // ---- points: where things leave from him, by the drawing on show (art px)
+    const pointOf = name => {
+      const L = man.points[name];
+      if (!L) return null;
+      const fig = slots.fig.cur;
+      let any = null;
+      for (const e of L) { if (!e[0]) any = e; else if (slots[e[0]].cur === e[1] && (e[0] === "fig" || fig === "main")) return e; }
+      return fig === "main" ? any : null;
+    };
+    const pointAt = name => { const e = pointOf(name); if (!e) return null; const j = e[2] * 6, x = e[3], y = e[4]; return { x: M[j] * x + M[j + 2] * y + M[j + 4], y: M[j + 1] * x + M[j + 3] * y + M[j + 5], j }; };
+
+    // ---- live particles
+    const particles = [], pool = [];
+    const sprite = t => {
       const s = pool.pop() || new PIXI.Sprite();
-      s.texture = t; s.anchor.set(.5); s.blendMode = add ? "add" : "normal"; s.visible = true; s.tint = 0xffffff;
-      liveLayer.addChildAt(s, 0);
+      s.texture = t; s.anchor.set(.5); s.visible = true; s.alpha = 1; s.rotation = 0; s.scale.set(1); s.tint = 0xffffff;
+      liveLayer.addChild(s);
       return s;
     };
     let seed = 7919, lastWisp = 0, wispGap = 1500;
-    const SMOKE_TINT = 0xD6DDE9;   // a touch of grey-blue: pure white smoke is lost against snow and his white fur
     const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-    // one simulated puff: clip `name`, its emitter at point `at`, drawn `h` art px tall, drifting dx/dy art px over its life
     const simPuff = (name, at, h, t0, o = {}) => {
-      const S = SIM[name];
-      if (!S || !pts[at]) return;
-      const s = sprite(S.fr[0]);
-      s.anchor.set(S.I.anchor[0] / S.I.fw, S.I.anchor[1] / S.I.fh);
-      const k = h / S.I.fh * (.85 + .3 * rnd()), fl = rnd() < .5;      // (a puff with a direction keeps it: o.flip)
-      particles.push({ s, kind: "sim", S, at, t0, life: S.I.frames / S.I.fps * 1000, k,
-                       flip: o.flip === undefined ? fl : !!o.flip, from: null, dx: o.dx || 0, dy: o.dy || 0, rot: o.rot || 0,
-                       a: o.a === undefined ? 1 : o.a, grow: o.grow === undefined ? 1 : o.grow, fin: o.a !== undefined || o.grow !== undefined });
+      const S0 = SIM[name];
+      if (!S0) return;
+      const s = sprite(S0.fr[0]);
+      s.visible = false;
+      s.anchor.set(S0.I.anchor[0] / S0.I.fw, S0.I.anchor[1] / S0.I.fh);
+      particles.push({ s, sim: S0, at, t0, life: S0.I.frames / S0.I.fps * 1000, k: h / S0.I.fh * (.85 + .3 * rnd()), flip: o.flip === undefined ? rnd() < .5 : !!o.flip,
+                       from: null, dx: o.dx || 0, dy: o.dy || 0, rot: o.rot || 0, a: o.a === undefined ? 1 : o.a, grow: o.grow === undefined ? 1 : o.grow });
     };
-    const WISPS = ["wisp_a", "wisp_b", "wisp_c"];
+    // a thing thrown: art px a second, falling (g), turning, over `life` ms
+    const thrown = (t, p, vx, vy, o = {}) => {
+      if (!t || !p) return;
+      const s = sprite(Array.isArray(t) ? t[0] : t);
+      particles.push({ s, fr: Array.isArray(t) ? t : null, t0: performance.now() + (o.wait || 0), life: o.life || 900, x: p.x, y: p.y, vx, vy, g: o.g === undefined ? 2600 : o.g, r0: rnd() * 6.28,
+                       vr: (rnd() - .5) * (o.spin === undefined ? 9 : o.spin), k: (o.size || 40) / (Array.isArray(t) ? t[0] : t).frame.height, floor: o.floor || 0, fps: o.fps || 0 });
+    };
+    const COIN = () => LT.coin0 ? [0, 1, 2, 3, 4, 5, 6, 7].map(i => LT["coin" + i]) : null;
     const spawn = (kind, now) => {
-      // the rig's own puffs for this kind (rig.json smoke: { kind: [{ clip, at, h, dx, dy, rot, delay, a, grow }] } -
-      // every entry - or { kind: { pick: [...] } } - one of them, by the seeded random)
-      const spec = simOn && kind !== "load" ? SMOKE[kind] : null;
-      let own = spec ? (Array.isArray(spec) ? spec : spec.pick ? [spec.pick[Math.floor(rnd() * spec.pick.length)]] : []) : null;
-      if (own) own = own.filter(e => e && SIM[e.clip]);
-      if (own && own.length) {
-        for (const e of own) simPuff(e.clip, e.at || "mouth", e.h || 400, now + (e.delay || 0),
-                                     { dx: e.dx || 0, dy: e.dy || 0, rot: e.rot || 0, flip: e.flip, a: e.a, grow: e.grow });
-        return;
-      }
-      if (simOn && (kind === "wisp" || kind === "wisp1")) {      // off the cigar's tip: one wisp (the thread: a thinner one)
-        simPuff(WISPS[Math.floor(rnd() * 3)], "tip", kind === "wisp" ? 340 : 240, now, { dx: -30 * rnd() });
-        return;
-      }
-      if (simOn && kind === "exhale") {                          // a breath out of his lips: a cloud pushed out the cigar side
-        simPuff("burst", "mouth", 430, now, { rot: -.55, dx: -90, dy: -40 });
-        simPuff(WISPS[Math.floor(rnd() * 3)], "mouth", 320, now + 260, { rot: -.35, dx: -60 });
-        return;
-      }
-      const soft = !!LT.soft;
-      if (kind === "wisp1" && soft && pts.tip) {               // one fine puff of the thread
-        const s = sprite(LT.soft); s.tint = SMOKE_TINT;
-        particles.push({ s, kind: "wisp", soft, t0: now, life: 2100 + 900 * rnd(), from: null, sway: rnd() * 6.28, rise: 280 + 170 * rnd(),
-                         drift: 20 + 50 * rnd(), size: [.1, .5 + .32 * rnd()], spin: (rnd() - .5) * 1.6, a: .5, curl: 8 + 22 * rnd() });
-      } else if (kind === "wisp" && LT.smoke && pts.tip) {
-        // off the joint's tip: a thin thread (two fine puffs a beat apart) that rises, drifts and curls wider as it goes
-        for (let k = 0, n = soft ? 2 : 1; k < n; k++) {
-          const s = sprite(soft ? LT.soft : LT.smoke);
-          if (soft) s.tint = SMOKE_TINT;
-          particles.push({ s, kind, soft, t0: now + 110 * k, life: (soft ? 2300 : 1700) + 700 * rnd(), from: null, sway: rnd() * 6.28, rise: soft ? 300 + 160 * rnd() : 200 + 90 * rnd(),
-                           drift: 24 + 40 * rnd(), size: soft ? [.14, .7 + .3 * rnd()] : [.2, .72], spin: (rnd() - .5) * 1.2, a: soft ? .58 : .9, curl: soft ? 10 + 24 * rnd() : 14 });
+      if (still) return;
+      if (kind[0] === "~") { if (CR.sound) CR.sound(kind.slice(1)); return; }      // his foley, on the clip's own frame (santaplay.js)
+      const lump = () => (rnd() < .5 ? LT.snowa : LT.snowb);
+      if (kind === "snow") {                                       // off his back as he shakes: to both sides, up and down
+        const j = man.bones.indexOf("b_body") * 6;
+        for (let i = 0; i < 4; i++) {
+          const x = 60 + 560 * rnd(), y = 1190 + 90 * rnd();
+          thrown(lump(), { x: M[j] * x + M[j + 2] * y + M[j + 4], y: M[j + 1] * x + M[j + 3] * y + M[j + 5] }, (rnd() - .5) * 1100, -300 - 620 * rnd(), { size: 16 + 26 * rnd(), life: 700 + 300 * rnd(), floor: 1522 });
         }
-      } else if (kind === "exhale" && LT.smoke && pts.mouth) {
-        // a breath out: a stream of soft puffs in a cone, each on its own line, quick at first
-        for (let k = 0, n = soft ? 26 : 3; k < n; k++) {
-          const s = sprite(soft ? LT.soft : LT.smoke);
-          if (soft) s.tint = SMOKE_TINT;
-          particles.push({ s, kind, soft, t0: now + (soft ? 34 : 120) * k, life: (soft ? 1900 : 1500) + (soft ? 1100 : 300) * rnd(), from: null, sway: rnd() * 6.28,
-                           dx: soft ? 110 + 260 * rnd() : 70 + 60 * rnd(), dy: soft ? -(40 + 190 * rnd()) : -(90 + 80 * rnd()),
-                           size: soft ? [.26 + .14 * rnd(), 1.5 + 1.1 * rnd()] : [.4, 1.35], spin: (rnd() - .5) * (soft ? 2.2 : 1.4), a: soft ? .5 + .22 * rnd() : .9, curl: soft ? 10 + 30 * rnd() : 10 });
-        }
-      } else if (kind === "sweat" && LT.sweat && pts.brow) {
-        particles.push({ s: sprite(LT.sweat), kind, t0: now, life: 1450 });
+        return;
       }
+      if (kind === "kick") { for (let i = 0; i < 5; i++) thrown(lump(), { x: (slots.fig.cur === "rodeo" ? 180 + 600 * rnd() : 140), y: 1512 }, 120 + 520 * rnd() * (rnd() < .3 ? -1 : 1), -260 - 420 * rnd(), { size: 14 + 22 * rnd(), life: 620, floor: 1524 }); return; }
+      if (kind === "spit") { const j = man.bones.indexOf("b_head") * 6, x = 118, y = 1216, p = { x: M[j] * x + M[j + 2] * y + M[j + 4], y: M[j + 1] * x + M[j + 3] * y + M[j + 5] }; for (let i = 0; i < 4; i++) thrown(lump(), p, -300 - 380 * rnd(), -120 - 260 * rnd(), { size: 9 + 8 * rnd(), life: 420 }); return; }
+      if (kind === "coins") {                                       // both hands empty themselves at the sky
+        const C = COIN();
+        for (const h of ["hands", "hands2"]) for (let i = 0; i < 5; i++) thrown(C, pointAt(h), (rnd() - .5) * 760 + (h === "hands" ? -90 : 90), -900 - 760 * rnd(), { size: 54 + 22 * rnd(), life: 1500, g: 2100, fps: 15 + 9 * rnd(), spin: 5 });
+        return;
+      }
+      if (kind === "ash") { thrown(LT.ash, pointAt("tip"), 20, 30, { size: 22, life: 900, g: 1500, spin: 5 }); return; }
+      if (kind === "strike" || kind === "spark" || kind === "crack") {
+        const p = kind === "crack" ? null : pointAt("flame");
+        for (let i = 0; i < 6; i++) thrown(LT.ember, p, (rnd() - .3) * 620, -120 - 420 * rnd(), { size: 11 + 8 * rnd(), life: 240 + 160 * rnd(), g: 1700 });
+        return;
+      }
+      const spec = simOn ? SMOKE[kind === "exhale1" ? "exhale" : kind] : null;
+      if (!spec) return;
+      const own = Array.isArray(spec) ? (kind === "exhale1" ? spec.slice(1) : spec) : [spec.pick[Math.floor(rnd() * spec.pick.length)]];
+      for (const e of own) if (SIM[e.clip]) simPuff(e.clip, e.at || "mouth", e.h || 400, now + (kind === "exhale1" ? 0 : e.delay || 0), e);
     };
     const stepParticles = now => {
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i], s = p.s, u = (now - p.t0) / p.life;
         if (u >= 1) { s.visible = false; liveLayer.removeChild(s); pool.push(s); particles.splice(i, 1); continue; }
         if (u < 0) { s.visible = false; continue; }
-        s.visible = true;
-        if (p.kind === "sim") {                              // rides the point it leaves from for its first frames only
-          const f = Math.min(p.S.fr.length - 1, Math.floor((now - p.t0) / 1000 * p.S.I.fps));
-          s.texture = p.S.fr[f];
-          if (!p.from || f < 5) p.from = pointAt(p.at);
-          const e = 1 - (1 - u) * (1 - u);
+        if (p.sim) {                                                // rides the point it leaves from for its first frames only
+          const f = Math.min(p.sim.fr.length - 1, Math.floor((now - p.t0) / 1000 * p.sim.I.fps));
+          s.texture = p.sim.fr[f];
+          if (!p.from || f < 4) p.from = pointAt(p.at) || p.from;
+          if (!p.from) { s.visible = false; continue; }
+          s.visible = true;
+          const e = 1 - (1 - u) * (1 - u), k = p.k * (p.grow + (1 - p.grow) * Math.min(1, u / .3));
           s.position.set(p.from.x + p.dx * e, p.from.y + p.dy * e);
-          // (a rig's own puff may grow in from smaller at the lips, and be a little see-through: a breath, not a lump)
-          const g = p.grow + (1 - p.grow) * Math.min(1, u / .3), k = p.k * g;
-          s.scale.set(p.flip ? -k : k, k);
-          s.rotation = p.rot;
-          s.alpha = p.fin ? p.a * Math.min(1, u / .06) : 1;
+          s.scale.set(p.flip ? -k : k, k); s.rotation = p.rot; s.alpha = p.a * Math.min(1, u / .06);
           continue;
         }
-        const fadeIn = Math.min(1, u / .12), fadeOut = p.soft ? (u < .28 ? 1 : Math.pow((1 - u) / .72, 1.3)) : (u < .55 ? 1 : (1 - u) / .45);
-        if (p.kind === "sweat") {                            // slides down his brow, riding his head
-          const q = pointAt("brow", 6 * u, 70 * u * u);
-          s.position.set(q.x, q.y);
-          s.scale.set((PX.sweat || 70) / s.texture.frame.width);
-          s.alpha = Math.min(1, u / .15) * (u < .7 ? 1 : (1 - u) / .3);
-          continue;
-        }
-        // a puff leaves FROM the point it belongs to: it rides the live point for its first moments, then is let go
-        const live = pointAt(p.kind === "wisp" ? "tip" : "mouth");
-        if (!p.from || u < .12) p.from = live;
-        // soft smoke leaves fast and slows (it is pushed, then only drifts), and its curl widens as it thins
-        const o = p.from, k = p.soft ? 1 - Math.pow(1 - u, 2.4) : ease((u - .0) / 1), curl = (p.curl ?? 12) * (p.soft ? .25 + u * 1.5 : 1);
-        const g = p.size[0] + (p.size[1] - p.size[0]) * Math.sqrt(u);
-        if (p.kind === "wisp") s.position.set(o.x + p.drift * k + curl * Math.sin(p.sway + 6 * u), o.y - p.rise * (p.soft ? u * (.55 + .45 * u) : k));
-        else s.position.set(o.x + 25 + p.dx * k + curl * Math.sin(p.sway + 5 * u), o.y + p.dy * k - (p.soft ? 110 * u * u : 0));
-        s.scale.set(g * (PX.smoke || 150) / s.texture.frame.width);
-        s.rotation = p.spin * u;
-        s.alpha = fadeIn * fadeOut * (p.a ?? .9);
+        const t = (now - p.t0) / 1000;
+        let y = p.y + p.vy * t + .5 * p.g * t * t;
+        if (p.floor && y > p.floor) { y = p.floor; }
+        s.visible = true;
+        s.position.set(p.x + p.vx * t, y);
+        if (p.fr) s.texture = p.fr[Math.floor(t * p.fps) % p.fr.length];
+        s.rotation = p.r0 + p.vr * t;
+        s.scale.set(p.k * (u > .82 ? (1 - u) / .18 : 1));            // (it goes small, it does not fade)
       }
     };
-    const emitBetween = (clip, f0, f1, now) => {          // the clip's live emits whose frame lies in (f0, f1]
-      const E = man.clips[clip].emit;
-      if (!E || still) return;
-      for (const [fr, kind] of E) if (fr > f0 && fr <= f1) spawn(kind, now);
-    };
+    const emitBetween = (C, f0, f1, now) => { if (C.emit) for (const [fr, kind] of C.emit) if (fr > f0 && fr <= f1) spawn(kind, now); };
 
-    // the scene's light on him (tint): every piece multiplied by `body`, his drift by `ground`, eased over a moment
-    const light = { body: 0xffffff, ground: 0xffffff, shade: 0xd2e6fa, from: null, to: null, t0: 0, ms: 0 };
+    // ---- the scene's light on him: every piece multiplied by `body`, eased over a moment
     const rgb = c => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
-    const mixc = (a, b, k) => { const A = rgb(a), Bc = rgb(b); return (Math.round(A[0] + (Bc[0] - A[0]) * k) << 16) | (Math.round(A[1] + (Bc[1] - A[1]) * k) << 8) | Math.round(A[2] + (Bc[2] - A[2]) * k); };
-    const mixMul = (a, b) => { const A = rgb(a), Bc = rgb(b); return (Math.round(A[0] * Bc[0] / 255) << 16) | (Math.round(A[1] * Bc[1] / 255) << 8) | Math.round(A[2] * Bc[2] / 255); };
+    const mixc = (a, b, k) => { const A = rgb(a), Z = rgb(b); return (Math.round(A[0] + (Z[0] - A[0]) * k) << 16) | (Math.round(A[1] + (Z[1] - A[1]) * k) << 8) | Math.round(A[2] + (Z[2] - A[2]) * k); };
+    const mixMul = (a, b) => { const A = rgb(a), Z = rgb(b); return (Math.round(A[0] * Z[0] / 255) << 16) | (Math.round(A[1] * Z[1] / 255) << 8) | Math.round(A[2] * Z[2] / 255); };
     const relight = now => {
-      if (light.to) {
-        const k = light.ms > 0 ? Math.min(1, (now - light.t0) / light.ms) : 1, e = k * k * (3 - 2 * k);
-        light.body = mixc(light.from.body, light.to.body, e); light.ground = mixc(light.from.ground, light.to.ground, e);
-        light.shade = mixc(light.from.shade, light.to.shade, e);
-        if (k >= 1) light.to = null;
-      }
-      for (const q of parts) q.mesh.tint = light.body;
-      for (const c of contact) c.s.tint = mixMul(c.tint, light.body);
-      if (groundSpr) groundSpr.tint = light.ground;
-      if (flatShade) flatShade.tint = light.shade;
+      if (light.to !== null) { const k = light.ms > 0 ? Math.max(0, Math.min(1, (now - light.t0) / light.ms)) : 1; light.body = mixc(light.from, light.to, k * k * (3 - 2 * k)); if (k >= 1) light.to = null; }
+      for (const q of parts) if (q.mesh) q.mesh.tint = light.body;
+      for (const c of contact) c.s.tint = mixMul(ctint, light.body);
       touch();
     };
-    // Near snow: the scene's snow falls on a canvas behind the whole page, so every flake passed BEHIND him - one of
-    // the things that made him look laid on top of the picture. A few of the nearest flakes fall over his own canvas,
-    // in front of him, fading in and out at its edges so its box never shows.
-    const flakeLayer = new PIXI.Container();
-    actor.addChild(flakeLayer);
-    const flakes = [];
-    let flakeTex = null, lastFlake = 0, viewBox = null;
-    let frnd = 48271;
+    // ---- near snow: a few of the scene's flakes in front of him, fading at his canvas's edges
+    const flakeLayer = layer(), flakes = [];
+    let flakeTex = null, viewBox = null, frnd = 48271;
     const fr01 = () => ((frnd = (frnd * 48271) % 2147483647) - 1) / 2147483646;
     const setSnow = n => {
       n = still ? 0 : Math.max(0, Math.min(40, n | 0));
@@ -656,91 +570,33 @@
         flakeTex = PIXI.Texture.from(cv);
       }
       while (flakes.length < n) {
-        const s = new PIXI.Sprite(flakeTex); s.anchor.set(.5); flakeLayer.addChild(s);
-        const z = fr01();
+        const s = new PIXI.Sprite(flakeTex), z = fr01(); s.anchor.set(.5); flakeLayer.addChild(s);
         flakes.push({ s, u: fr01(), v: fr01(), r: 5 + z * 11, fall: .045 + z * .075, sway: fr01() * 6.28, sw: .5 + fr01() * .9, a: .55 + z * .4 });
       }
       flakes.forEach((p, i) => { p.s.visible = i < n; p.on = i < n; });
       touch();
     };
-    const stepFlakes = now => {
+    const stepFlakes = dt => {
       if (!flakes.length || !viewBox) return;
-      const dt = Math.min(.1, (now - (lastFlake || now)) / 1000); lastFlake = now;
-      const { x0, x1, y0, y1 } = viewBox, W2 = x1 - x0, H2 = y1 - y0;
+      const { x0, x1, y0, y1 } = viewBox;
       for (const p of flakes) {
         if (!p.on) continue;
         p.v += p.fall * dt; p.sway += p.sw * dt;
         if (p.v > 1) { p.v -= 1; p.u = fr01(); }
         const edge = Math.min(1, p.u / .1, (1 - p.u) / .1, p.v / .12, (1 - p.v) / .1);
-        p.s.position.set(x0 + p.u * W2 + Math.sin(p.sway) * 34, y0 + p.v * H2);
-        p.s.scale.set(p.r / 14);
-        p.s.alpha = p.a * Math.max(0, edge);
+        p.s.position.set(x0 + p.u * (x1 - x0) + Math.sin(p.sway) * 34, y0 + p.v * (y1 - y0));
+        p.s.scale.set(p.r / 14); p.s.alpha = p.a * Math.max(0, edge);
       }
-    };
-    let shown = null, onlySet = null;
-    // (rig v3) a clip's "mix": on some frames another face is laid over the one shown, at an alpha - the toss dissolves
-    // his own hand into the fist holding the coin and back. The alpha is eased between Blender's frames like the bones.
-    const faceAlpha = (C, i, k) => {
-      const n = C.frames;
-      i = C.loop ? ((i % n) + n) % n : Math.max(0, Math.min(n - 1, i));
-      const m = C.mix[i];
-      return m && m[0] === k ? m[1] : C.face[i] === k ? 1 : 0;
-    };
-    const MIX = [0, 0];
-    const mixAt = (C, f, fi) => {
-      const m = C.mix && C.mix[fi];
-      if (!m) return null;
-      const i = Math.floor(f), t = f - i, a0 = faceAlpha(C, i, m[0]);
-      MIX[0] = m[0]; MIX[1] = a0 + (faceAlpha(C, i + 1, m[0]) - a0) * t;
-      return MIX;
-    };
-    const show = (clip, f, glow) => {
-      const C = man.clips[clip];
-      const fi = Math.max(0, Math.min(C.frames - 1, Math.round(f) % C.frames));
-      const face = C.face[fi], mix = mixAt(C, f, fi);
-      for (const q of parts) {
-        const on = q.face < 0 || q.face === face, over = !on && !!mix && q.face === mix[0] && mix[1] > .004;
-        const fa = q.fv < 0 ? 1 : FV[q.fv];
-        q.mesh.visible = !q.hidden && (on || over) && fa > .004;
-        q.mesh.alpha = (over ? mix[1] : 1) * fa;
-      }
-      skin();
-      drawFx(C, f);
-      fxLayer.visible = liveLayer.visible = !onlySet;
-      if (ember) {                                           // ON the joint's lit tip, glowing as the clip says
-        const q = pointAt("tip"), g = glow === undefined ? glowAt(clip, f) : glow;
-        const fl = 1 + .07 * Math.sin(performance.now() / 1000 * 9.3) + .04 * Math.sin(performance.now() / 1000 * 14.7 + 1.3);
-        ember.position.set(q.x, q.y);
-        ember.scale.set((.6 + .55 * g) * fl * (PX.ember || 72) / ember.texture.frame.width);
-        ember.alpha = Math.min(1, .45 + .6 * g);
-      }
-      for (const c of contact) {
-        if (c.j < 0) continue;
-        const j = c.j, x = c.sp.at[0], y = c.sp.at[1];
-        const lift = Math.max(0, y - (M[j + 1] * x + M[j + 3] * y + M[j + 5]));       // art px the hoof is off the snow
-        const k = Math.max(.45, 1 - lift / 70);
-        c.s.position.x = c.moved ? mx(M[j] * x + M[j + 2] * y + M[j + 4]) : M[j] * x + M[j + 2] * y + M[j + 4];
-        c.s.scale.set(c.sx * k, c.sy * k);
-        c.s.alpha = c.sp.a * Math.max(.25, 1 - lift / 55);
-      }
-      shown = { clip, f };
-      touch();
     };
 
     // ---- the figure on its canvas: his ground line on the box's bottom edge, centred, sized by the box's height
     let fitting = false;
     const fit = () => {
-      if (fitting) return;
+      if (fitting || !alive) return;
       place();
       const h = host.clientHeight;
       if (!h) return;
-      // the buffer follows the size he is shown at (the page's fit changes with the window)
-      // ... and the canvas is always as big as his stage. (bug, 2026-11-23, owner: "our character's legs missing":
-      // Pixi's resizeTo only follows WINDOW resizes, and reads the stage before the page has re-fitted - so after a
-      // window was resized the canvas kept its old, smaller size while he was placed for the new one, and everything
-      // below his waist fell off the bottom of it. The stage's own size is what the canvas takes, every fit.)
-      const r2 = resFor(host), sw = stageEl.clientWidth, sh = stageEl.clientHeight;
-      const resOff = Math.abs(r2 - res) / res > .08;
+      const r2 = resFor(host), sw = stageEl.clientWidth, sh = stageEl.clientHeight, resOff = Math.abs(r2 - res) / res > .08;
       if (sw > 0 && sh > 0 && (resOff || Math.abs(app.screen.width - sw) > 1 || Math.abs(app.screen.height - sh) > 1)) {
         if (resOff) res = r2;
         fitting = true;
@@ -748,150 +604,154 @@
         fitting = false;
       }
       const k = h / headroom / man.rest_height;
-      actor.pivot.set(man.cx, man.ground_y);
-      actor.scale.set(flip ? -k : k, k);
+      actor.pivot.set(man.cx, man.ground_y); actor.scale.set(flip ? -k : k, k);
       actor.position.set(app.screen.width / 2, h * (1 + ROOM.top));
-      // what of his drawing the canvas shows (art px): where the near snow falls
-      viewBox = { x0: man.cx - app.screen.width / 2 / k, x1: man.cx + app.screen.width / 2 / k,
-                  y0: man.ground_y - h * (1 + ROOM.top) / k, y1: man.ground_y + h * ROOM.bottom / k };
+      viewBox = { x0: man.cx - app.screen.width / 2 / k, x1: man.cx + app.screen.width / 2 / k, y0: man.ground_y - h * (1 + ROOM.top) / k, y1: man.ground_y + h * ROOM.bottom / k };
       touch();
     };
     let ro = null;
-    if (window.ResizeObserver) { ro = new ResizeObserver(() => { fit(); }); ro.observe(host); }
+    if (window.ResizeObserver) { ro = new ResizeObserver(fit); ro.observe(host); }
     app.renderer.on("resize", fit);
     fit();
 
-    // ---- the clock: the idle loops for ever; a one-shot plays once then eases back to the idle; a held loop loops
+    // ---- the clock
     const lengthOf = clip => (man.clips[clip].loop ? man.clips[clip].frames : man.clips[clip].frames - 1) * 1000 / fps;
-    const cutOf = clip => (man.cut && (man.cut[clip] || man.cut["*"])) || (man.idle && man.idle.cut) || 8;
-    let cur = { clip: "idle", t0: performance.now(), hold: false, last: -1 }, fade = null;
-    const start = (clip, now, hold) => {
-      fade = shown ? { clip: shown.clip, f: shown.f, t0: now, cut: cutOf(clip), glow: glowAt(shown.clip, shown.f) } : null;
-      cur = { clip, t0: now, hold: !!hold, last: -1 };
+    const fs = [0, 0, 0];
+    let lastT = 0, lastDraw = 0, glow = .4, gone = false;
+    const setEmber = (now, f) => {
+      const g = keyAt(T[1].C.ember || T[0].C.ember || [[0, .42]], fs[1]);
+      glow += (g - glow) * .3;
+      const fl = 1 + .07 * Math.sin(now / 107) + .04 * Math.sin(now / 68 + 1.3), q = still ? null : pointAt("tip");
+      ember.visible = halo.visible = !!q && !onlySet;
+      if (q) {
+        const c = ember.texture.frame.width, w = halo.texture.frame.width;
+        ember.position.set(q.x, q.y); ember.scale.set((.6 + .55 * glow) * fl * 46 / c); ember.alpha = Math.min(1, .4 + .6 * glow);
+        halo.position.set(q.x - 8, q.y + 6); halo.scale.set((90 + 190 * glow) * fl / w); halo.alpha = Math.min(.5, .05 + .4 * glow) * fl;   // (it warms the beard under it)
+      }
+      const e = pointAt("flame"), s = e ? Math.hypot(M[e.j + 2], M[e.j + 3]) : 0;
+      flameHalo.visible = s > .15 && !onlySet;
+      if (flameHalo.visible) { flameHalo.position.set(e.x, e.y); flameHalo.scale.set(330 * Math.min(1.5, s) * fl / flameHalo.texture.frame.width); flameHalo.alpha = .46 * Math.min(1.2, s) * fl; }
     };
-    const rawFrame = now => (now - cur.t0) * fps / 1000;
     const tick = () => {
       const now = performance.now();
-      const C = man.clips[cur.clip];
-      if (!C.loop && now - cur.t0 >= lengthOf(cur.clip)) start("idle", now, false);
-      const C2 = man.clips[cur.clip], raw = rawFrame(now);
-      const f = C2.loop ? raw % C2.frames : Math.max(0, Math.min(raw, C2.frames - 1));
-      // the clip's live emits passed since the last frame (a loop's wrap counts round)
-      if (C2.loop && cur.last >= 0 && f < cur.last) { emitBetween(cur.clip, cur.last, C2.frames, now); emitBetween(cur.clip, -1, f, now); }
-      else emitBetween(cur.clip, cur.last, f, now);
-      cur.last = f;
-      let a = 0;
-      if (fade) {
-        a = 1 - (now - fade.t0) * fps / 1000 / fade.cut;
-        if (a <= 0) { fade = null; a = 0; } else a = a * a * (3 - 2 * a);
+      // nothing at all while he is not on the screen
+      if (host.hidden || !host.clientHeight || document.documentElement.classList.contains("biwall")) { gone = true; return; }      // (biwall: under a bonus intro)
+      if (gone) { gone = false; fit(); }
+      // his quiet base moves a couple of pixels a second: half the frames are enough until something happens
+      const busy = T.some(t => !t.C.loop && !(t.i === 1 && t.wait) || t.fade !== null) || particles.some(p => !p.sim) || light.to !== null || look.vr * look.vr + look.vx * look.vx > 4;
+      if (!busy && now - lastDraw < 30) return;
+      lastDraw = now;
+      const dt = Math.min(.1, (now - (lastT || now)) / 1000); lastT = now;
+      for (const t of T) if (!t.C.loop && !(t.C.loop_at && t.wait) && now - t.t0 >= lengthOf(t.clip)) startOne(t, BASE[t.i], now, !!man.clips[BASE[t.i]].loop_at);
+      const done = new Set();
+      for (const t of T) {
+        const C = t.C, f = fs[t.i] = frameOf(t, now);
+        if (!done.has(t.clip)) {
+          done.add(t.clip);
+          if (f < t.last) { emitBetween(C, t.last, 1e9, now); emitBetween(C, C.loop_at ? C.loop_at[0] - .01 : -1, f, now); } else emitBetween(C, t.last, f, now);
+        }
+        t.last = f;
+        for (const s in SLOT_T) if (SLOT_T[s] === t.i && C.att[s]) { const k = attAt(C.att[s], f); if (k) setSlot(s, k[1], now, k[2]); }
       }
-      sample(cur.clip, f, M);
-      let glow = glowAt(cur.clip, f);
-      if (fade) {
-        sample(fade.clip, fade.f, M2);
-        for (let k = 0; k < M.length; k++) M[k] += (M2[k] - M[k]) * a;
-        glow += (fade.glow - glow) * a;
-      }
-      if (FR) FR.update(cur.clip, f, fade ? fade.clip : null, fade ? fade.f : 0, a, now);
-      show(cur.clip, f, glow);
-      if (light.to) relight(now);
-      // the joint smokes all the time: a fine thread off its tip between the clip's own puffs (soft smoke only)
-      if (simOn && !still && now - lastWisp > wispGap) { lastWisp = now; wispGap = 1300 + 1100 * rnd(); spawn("wisp1", now); }
-      else if (!simOn && LT.soft && !still && now - lastWisp > 230) { lastWisp = now; spawn("wisp1", now); }
+      stepLook(dt);
+      poseTracks(now, fs);
+      if (FR) FR.update(T, fs, now, !still);
+      show(now, fs);
+      setEmber(now);
+      if (light.to !== null) relight(now);
+      if (simOn && now - lastWisp > wispGap) { lastWisp = now; wispGap = 2400 + 2600 * rnd(); if (pointOf("tip")) spawn("wisp1", now); }
       stepParticles(now);
-      stepFlakes(now);
+      stepFlakes(dt);
     };
-    sample("idle", 0, M); if (FR) FR.update("idle", 0, null, 0, 0, performance.now(), false); show("idle", 0); app.render();
-    let alive = true, frozen = false;
+    const still0 = (clip, f) => {                                   // one still: a clip on a frame, the other tracks at rest
+      const now = performance.now();
+      for (const t of T) { const mine = man.clips[clip].tracks.includes(NAMES[t.i]); t.clip = mine ? clip : BASE[t.i]; t.C = man.clips[t.clip]; t.fade = null; t.wait = true; fs[t.i] = mine ? f : t.i === 1 ? 72 : 0; }
+      for (const s in SLOT_T) { const t = T[SLOT_T[s]], k = t.C.att[s] && attAt(t.C.att[s], fs[t.i]); if (k) { slots[s].cur = k[1]; slots[s].prev = null; } }
+      poseTracks(now, fs);
+      if (FR) FR.update(T, fs, now, false);
+      show(now, fs); setEmber(now); app.render();
+    };
+    still0("idle", 0);
+    for (const t of T) startOne(t, BASE[t.i], performance.now(), t.i === 1, t.i === 1 ? 72 : 0);
     if (!still) app.ticker.add(tick);
     const onVis = () => { if (document.hidden) app.ticker.stop(); else if (!frozen) { fit(); app.ticker.start(); } };
     document.addEventListener("visibilitychange", onVis);
-    const thaw = () => { if (frozen) { frozen = false; if (!still && !document.hidden) app.ticker.start(); } };
+    if (document.hidden) app.ticker.stop();
+    const thaw = () => { if (frozen) { frozen = false; const now = performance.now(); T.forEach(t => startOne(t, BASE[t.i], now, t.i === 1)); if (!still && !document.hidden) app.ticker.start(); } };
+    if (window.requestIdleCallback) requestIdleCallback(() => later(), { timeout: 2500 }); else setTimeout(later, 600);
 
+    const toPage = p => {
+      const r = app.canvas.getBoundingClientRect();
+      if (!p || !r.width || !app.screen.width) return null;
+      const g = actor.toGlobal(p);
+      return { x: r.left + g.x * r.width / app.screen.width, y: r.top + g.y * r.height / app.screen.height };
+    };
     const player = {
       canvas: app.canvas, man,
       has: clip => !!man.clips[clip],
+      ready: usable,
       length: clip => (man.clips[clip] ? lengthOf(clip) : 0),
-      play(clip, { hold = false } = {}) {
-        if (!alive || still || !man.clips[clip]) return false;
-        thaw();
-        start(clip, performance.now(), hold && man.clips[clip].loop);
+      play(clip, { wait = false, from = 0 } = {}) {
+        if (!alive || still || !usable(clip)) return false;
+        thaw(); start(clip, performance.now(), wait, from);
         return true;
       },
-      idle() {
-        if (!alive || still) return false;
-        thaw();
-        if (cur.clip !== "idle") start("idle", performance.now(), false);
-        return true;
+      // out of a waiting clip's hold: it goes on from the end of its loop. Returns the ms until its contact frame
+      go() {
+        const now = performance.now();
+        let ms = 0;
+        for (const t of T) {
+          const C = t.C, L = C && C.loop_at;
+          if (!L || !t.wait || t.i === 1 && C.tracks.length === 1) continue;
+          const f = fs[t.i], from = f < L[0] ? Math.max(f, L[0] - 3) : L[1];          // (asked for before he is ready: straight through)
+          if (f < L[0]) { t.t0 = now - f * 1000 / fps; } else { t.i === 1 ? t.snap.set(REL) : t.snap.set(MB); t.live.fill(1); t.fade = now; t.cut = 3; t.t0 = now - from * 1000 / fps; t.last = from; }
+          t.wait = false;
+          if (C.contact) ms = Math.max(ms, (C.contact - (f < L[0] ? f : L[1])) * 1000 / fps);
+        }
+        return ms;
       },
-      state: () => ({ clip: cur.clip, hold: cur.hold, frame: shown ? +shown.f.toFixed(1) : 0, fading: !!fade,
-                      density: D.d, still, particles: particles.length, res: +res.toFixed(3),
-                      buffer: [app.canvas.width, app.canvas.height] }),
+      look(clip) { if (!alive || still || !usable(clip)) return false; BASE[1] = clip; const t = T[1]; if (t.C.tracks.length > 1 || t.clip === clip) return false; startOne(t, clip, performance.now(), true); if (FR) FR.blinkNow(performance.now(), 0); return true; },
+      lookAt(r, x) { look.tr = r; look.tx = x || 0; },
+      idle(track) { if (!alive || still) return false; thaw(); const now = performance.now(); for (const t of T) if ((!track || NAMES[t.i] === track) && t.clip !== BASE[t.i]) startOne(t, BASE[t.i], now, t.i === 1); return true; },
+      busy: track => { const t = T[NAMES.indexOf(track)]; return !!t.C && !t.C.loop && !(t.i === 1 && t.C.tracks.length === 1); },
+      clip: track => T[NAMES.indexOf(track)].clip,
+      state: () => ({ clip: T[0].clip, head: T[1].clip, brutus: T[2].clip, frame: +fs[0].toFixed(1), slots: Object.fromEntries(Object.entries(slots).map(([k, v]) => [k, v.cur])), density: D.core.d, still, groups: Object.keys(groupUp),
+                      particles: particles.length, res: +res.toFixed(3), skin: skinNow ? skinNow.name : "base", buffer: [app.canvas.width, app.canvas.height], verts: parts.reduce((n, q) => n + (q.mesh && q.mesh.visible ? q.p.verts : 0), 0) }),
       // the atlas he was loaded with has gone soft for the size he is shown at now (a window grown a lot): remount
-      stale: () => {
-        const want = Math.max(80, host.clientHeight) / headroom * resFor(host) / man.rest_height;
-        return want > D.d * 1.35 && man.densities.some(d => d.d > D.d);
-      },
+      stale: () => { const L = man.atlas.core; return wantOf() > D.core.d * 1.35 && L.some(d => d.d > D.core.d); },
       resize: fit,
-      // the scene's light: colours as 0xRRGGBB or "#rrggbb"; ms to ease over (0: at once)
-      tint(body, groundC, ms = 700, shadeC) {
+      tint(bodyC, ms = 700) {
         if (!alive) return;
-        const num = c => typeof c === "string" ? parseInt(c.replace("#", ""), 16) : c;
-        const to = { body: body === undefined ? light.body : num(body), ground: groundC === undefined ? light.ground : num(groundC),
-                     shade: shadeC === undefined ? light.shade : num(shadeC) };
-        if (still || ms <= 0) { Object.assign(light, to); light.to = null; relight(0); app.render(); return; }
-        light.from = { body: light.body, ground: light.ground, shade: light.shade }; light.to = to; light.t0 = performance.now(); light.ms = ms;
+        const to = bodyC === undefined ? light.body : typeof bodyC === "string" ? parseInt(bodyC.replace("#", ""), 16) : bodyC;
+        if (still || ms <= 0) { light.body = to; light.to = null; relight(0); app.render(); return; }
+        light.from = light.body; light.to = to; light.t0 = performance.now(); light.ms = ms;
       },
-      // the scene's snow falling in FRONT of him too (n near flakes over his canvas; 0: none)
       weather(n) { setSnow(n); },
-      // QA: the clock stops and he is drawn on frame f of a clip until play() / idle() / resume()
-      pose(clip, f) {
-        if (!alive || !man.clips[clip]) return;
-        frozen = true; app.ticker.stop(); fade = null;
-        for (const p of particles) { p.s.visible = false; liveLayer.removeChild(p.s); pool.push(p.s); }
-        particles.length = 0;
-        sample(clip, f, M); if (FR) FR.update(clip, f, null, 0, 0, performance.now(), false); show(clip, f); app.render();
+      // another outfit: the same atlases drawn again. fetch(): decoded and waiting; wear(): on him now, the old set let go
+      async fetch(sk) { const out = { sk, ims: {} }; await Promise.all(Object.keys(man.atlas).map(async g => { out.ims[g] = await pagesOf(g, D[g], sk); })); return out; },
+      wear(set) {
+        if (!alive || !set) return false;
+        for (const g of Object.keys(set.ims)) {
+          const old = pageTex[g], neu = pageTex[g] = set.ims[g].map(toTex);
+          if (!groupUp[g]) { parts.forEach((q, i) => { if (q.p.group === g) holder[i].addChild(meshFor(q)); }); groupUp[g] = true; }
+          else for (const q of parts) if (q.p.group === g) q.mesh.texture = neu[D[g].frames[q.p.tex][0]];
+          if (g === "core") { cutSprites(); ember.texture = LT.ember; halo.texture = flameHalo.texture = LT.halo; for (const p of particles.splice(0)) { p.s.visible = false; liveLayer.removeChild(p.s); pool.push(p.s); } }
+          if (old) setTimeout(() => old.forEach(t => { try { t.destroy(true); } catch (e) { /* gone */ } }), 200);
+        }
+        skinNow = set.sk; relight(performance.now()); touch();
+        return true;
       },
+      emit(kind) { spawn(kind, performance.now()); },
+      redraw() { app.render(); },
+      // QA: the clock stops and he is drawn on frame f of a clip until resume()
+      pose(clip, f) { if (!alive || !usable(clip)) return false; frozen = true; app.ticker.stop(); for (const p of particles.splice(0)) { p.s.visible = false; liveLayer.removeChild(p.s); pool.push(p.s); } still0(clip, f); return true; },
       resume() { thaw(); },
-      // (2026-12-17) faces: hold a look over whatever plays - a preset ("grin", "laugh", "surprise", "scowl", "squint",
-      // "smug"; Brutus "happy", "alert", "growl", "snarl") or { channel: weight } - eased over ms; null: back to the
-      // clips' own. false when the rig has no faces or no such look.
-      face(spec, ms) { return !!FR && FR.set(spec, ms, performance.now()); },
-      faces: () => (man.face ? Object.keys(man.face.presets) : []),
-      // the blinks' random from here on (book data, so a replay blinks alike)
-      seed(n) { if (FR) FR.seed(n, performance.now()); },
-      // QA: both blink now; what the faces are doing
+      only(names) { onlySet = names ? new Set(names) : null; for (const q of parts) q.hidden = !!onlySet && !onlySet.has(q.p.name); },
+      seed(n) { if (FR) FR.seed(n, performance.now()); seed = (Math.abs(n | 0) % 2147483645) + 1; },
       blink() { if (FR) FR.blinkNow(performance.now()); },
-      faceState: () => (FR ? FR.state() : null),
-      // the frames something leaves his hand in a clip (rig.json clips[].release: toss [11], shove [15, 31, 46],
-      // toss_many [21]) as ms from the clip's start
       releases: clip => ((man.clips[clip] && man.clips[clip].release) || []).map(fr => fr * 1000 / fps),
-      // where a point will be on the page (window px) on frame f of a clip, in the place he stands now - without
-      // drawing it (the page aims coins before they leave his hand)
-      clipPoint(name, clip, f) {
-        const p = pts[name], r = app.canvas.getBoundingClientRect();
-        if (!p || !man.clips[clip] || !r.width || !app.screen.width) return null;
-        sample(clip, f, M2);
-        const j = p.j, x = M2[j] * p.x + M2[j + 2] * p.y + M2[j + 4], y = M2[j + 1] * p.x + M2[j + 3] * p.y + M2[j + 5];
-        const g = actor.toGlobal({ x, y });
-        return { x: r.left + g.x * r.width / app.screen.width, y: r.top + g.y * r.height / app.screen.height };
-      },
-      // QA: draw only these pieces (part names; null = all) - the live and keyed effects are hidden meanwhile
-      only(names) {
-        onlySet = names ? new Set(names) : null;
-        for (const q of parts) q.hidden = hideSet.has(q.p.name) || (!!onlySet && !onlySet.has(q.p.name));
-        if (shown) { show(shown.clip, shown.f); app.render(); }
-      },
-      // QA: where a point is (art px) in the pose now drawn, and where the ember sprite is
       point: name => pointAt(name),
-      // the same point on the page (window px), through his place on the canvas and the canvas's on the page
-      clientPoint(name) {
-        const p = pointAt(name), r = app.canvas.getBoundingClientRect();
-        if (!p || !r.width || !app.screen.width) return null;
-        const g = actor.toGlobal(p);
-        return { x: r.left + g.x * r.width / app.screen.width, y: r.top + g.y * r.height / app.screen.height };
-      },
-      emberAt: () => (ember ? { x: ember.position.x, y: ember.position.y, alpha: ember.alpha } : null),
+      clientPoint: name => toPage(pointAt(name)),
       destroy() {
         if (!alive) return;
         alive = false;
