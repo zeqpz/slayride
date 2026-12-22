@@ -155,7 +155,9 @@
       d.style.cssText = `position:absolute;box-sizing:border-box;left:${(q.left - a.left) / k - B.clientLeft}px;top:${(q.top - a.top) / k - B.clientTop}px;width:${q.width / k}px;height:${q.height / k}px;opacity:.004;pointer-events:none;z-index:60`;
       B.append(d); await drawn(); await wait(260); d.classList.add("tumbling"); await drawn(); await wait(260); d.remove();
     };
-    return col = (window.Load ? Load.gpu(show, true) : show()).catch(() => {});
+    // (under the ident or the features screen nothing of the board is drawn: a round the wallet still holds open waits for them to go)
+    const bare = async () => { while (document.querySelector(".intro, .features") || document.body.classList.contains("features-up")) await wait(60); };
+    return col = bare().then(() => window.Load ? Load.gpu(show, true) : show()).catch(() => {});
   }
   const letGo = name => { held.delete(name); if (name === "win") bergs.clear(); };
   document.addEventListener("world:will", e => { const w = e.detail.to; if (KIND[w]) e.detail.wait(screen(w)); });
