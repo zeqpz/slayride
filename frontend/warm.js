@@ -11,6 +11,7 @@
 //                       knows a round early calls it early: a replay's card, a round the wallet still holds open, the spin itself
 //   Warm.screen(name)   Promise: a full screen's pictures decoded, and held until Warm.let(name): "snowed" | "naughty" |
 //                       "stash" (the bonus's title screen) and "win" (the win screens). A phone lets go of them after use
+//   Warm.column()       Promise: a held column's light, warmed where it burns (in a quiet moment; round() asks if its book holds one)
 //   Warm.ice(i)         the win figure stands in iceberg i now: the next one is decoded, a phone lets go of the last
 // How to find what is missing: tools/slayride/qa/trace_perf.py OUT SCENE after=8921 --shaders.
 (function () {
@@ -37,6 +38,7 @@
     [im("filter:hue-rotate(-14deg) saturate(1.25) brightness(1.12)"), im("filter:brightness(1.6)"), im("filter:brightness(.5) saturate(.7)"), im("filter:grayscale(.9) brightness(.45)")],
     ["", "rotate:3deg;", "opacity:.5;", "rotate:3deg;opacity:.5;"].map(c => im(up + c + "filter:brightness(1.6)")),
     ["", "rotate:3deg;"].map(c => im(up + c + "filter:hue-rotate(-14deg) saturate(1.25) brightness(1.12)")),
+    ["rotate:3deg;", "rotate:3deg;opacity:.5;"].map(c => im(up + c + "filter:grayscale(.9) brightness(.45)")).concat(box(up + "rotate:3deg;background:#fa3"), `<b style="${up}rotate:3deg;overflow:hidden;border-radius:14px">${im(up)}${im(up + "opacity:.5")}</b>`),
     // ... and on several layers taken together
     ["", "rotate:3deg;"].map(c => `<b style="${up}${c}opacity:.5;filter:brightness(1.6)">${im(up)}${im(up + "left:20px")}</b>`),
     [`<b style="${up}overflow:hidden;border-radius:14px"><s style="${up}opacity:.5">${im(up)}${im(up + "left:20px")}</s></b>`, `<b style="${up}opacity:.5">${im(up)}${im(up + "left:20px")}</b>`],
@@ -62,12 +64,13 @@
     g.clearRect(8, 8, 12, 12); g.setLineDash([6, 4]); g.stroke(r); return c;
   };
   SWATCHES.push(canvas(64), canvas(320));                                 // (small ones and big ones are drawn in different ways)
-  // ... and the page's own looks that are more than one kind at once: a cell's glow and badge, an anticipation's reel, a win's figure
+  // ... and the page's own looks that are more than one kind at once: a cell's glow and badge, a win's figure, an ornament's splash
   const cell = "position:absolute;left:60px;top:60px;width:150px;height:134px;";
   const LOOKS = [
     `<div class="multlayer">${["gmult", "gmult bare", "gmult arrive", "gmult max"].map((c, i) => `<div class="${c}" style="${cell}--heat:${i % 2 ? "#FFB547" : "#7CFF5B"}"></div>`).join("")}</div>`,
     `<div class="badgelayer">${["badge", "badge bump", "badge max bump", "badge val bump", "badge val coll bump"].map(c => `<div class="${c}" style="${cell}--heat:#FFB547"><span>x8</span></div>`).join("")}</div>`,
-    `<div class="reel antic" style="${cell}"></div><div class="reel antic anticburst" style="${cell}"></div>`,
+    `<div class="fsplash" style="${cell}--dc:#7CFF5B">${"<i></i>".repeat(6)}</div>`,
+    `<div class="fspins" style="position:absolute;left:20px;top:20px">${["on fill", "on", "drain", ""].map(c => `<i class="bb ${c}"><img src="${IMG}" alt=""></i>`).join("")}</div>`,
     `<div class="winpop" style="left:170px;top:120px"><span class="wpn land">12.40</span><span class="wpx">x5</span></div>`,
   ];
 
@@ -132,6 +135,21 @@
     }
     return h.p;
   }
+  // A held column's light (a near miss) is warmed on the board itself: its place, its scale and its clip decide which programs it
+  // takes, and none of a dozen stand-ins elsewhere took the same (its rising band alone was a stop of a quarter of a second)
+  let col = null;
+  function column() {
+    if (col) return col;
+    const B = document.getElementById("board"), r = typeof reelEls !== "undefined" && reelEls[3];
+    if (RM || !r || !B.offsetWidth) return Promise.resolve();
+    const show = async () => {
+      const a = B.getBoundingClientRect(), q = r.getBoundingClientRect(), k = a.width / B.offsetWidth, d = document.createElement("div");
+      d.className = "reel antic"; d.setAttribute("aria-hidden", "true");
+      d.style.cssText = `position:absolute;box-sizing:border-box;left:${(q.left - a.left) / k - B.clientLeft}px;top:${(q.top - a.top) / k - B.clientTop}px;width:${q.width / k}px;height:${q.height / k}px;opacity:.004;pointer-events:none;z-index:60`;
+      B.append(d); await drawn(); await wait(260); d.classList.add("tumbling"); await drawn(); await wait(260); d.remove();
+    };
+    return col = (window.Load ? Load.gpu(show, true) : show()).catch(() => {});
+  }
   const letGo = name => { held.delete(name); if (name === "win") bergs.clear(); };
   document.addEventListener("world:will", e => { const w = e.detail.to; if (KIND[w]) e.detail.wait(screen(w)); });
   document.addEventListener("world:did", e => { for (const w in KIND) if (w !== e.detail.to || MOB) letGo(w); });
@@ -154,10 +172,11 @@
     rush = true;
     const all = [startSwatches()].concat(names.map(n => FX.part(n, true)));
     if (names.includes("big")) all.push(screen("win"), iceFor(x));
+    if ((evs || []).some(e => e.anticipation && e.anticipation.some(a => a > 0))) all.push(column());
     if (bonus && window.WorldTrans) WorldTrans.early(World.of(bonus.reason || "premium"));   // (its title screen too: early() asks for it)
     return Promise.all(all).catch(() => {});
   }
 
-  window.Warm = { get swatches() { return startSwatches(); }, round, screen, ice, let: letGo, upTo };
+  window.Warm = { get swatches() { return startSwatches(); }, round, screen, ice, column, let: letGo, upTo };
   if (window.Ident) Ident.still.then(() => wait(0)).then(startSwatches).then(() => FX.part("act"));   // (and a paid cluster's show, which needs no picture)
 })();
