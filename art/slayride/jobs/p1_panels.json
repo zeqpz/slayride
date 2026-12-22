@@ -1,0 +1,49 @@
+{
+ "common": {
+  "model": "openai/gpt-image-2.6-sunburst",
+  "background": "transparent",
+  "style": "STYLE: exactly the reference picture's drawing: a hand-inked comic game prop, bold clean black outline, two or three FLAT tones per material, very few hatch lines, calm plain surfaces. Not glossy, no 3D render, no airbrush, no soft glow, no gradient backdrop, no cast shadow around the object. No words, letters or numbers anywhere. The object is alone, complete and uncut, on a fully transparent background."
+ },
+ "jobs": [
+  {
+   "name": "p_stall_wide",
+   "aspect_ratio": "3:2",
+   "refs": [
+    "art/slayride/raw/c_menu.png"
+   ],
+   "prompt": "Redraw ONLY the wooden market stall from the reference, now EMPTY and WIDER, seen perfectly straight on, filling the whole picture edge to edge. Slim straight vertical wooden posts at the far left and the far right edge. Between them ONE large flat back wall of plain dark-brown HORIZONTAL planks that fills everything from post to post with no gaps and nothing on it: no frames, no posters, no hooks, no tags, no sign, no lanterns, no lights. Along the top a shallow red and cream striped awning with a scalloped torn hem, a wooden beam above it with a cap of snow and a few short icicles; the awning takes only the top sixth of the picture. Along the bottom a thick plain wooden counter as wide as the stall, with a little snow at its two ends, taking only the bottom sixth; its front board is one plain plank with nothing on it. Simple and calm."
+  },
+  {
+   "name": "p_stall_tall",
+   "aspect_ratio": "2:3",
+   "refs": [
+    "art/slayride/raw/c_menu.png"
+   ],
+   "prompt": "Redraw ONLY the wooden market stall from the reference, now EMPTY and TALL AND NARROW for an upright phone screen, seen perfectly straight on, filling the whole picture edge to edge. Slim straight vertical wooden posts at the far left and the far right edge. Between them ONE large flat back wall of plain dark-brown HORIZONTAL planks that fills everything from post to post with no gaps and nothing on it: no frames, no posters, no hooks, no tags, no sign, no lanterns, no lights. Along the top a shallow red and cream striped awning with a scalloped torn hem, a wooden beam above it with a cap of snow and a few short icicles; the awning takes only the top tenth of the picture. Along the bottom a thick plain wooden counter as wide as the stall, taking only the bottom tenth; its front board is one plain plank with nothing on it. Simple and calm."
+  },
+  {
+   "name": "p_cover",
+   "aspect_ratio": "2:3",
+   "refs": [
+    "art/slayride/raw/c_book.png"
+   ],
+   "prompt": "The SAME old ledger as in the reference, now CLOSED, seen perfectly straight on from the front, filling the whole picture edge to edge: only its front cover. Plain dark oxblood-red leather, a slightly darker rounded spine down the left edge with two raised bands, the reference's four riveted brass corner caps, one stitched line running round just inside the edge, and in the middle a big simple brass emblem: a six-pointed snowflake with two reindeer antlers. A sliver of cream page edges shows along the right and the bottom. Large calm empty areas of flat leather."
+  },
+  {
+   "name": "p_tag",
+   "aspect_ratio": "2:3",
+   "refs": [
+    "art/slayride/raw/c_menu.png"
+   ],
+   "prompt": "One BIG BLANK GIFT TAG like the small cream tags in the reference, upright, seen perfectly straight on, filling the picture: a tall cream paper card with the two top corners cut off at an angle, a round metal eyelet in the middle at the top, and a short loop of red and white twisted string through the eyelet going up. The paper is one flat even cream tone with a slightly darker flat tone along its edge, two tiny nicks and one small corner crease; the whole middle is empty and clean."
+  },
+  {
+   "name": "p_icons",
+   "aspect_ratio": "3:2",
+   "refs": [
+    "art/slayride/raw/c_book.png"
+   ],
+   "prompt": "A sheet of SIX small icons, like the ones on the page tabs in the reference, in a neat grid of 3 across and 2 down with wide empty gaps, every icon the same size and drawn with the same bold black ink brush line of even weight, black line only, no colour, no fill, no box round them. Top row: 1. a reindeer skull with antlers; 2. a small stack of three coins; 3. a flip lighter with its lid open and a flame. Bottom row: 4. a wrapped present with a bow; 5. a tied sack; 6. a hand in a mitten pressing down on a round button. Each must read at a glance when tiny."
+  }
+ ]
+}
