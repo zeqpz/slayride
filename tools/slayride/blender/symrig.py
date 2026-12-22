@@ -596,7 +596,7 @@ def shape_mesh(kind, rnd):
         lobes, ph = rnd.choice([5, 6]), rnd.uniform(0, 6.3)
         for i in range(48):
             a = 2 * math.pi * i / 48
-            rr = .88 + .12 * abs(math.cos(lobes * a / 2 + ph)) ** .6
+            rr = .70 + .30 * abs(math.cos(lobes * a / 2 + ph)) ** .55 * (1 + .16 * math.sin(a * 2 + ph * 3))
             pts.append((math.cos(a) * rr, math.sin(a) * rr * .9))
     elif kind == 'burst':                                         # the flash of a break: a ragged many-pointed star
         for i in range(22):
@@ -1225,7 +1225,7 @@ def fx_hops(c):
 
 
 def fx_flip(c):
-    c.spray('spark', [G, '#FFF6CF', W], 10, (0, 0), 18.5, ring=True, r0=(3.9, 4.5), speed=(5, 8), drag=5, g=0, size=(.5, .75), life=(7, 9), stagger=1)
+    c.spray('spark', [G, '#FFF6CF', W], 5, (0, 0), 18.5, ring=True, r0=(3.9, 4.5), speed=(5, 8), drag=5, g=0, size=(.5, .75), life=(7, 9), stagger=1)
     x, y = c.at((512, 1000))
     for side in (-1, 1):
         c.snow(x + side * 2.6, y + .3, 18.5, side, count=1, flakes=0, size=(.45, .6))
@@ -1280,7 +1280,7 @@ def fx_cracker(c):     # ST the cracker: its bang end goes off - confetti and sp
 
 
 def fx_goldspin(c):    # GT the gold cracker: a full turn in the air, a ring of gold sparks as it lands
-    c.spray('spark', [G, '#FFF6CF', W], 10, (0, 0), 19, ring=True, r0=(3.6, 4.4), speed=(5, 8), drag=5, g=0, size=(.5, .75), life=(7, 9), stagger=1)
+    c.spray('spark', [G, '#FFF6CF', W], 5, (0, 0), 19, ring=True, r0=(3.6, 4.4), speed=(5, 8), drag=5, g=0, size=(.5, .75), life=(7, 9), stagger=1)
     c.spray('confetti', ['#F5C518', '#FFE58A', W], 8, (0, 0), 19, ring=True, r0=(1.5, 2.5), speed=(6, 9), g=16, size=(.28, .42), life=(8, 11), spin=10)
     c.star((400, 620), 20, 7, 1.4); c.star((880, 170), 22, 5, 1.0)
 
@@ -1293,7 +1293,7 @@ def fx_bauble(c):      # FDR the bauble: glitter thrown off the end of each swin
 
 def fx_xwheel(c):      # DS the XFS coin: lightning-coloured shards flung off the spin, a ring as it locks in
     c.spray('shard', ['#C77BFF', '#E2B8FF', '#FF3B3B', W], 10, (0, 0), 7, ring=True, r0=(4.3, 4.8), speed=(4, 6.5), drag=5, g=0, size=(.32, .5), life=(5, 7), stagger=9, spin=9)
-    c.spray('spark', [W, '#C77BFF', '#FF6A4D'], 10, (0, 0), 18, ring=True, r0=(3.9, 4.5), speed=(5, 8), drag=5, g=0, size=(.5, .75), life=(7, 9), stagger=1)
+    c.spray('spark', [W, '#C77BFF', '#FF6A4D'], 5, (0, 0), 18, ring=True, r0=(3.9, 4.5), speed=(5, 8), drag=5, g=0, size=(.5, .75), life=(7, 9), stagger=1)
     c.star((250, 250), 19, 7, 1.45); c.star((780, 760), 21.5, 5.5, 1.0)
 
 
@@ -1328,7 +1328,7 @@ def mv_swig(f):        # H2 the bottle: leans back, tips right over and POURS, s
 def mv_pop(f):         # H3 the stash jar: it rattles, squeezes down on the pressure, the heap POPS off its neck, smoke curls after it
     wob = shake(f, 12, 6.5, .17)
     return dict(ox=.09 * (buzz(f, 1) if f < 9 else 0), sx=K(f, [(0, 1), (5, 1.08), (9, 1.2), (12, .9, 'out'), (15, 1.05), (18, .98), (21, 1)]),
-                sy=K(f, [(0, 1), (5, .95), (9, .76), (12, 1.12, 'out'), (15, .95), (18, 1.02), (21, 1)]), oz=K(f, [(0, 0), (9, 0), (12, .5, 'out'), (15, 0, 'in')]),
+                sy=K(f, [(0, 1), (5, .95), (9, .76), (12, 1.12, 'out'), (15, .95), (18, 1.02), (21, 1)]), oz=K(f, [(0, 0), (9, -.3), (12, -.5, 'out'), (15, -.9, 'in'), (22, -.7), (27, 0)]), os=K(f, [(0, 1), (9, .95), (12, .82, 'out'), (21, .84), (26, 1)]),
                 rot=D(3) * wob, bend=[D(2.6 * (i + 1)) * wob for i in range(3)],
                 parts=dict(heap=(D(K(f, [(0, 0), (9, 0), (12, 14), (15, -10), (18, 6), (21, -2.5), (24, 0)])), K(f, [(0, 1), (9, 1.25), (12, .8, 'out'), (15, 1.14), (18, .96), (21, 1.02), (24, 1)]),
                                  K(f, [(0, 1), (9, .5), (12, 1.75, 'out'), (15, .8), (18, 1.18), (21, .96), (24, 1)]))))
@@ -1376,16 +1376,16 @@ def mv_strain(f):      # ST the cracker: pulled along its length, twice, and it 
 
 
 def fx_toss(c):        # he snorts: two jets of steam down out of his nose, spit off his teeth
-    nose = c.at((130, 560), 11, 's2')
+    nose = c.at((110, 600))
     for a in ((195, 225), (160, 185)):
         c.spray('cloud', [W, '#EAF3FF'], 3, nose, 11, ang=a, speed=(6, 9), g=-1, drag=5, size=(.45, .7), life=(8, 11), stagger=1.5, spin=1.5, grow=.6, depth=2.4, ink_depth=2.3)
-    c.spray('drop', ['#F4F8FF', '#DCEBFF'], 5, c.at((180, 620), 11, 's2'), 11, ang=(150, 235), speed=(6, 9), g=18, size=(.22, .32), life=(7, 9), stagger=1.5)
+    c.spray('drop', ['#F4F8FF', '#DCEBFF'], 5, c.at((200, 660)), 11, ang=(150, 235), speed=(6, 9), g=18, size=(.22, .32), life=(7, 9), stagger=1.5)
     c.spray('crumb', ['#9BBF2A', '#6E8F1C'], 6, c.at((512, 150), 11, 's2'), 11, ang=(20, 160), speed=(5, 8), g=18, size=(.2, .3), life=(8, 11), stagger=1.5, jitter=(3., .3))
 
 
 def fx_swig(c):        # the whiskey: one long arc out of the neck while it is tipped, a last drop as it comes up
-    neck = (-4.3, .2)
-    c.spray('drop', ['#D9891E', '#F2B04A', '#FFD27A'], 15, neck, 8.5, ang=(168, 196), speed=(1.6, 2.6), g=15, size=(.3, .46), life=(8, 10), jitter=(.12, .12), stagger=7.5)
+    neck = (4.5, .3)
+    c.spray('drop', ['#D9891E', '#F2B04A', '#FFD27A'], 15, neck, 8.5, ang=(-20, 8), speed=(1.2, 2.2), g=15, size=(.3, .46), life=(8, 10), jitter=(.12, .12), stagger=7.5)
     c.spray('drop', ['#D9891E', '#F2B04A'], 3, (.4, 4.6), 19, ang=(50, 130), speed=(4, 6), g=20, size=(.28, .4), life=(6, 8), stagger=1)
     c.spray('cloud', ['#FFF1D8', '#F6DDB0'], 2, (.4, 4.9), 20, ang=(70, 110), speed=(2, 3), g=-2, drag=3, size=(.3, .45), life=(6, 7), stagger=1, grow=.8, depth=2.4, ink_depth=2.3)
 
@@ -1393,7 +1393,7 @@ def fx_swig(c):        # the whiskey: one long arc out of the neck while it is t
 def fx_pop(c):         # buds thrown up out of its neck, then smoke: lumps of it rolling up off the open jar
     top = c.at((512, 170), 11, 's2')
     c.spray('crumb', ['#58C431', '#8BE04A', '#3F9A22'], 9, top, 11.3, ang=(48, 132), speed=(6, 10), g=21, size=(.26, .42), life=(8, 11), stagger=1.5, jitter=(1.2, .2))
-    c.spray('cloud', ['#EEE5D6', '#FFFCF4', '#D8CFE0'], 8, (top[0], top[1] + .3), 12, ang=(66, 114), speed=(3.2, 5.6), g=-1.5, drag=2.4, size=(.5, .85), life=(10, 14), stagger=5, spin=1.6, grow=.55, depth=2.4, ink_depth=2.3, jitter=(.9, .2))
+    c.spray('cloud', ['#EEE5D6', '#FFFCF4', '#D8CFE0'], 8, (top[0], top[1] - .2), 12, ang=(60, 120), speed=(2.2, 4.4), g=-.8, drag=2.8, size=(.5, .85), life=(10, 14), stagger=5, spin=1.6, grow=.55, depth=2.4, ink_depth=2.3, jitter=(.9, .2))
 
 
 def fx_burp(c):        # cream over the rim on each slosh, then a belch: a round puff and three bubbles
@@ -1409,7 +1409,7 @@ def fx_dance(c):       # snow jolted off the A by every stamp; gold sparks where
     c.snow(x + 3.2, y + .3, 6, 1, count=1, flakes=3, size=(.4, .55)); c.snow(x - 3.2, y + .3, 12, -1, count=1, flakes=3, size=(.4, .55))
     for side in (-1, 1):
         c.snow(x + side * 3., y + .3, 20, side, count=2, flakes=4, size=(.5, .7))
-    c.spray('cloud', [W, '#EAF3FF'], 4, c.at((512, 90), 17, 's2'), 17, ang=(20, 160), speed=(3, 5), g=16, size=(.35, .55), life=(8, 10), stagger=2, jitter=(1.6, .1), depth=2.4, ink_depth=2.3)
+    c.spray('cloud', [W, '#EAF3FF'], 4, c.at((512, 150)), 17, ang=(-10, 190), speed=(4, 6), g=17, size=(.35, .55), life=(8, 10), stagger=2, jitter=(1.6, .1), depth=2.4, ink_depth=2.3)
     c.star(c.S['glint'][0], 21, 6, 1.2)
 
 
@@ -1806,6 +1806,9 @@ def build(sid, clip):
                     kp.interpolation = 'LINEAR'
     sc.camera.data.ortho_scale = box
     sc.render.use_motion_blur = clip in ('hit', 'burn') and BLUR > 0; sc.render.motion_blur_shutter = BLUR; sc.render.motion_blur_position = 'CENTER'
+    if sc.render.use_motion_blur:                                   # (the frames where one thing is swapped for another - whole for pieces - are cut clean: a shutter
+        cut = range(0, BREAK + 1) if clip == 'burn' else (5, 6, 7, 16, 17, 18) if S['hit'] == 'refreeze' else (n - 2, n - 1)   #  open across the swap would show both, half there)
+        for f in range(n): sc.render.motion_blur_shutter = .01 if f in cut else BLUR; sc.render.keyframe_insert('motion_blur_shutter', frame=f)
     try: sc.eevee.motion_blur_steps = 3; sc.eevee.motion_blur_max = 40
     except Exception: pass
     sc.render.resolution_x = sc.render.resolution_y = int(box * PX)

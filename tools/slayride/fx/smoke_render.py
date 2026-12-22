@@ -28,7 +28,7 @@ def light(d, dx, sig=26.0, reach=.34, n=11):
 
 def frame(d, dx, pxu):
     """Slice by slice from the camera inwards, each slice drawn cubic at the picture's own size (the voxels must not show)."""
-    d = ndi.gaussian_filter(d.astype(np.float32), .5); X, Y, Z = d.shape; w, h = int(round(X * dx * pxu)), int(round(Z * dx * pxu))
+    d = ndi.gaussian_filter(d.astype(np.float32), .85); X, Y, Z = d.shape; w, h = int(round(X * dx * pxu)), int(round(Z * dx * pxu))
     if d.max() < .05: return np.zeros((h, w, 4), np.uint8)
     body = lambda d: (lambda m: m * m * (3 - 2 * m) * np.clip(d / .3, .6, 1.6))(np.clip((d - .05) / .42, 0, 1))      # an edge to it, thin wisps kept thin
     L = light(body(d), dx); tr = np.ones((h, w), np.float32); lum = np.zeros((h, w), np.float32); big = lambda q: cv2.resize(q.T[::-1], (w, h), interpolation=cv2.INTER_CUBIC)

@@ -2758,7 +2758,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   html.mob #board, html.mob .board, html.mob .board.pop, html.mob .board.zoomin { animation: none !important; transition: none !important; scale: 1 !important; }
   html.mob .board::after, html.mob .board.pop::after { animation: none !important; }
   html.mob .frameglow, html.mob .board.flash .frameglow { animation: none !important; display: none !important; }
-  html.mob .smear { display: none !important; }      /* no motion-blur smears */
   /* the banner over the board slams in as a whole (it is the size of the stage: a 48 MB layer for its half second);
      the rail under the board fades round the win screens and the free-spins counter slides in on it (13 MB each).
      On a phone they cut in and out - the page's own timers take them off, no animation's end is waited for. */
@@ -3798,7 +3797,8 @@ function symStep(now) {
         // while off, on its own random clock (owner, 2026-11-04: idles now and then, never in step)
         const landed = el._clip === "land";
         symPlaying.delete(el); el._clip = null; symRest(el);
-        el._idleAt = now + (landed ? Math.random() * SYM_IDLE_REST[1] : SYM_IDLE_REST[0] + Math.random() * (SYM_IDLE_REST[1] - SYM_IDLE_REST[0]));
+        const star = el._name === "BS" || el._name === "DS";
+        el._idleAt = now + (star ? 900 + Math.random() * 1500 : landed ? Math.random() * SYM_IDLE_REST[1] : SYM_IDLE_REST[0] + Math.random() * (SYM_IDLE_REST[1] - SYM_IDLE_REST[0]));
         continue;
       }
     }
@@ -3870,9 +3870,10 @@ function symIdleTick() {
   for (let r = 0; r < REELS; r++) for (let y = 0; y < ROWS; y++) {
     const cell = cellEls[r][y], el = rigOf(cell);
     if (!el || symPlaying.has(el) || !SYMF.sheets.get(el._name + "_idle")?.ok) continue;
-    if (!el._idleAt) el._idleAt = now + Math.random() * SYM_IDLE_REST[1];   // a new icon: its first cycle somewhere in the first rest
+    const star = el._name === "BS" || el._name === "DS";   // the scatters are the most alive things on the board: they barely rest, and take nobody's turn
+    if (!el._idleAt) el._idleAt = now + (star ? 300 + Math.random() * 900 : Math.random() * SYM_IDLE_REST[1]);   // a new icon: its first cycle somewhere in the first rest
     else if (now >= el._idleAt) {
-      if (idling >= cap) { el._idleAt = now + 500 + Math.random() * 1500; continue; }   // enough of the board moving: in a moment
+      if (idling >= cap && !star) { el._idleAt = now + 500 + Math.random() * 1500; continue; }   // enough of the board moving: in a moment
       el._idleAt = 0; idling++;
       rigPlay(cell, "idle");   // one cycle, then it rests again (symStep)
     }
@@ -4144,7 +4145,7 @@ function warmBursts() {
 // average. One small picture per symbol, one per idle moment, made in main memory (no GPU readback)
 // and handed to CSS as a blob URL; .smear shows it under the tile in step with its speed.
 const SMEARS = {}, smearPics = [];
-const SMEAR = { trail: 1.25, gain: 2.4, res: 1.5 };   // trail: its length as a share of the icon's height (.smear is 1 + trail tall)
+const SMEAR = { trail: 1.25, gain: 2.4, res: window.MOBILE ? .7 : 1.5 };   // trail: its length as a share of the icon's height (.smear is 1 + trail tall)
 function makeSmear(img) {
   return new Promise((resolve, reject) => {
     const c0 = cellEls[0] && cellEls[0][0];
@@ -4190,7 +4191,7 @@ function smearOn(cell, name) {
   if (cell.smear) cell.smear.style.backgroundImage = SMEARS[name] ? `url("${SMEARS[name]}")` : "";
 }
 function makeSmears() {
-  if (REDUCED_MOTION || window.MOBILE) return;   // (phones show no motion-blur smears: none are made)
+  if (REDUCED_MOTION) return;
   const names = Object.keys(FLAT), tries = {};
   // one symbol a turn - a few ms of pixel work - close behind one another: the first spin wants them
   // all, and a page drawing every frame has little idle time to wait for
@@ -7085,8 +7086,8 @@ const handlers = {
       rigPlay(me, "hit");
       sfx("zippoFlick");
       Cam.punch(me, .4);
-      if (window.SantaPlay && SantaPlay.lighter) try { SantaPlay.lighter(me, { contactMs: 380 * tempo() }); } catch (e) { console.error(e); }   // his ember lands on it as it goes up
-      await hold(380);
+      const his = window.SantaPlay && SantaPlay.lighter ? SantaPlay.lighter(me) : null;   // Santa flicks the ember onto it: a promise at the contact (null: he can't)
+      await (his || hold(380));
       const fire = fireShow((ev.cells || []).map(rc), rc(ev), [...(ev.burned || []), ev].map(rc), (r, y) => setCell(r, y, { name: "X" }));
       boardFlash("multi", 16);
       tick(`<b>LIGHTER</b> — 3x3 lit`);

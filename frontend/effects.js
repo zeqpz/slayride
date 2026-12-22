@@ -4,7 +4,8 @@
 
    FX.atlas(name)            Promise<{img, f, ...}> of assets/fx/<name>.webp + .json (tools/slayride/fx/atlas.py), decoded once
    FX.show(draw, pace)       runs draw(t ms) on the one clock below until .end(); t runs at pace() (the game's tempo()), so
-                             Rapid and Skip speed the show up the moment they are pressed; .at(ms) resolves when t gets there
+                             Rapid and Skip speed the show up the moment they are pressed; .at(ms) resolves when t gets there;
+                             .gate = { at, back } holds it at a beat until it is cleared
    FX.layer(box, density)    a canvas over a box of board px, sized to the pixels it is really shown at
    Bong                      the Christmas Bong (bongShow in index.html stages it) */
 (function () {
@@ -45,6 +46,7 @@
     const s = { t: 0, was: performance.now(), waits: [], live: true,
       step(now) {
         s.t += Math.min(120, Math.max(0, now - s.was)) / Math.max(.05, pace()); s.was = now;
+        if (s.gate) while (s.t > s.gate.at) s.t -= s.gate.back;            // held at a beat (someone else's hand is on it): it keeps going round the last moments
         try { draw(s.t); } catch (e) { console.error("effect", e); s.end(); }
         s.wake();
       },
@@ -254,7 +256,7 @@
     /* ---- the simulated smoke: the take's frame at clip time s, blended with its next so it never steps (frames(), above) ---- */
     puffs(...a) { frames(...a); }
     // how far into its take the smoke is: it follows the act - a slow boil, a rush up to the lip with the pull, then a lazy roll that thins
-    clipAt(t) { const p = t - PULL; return p <= 0 ? 0 : t < BLOW ? this.tLip * (.55 * seg(t, PULL, BLOW) + .45 * inQuad(seg(t, PULL, BLOW))) : this.tLip + (this.tEnd - this.tLip) * (1 - Math.exp(-(t - BLOW) / 900)) * 1.05; }
+    clipAt(t) { const p = t - PULL; return p <= 0 ? 0 : t < BLOW ? this.tLip * (.55 * seg(t, PULL, BLOW) + .45 * inQuad(seg(t, PULL, BLOW))) : this.tLip + (this.tEnd - this.tLip) * (1 - Math.exp(-(t - BLOW) / 2100)); }
     draw(t) {
       const [y, sq, rot] = this.body(t), B = this.back;
       const v = Math.abs(this.body(t + 4)[0] - this.body(t - 4)[0]) / 8;   // board px a ms
@@ -291,7 +293,7 @@
       // two-tone water: it tips and settles after the landing, heaves while it boils
       const s = (t - LAND) / 1000, boil = seg(t, PULL, PULL + 90) * (1 - .8 * seg(t, SLAM, SLAM + 420)), R = BR - WALL;
       const tip = this.o.dir * .25 * damp(s, 2.6, 1.9) + boil * .02 * Math.sin(t / 43), wy = by - 14 + 12 * damp(s, 3.2, 3.1) - boil * 8, half = Math.sqrt(R * R - (wy - by) ** 2);
-      const smoke = this.S && t > PULL ? this.clipAt(t) : -1, thin = 1 - .45 * seg(t, SLAM + 250, SLAM + 1200);
+      const smoke = this.S && t > PULL ? this.clipAt(t) : -1, thin = 1 - .18 * seg(t, SLAM + 250, SLAM + 1200);
       g.save(); g.beginPath(); g.arc(0, by, R, 0, TAU); g.clip(); g.translate(0, wy); g.rotate(tip);
       const wave = x => boil * 5 * Math.sin(x / 31 + t / 52) + boil * 3 * Math.sin(x / 17 - t / 37);
       g.fillStyle = "#1F6DB8"; g.beginPath(); g.moveTo(-R * 1.4, 0); for (let x = -R * 1.4; x <= R * 1.4; x += 14) g.lineTo(x, wave(x)); g.lineTo(R * 1.4, R * 2); g.lineTo(-R * 1.4, R * 2); g.fill();
@@ -337,28 +339,27 @@
       }
     }
     /* ---- what does not leave with the glass: the snow thrown up at the foot, the ring, the number, the breath out of the lip ---- */
-    ring(g, a, dur, x, y, k0, k1, half) {
-      const c = this.P && this.P.clips.ring; if (!c || a < 0 || a >= dur) return; const p = a / dur; g.save();
-      if (half) { g.beginPath(); g.rect(this.box.x, half < 0 ? this.box.y : y, this.box.w, half < 0 ? y - this.box.y : this.box.h); g.clip(); }
-      this.puffs(g, this.P, c, "ring", c.at[0] + (c.at[c.n - 1] - c.at[0]) * p, x, y, lerp(k0, k1, outCubic(p)) * this.o.tube / 100, 1, 1); g.restore();
+    // powder and smoke kicked out both ways from under something heavy: the simulated puff, once to each side, its own size and lean
+    ring(g, a, dur, x, y, k0, k1) {
+      const c = this.P && this.P.clips.ring; if (!c || a < 0 || a >= dur) return; const p = a / dur, k = this.o.tube / 105;
+      for (const d of [-1, 1]) frames(g, this.P, c, "ring", c.at[0] + (c.at[c.n - 1] - c.at[0]) * Math.min(.999, p * (d > 0 ? 1 : .9)), x + d * this.o.tube * lerp(.12, .62, outCubic(p)) * k1, y, lerp(k0, k1, outCubic(p)) * k * (d === this.o.dir ? 1 : .8), d * this.mirror, 1);
     }
     over(t) {
       const F = this.front, g = F.g, u = this.u; F.clear(); g.lineCap = "round";
-      this.ring(g, t - LAND, 460, this.cx, this.foot - 20, .9, 1.25, 1);     // (only its near half: the far one is behind the foot)
+      this.ring(g, t - LAND, 520, this.cx, this.foot - 16, .75, 1.35);
       const a = t - LAND;
       if (a > 0 && a < 620) { g.save(); for (const f of this.flakes) { const s = a - f.d; if (s < 0 || s > 520) continue; const x = this.cx + f.x * this.o.tube * .9 + f.vx * s * 1.6, y = this.foot - 14 + f.vy * 1.9 * s + .0011 * s * s, vy = f.vy * 1.9 + .0022 * s; g.globalAlpha = 1 - (s / 520) ** 3; g.strokeStyle = "#F4F1FF"; g.lineWidth = f.s; g.beginPath(); g.moveTo(x, y); g.lineTo(x - f.vx * 18, y - vy * 18); g.stroke(); } g.restore(); }
       // the breath: from inside the mouth (it shows above the near lip only), it mushrooms, drifts and thins to nothing
       const q = this.P && this.P.clips[this.puff];
       if (q && t > BLOW) { const s = (t - BLOW) / 1000; if (s < 1.75) { g.save(); const m = this.lip + 35 * u; g.beginPath(); g.moveTo(this.box.x, this.box.y); g.lineTo(this.box.x + this.box.w, this.box.y); g.lineTo(this.box.x + this.box.w, m); g.lineTo(this.cx + 114 * u, m); g.ellipse(this.cx, m, 114 * u, 16 * u, 0, 0, Math.PI); g.lineTo(this.box.x, m); g.closePath(); g.clip(); this.puffs(g, this.P, q, this.puff, q.at[0] + s * 1.25, this.cx, m + 8 * u, 396 / q.pxu * u, this.mirror, 1 - seg(s, 1.1, 1.75) ** 2); g.restore(); } }
-      const ny = this.numY(), N = this.number, ry = ny + N.h * u * .5;       // the ring is thrown out from under the number, never over it
-      this.ring(g, t - SLAM, 480, this.cx, ry, .62, 1.12, -1);
+      const ny = this.numY(), N = this.number, ry = ny + N.h * u * .5;
+      this.ring(g, t - SLAM, 480, this.cx, ry, .5, 1);                       // thrown out from under the number, behind it
       this.figure(g, t, ny);
       // a curl of the smoke passes in front of the number's foot, thinly: it stands in it
       if (this.S && t > SLAM + 60 && t < this.out) { g.save(); const al = .34 * seg(t, SLAM + 60, SLAM + 260) * (1 - .6 * seg(t, SLAM + 500, SLAM + 1100)); g.beginPath(); g.rect(this.cx - this.o.tube * .44, ny + N.h * u * .12, this.o.tube * .88, N.h * u * .5); g.clip(); this.puffs(g, this.S, this.S.clip, this.S.clip.name, this.clipAt(t - 60), this.cx, this.lip + this.by * u, 396 / this.S.clip.pxu * u, -this.mirror, al); g.restore(); }
-      this.ring(g, t - SLAM, 480, this.cx, ry, .62, 1.12, 1);
       if (this.drops) this.rain(g, t);
     }
-    numY() { return this.lip + (this.neck + (this.shoulder - this.neck) * .50) * this.u; }
+    numY() { return this.lip + (this.neck + (this.shoulder - this.neck) * .50 + (this.o.dy || 0)) * this.u; }
     // the number: shot out of the water by the smoke, into the lip, and hammered back down onto its place
     figure(g, t, ny) {
       const N = this.number, H = N.h * this.u, W = N.w * this.u, from = this.lip + (this.by - 30) * this.u, top = this.lip + 70 * this.u + H * .4, T0 = BLOW - 170;
@@ -388,7 +389,7 @@
       const N = this.number, w = this.o.chip, h = w * N.h / N.w;
       for (const d of this.drops) {
         const at = t => { const u = clamp((t - d.from) / d.dur); return u < d.up ? d.ny - d.h * (1 - (1 - u / d.up) ** 2) : d.ny - d.h + (d.h + d.dy) * ((u - d.up) / (1 - d.up)) ** 2; };
-        if (t >= d.land) { this.ring(g, t - d.land, 260, d.x, d.y, .16, .4, 0); continue; }
+        if (t >= d.land) { const c = this.P && this.P.clips.ring, a = (t - d.land) / 300; if (c && a < 1) frames(g, this.P, c, "ring", c.at[0] + (c.at[c.n - 1] - c.at[0]) * a, d.x, d.y + 14, lerp(.4, .75, outCubic(a)) * this.o.tube / 150, d.x0 < 0 ? -1 : 1, 1); continue; }
         if (t < d.from) continue;
         const u = (t - d.from) / d.dur, y = at(t), v = Math.abs(y - at(t - 8)) / 8, b = clamp((v - .3) / 1.4), k = lerp(1.7, 1, outCubic(clamp(u * 2.2)));
         g.save(); g.translate(lerp(this.cx + d.x0, d.x, u), y); g.scale(k * (1 - .1 * b), k * (1 + .14 * b)); g.rotate((1 - u) * .5 * (d.x0 < 0 ? -1 : 1));
@@ -401,7 +402,7 @@
   }
   Object.assign(Bong, { LAND, CATCH, PULL, SLAM, BLOW });
   FX.Bong = Bong;
-  const TAKES = ["in_a"];     // (phones hold one take, mirrored for a second)
+  const TAKES = window.MOBILE ? ["in_a"] : ["in_a", "in_b", "in_c"];     // (phones hold one take, mirrored for a second)
   FX.bongReady = () => Promise.all([FX.atlas("bong"), FX.atlas("bongpuffs"), ...TAKES.map(n => FX.atlas("bongsmoke_" + n).then(s => { s.clip.name = n; }))]);
 
   /* ==================================================================================================================
@@ -650,7 +651,7 @@
     }
     draw(t) {
       const C = FX.sheets.coin, S = FX.sheets.scraps, P = FX.sheets.bongpuffs, u = this.u, G = 1750 * u; this.back.clear(); this.front.clear();
-      const rg = P && P.clips.ring; if (rg) for (const q of this.rings) { const a = t - q.t; if (a < 0 || a > 620) continue; const p = a / 620; frames(this.back.g, P, rg, "ring", rg.at[0] + (rg.at[rg.n - 1] - rg.at[0]) * p, q.x, q.y, q.k / 210 * (.55 + .75 * outCubic(p)), 1, 1); }
+      const rg = P && P.clips.ring; if (rg) for (const q of this.rings) { const a = t - q.t; if (a < 0 || a > 700) continue; const p = a / 700; for (const d of [-1, 1]) frames(this.back.g, P, rg, "ring", rg.at[0] + (rg.at[rg.n - 1] - rg.at[0]) * p * (d > 0 ? 1 : .92), q.x + d * q.k * lerp(.2, .52, outCubic(p)), q.y, q.k / 300 * (.6 + .7 * outCubic(p)), d, 1); }
       for (const b of this.bits) {
         const s = (t - b.t0) / 1000; if (s < 0 || s > b.life) continue; const g = (b.front ? this.front : this.back).g;
         if (b.k === "p") {
@@ -681,7 +682,7 @@
     w.style.cssText = "position:fixed;left:50%;top:50%;width:300px;height:300px;margin:-150px;z-index:2147483000;opacity:.004;pointer-events:none;overflow:hidden";
     const box = "position:absolute;left:60px;top:60px;width:150px;height:134px;";
     w.innerHTML = html || `<div class="multlayer">${["gmult", "gmult bare", "gmult arrive", "gmult max"].map((c, i) => `<div class="${c}" style="${box}--heat:${i % 2 ? "#FFB547" : "#7CFF5B"}"></div>`).join("")}</div>
-      <div class="badgelayer">${["badge", "badge bump", "badge max bump", "badge val bump", "badge val coll bump"].map(c => `<div class="${c}" style="${box}--heat:#FFB547"><span>x8</span></div>`).join("")}</div>`;
+      <div class="badgelayer">${["badge", "badge bump", "badge max bump", "badge val bump", "badge val coll bump"].map(c => `<div class="${c}" style="${box}--heat:#FFB547"><span>x8</span></div>`).join("")}</div><div class="reel antic" style="${box}"></div><div class="reel antic anticburst" style="${box}"></div>`;   // (and the held reel of an anticipation)
     document.body.append(w); setTimeout(() => w.remove(), 1300);
   };
   FX.fireReady = () => FX.atlas("fire");
@@ -728,7 +729,7 @@ async function bongShow(group, { stash = false, land = bongLand, targets = ev =>
   const { LAND, PULL, SLAM } = FX.Bong, layer = $("fxLayer"), reels = group.map(e => e.reel);
   await Promise.race([FX.bongReady().catch(() => {}), hold(2200)]);   // (normally long loaded: fetched 3 s after launch)
   const B = $("board"), pace = () => tempo() / (stash ? 1.55 : 1), ok = !!FX.sheets.bong;
-  if (window.SantaPlay && SantaPlay.bong) try { SantaPlay.bong(reels[0], { reels, pullMs: PULL * pace() }); } catch (e) { console.error(e); }   // Santa's lungs: his smoke gets there as the pull starts
+  if (window.SantaPlay && SantaPlay.draw) SantaPlay.draw();               // Santa takes the draw while it falls ...
   const top = group.reduce((a, b) => (b.grade === "fulltank" ? 1e9 : b.mult || 0) > (a.grade === "fulltank" ? 1e9 : a.mult || 0) ? b : a), full = top.grade === "fulltank";
   B.classList.add("spotlight");                                          // the other columns dim (the look of a win)
   for (const ev of group) rigPlay(at(ev), "hit");
@@ -740,7 +741,7 @@ async function bongShow(group, { stash = false, land = bongLand, targets = ev =>
     return new FX.Bong(layer, cellsBox(Array.from({ length: ROWS }, (_, y) => [ev.reel, y])), {
       label, tube, numW: tight ? pitch * 1.06 : tube * (label.length > 4 ? 1.62 : 1.45), chip: Math.min(pitch * .74, 44 + 22 * label.length),
       seed: (state.evi || 0) * 31 + ev.reel * 7 + (ev.mult || 1), dir: (ev.reel + (state.evi || 0)) % 2 ? 1 : -1,
-      k: FX.density(layer), z: tight ? ev.reel % 2 : 0, lift: tight && !(ev.reel % 2) ? 7 : 0 });    // two side by side: one a step behind the other
+      k: FX.density(layer), z: tight ? ev.reel % 2 : 0, dy: tight ? (ev.reel % 2 ? 46 : -46) : 0, lift: tight && !(ev.reel % 2) ? 7 : 0 });    // two side by side: one a step behind the other
   });
   // what the glass falls through breaks as its belly passes: the burned symbols, and the bong's own symbol
   const breaks = stash ? [] : group.flatMap(ev => [...(ev.burned || []), ev]);
@@ -769,6 +770,10 @@ async function bongShow(group, { stash = false, land = bongLand, targets = ev =>
   for (let y = 0; y < ROWS; y++) {
     await show.at(LAND * Math.sqrt((y + .55) / ROWS)); row(y);
     if (y === ROWS - 1) { sfx("pumpRoll", 1, { pan: sndPan(reels[0]) }); Cam.quake(.3); }
+  }
+  if (window.SantaPlay && SantaPlay.smoke) {                             // ... and lets it go into the belly: it gets there with the pull
+    const b = bongs[0], h = layer.getBoundingClientRect(), k = h.width / layer.offsetWidth, w = b.o.tube * 1.6;
+    SantaPlay.smoke({ x: h.left + b.cx * k, y: h.top + (b.lip + b.by * b.u) * k, w: w * k, h: w * k });
   }
   await show.at(PULL); sfx("bongRip", 1, { pan: sndPan(reels[0]) });
   await show.at(FX.Bong.BLOW); sfx("bongOut", 1, { pan: sndPan(top.reel) });
@@ -805,7 +810,6 @@ async function fireShow(cells, contact, what, clear) {
    its cell the multiplier the event lists and breaks the symbol there. */
 async function crackerShow(ev, gold) {
   const area = cellsBox([[0, 0], [REELS - 1, ROWS - 1]]), me = rc(ev), from = cellBox(...me), B = $("board"), cells = ev.cells || [], burned = new Set((ev.burned || []).map(p => rc(p).join()));
-  if (window.SantaPlay && SantaPlay.cracker) try { SantaPlay.cracker(at(ev), { gold, snapMs: FX.Cracker.SNAP * tempo() }); } catch (e) { console.error(e); }
   const said = () => tick(`<b>${gold ? "GOLD CRACKER" : "CRACKER"}</b> — ${gold ? "EVERY SYMBOL" : ev.target ? (SYM[ev.target] || { label: ev.target }).label : "NOTHING LEFT"}`);
   let burnEnd = 0;
   const land = c => { applyCells([c], 0); if (burned.has(rc(c).join())) burnEnd = Math.max(burnEnd, performance.now() + burnCells([c])); };
@@ -819,6 +823,8 @@ async function crackerShow(ev, gold) {
   B.classList.add("spotlight");
   const c = new FX.Cracker($("fxLayer"), from, area, { gold, img: pic && pic.im, k: FX.density($("fxLayer")), seed: (state.evi || 0) * 17 + me[0] * 5 + me[1] });
   const show = FX.show(t => c.draw(t), tempo); setCell(...me, { name: "X" });
+  const his = window.SantaPlay && SantaPlay.cracker ? SantaPlay.cracker(at(ev), gold) : null;   // Santa hauls the cord: the cracker trembles, held, until it lets go in his fist
+  if (his) { show.gate = { at: FX.Cracker.SNAP - 8, back: 63 }; his.then(() => { show.gate = null; }); }
   await show.at(FX.Cracker.SNAP); sfx("scratchReveal"); said(); Cam.quake(gold ? .7 : .35); if (gold) boardFlash("fs");
   const out = FX.Cracker.SNAP + (gold ? 420 : pic ? 620 : 380), gap = gold ? 15 : Math.min(46, 420 / Math.max(1, cells.length));
   const spot = p => { const b = cellBox(...rc(p)); return { x: b.x + b.w / 2, y: b.y + b.h / 2 }; }, lands = c.leave(out, cells.map(spot), gap);

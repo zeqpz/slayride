@@ -22,7 +22,7 @@ smoke should be dynamic and render"): look = `docs/rework/concepts/bong_simple.w
 | Glass | A keyed inked glass (above) · B flat: see-through mint, one darker side tone, two white highlights, even ink, drawn by the page at the size shown | B, as the owner's drawing; crisp at every size, no atlas |
 | Numbers | A carved, textured ice · B flat chunky ice with a white bevel, MAX hot under snow | B, one sheet cut from the new lettering |
 | Lights | chase on/off per bulb with halo; the wire itself is slack now: every turn and bulb hangs from it and whips with the landing and the slam | kept |
-| Smoke | A one sim, vortex 2.6 and lift 9: grains, then a straight pillar (rejected) · B feed circling the belly, five breaths, lift 5: fills the belly, corkscrews up the bore | B, three seeds, ray-marched in three soft tones |
+| Smoke | A strong vortex: the sim broke into grains · B strong lift: a straight white pillar · C feed circling the belly in five breaths, in a bore open below so air is drawn through it: fills the belly, corkscrews up, thins | C, three seeds, ray-marched with self-shadow in three soft tones; the breath out of the lip is a sim of its own (two takes; a piped jet and a still ball were rejected) |
 
 ## 2. The Lighter's fire (says: "these nine cells are burning")
 | Take | Score | Verdict |
@@ -58,3 +58,30 @@ The page's own shake and 1.44x punch on a lit tile are gone: the symbol's clip d
 The stall was first use and live filters: `blur()`/`brightness()` on the slam, two drop-shadows under 4 stacked 2x pictures,
 `hue-rotate` loops on the splash and plate, a masked sheen on each, and a 50-frame 640x360 sheet decoded at the hit. All gone;
 the screen is painted once, unseen, under the feature cards.
+
+## 4. Symbols (all 18, four clips each; `tools/slayride/qa/symsheet.py` lays every clip on one page)
+Judged before: every landing the same squash with the same two grey discs; every exit the same freeze-and-shatter in ice, whatever
+the thing was; wins a shared pop under clip-art stars; idles still but for a star. K and the stash jar grey out at 60 px.
+
+| Symbol | Win act | Made of (landing, exit) |
+|---|---|---|
+| Brutus | head down, trembles, tosses his antlers, snorts | fur: sinks and springs; goes in tufts |
+| Whiskey | leans back, tips right over and pours, swings upright, a burp of a drop | glass: rings; shards and whiskey |
+| Stash jar | rattles, squeezes, the heap pops, smoke rolls off it | glass; shards and buds |
+| Eggnog | sloshes left, right, swells, burps cream and bubbles | china; mug pieces and nog |
+| A | left foot, right foot, both: a stamp dance that jolts its snow off | gold: thuds and is still; heavy pieces |
+| K | pulled out long, trembles, let go: snaps back, the pom-pom whips | knitting; pieces and loose yarn |
+| Q | gathers, shakes like a wet dog, stands puffed up | fur; tufts |
+| J | strains, cracks in pieces, hangs, freezes shut again | ice, the only one that still ices over |
+| 10 | shivers, jumps out from under its snow, lands clean | candy and snow |
+| Lighter / crackers / bong | flick / a strain that will not give, a gold spin / a rip with smoke out of the lip | steel / paper / glass and water |
+| FS / XFS | tossed and flipped twice / wound back and spun, blurred | gold / steel |
+
+Scored per symbol on the sheets, the shipped clip against the new one: the shared pops and wobbles 3-5, the new acts 8-9; the exits
+4 (everything ice) against 9 (by material). Second pass after looking at the first: the whiskey poured out of the wrong side and
+the snort came off Brutus's antlers (moved to the neck and the nose), the jar's smoke and the A's snow were squashed flat against
+the clip's box (the act made smaller, the snow thrown sideways), half the clip-art stars on the coins and the gold cracker cut.
+Shutter: Blender's motion blur at 180 degrees on the win and the exit, shut on the frames where the whole symbol swaps for its
+pieces (the first pass showed both, half there) and on the last two (a spin's 360-to-0 wrap smeared the rest pose).
+Scatters: FS rocks round to its edge and back, XFS winds, slips a tooth and rattles; they rest about 1-2 s where the others rest
+4-11 s and do not count against the "few at a time" cap. The falling smears were judged good and kept; phones now have them too.

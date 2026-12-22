@@ -26,8 +26,8 @@ TAKES = {
     "in_b": dict(turn=-.6, seed=17, lean=-.12, top=3.55, frames=58, vel=(0, 0, 1.0), turb=(10.0, .20), vort=.4, lift=2.4, orbit=(.17, -11, 2), pulses=[(1, 10), (14, 19), (22, 29), (34, 38)]),
     "in_c": dict(turn=.3, seed=41, lean=.02, top=3.55, frames=58, vel=(0, 0, 1.1), turb=(12.0, .30), vort=.3, lift=2.8, orbit=(.24, 21, 4), pulses=[(1, 6), (9, 15), (18, 23), (26, 31), (37, 42)]),
     "ring": dict(out=True, ring=True, seed=5, drift=0, frames=26, vel=(0, 0, .1), turb=(3.0, .2), vort=.3),
-    "out_a": dict(out=True, seed=9, drift=.55, frames=42, vel=(.05, 0, 4.2), turb=(1.4, .35), vort=.7),
-    "out_b": dict(out=True, seed=23, drift=-.4, frames=42, vel=(-.1, 0, 3.8), turb=(1.9, .28), vort=.85),
+    "out_a": dict(out=True, seed=9, drift=.55, frames=42, vel=(.1, 0, 7.5), turb=(2.4, .3), vort=.3),
+    "out_b": dict(out=True, seed=23, drift=-.4, frames=42, vel=(-.2, 0, 6.8), turb=(3.2, .24), vort=.3),
 }
 
 
@@ -50,10 +50,9 @@ def lathe(name, inner, outer_r):
 def build(name, T):
     out = T.get("out"); neck = math.sqrt(BELLY_R ** 2 - TUBE_R ** 2)
     if out:
-        lo, hi = (-1.0, -.6, -.5), (1.0, .6, 1.9); res = 110
-        P = dict(domain=(lo, hi), emitter=((0, 0, -.32), .17), pulses=[(1, 15)], vel=T["vel"], turb=(*T["turb"], T["seed"]), wind=T["drift"], time=1.7, heat=2.2,
-                 vort=T["vort"], dissolve=54, res=res, frames=T["frames"], px=(400, 480), pal="cream")
-        cav = [(TUBE_R, -.5), (TUBE_R, 0)]
+        lo, hi = (-.95, -.6, -.3), (.95, .6, 1.75); res = 100
+        P = dict(domain=(lo, hi), emitter=((0, 0, 0), .2), pulses=[(1, 16)], vel=T["vel"], turb=(*T["turb"], T["seed"]), wind=T["drift"], time=2.6, heat=7.0, normal=1.6,
+                 vort=T["vort"], dissolve=46, res=res, frames=T["frames"], px=(400, 480), pal="cream")
         if T.get("ring"): P.update(domain=((-1, -1, -.3), (1, 1, .5)), emitter=((0, 0, 0), .16), pulses=[(1, 5)], normal=4.5, res=110, dissolve=44, heat=.4, time=1.7)
     else:
         lo, hi = (-.56, -.56, WATER - .04), (.56, .56, T["top"]); res = int(os.environ.get("BONG_RES", 200))
@@ -62,11 +61,12 @@ def build(name, T):
         arc = [(BELLY_R * math.cos(t), BELLY_R * math.sin(t)) for t in [math.asin(WATER / BELLY_R) + i / 14 * (math.asin(neck / BELLY_R) - math.asin(WATER / BELLY_R)) for i in range(15)]]
         cav = arc + [(TUBE_R, neck + .06), (TUBE_R, T["top"] + .1)]
     sc, dom, em = S.build(name, P)
-    if T.get("ring"): em.scale = (1, 1, .28); return sc, dom, P
-    if out:                                            # a pipe: only its bore is open
-        ob = lathe("glass", [(TUBE_R, -.62), (TUBE_R, 0)], .40)
-        me = ob.data
-    else: ob = lathe("glass", cav, 1.0)
+    if out:                                            # the breath and the kick of powder are in the open air: thrown, not piped
+        if T.get("ring"): em.scale = (1, 1, .28)
+        else:
+            for f, z, q in ((1, -.05, .8), (4, .30, 1.15), (8, .55, 1.3), (12, .50, .9), (16, .1, .7)): em.location = (T["drift"] * .12 * z * 4, 0, z); em.scale = (q, q, q); em.keyframe_insert("location", frame=f); em.keyframe_insert("scale", frame=f)   # (the breath shoots up and the smoke is left along it: a head on a stalk)
+        return sc, dom, P
+    ob = lathe("glass", cav, 1.0)
     m = ob.modifiers.new("Fluid", "FLUID"); m.fluid_type = "EFFECTOR"; e = m.effector_settings; e.effector_type = "COLLISION"; e.use_effector = True; e.surface_distance = 0
     ob.hide_render = True
     # air is drawn in under the smoke and out of the top, as a pull on the pipe does: in a closed bore nothing would rise

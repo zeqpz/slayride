@@ -65,7 +65,7 @@ for sid in ids:
             for i, im in enumerate(frames[clip]):
                 sheet.alpha_composite(im.resize((size, size), Image.LANCZOS), ((i % cols) * size, (i // cols) * size))
             buf = io.BytesIO()
-            sheet.save(buf, 'WEBP', quality=88, method=6, alpha_quality=95)
+            sheet.save(buf, 'WEBP', quality=78, method=6, alpha_quality=80)   # (what compress_assets.py ships: SYM_Q, SYM_AQ)
             open(os.path.join(SYM, dk, f'{sid}_{clip}.webp'), 'wb').write(buf.getvalue())
             e['sheets'][dk][clip] = {'w': size, 'h': size, 'cols': cols, 'bytes': len(buf.getvalue())}
     man['symbols'][sid] = e
