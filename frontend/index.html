@@ -8255,7 +8255,8 @@ function totalWinScreen(amount, { total = true } = {}) {
       // the numerals a beat behind the splash and the sweep they stand on
       const reach = { x: .8, y: 1.1, r: .8, s: .02, unit: "vh" };
       hoverWin(head, reach, .2);
-      hoverWin(wrap.querySelector(".twamount"), reach, 0);   // the plate and the numerals as one (only --p* is used)
+      hoverWin(wrap.querySelector(".twamount"), reach, 0,   // the plate and the numerals as one
+        v => ({ transform: `translate(${v.x.toFixed(3)}vh, ${v.y.toFixed(3)}vh) rotate(${v.r.toFixed(3)}deg) scale(${(1 + v.s).toFixed(4)})` }));
       countUp().then(() => {
         if (phase !== 1) return;                // dismissed while it was counting
         if (!total) {
@@ -8626,7 +8627,8 @@ function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", und
     if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!wrap.isConnected) ro.disconnect(); else fit(); }); ro.observe(stack); const fg = wrap.querySelector(".bfig"); if (fg) ro.observe(fg); }   // (the figure: its ice stays round it as it counts)
     // every piece of the screen drifts slightly on a random path of its own, so the whole thing
     // feels alive rather than printed; each stops with the screen
-    for (const el of wrap.querySelectorAll(".blogo, .byou, .bnum, .bfs, .bhow")) hoverWin(el, { x: .5, y: .7, r: .5, s: 0, unit: "vh", pace: 2.2 }, 0);
+    for (const el of wrap.querySelectorAll(".blogo, .byou, .bnum, .bfs, .bhow")) hoverWin(el, { x: .5, y: .7, r: .5, s: 0, unit: "vh", pace: 2.2 }, 0,
+      v => ({ translate: `${v.x.toFixed(3)}vh ${v.y.toFixed(3)}vh`, rotate: v.r.toFixed(3) + "deg" }));   // (on the compositor: written as variables, every letter of the screen was styled anew in every frame)
     // (the TV-glitch twitch is gone: owner, 2026-11-13 "get rid of the glitch fx")
     const step = (ms, fn) => setTimeout(fn, REDUCED_MOTION ? 0 : ms);
     let phase = 0;   // 0 fading to black, 1 up and waiting, 2 leaving
