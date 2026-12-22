@@ -45,3 +45,20 @@ by hand: base -> snowed -> nog -> base, and intro -> naughty.
 Found on the way: a cue played a second time was decoded from bytes the first decode had already emptied, so every second bonus
 fell over to the AAC copy, a 1.2 MB download in the middle of the game. Fixed (`loadTrack`).
 
+## 3. Air: one bed per world (`tools/slayride/sfx/worldair.py`)
+
+Each is laid on a circle (overlapping pieces of a take, events that wrap, the room by circular convolution), so there is no join. Three
+variants each; "seam" is the change across the join against the usual change from one 100 ms to the next, "jumps" how far the loudest
+200 ms stands over the middle one - a bed must not draw the ear.
+
+| World | What is in it | Kept | Why (seam / jumps of the three) |
+|---|---|---|---|
+| base | low yard wind, church bells far left, sleigh bells far off, the cabin's bar piano and glasses through the wall (no voices) | 1 | 1.0/5.9, **1.3/4.3**, 1.4/6.4: the calmest, and the only one with the sleigh and few bells |
+| snowed | two storms, left and right, moaning; driven snow | 2 | 1.5/6.8, 1.6/7.0, **1.1/5.5**: best on both, and the snow's own hiss makes it the brightest |
+| naughty | candles fluttering, a chain creaking twice, one far crow, night wind | 2 | 1.3/8.1, 1.7/6.6, **1.4/7.3**: 1 is calmer but its candles cover the chain |
+| stash | cellar drips with an echo, coins settling, lamp hiss | 2 | 1.8/6.9, 1.8/6.5, **1.8/5.6**: four drips, not seven - over 20 s seven read as a pattern |
+| nog | outdoor fire, thick bubbles in the copper, pops | 0 | **1.0/5.9**, 1.3/7.5, 1.1/5.8: tied with 2, fewer pops |
+
+18-20 s, Opus 48 kb/s, 93-158 KB each. -36 to -39 LUFS in the game, about 12 dB under the music, on the effects bar; 2 s cross-fades between
+worlds, down under wins, stopped while the page is hidden. First put at -43: inaudible under the music on paper (17 dB below), raised 4 dB.
+

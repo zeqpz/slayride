@@ -18,9 +18,10 @@
   const DIR = "assets/sound/", R = 48000;
   // cue: [pack, group, level, pitch spread, most at once, [[start, length], ...] in ms]
   /*CUES*/
-  const PACKS = {};
-  const CUES = {};
-  const AIR = {};
+  const PACKS = {  };   // ms
+  const CUES = {
+  };
+  const AIR = { base: { frames: 864000, level: .286 }, snowed: { frames: 864000, level: .387 }, naughty: { frames: 960000, level: .312 }, stash: { frames: 960000, level: .283 }, nog: { frames: 864000, level: .352 } };
   /*END*/
 
   // each world's music: tools/music/build.py prints these; index.html's MUSIC says what the fields are
