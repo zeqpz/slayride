@@ -366,7 +366,8 @@ def ink_material(icon_mat):
 
 # ---------------------------------------------------------------- the picture: a mesh cut to its alpha
 def icon(sc, sid):
-    img = bpy.data.images.load(os.path.join(SRC, sid + '.png'), check_existing=True)
+    src = os.path.join(SRC, sid + '.png')
+    img = bpy.data.images.load(src if os.path.exists(src) else src[:-4] + '.webp', check_existing=True)
     img.alpha_mode = 'STRAIGHT'
     w, h = img.size
     px = np.empty(w * h * 4, np.float32)

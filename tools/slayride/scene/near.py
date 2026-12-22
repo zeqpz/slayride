@@ -3,7 +3,7 @@ the same under the game's cut-outs. The numbers live in worlds.py."""
 import os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cutlib import *
-from worlds import NEAR
+from worlds import NEAR, AIR
 KIT = 'art/slayride/scene/kit/'
 
 
@@ -18,7 +18,7 @@ def root_of(a, hang=False):
 def place(it, group, s=1.0, size=(1920, 1080)):
     """The 2 x 3 matrix that puts a piece's own px on the window (units x s)"""
     name, rig, x, y, h, turn, flip = it[:7]
-    a = load(KIT + name + '.png', None); k = h / a.shape[0] * s
+    a = load(KIT + name + '.webp', None); k = h / a.shape[0] * s
     rx, ry = root_of(a) if rig else ((0, a.shape[0]) if group == 'L' else (a.shape[1], a.shape[0]))
     X = x * s + (size[0] if group == 'R' else 0); Y = size[1] - y * s
     c, n = math.cos(math.radians(turn)), math.sin(math.radians(turn)); f = -1 if flip else 1
@@ -32,6 +32,7 @@ def compose(world, size=(1920, 1080), s=1.0, only=None):
     for g in 'LR':
         for it in NEAR[world][g]:
             a, M = place(it, g, s, size)
+            if it[0] in NEAR[world].get('snow', ()): a = recolour(a, *AIR[world]['tone'])
             q = a.copy(); q[..., :3] *= q[..., 3:] * np.array(NEAR[world].get('tone', (1, 1, 1)), np.float32)
             shrink = min(1, 2 * np.hypot(M[0, 0], M[1, 0]))
             if shrink < 1: q = cv2.resize(q, None, fx=shrink, fy=shrink, interpolation=cv2.INTER_AREA); M = M @ np.diag([a.shape[1] / q.shape[1], a.shape[0] / q.shape[0], 1])
@@ -44,6 +45,6 @@ def compose(world, size=(1920, 1080), s=1.0, only=None):
 if __name__ == '__main__':
     sys.path.insert(0, 'qa/shots/scenes')
     from comp import comp
-    w = sys.argv[1]; plate = sys.argv[2]
-    n = compose(w); save(n, f'qa/shots/scenes/near_{w}.png')
-    comp(plate, near=f'qa/shots/scenes/near_{w}.png').save(f'qa/shots/scenes/near_{w}_comp.png')
+    for w in sys.argv[1:]:
+        n = compose(w); save(n, f'qa/shots/scenes/near_{w}.png')
+        comp(f'art/slayride/scene/{w}/plate.png', near=f'qa/shots/scenes/near_{w}.png', dim=False).save(f'qa/shots/scenes/near_{w}_comp.png')

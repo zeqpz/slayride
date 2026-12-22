@@ -31,3 +31,8 @@ art/slayride/sfx_raw/
 # rework 2026-12-22: raw generations stay local (shipped cuts, job files and concepts are committed)
 art/slayride/raw/
 .worktrees/
+
+# scenes (tools/slayride/scene/build.py): the full-size plate and mid cuts, rebuilt from art/slayride/raw; the kit and rigs stay
+art/slayride/scene/*/plate.png
+art/slayride/scene/*/far.png
+art/slayride/scene/*/mid/

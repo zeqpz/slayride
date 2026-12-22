@@ -113,3 +113,9 @@ def bleed(a, n=6):
         s = cv2.blur(rgb, (3, 3)); k = cv2.blur(known, (3, 3)); new = (known == 0) & (k > 0)
         rgb[new] = s[new] / k[new][:, None]; known[new] = 1
     return np.dstack([rgb, al])
+
+
+def recolour(a, lo, hi):
+    """White snow drawn in lilac and ink, moved into another world's light: dark to `lo`, light to `hi`, by its own value"""
+    v = (a[..., :3] @ np.float32([.3, .59, .11]))[..., None]; lo, hi = np.float32(lo), np.float32(hi)
+    return np.dstack([lo + (hi - lo) * np.clip(v, 0, 1) ** 1.05, a[..., 3]]).clip(0, 1)

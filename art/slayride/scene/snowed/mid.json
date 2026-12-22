@@ -1,0 +1,160 @@
+{
+"size": [
+1920,
+1080
+],
+"clouds": [
+{
+"s": "cloud0",
+"at": [
+0,
+0,
+590,
+184
+],
+"free": 1
+},
+{
+"s": "cloud1",
+"at": [
+1332,
+0,
+565,
+184
+],
+"free": -1
+}
+],
+"swing": [
+{
+"s": "lantern",
+"at": [
+1506,
+236,
+82,
+106
+],
+"pivot": [
+1546,
+238
+],
+"deg": 5,
+"light": "lamp",
+"glow": "lantern_glow",
+"gat": [
+1460,
+190,
+174,
+198
+]
+}
+],
+"lights": [
+{
+"id": "gable",
+"kind": "fire",
+"at": [
+150,
+355,
+118,
+112
+],
+"dim": "gable_dim",
+"glow": "gable_glow",
+"gat": [
+116,
+321,
+186,
+180
+]
+},
+{
+"id": "lamp_r",
+"kind": "lamp",
+"at": [
+318,
+548,
+170,
+160
+],
+"dim": "lamp_r_dim",
+"glow": "lamp_r_glow",
+"gat": [
+284,
+514,
+238,
+228
+]
+},
+{
+"id": "village",
+"kind": "far",
+"at": [
+1236,
+600,
+170,
+70
+],
+"dim": "village_dim",
+"glow": "village_glow",
+"gat": [
+1224,
+588,
+194,
+94
+]
+},
+{
+"id": "post",
+"kind": "lamp",
+"at": [
+1500,
+190,
+215,
+600
+],
+"dim": "post_dim",
+"glow": "post_glow",
+"gat": [
+1466,
+156,
+283,
+668
+]
+},
+{
+"id": "yard",
+"kind": "fire",
+"at": [
+60,
+560,
+560,
+300
+],
+"dim": "yard_dim"
+},
+{
+"id": "pool",
+"kind": "lamp",
+"at": [
+1270,
+690,
+450,
+200
+],
+"dim": "pool_dim"
+}
+],
+"bulbs": [],
+"chimney": [
+348,
+286,
+84
+],
+"stars": [],
+"ground": [
+0.603,
+0.664,
+0.755
+]
+}

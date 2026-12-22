@@ -94,10 +94,9 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     --cell-gap: 6px;
     /* the scene plates: 2560 wide, or their 1600-wide _m twins on a phone-sized window (compress_assets.py);
        only the pair that applies is preloaded (assetUrls skips media rules that do not match) */
-    --wall-img: url("assets/bonus_wall.webp");
-    --zombie-img: url("assets/scene/plate_zombie.webp");
-    --stash-img: url("assets/scene/plate_stash.webp");   /* SANTA’S STASH's own scene (owner, 2026-12-10) */
-    --wall-patch: url("assets/scene/signpatch_lit.webp");   /* the building's lettering hidden during play (sign_patch.py) */
+    --wall-img: url("assets/scene/base/plate.webp");
+    --zombie-img: url("assets/scene/snowed/plate.webp");
+    --stash-img: url("assets/scene/stash/plate.webp");
     --sym-fit: .92;    /* a symbol fills this share of its tile (SYM_FIT in the script, boardgl.js) */
     /* frame_sq.webp's glass opening, as fractions of the picture (frame_sq.json, measured and written here by
        tools/slayride/install_wood_frames.py - keep these in step with it): left, top, width, height. The opening is
@@ -119,8 +118,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     :root { --cell-w: 150px; --fo-l: 0.11214; --fo-t: 0.28221; --fo-w: 0.77474; --fo-h: 0.53296; --sg-l: 0.34369; --sg-t: 0.07637; --sg-w: 0.31213; --sg-h: 0.12768; --skw: 0.10500; --skx-mini: 0.18007; --sky-mini: 0.13778; --skx-minor: 0.27572; --sky-minor: 0.12233; --skx-major: 0.72379; --sky-major: 0.12467; --skx-max: 0.81944; --sky-max: 0.13336; }
   }
   @media (max-width: 900px) and (max-height: 1000px), (max-height: 500px) {
-    :root { --wall-img: url("assets/bonus_wall_m.webp"); --zombie-img: url("assets/scene/plate_zombie_m.webp"); --stash-img: url("assets/scene/plate_stash_m.webp");
-            --wall-patch: url("assets/scene/signpatch_lit_m.webp"); }
+    :root { --wall-img: url("assets/scene/base/plate_m.webp"); --zombie-img: url("assets/scene/snowed/plate_m.webp"); --stash-img: url("assets/scene/stash/plate_m.webp"); }
   }
 
   /* The faces ship as subset WOFF2 (tools/make_webfonts.py, from the masters in art/fonts): every
@@ -156,14 +154,9 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     /* a game, not a page: a drag across it never highlights the icons, wall or figures like text */
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
-  /* The scene: the Falcos gas station at night (bonus_wall.webp, the same plate the bonus intro
-     stands on), fitted like a picture - contain on a screen wider than 16:9, cover on anything
-     narrower (--wall-scale) - and placed by --wall-x / --wall-y (an upright phone slides it to
-     the left, onto the FALCOS canopy and the pump). Its life - the canopy neon stuttering - is
-     laid over it by scenefx.js in
-     #scenefx, which reads this element's own computed background size and position, so it always
-     sits exactly on the picture and rides the lean, the hop and the camera with it. The dim
-     (::after) lies over the overlays too, so they match the plate under them. */
+  /* The scene (scenery.js): the plate - the painted far, middle and stage planes (assets/scene/<world>/plate.webp) - fitted
+     like a picture and placed by --wall-x / --wall-y. Over it, inside this element, lies the one canvas of what lives
+     behind Santa; what stands in front of him is on a second one in #camfar. */
   /* The camera's layers (Cam): the scene (#camfar) and an empty near layer (#camnear), each the
      size of the window, behind the game. Only the camera moves them. */
   .camlayer { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
@@ -172,24 +165,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     background: #070B18 var(--wall-img) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat;
     /* the scene's lean (--scene-yaw); the hop (bgbounce) is on translate/scale and rides on top */
     transform: perspective(2600px) rotateY(var(--scene-yaw));
-  }
-  /* While playing, the building's FALCOS lettering is hidden - the board covers most of it and only a sliver showed
-     (owner, 2026-11-17: "remove the background of the sign covered by the board but only on the playing screen"): a
-     letter-free fascia patch rides over the plate as a second layer, same size and place. The loading screen and the
-     bonus intros keep the full sign. */
-  body:not(.features-up) #bgwall {
-    background: var(--wall-patch) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat,
-                #070B18 var(--wall-img) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat;
-  }
-  body:not(.features-up) #bgalt {
-    background: var(--altpatch, none) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat,
-                #070B18 var(--alt, none) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat;
-  }
-  #bgwall::after {
-    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    /* (2026-11-23: lighter than the night station's .2 - .42: the layered summit is a bright day, and the snow the
-       yeti stands in is matched to the snow floor under this dim - tools/highpeaks/layers_install.py DIM_AT_YETI) */
-    background: linear-gradient(rgba(7, 11, 24, .1), rgba(7, 11, 24, .24));
   }
   /* (2026-11-23: the spin's background hop - #bgwall.bounce / bgbounce - is gone, owner: "make the background stop
      bouncing when you press spin") */
@@ -3185,22 +3160,9 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     .fsplash, .flamesweep, .fillsum, .fillsum .fslogo, .fspins .bb, .fspins .bb img, .fspins .bb::before, .badgelayer .badge.val.tick > span { animation: none !important; transition: none !important; }
   }
   /* the scene behind the board, swapped for SNOWED IN (the zombie station) and NOG BOMB (the street race) */
-  #bgalt { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity .9s ease; pointer-events: none;
+  #bgalt { position: absolute; inset: 0; z-index: 1; visibility: hidden; pointer-events: none;   /* (it cuts over: a transition covers the change) */
     background: #070B18 var(--alt, none) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat; }
-  #bgalt.on { opacity: 1; }
-  #bgalt .zsign { position: absolute; pointer-events: none; }   /* the failing letters' off states (Scene) */
-  #bgalt .zsign img { display: block; }
-  /* SNOWED IN's drifting clouds: over the plate's sky band, fading out toward the treeline and rooftops; two copies
-     of the seamless strip, each twice the band's width, sliding left by half their width on a loop (transform only),
-     the far one slower and fainter for depth */
-  #bgalt .zclouds { position: absolute; overflow: hidden; display: none; mix-blend-mode: screen; opacity: .85;
-    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 45%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 45%, transparent 100%); }
-  #bgalt.zombie .zclouds { display: block; }
-  #bgalt .zclouds i { position: absolute; left: 0; top: 0; width: 200%; height: 100%; will-change: transform;
-    background: url("assets/scene/clouds_zombie.webp") 0 0 / 50% 100% repeat-x; animation: cloudDrift 38s linear infinite; }   /* (2026-11-26: was 90 s - "clouds always moving") */
-  #bgalt .zclouds i.far { top: -12%; height: 90%; opacity: .55; animation-duration: 72s; animation-delay: -27s; }
-  @keyframes cloudDrift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-  @media (prefers-reduced-motion: reduce) { #bgalt .zclouds i { animation: none; } }
+  #bgalt.on { visibility: visible; }
   /* NOG BOMB's opening splash */
   .modesplash { position: fixed; inset: 0; z-index: 57; display: grid; place-items: center; pointer-events: none; }
   .modesplash img { width: min(70vw, 900px); height: auto; filter: drop-shadow(0 0 30px rgba(91, 140, 255, .9)); animation: splashIn calc(1.4s * var(--tempo, 1)) cubic-bezier(.2, .9, .3, 1.2) both; }
@@ -3587,15 +3549,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   /* (2026-11-23) he stands in the scene, not the page: placeYeti moves the box into #camfar and sizes and places it
      in window px from the frame's rect - over the plate (z 1), under the foreground pieces (.lyfront, z 3) */
   html.railside .yetibox:not([hidden]) { display: block; position: absolute; z-index: 1; pointer-events: none; }
-  body.features-up .yetibox, body.features-up .yetirock { visibility: hidden; }
-  .yetirock[hidden] { display: none; }
-  /* its snow bank runs off its sides and its foot: both fade into the snow floor instead of ending in a cut */
-  .yetirock {
-    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 97%), linear-gradient(to right, transparent 1%, #000 13%, #000 87%, transparent 99%);
-    mask-image: linear-gradient(to bottom, #000 58%, transparent 97%), linear-gradient(to right, transparent 1%, #000 13%, #000 87%, transparent 99%);
-    -webkit-mask-composite: source-in; mask-composite: intersect;
-  }   /* not on the intro's feature cards: the board is not up yet */
-
+  body.features-up .yetibox { visibility: hidden; }
   /* The SLAY RIDE logo on the frame's sign board (owner: "keep the same outline for the board but redo it so it has an
      area for the high peaks logo"): the frame (frame_*.webp) is the old log outline redrawn with a sign board nailed
      to its top log; the logo is laid on the sign's face (--sg-*, from frame_*.json), a little taller than the face so
@@ -3775,15 +3729,8 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   html.mob #fsCard.on, html.mob #fsCard.leaving { animation: none !important; }
   /* the bonus scenes hold still and cut in: the plate under the wash, off the page once the scene is back, and the day
      plate under it not drawn meanwhile (each a decoded picture the size of the wall) */
-  html.mob #bgalt { transition: none !important; }
   html.mob #bgalt:not(.on) { display: none !important; }
-  html.mob #bgwall.altup { background-image: none !important; }
-  html.mob #bgalt .zclouds { display: none !important; }
-  /* the "sign patch" laid over each plate while playing is an empty picture in Slay Ride (every pixel transparent: a
-     leftover of Falcos's shop sign), yet it is decoded like any other - 5.8 MB for nothing, twice in a bonus. A phone
-     draws the plates without it; nothing on screen changes. */
-  html.mob body:not(.features-up) #bgwall { background: #070B18 var(--wall-img) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat; }
-  html.mob body:not(.features-up) #bgalt { background: #070B18 var(--alt, none) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat; }
+  #bgwall.altup { background-image: none !important; }
   /* (2026-12-17) an upright phone's wall, sharp: the 1600-wide plate was drawn ~3x blown up there. It only ever sees
      the plate's left part (--wall-x 6%), so that part alone comes from the 4K plate (bonus_wall_p.webp, 42.005% of the
      width, full height: tools/slayride/wall_portrait.py), painted in a box the whole plate's size and place - the
@@ -4144,8 +4091,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 <script src="rules.js"></script>
 <!-- (phones, window.MOBILE: the scene is its one still plate - no neon stutter, no weather canvas (snow, spindrift, the
      northern lights), and the yeti's rig, a WebGL canvas of its own posed every frame, is not loaded) -->
-<script>if (!window.MOBILE) document.write('<script src="scenefx.js"><\/script><script src="skyfx.js"><\/script>');</script>
-<script src="layers.js"></script>
+<script src="scenery.js"></script>
 <script src="framelights.js"></script>
 <script src="boardgl.js"></script>
 <script src="hudfit.js"></script>
@@ -7506,106 +7452,32 @@ async function fireBox(cells) {
 // a plate's 1600-wide twin on a phone-sized window (the same test as the stylesheet's --wall-img)
 const SMALL_PLATES = matchMedia("(max-width: 900px) and (max-height: 1000px), (max-height: 500px)").matches;
 const plateUrl = u => SMALL_PLATES ? u.replace(/\.webp$/, "_m.webp") : u;
-// PREMIUM plays on the abandoned station (zombies), MIDNIGHT RUN on the station at midnight, NITRO SPIN on the street race. The alternate plate is
-// laid over the night plate inside #bgwall - which hides scenefx's overlays (they belong to the night plate)
-// - with a short wash of the mode's colour. On the zombie plate the canopy sign is in the base game's colours and
-// flickers like it (owner, 2026-11-16: "make this the color it is during the normal spins. and just make it flicker
-// like the normal one"): its L and S fail on their own clocks through SceneFX's fault episodes, their off states
-// cut by tools/falcos/zombie_sign.py (assets/scene/zsign_off_<l>.webp, rects in scene.json's zombie_layers).
+// SNOWED IN, NAUGHTY LIST, SANTA'S STASH and NOG BOMB each play in a scene of their own: its plate (#bgalt, over the base
+// one inside #bgwall) and all that lives in it (scenery.js). The two are swapped together, under a transition.
 const Scene = (() => {
-  const PLATES = { zombie: { url: plateUrl("assets/scene/plate_zombie.webp"), patch: plateUrl("assets/scene/signpatch_zombie.webp"), wash: "rgba(90, 255, 70, .55)" },
-                   midnight: { url: plateUrl("assets/scene/plate_midnight.webp"), patch: plateUrl("assets/scene/signpatch_midnight.webp"), wash: "rgba(140, 110, 255, .6)" },
-                   nitro: { url: plateUrl("assets/scene/plate_nitro.webp"), patch: plateUrl("assets/scene/signpatch_nitro.webp"), wash: "rgba(70, 120, 255, .6)" },
-                   // SANTA’S STASH (owner, 2026-12-10: "change up the background ... the same as all the other backgrounds"): its
-                   // own plate like every other bonus - the clearing under a green swirl, Santa's split sack of jars and baubles
-                   stash: { url: plateUrl("assets/scene/plate_stash.webp"), patch: plateUrl("assets/scene/signpatch_nitro.webp"), wash: "rgba(110, 230, 70, .55)" } };
-  let alt = null, now = "normal", zcfg = null;
-  const zTimers = new Set();
-  const zLater = (ms, fn) => { const id = setTimeout(() => { zTimers.delete(id); fn(); }, ms); zTimers.add(id); };
+  const PLATES = { zombie: "snowed", midnight: "naughty", stash: "stash", nitro: "nog" };
+  let alt = null, now = "normal";
   const el = () => {
     if (alt) return alt;
     alt = document.createElement("div");
     alt.id = "bgalt"; alt.setAttribute("aria-hidden", "true");
-    const sign = document.createElement("div");
-    sign.className = "zsign";
-    alt.appendChild(sign);
-    fetch("assets/scene/scene.json").then(r => r.json()).then(c => {
-      zcfg = c.zombie_layers || {};
-      for (const [name, d] of Object.entries(zcfg)) {
-        const im = new Image();
-        im.alt = ""; im.draggable = false; im.className = name; im.src = "assets/scene/" + name + ".webp";
-        Object.assign(im.style, { position: "absolute", opacity: "0", left: d.rect[0] / 1150 * 100 + "%", top: (d.rect[1] - 40) / 520 * 100 + "%",
-          width: d.rect[2] / 1150 * 100 + "%", height: d.rect[3] / 520 * 100 + "%" });
-        sign.appendChild(im);
-      }
-      if (now === "zombie") flicker();
-    }).catch(() => {});
-    // the zombie sky's clouds, drifting (owner, 2026-11-10): a band over the plate's sky, two copies of a seamless
-    // strip sliding across it on the compositor (tools/falcos/make_clouds.py)
-    const clouds = document.createElement("div");
-    clouds.className = "zclouds";
-    clouds.innerHTML = "<i></i><i class=\"far\"></i>";
-    alt.appendChild(clouds);
     $("bgwall").appendChild(alt);
     return alt;
   };
-  // the zombie canopy sign (plate px 3840x2160: the FALCOS neon at about 0-1150 x 40-560)
-  function placeSign() {
-    if (!alt) return;
-    const host = $("bgwall"), W = host.clientWidth, H = host.clientHeight, cs = getComputedStyle(alt);
-    const size = cs.backgroundSize.split(",").pop().trim();
-    const s = size === "contain" ? Math.min(W / 3840, H / 2160) : Math.max(W / 3840, H / 2160);
-    const pw = 3840 * s, ph = 2160 * s;
-    const pos = cs.backgroundPosition.split(",").pop().trim().split(/\s+/);
-    const px = v => v.endsWith("%") ? parseFloat(v) / 100 : .5;
-    const x0 = (W - pw) * px(pos[0] || "50%"), y0 = (H - ph) * px(pos[1] || "50%");
-    Object.assign(alt.querySelector(".zsign").style, { left: (x0 + 0 * s) + "px", top: (y0 + 40 * s) + "px", width: (1150 * s) + "px", height: (520 * s) + "px" });
-    // the sky band: the plate's full width, from its top down over the treeline (plate px 0-820)
-    Object.assign(alt.querySelector(".zclouds").style, { left: x0 + "px", top: y0 + "px", width: pw + "px", height: (820 * s) + "px" });
-  }
-  function stopFlicker() {
-    for (const id of zTimers) clearTimeout(id);
-    zTimers.clear();
-    if (alt) for (const im of alt.querySelectorAll(".zsign img")) im.style.opacity = "0";
-  }
-  function flicker() {   // each failing letter on its own clock, the base game's episodes (scenefx.js)
-    stopFlicker();
-    if (now !== "zombie" || REDUCED_MOTION || !zcfg || !window.SceneFX || !SceneFX.episode) return;
-    const rand = (a, b) => a + Math.random() * (b - a);
-    const fault = name => {
-      const el = alt.querySelector(".zsign ." + name), f = SceneFX.FAULTS[name.replace(/^z/, "")];
-      if (now !== "zombie" || !el || !f) return;
-      const r = Math.random(), kind = r < f.weights[0] ? 0 : r < f.weights[0] + f.weights[1] ? 1 : 2;
-      let t = 0;
-      for (const [op, ms] of SceneFX.episode(kind)) { zLater(t, () => { el.style.opacity = op.toFixed(2); }); t += ms; }
-      zLater(t + (Math.random() < .25 ? rand(300, 1200) : rand(...f.gap)), () => fault(name));
-    };
-    for (const name of Object.keys(zcfg)) { const f = SceneFX.FAULTS[name.replace(/^z/, "")]; if (f) zLater(rand(800, f.gap[0]), () => fault(name)); }
-  }
-  addEventListener("resize", () => { if (now === "zombie") placeSign(); });
   async function to(name, quiet = false) {
     if (name === now) return;
     const p = PLATES[name];
+    if (window.Scenery) Scenery.load(p || "base");   // its pictures are fetched and decoded while the screen is covered
     // (quiet: a transition of its own already covers the change.) Otherwise a blizzard buries the screen and the
     // scene changes under the snow (owner, 2026-12-10: "snow covering the screen")
     if (!quiet) await new Promise(r => Trans.snow(r, { ms: 1700 }));
     const a = el();
     now = name;
-    if (window.SkyFX) SkyFX.scene(name);   // the hut smoke and windows rest on a bonus plate; clouds, spindrift and snow go on
-    if (window.Layers) { Layers.scene(name); if (window.Yeti) Yeti.mood(Layers.mood(name)); }   // the layers rest under the plate; the yeti takes its light
-    { const rk = $("yetiRock"); if (rk) rk.src = driftUrl(name); }   // the drift he stands in: this scene's own snow
-    if (p) {
-      a.style.setProperty("--alt", `url("${p.url}")`);
-      a.style.setProperty("--altpatch", `url("${p.patch}")`);   // its building lettering hidden while playing
-      a.classList.add("on");
-      if (window.MOBILE) $("bgwall").classList.add("altup");   // (phones: the day plate under it is not held meanwhile)
-      if (name === "zombie") { placeSign(); flicker(); } else stopFlicker();
-      a.classList.toggle("zombie", name === "zombie");
-    } else {
-      a.classList.remove("on", "zombie");
-      if (window.MOBILE) { $("bgwall").classList.remove("altup"); a.style.removeProperty("--alt"); a.style.removeProperty("--altpatch"); }   // (phones: the bonus plate is let go)
-      stopFlicker();
-    }
+    if (window.Layers) { Layers.scene(name); if (window.Yeti) Yeti.mood(Layers.mood(name)); }   // what lives in it; Santa takes its light
+    if (p) a.style.setProperty("--alt", `url("${plateUrl(`assets/scene/${p}/plate.webp`)}")`);
+    else a.style.removeProperty("--alt");            // (the plate of the bonus left is let go)
+    a.classList.toggle("on", !!p);
+    $("bgwall").classList.toggle("altup", !!p);      // (the base plate under it is not drawn meanwhile)
   }
   return { to, get now() { return now; } };
 })();
@@ -10313,18 +10185,9 @@ let yetiOn = null;
 // camera moves - over the plate and under the foreground pieces (layers.js .lyfront), no longer in the page beside the
 // board. So he pans, zooms and rolls with the mountain he stands on, and the near drift lies in front of his boots.
 // He is still placed by the board: right of the frame, in the room beside it, his feet on its bottom edge.
-// the rock pile in front of him: its width in yeti widths, its height over its width, where its middle sits across
-// him (its big boulder is left of its middle), and how far above his foot line its top comes, in yeti heights
-// (owner, 2026-11-26: "back the foreground rock up so it's not covering so much of our character": it came up to his
-// shins; now its caps reach his boot tops and no higher)
-// (Slay Ride) Santa and Brutus stand on the lounge floor: no rock pile in front of them
-// (owner, 2026-12-16: "we want santa to obviously be foreground and we want it to blend with the snow and make it look
-// like his feet or somewhat sunk into the snow") the scenes are drawn round where he stands (tools/slayride/scene_v3.py)
-// and a drift of each scene's own snow lies over his boots and Brutus's paws: the near layer. Its width in his box's
-// widths, its height over its width, its left edge from his box's left (in box widths), and how far above his foot
-// line its top comes (in box heights: its crest - about half way down it - covers his soles and the lower boot).
-const YETI_ROCK = { w: 1.1, aspect: 1 / 3, left: -.037, up: .19 };
-const driftUrl = scene => `assets/scene/layers/drift_${scene || "normal"}.webp`;
+// (owner, 2026-12-16: "blend with the snow ... his feet or somewhat sunk into the snow"; 2026-12-22: "santa and an area that
+// blends with where he is standing") the ground he stands in is the scene's own: scenery.js draws his shadow and tracks under
+// him and a drift of that scene's snow over his boots, where placeYeti says he stands (Layers.stand).
 // the rig's standing width over its height (Santa with Brutus at his feet: tools/slayride/chars/char_rig.py, art 1260 x
 // 1536, 1521 tall); he may be a little wider than the room beside the frame (CHAR_SPILL): Brutus's nose tucks under it
 const CHAR_ASPECT = 1260 / 1521, CHAR_SPILL = 1.22;
@@ -10352,24 +10215,10 @@ function placeYeti() {
       // centred in the room beside the frame, but never past the window's right edge (his far arm and chain hang there)
       const yw = yh * CHAR_ASPECT, yl = Math.min(f.right + 6 * fit + (side - yw) / 2, innerWidth - yw * 1.04);
       Object.assign(box.style, { height: yh.toFixed(1) + "px", width: yw.toFixed(1) + "px", left: yl.toFixed(1) + "px", top: (f.bottom - yh).toFixed(1) + "px" });
-      // He stands BEHIND a rock (owner, 2026-11-23: "we just need to put our yeti behind the rock" - the corner drifts
-      // slope away under him, so his boots stood in the open above them). A pile of snow-capped rocks of his own, in
-      // the same camera layer and over him (a .lyfront: z 3, the scenes' light), wider than he is, its caps up to his
-      // shins and its snow bank fading into the snow floor below.
-      let rock = $("yetiRock");
-      if (!rock && far && YETI_ROCK) {
-        rock = Object.assign(document.createElement("img"), { id: "yetiRock", className: "lyfront yetirock", alt: "", decoding: "async", src: driftUrl(typeof Scene !== "undefined" ? Scene.now : "normal") });
-        far.appendChild(rock);
-      }
-      if (rock && YETI_ROCK) {
-        const rw = yw * YETI_ROCK.w, rh = rw * YETI_ROCK.aspect;
-        Object.assign(rock.style, { width: rw.toFixed(1) + "px", height: rh.toFixed(1) + "px", left: (yl + yw * YETI_ROCK.left).toFixed(1) + "px",
-          top: (f.bottom - yh * YETI_ROCK.up).toFixed(1) + "px" });
-      }
+      if (window.Layers && Layers.stand) Layers.stand({ left: yl, top: f.bottom - yh, width: yw, height: yh });
     }
   }
-  const rock0 = $("yetiRock");
-  if (rock0) rock0.hidden = !room;
+  if (!room && window.Layers && Layers.stand) Layers.stand(null);
   if (room && !yetiOn) yetiOn = mountYeti(box);
   // a window grown a lot since he was loaded: load him again at the size he is shown now (never mid-reaction)
   else if (room && Yeti.stale() && !state.playing) yetiOn = mountYeti(box);
@@ -10483,8 +10332,6 @@ function fitToScreen() {
 }
 // The scene's overlays follow the plate on every re-fit (scenefx.js also watches #bgwall itself).
 function placeScenery() {
-  if (window.SceneFX && SceneFX.layout) SceneFX.layout();
-  if (window.SkyFX) SkyFX.layout();
   if (window.Layers) Layers.layout();
   placeYeti();
 }
@@ -10598,16 +10445,14 @@ function assetUrls() {
   for (const n of ["total_win", "big_win", "mega_win", "xtreme_win"]) urls.add("assets/" + n + ".webp");
   for (const n of ["logo_fillup", "logo_premium_zombie", "logo_midnight", "logo_nitro", "logo_chance"]) urls.add("assets/menu/" + n + ".webp");   // the bonus screens' and the buy menu's lettering
   for (const n of ["chance", "fillup", "premium", "nitro", "midnight"]) urls.add("assets/menu/" + n + ".webp");
-  for (const n of ["plate_zombie", "plate_nitro", "plate_midnight", "plate_stash"]) urls.add(plateUrl("assets/scene/" + n + ".webp"));   // the bonus scenes
-  for (const n of ["zombie", "nitro", "midnight"]) urls.add(plateUrl("assets/scene/signpatch_" + n + ".webp"));   // and their play-time sign patches
   // a plate named in :root is the desktop one; on a phone-sized window only its _m twin is drawn
   // (the sign patch too: a phone fetched the desktop's one beside its own)
-  return [...new Set([...urls].map(u => /(bonus_wall|scene\/plate_\w+?|scene\/signpatch_\w+?)\.webp$/.test(u) && !/_m\.webp$/.test(u) ? plateUrl(u) : u))];
+  return [...new Set([...urls].map(u => /scene\/\w+\/plate\.webp$/.test(u) && !/_m\.webp$/.test(u) ? plateUrl(u) : u))];
 }
 // What the loading screen and the first board do not show waits until the game is up (perf, 2026-11-10: the
 // load bar carried ~16 MB of pictures, a third of them the buy menu, the win screens and the bonus scenes);
 // it comes down right after, long before any of it can be asked for, and is held the same way.
-const LATER_PIC = /assets\/(trans\/(?!puffs|flakes|snow)|glacier\/[ABCDGHJKLMQTVXZ]\.|last_chance|menu\/|fillup\/|scene\/plate_|scene\/clouds_|(big|mega|xtreme|total)_win|win\/|list\/|bonus_panel|info_panel|banner_box)/;
+const LATER_PIC = /assets\/(trans\/(?!puffs|flakes|snow)|glacier\/[ABCDGHJKLMQTVXZ]\.|last_chance|menu\/|fillup\/|scene\/(?!base)\w+\/plate|(big|mega|xtreme|total)_win|win\/|list\/|bonus_panel|info_panel|banner_box)/;
 function preloadLater() {
   // (phones: brought into the browser's cache one at a time and not held - a held picture keeps its decoded pixels
   // once it has been on screen, and these are the win screens, the buy menu and every bonus scene)
@@ -10823,8 +10668,6 @@ function runIntro() {
 }
 runIntro();
 // the scene's life on the plate: the canopy neon, the blinks, the smoke and the window's glints
-if (window.SceneFX) SceneFX.start($("bgwall"));
-if (window.SkyFX) SkyFX.start($("bgwall"));
 // the simulated smoke clips (smokefx.js): the tile burst now; the cigar and chimney emitters start with their art
 if (window.SmokeFX && !REDUCED_MOTION) SmokeFX.load(["burst"]);
 // the Christmas Bong's picture and smoke (bongShow): loaded while the player looks at the board, so its first show starts on time
