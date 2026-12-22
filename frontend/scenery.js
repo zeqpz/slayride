@@ -95,7 +95,7 @@
       this.cv = document.createElement("canvas"); this.cv.id = id; this.cv.setAttribute("aria-hidden", "true");
       this.on = false; this.lost = false;
       this.cv.addEventListener("webglcontextlost", e => { e.preventDefault(); this.lost = true; });
-      this.cv.addEventListener("webglcontextrestored", () => { this.lost = false; try { this.boot(); } catch (e) { return; } for (const [n, w] of worlds) { w.gone = true; worlds.delete(n); } show(now); });
+      this.cv.addEventListener("webglcontextrestored", () => { this.lost = false; try { this.boot(); } catch (e) { return; } shown = null; for (const [n, w] of worlds) { w.gone = true; worlds.delete(n); } show(now); });   // (every picture again, from the browser's cache)
       this.boot();
     }
     boot() {
@@ -527,7 +527,7 @@
     now = w; if (mid && !(worlds.get(w) || {}).live) mid.cv.style.visibility = near.cv.style.visibility = "hidden";   // (never the old scene's bushes over the new one's picture)
     const P = await load(w); if (now !== w || P.gone) return P;
     if (MOB && thin) thin.world = w;
-    if (!MOB && P.live) { shown = P; wind.cfg = P.J.air; wind.gusts.length = 0; wisps.length = falls.length = puffs.length = 0; elf = null; nextElf = clock + rand(6, 14); wind.next = clock + rand(1, 2.5); nextClump = clock + 3; if (at0) standAt(at0); mid.cv.style.visibility = near.cv.style.visibility = "visible"; kick(); }
+    if (!MOB && P.live && P !== shown) { shown = P; wind.cfg = P.J.air; wind.gusts.length = 0; wisps.length = falls.length = puffs.length = 0; elf = null; nextElf = clock + rand(6, 14); wind.next = clock + rand(1, 2.5); nextClump = clock + 3; if (at0) standAt(at0); mid.cv.style.visibility = near.cv.style.visibility = "visible"; kick(); }
     clearTimeout(show.t); show.t = setTimeout(() => { for (const k of [...worlds.keys()]) if (k !== now && k !== coming) release(k); }, 1500);   // the world left is let go
     return P;
   }

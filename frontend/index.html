@@ -2767,7 +2767,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      and centred in it; his canvas spills past it for smoke and raised arms. Only when that room is there. */
   .yetibox { display: none; }
   /* (2026-11-23) he stands in the scene, not the page: placeYeti moves the box into #camfar and sizes and places it
-     in window px from the frame's rect - over the plate (z 1), under the foreground pieces (.lyfront, z 3) */
+     in window px from the frame's rect - over the plate (z 1), under the near plane (scenery.js #scnear, z 3) */
   html.railside .yetibox:not([hidden]) { display: block; position: absolute; z-index: 1; pointer-events: none; }
   body.features-up .yetibox { visibility: hidden; }
   /* The SLAY RIDE logo on the frame's sign board (owner: "keep the same outline for the board but redo it so it has an
@@ -5535,7 +5535,7 @@ const SFX_SETS = {
   iceBreak: ["sfx_ice_break", 6, .6, .05], iceMult: ["sfx_ice_mult", 3, .34, .008],
   landSnow: ["sfx_land_snow", 4, .36], landWood: ["sfx_land_wood", 3, .35], landGlass: ["sfx_land_glass", 3, .32], landCloth: ["sfx_land_cloth", 3, .36],
   snowWhoosh: ["sfx_snow_whoosh", 3, .36],
-  // the ice bong being hit - water bubbling under the draw - and the hit let go; NOG BOMB's thunder (skyfx.js)
+  // the ice bong being hit - water bubbling under the draw - and the hit let go; NOG BOMB's thunder
   bongRip: ["sfx_bong_rip", 3, .6, .04], bongOut: ["sfx_bong_out", 2, .5, .04], thunder: ["sfx_thunder", 3, .42, .06],
   // Slay Ride jackpots (tools/slayride/sfx/build.py, docs/sfx_redo.md): the "?" landing, one note per bar level as the wheel passes
   // it (D5 F#5 A5 D6), the stop, and each level's fanfare
@@ -9259,7 +9259,7 @@ function refreshBet() {
 let yetiOn = null;
 // (2026-11-23, owner: "our character should move with the background when the cinematic camera moves" and "make the
 // character behind the foreground") His box is IN the scene now: in #camfar - the layer the plate rides, which the
-// camera moves - over the plate and under the foreground pieces (layers.js .lyfront), no longer in the page beside the
+// camera moves - over the plate and under the near plane (scenery.js), no longer in the page beside the
 // board. So he pans, zooms and rolls with the mountain he stands on, and the near drift lies in front of his boots.
 // He is still placed by the board: right of the frame, in the room beside it, his feet on its bottom edge.
 // (owner, 2026-12-16: "blend with the snow ... his feet or somewhat sunk into the snow"; 2026-12-22: "santa and an area that
@@ -9315,8 +9315,7 @@ function mountYeti(box) {
   // stood at Santa's other side (art px, before the mirror; his paws' shadows go with him), his collar under the
   // chain hanging from Santa's fist - Santa has him on the leash
   const BRUTUS = { prefix: "b_", bone: "b_", spots: [552, 903], a: -1, b: 1277 };   // (every piece of his: b_body, b_leash, ...)
-  return L.then(c => Yeti.mount(box, Object.assign({ base: "assets/santa/rig/", flip: true, headroom: 1.04, move: BRUTUS },
-      c && c.yeti_drift ? { hide: ["snow"], ground: { src: c.yeti_drift.src } } : {})))
+  return L.then(() => Yeti.mount(box, { base: "assets/santa/rig/", flip: true, headroom: 1.04, move: BRUTUS }))
     .then(ok => { if (ok && window.Layers) Yeti.mood(Layers.mood(Scene.now), 0); return ok; }).catch(() => false)
     .then(ok => {
       // (2026-12-10) a load that failed (a dropped fetch on a slow link) is tried again, three times at most, instead of
@@ -9407,7 +9406,7 @@ function fitToScreen() {
     fitBusy = false;
   }
 }
-// The scene's overlays follow the plate on every re-fit (scenefx.js also watches #bgwall itself).
+// The scene follows the plate on every re-fit (scenery.js also watches #bgwall itself).
 function placeScenery() {
   if (window.Layers) Layers.layout();
   placeYeti();
@@ -9742,12 +9741,11 @@ function runIntro() {
   }
 }
 runIntro();
-// the scene's life on the plate: the canopy neon, the blinks, the smoke and the window's glints
 // the simulated smoke clips (smokefx.js): the tile burst now; the cigar and chimney emitters start with their art
 if (window.SmokeFX && !REDUCED_MOTION) SmokeFX.load(["burst"]);
 // the Christmas Bong's picture and smoke (bongShow): loaded while the player looks at the board, so its first show starts on time
-setTimeout(() => { try { bongReady(); } catch (e) { /* the show loads them itself */ } }, 3000);   // Slay Ride: clouds, hut smoke and windows, spindrift and snow (no people)
-if (window.Layers) Layers.start($("bgwall"), $("camfar"));   // the scene in depth: far peaks, clouds, the summit, the lift, the flag; close drifts in the corners
+setTimeout(() => { try { bongReady(); } catch (e) { /* the show loads them itself */ } }, 3000);
+if (window.Layers) Layers.start($("bgwall"), $("camfar"));   // the scene: everything that lives in it, behind Santa and in front of him (scenery.js)
 // the bonus's counter plate wanders gently, more gently, on a path of its own (its jumps are on scale)
 setGlacier(document.querySelector("#fsCard .fscount .fslbl"), T("Free spins"));   // the counter's label in the glacier letters
 hoverWin(document.querySelector("#fsCard .fsplate"), { x: .35, y: .45, r: .4, s: 0, unit: "vh", pace: 2.6 }, 0,

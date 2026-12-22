@@ -161,3 +161,10 @@ Drawn art, moved by script (`Trans` in index.html, pictures in `assets/trans/`, 
   like AI"). The titles (`logo_*.webp`) are unchanged.
 - Re-running `install_art.py` would put back the old menu pictures and plates: these installers (`install_win_art.py`,
   `install_boxes.py`, `sky_normal.py`) are the source now.
+
+## 15. Scenes in four planes (2026-12-22)
+Sections 10, 12 and 14 describe the scenes before this pass; the pictures and scripts they name (layers.js, skyfx.js, scenefx.js,
+`bonus_wall*`, `scene/layers`, `plate_<k>`) are gone. Every world is now FAR (soft), MID, STAGE and NEAR, painted at 4K, built by
+`tools/slayride/scene/` and played by `frontend/scenery.js`; places and numbers live in `tools/slayride/scene/worlds.py`, the takes
+and measurements in `docs/rework/log/scenes.md`. What still holds: nothing stretched, normal skies, planes never slide or bounce,
+every background alive.
