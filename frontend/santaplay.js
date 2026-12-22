@@ -51,7 +51,7 @@
     if (!window.Yeti || !Yeti.up()) return;
     plan(6500);
     Yeti.look("g_look");
-    if (Yeti.act.now) { Yeti.act.now = null; Yeti.idle(); }       // (a small act does not hold up the game)
+    if (Yeti.busy()) { Yeti.act.now = null; Yeti.idle(); }        // (nothing he was doing holds up the game)
   };
 
   // ---- his small acts: one at a time, never the same twice running, at uneven gaps, only while the game waits
@@ -203,23 +203,23 @@
     return me;
   }
 
-  // the smoke he blows: Blender's puffs, rolling one over the other from his lips down into the column
+  // the smoke he blows: Blender's puffs (smokefx.js), rolling one over the other from his lips down into the column
   function roll(from, to, ms) {
-    const N = 9, kinds = ["santa_exhale_a", "burst", "santa_exhale_b"], t0 = performance.now(), size = Math.max(60, to.w * 1.25);
+    const N = 13, kinds = ["billow_a", "billow_b"], t0 = performance.now(), size = Math.max(46, to.w * .92);
     run(now => {
       let on = false;
       for (let i = 0; i < N; i++) {
-        const u = (now - t0 - i * 52 * pace()) / ms;
+        const u = (now - t0 - i * 34 * pace()) / ms;
         if (u < 0) { on = true; continue; }
-        if (u >= 1.25) continue;
+        if (u >= 1.3) continue;
         on = true;
-        const e = 1 - (1 - Math.min(1, u)) ** 1.8, w = Math.sin(u * 7 + i * 1.7) * 12 * (1 - e);
-        const x = from.x + (to.x - from.x) * e, y = from.y + (to.y - from.y) * e * e - 46 * Math.sin(Math.PI * Math.min(1, u)) * (.6 + .1 * (i % 3)) + w;
-        const c = window.SmokeFX && SmokeFX.clips[kinds[i % 3]];
+        const v = Math.min(1, u), e = 1 - (1 - v) ** 1.7, side = i % 2 ? 1 : -1;
+        const x = from.x + (to.x - from.x) * e + side * 7 * e * Math.sin(u * 6 + i), y = from.y + (to.y - from.y) * e ** 2.2 - 30 * Math.sin(Math.PI * v) + side * 9 * e;
+        const k = kinds[i % 2], c = window.SmokeFX && SmokeFX.clips[k];
         if (!c) continue;
-        const k = size * (.28 + .8 * e) / c.info.fh;
-        g.save(); g.translate(x, y); g.rotate(-1.25 + .5 * e + (i % 2 ? .25 : -.2)); if (i % 2) g.scale(-1, 1);
-        SmokeFX.draw(g, kinds[i % 3], Math.min(.98, .1 + .72 * u), 0, 0, k); g.restore();
+        const z = size * (.34 + .9 * e) * (.85 + .1 * (i % 4)) / (c.info.fh * .62), t = .1 + .46 * u + (u > 1 ? (u - 1) * 1.3 : 0);
+        g.save(); g.translate(x, y); g.rotate(side * (.3 + 1.5 * u)); if (i % 3 === 0) g.scale(-1, 1);
+        SmokeFX.draw(g, k, Math.min(.99, t), -52 * z, 44 * z, z); g.restore();      // (its middle on the path, not its foot)
       }
       return on && !state.skip;
     });

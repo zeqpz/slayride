@@ -820,8 +820,8 @@ def mesh_record(R, ob, tex, box, names, geo):
         vv = list(poly.vertices)
         tris += [vv[0], vv[1], vv[2], vv[0], vv[2], vv[3]]
     rec = dict(name=tex, tex=tex, box=[round(x, 2) for x in box], verts=len(me.vertices), tris=len(tris) // 3)
-    rec["o_pos"] = len(geo); geo.extend(struct.pack(f"<{len(vs)}f", *vs))
-    rec["o_uv"] = len(geo); geo.extend(struct.pack(f"<{2 * len(uvs)}f", *[c for uv in uvs for c in (uv[0], 1 - uv[1])]))
+    rec["o_pos"] = len(geo); geo.extend(np.round(np.array(vs) * 8).astype("<i2").tobytes())        # art px x 8
+    rec["o_uv"] = len(geo); geo.extend(np.round(np.array([c for uv in uvs for c in (uv[0], 1 - uv[1])]) * 65535).clip(0, 65535).astype("<u2").tobytes())
     rec["o_idx"] = len(geo); geo.extend(struct.pack(f"<{len(tris)}H", *tris))
     while len(geo) % 4:
         geo.append(0)

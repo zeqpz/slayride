@@ -510,7 +510,6 @@
         return;
       }
       if (kind === "ash") { thrown(LT.ash, pointAt("tip"), 20, 30, { size: 22, life: 900, g: 1500, spin: 5 }); return; }
-      if (kind === "huff") { simPuff("santa_puff", "mouth", 130, now, { rot: .6, dx: 40, dy: 0, a: .75, grow: .5, flip: false }); return; }
       if (kind === "strike" || kind === "spark" || kind === "crack") {
         const p = kind === "crack" ? null : pointAt("flame");
         for (let i = 0; i < 6; i++) thrown(LT.ember, p, (rnd() - .3) * 620, -120 - 420 * rnd(), { size: 11 + 8 * rnd(), life: 240 + 160 * rnd(), g: 1700 });
@@ -692,9 +691,9 @@
       has: clip => !!man.clips[clip],
       ready: usable,
       length: clip => (man.clips[clip] ? lengthOf(clip) : 0),
-      play(clip, { wait = false } = {}) {
+      play(clip, { wait = false, from = 0 } = {}) {
         if (!alive || still || !usable(clip)) return false;
-        thaw(); start(clip, performance.now(), wait);
+        thaw(); start(clip, performance.now(), wait, from);
         return true;
       },
       // out of a waiting clip's hold: it goes on from the end of its loop. Returns the ms until its contact frame

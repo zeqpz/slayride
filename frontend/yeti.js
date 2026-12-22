@@ -32,7 +32,11 @@
   Y.up = () => !!rig && !!host && !host.hidden && host.clientHeight > 0;
   Y.busy = () => now() < until || held !== null || !!(rig && (rig.busy("santa") || rig.busy("head")));
   const begin = (clip, r, wait) => {
-    if (!rig || !rig.play(clip, { wait: !!wait })) return false;
+    if (!rig) return false;
+    // from one whole-body drawing straight into the next (BIG to MEGA, the lean to the whip): no way back through his stance
+    const K = (rig.man.clips[clip] || { att: {} }).att.fig, on = rig.state().slots.fig;
+    const from = K && K.length > 1 && K[1][1] !== "main" && on !== "main" && on !== K[1][1] ? K[1][0] - 1 : 0;
+    if (!rig.play(clip, { wait: !!wait, from })) return false;
     rank = r; until = wait ? 0 : now() + rig.length(clip); held = wait ? clip : null;
     return clip;
   };
@@ -46,7 +50,7 @@
       return c;
     }
     const r = RANK[name];
-    if (!r || (now() < until && r < rank)) return false;
+    if (!r || (now() < until && r < rank) || (held && held !== "anticipation" && r <= RANK[held])) return false;
     const c = begin(name, r);
     if (c && name.startsWith("toss")) thrown = c;
     if (c && rig.clip("brutus") === "b_rise") rig.idle("brutus");

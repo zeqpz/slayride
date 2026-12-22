@@ -21,12 +21,38 @@ import santa_rig as SR
 from curves import FPS, bump, breath, env1, hold, shake, track, wave
 
 CLIPS = {}
+# his foley (frontend/soundworld.js), on the frames it belongs to: a cue whose peak comes late starts that much earlier
+SOUNDS = {
+    "cigar": [(18, "santa_draw"), (47, "santa_exhale")],
+    "watch": [(12, "santa_watch_open"), (92, "santa_watch_shut")],
+    "ring": [(20, "santa_knuckles"), (26, "santa_exhale")],
+    "tug": [(16, "santa_chain"), (26, "santa_chain"), (33, "brutus_bellow")],
+    "scratch": [(56, "santa_belly")],
+    "eye": [(10, "brutus_snort")],
+    "stare": [(58, "brutus_snort")],
+    "b_snow": [(8, "brutus_shake"), (12, "santa_shake")],
+    "b_paw": [(10, "brutus_snort"), (24, "brutus_hoof"), (42, "brutus_hoof")],
+    "b_bark": [(1, "brutus_bellow")],
+    "b_rise": [(2, "brutus_snort"), (6, "santa_chain")],
+    "list": [(6, "santa_string")],
+    "mug": [(58, "santa_draw"), (88, "santa_exhale")],
+    "g_light": [(1, "santa_lighter"), (40, "santa_ember")],
+    "g_rope": [(39, "santa_string")],
+    "g_smoke": [(2, "santa_draw"), (43, "santa_exhale")],
+    "win": [(14, "santa_knuckles")],
+    "big_win": [(12, "santa_laugh"), (50, "santa_laugh"), (83, "santa_belly")],
+    "mega": [(6, "santa_rain"), (66, "santa_rain")],
+    "epic": [(4, "brutus_bellow"), (31, "brutus_hoof"), (62, "brutus_hoof"), (60, "santa_laugh"), (93, "brutus_hoof"), (100, "brutus_snort")],
+    "bonus": [(8, "santa_whip"), (49, "santa_whip")],
+    "anticipation": [(4, "santa_chain"), (8, "brutus_growl")],
+    "lose": [(66, "santa_exhale")],
+}
 
 
 def clip(name, n, loop=False, tracks=("santa",), att=None, loop_at=None, contact=None, release=None, emit=(), sm=None, ember=None, cut=8):
     def deco(fn):
         CLIPS[name] = dict(fn=fn, n=n, loop=loop, tracks=tracks, att=att or {}, loop_at=loop_at, contact=contact, release=release,
-                           emit=list(emit), sm=sm or {}, ember=ember, cut=cut)
+                           emit=sorted(list(emit) + [(f, "~" + c) for f, c in SOUNDS.get(name, [])]), sm=sm or {}, ember=ember, cut=cut)
         return fn
     return deco
 

@@ -492,10 +492,14 @@ def contact():
     return dict(tint="#5b5898", spots=o)
 
 
-SMOKE = {"load": ["santa_exhale_a", "santa_exhale_b", "santa_puff"],
-         "exhale": [dict(clip="santa_exhale_a", at="mouth", h=290, rot=.55, dx=120, dy=-60, a=.88, grow=.3),
-                    dict(clip="santa_exhale_b", at="mouth", h=230, rot=.3, dx=80, dy=-90, delay=480, a=.8, grow=.35)],
-         "laugh": [dict(clip="santa_puff", at="mouth", h=200, rot=.5, dx=70, dy=-40, a=.9, grow=.4)],
+SMOKE = {"load": ["billow_a", "billow_b"],
+         # what he lets out: a string of inked puffs pushed at the board, each let go a beat after the last
+         "exhale": [dict(clip="billow_a", at="mouth", h=150, rot=.15, dx=190, dy=-20, flip=False, a=.95, grow=.2),
+                    dict(clip="billow_b", at="mouth", h=130, rot=.45, dx=150, dy=-60, flip=False, delay=130, a=.95, grow=.2),
+                    dict(clip="billow_a", at="mouth", h=175, rot=-.1, dx=240, dy=-40, flip=False, delay=290, a=.95, grow=.2),
+                    dict(clip="billow_b", at="mouth", h=120, rot=.3, dx=120, dy=-80, flip=False, delay=470, a=.95, grow=.2)],
+         "laugh": [dict(clip="billow_b", at="mouth", h=110, rot=.2, dx=90, dy=-60, flip=False, a=.95, grow=.25)],
+         "huff": [dict(clip="billow_b", at="mouth", h=90, rot=.6, dx=80, dy=10, flip=False, a=.9, grow=.3)],
          # the thread off the cigar: thin, and on the wind - away from his face, whichever way he turns
          "wisp": {"pick": [dict(clip="wisp_a", at="tip", h=230, rot=.5, dx=170, dy=-20, flip=True, a=.86, grow=.4),
                            dict(clip="wisp_b", at="tip", h=230, rot=.5, dx=180, dy=-20, flip=False, a=.86, grow=.4),

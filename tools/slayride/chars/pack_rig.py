@@ -6,7 +6,7 @@
              its densities (texels per art px), each with its pages and where every picture sits on them
   geo.bin, clips.bin (int16), <group>_<density>_<page>.webp
 Groups: core (him standing there, and the sprites his effects use), acts (the other hands and heads), figs (the whole-body
-drawings, at .5 and .75 only). A smear is packed at a third of the density: nothing in it is sharp.
+drawings, at .62 at most: they are only ever seen moving). A smear is packed at a third of the density: nothing in it is sharp.
 --skin: the same pages drawn again from that outfit's pieces (parts_act/<skin>, cut_skin.py; a piece it does not have is the
 base one) -> frontend/assets/santa/skin/<skin>/ - every picture in the same place, so a change of clothes is a change of pages.
 --fast: one density, quick compression (a look at the motion, not for shipping)."""
@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, "tools", "slayride", "yeti"))
 import yeti_pack  # noqa: E402  (pages_for)
 
-DENS = {"core": [.375, .5, .75, 1.0], "acts": [.375, .5, .75, 1.0], "figs": [.375, .5, .75]}
+DENS = {"core": [.375, .5, .75], "acts": [.375, .5, .75], "figs": [.375, .5, .62]}
 
 
 def radial(n, stops):
@@ -107,7 +107,7 @@ def pages(rig, man, group, d, src, spr, out, prefix, fast, layout=None):
             page.paste(resize(spr[k[3:]] if k.startswith("fx_") else src(k), w, h), (x, y))
             frames[k] = [i, x, y, w, h]
         name = f"{group}_{int(round(d * 1000)):04d}_{i}.webp"
-        page.save(os.path.join(out, name), "WEBP", quality=70 if fast else 86, alpha_quality=100, method=1 if fast else 6)
+        page.save(os.path.join(out, name), "WEBP", quality=70 if fast else 86, alpha_quality=100, method=1 if fast else 4)
         files.append(name)
         total += os.path.getsize(os.path.join(out, name))
     return dict(d=d, pages=files, frames=frames), layout, total
