@@ -570,13 +570,16 @@ const Panels = (() => {
     card.style.setProperty("--rpk", Math.min(1.12, (innerHeight - 8) / card.offsetHeight, (innerWidth - 8) / card.offsetWidth).toFixed(4));
     card.classList.toggle("noink", ![...card.querySelectorAll("h3, .ibtn, .rptag")].every(e => inked(e.textContent)));
   }
-  function tagIn(card) {   // flicked onto the screen by its string, it swings and hangs still
-    decoded(flat() ? "tag_l" : "tag").then(() => {});
-    snd("ui_tag", null);
-    if (calm || !card.animate) return;
-    const f = flat();
-    card.animate([{ transform: f ? "translateX(-110vw) rotate(4deg)" : "translateY(-110vh) rotate(-4deg)", easing: "cubic-bezier(.2,.7,.3,1)" }, { offset: .4, transform: f ? "translateX(1.2vw) rotate(-2.2deg)" : "translateY(1.6vh) rotate(2.4deg)", easing: "ease-in-out" },
-      { offset: .62, transform: `rotate(${f ? 1.2 : -1.4}deg)`, easing: "ease-in-out" }, { offset: .82, transform: `rotate(${f ? -.5 : .6}deg)`, easing: "ease-in-out" }, { transform: "none" }], { duration: 720, fill: "backwards" });
+  function tagIn(card, focus) {   // flicked onto the screen by its string, it swings and hangs still; shown once its picture is in (1.2 s at most)
+    const f = flat(), n = f ? "tag_l" : "tag"; card.style.visibility = "hidden";
+    const probe = new Image(); probe.onerror = () => card.classList.add("nopic"); probe.src = ART + n + ".webp";   // no picture (the line is down): plain card
+    Promise.race([decoded(n), wait(1200)]).then(() => {
+      card.style.visibility = ""; if (focus) focus.focus({ preventScroll: true });
+      snd("ui_tag", null);
+      if (calm || !card.animate) return;
+      card.animate([{ transform: f ? "translateX(-110vw) rotate(4deg)" : "translateY(-110vh) rotate(-4deg)", easing: "cubic-bezier(.2,.7,.3,1)" }, { offset: .4, transform: f ? "translateX(1.2vw) rotate(-2.2deg)" : "translateY(1.6vh) rotate(2.4deg)", easing: "ease-in-out" },
+        { offset: .62, transform: `rotate(${f ? 1.2 : -1.4}deg)`, easing: "ease-in-out" }, { offset: .82, transform: `rotate(${f ? -.5 : .6}deg)`, easing: "ease-in-out" }, { transform: "none" }], { duration: 720, fill: "backwards" });
+    });
   }
   addEventListener("resize", () => document.querySelectorAll(".infowrap:not([hidden]) .gtag").forEach(tagFit));
 
@@ -590,7 +593,7 @@ const Panels = (() => {
 /* ---------- the bonus stall's posters: what each costs and does ----------
    BUYS (index.html) is what is for sale. High-cost modes are never one click: opening the stall, picking a poster and
    CONFIRM are three deliberate actions, with the exact charge on its tag for the last two. */
-let bshopArmed = null, bshopArmT = 0, bshopBusy = false;
+let bshopArmed = null, bshopArmT = 0, bshopBusy = false, bshopDrawn = 0;   // bshopDrawn: its pictures 1 on their way, 2 in
 function bshopCard(o) {
   const card = document.createElement("div"), f = Panels.FRAME[o.mode] || "red";
   card.className = `bc ${o.wide ? "wide" : "tall"}${/copper|iron/.test(f) ? " caps" : ""}`;
@@ -671,6 +674,10 @@ function openBonus() {
   if (REPLAY || !RGS.state.authenticated || state.playing) return;
   const wrap = $("bonusWrap");
   if (!wrap.hidden) { closeBonus(); return; }   // the same button closes it
+  if (bshopDrawn < 2) {   // the first time: its pictures decoded, half a second at most, so it never hangs empty frames
+    if (!bshopDrawn) { bshopDrawn = 1; Panels.soon(Panels.Stall.pictures(), 450).then(() => { bshopDrawn = 2; openBonus(); }); }
+    return;
+  }
   closeBars();   // the stall covers the bar: the volume bars go with it
   showMenu(wrap, true);
   $("bonusBtn").classList.add("open");

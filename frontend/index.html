@@ -4651,8 +4651,7 @@ function fatal(title, html) {
   $("errorTitle").textContent = title;
   $("errorMsg").innerHTML = html;
   $("errorWrap").hidden = false;
-  const card = $("errorWrap").querySelector(".gtag"); Panels.tagFit(card); Panels.tagIn(card);
-  $("errorRetry").focus({ preventScroll: true });
+  const card = $("errorWrap").querySelector(".gtag"); Panels.tagFit(card); Panels.tagIn(card, $("errorRetry"));
 }
 $("errorRetry").addEventListener("click", () => location.reload());
 // the opening screens are up: nothing may be staked behind them

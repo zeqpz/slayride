@@ -41,7 +41,7 @@ def main():
     def snap(tag):
         im = Image.open(io.BytesIO(base64.b64decode(b.ws.call("Page.captureScreenshot", format="png")["data"]))).convert("RGB")
         note = b.js(CHECK) if not re.search(r" \d+ ms$", tag) else []; print(tag, "OK" if not note else json.dumps(note, ensure_ascii=False)); ims.append((tag, im))
-        if EACH: im.save(os.path.join(OUT, tag.replace(":", "_").replace(" ", "_") + ".png"))
+        if EACH: im.save(os.path.join(OUT, re.sub(r"[: /]", "_", tag) + ".png"))
     try:
         if MOBILE:
             b.ws.call("Emulation.setUserAgentOverride", userAgent=IPHONE); b.ws.call("Emulation.setTouchEmulationEnabled", enabled=True, maxTouchPoints=5)

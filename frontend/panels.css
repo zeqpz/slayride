@@ -277,6 +277,7 @@
 #replayWrap, #errorWrap { background: rgba(9, 7, 17, .68); padding: 0; overflow: hidden; }
 #errorWrap { z-index: 70; }
 .gtag { position: relative; flex: none; width: 440px; height: 771px; zoom: var(--rpk, 1); background: center / 100% 100% no-repeat; font: 500 16px/1.4 var(--body); color: var(--ink); text-align: center; transform-origin: 50% 4%; }
+.gtag.gtag.nopic.nopic { background: #f9eacd !important; border-radius: 22px 17px 24px 18px / 18px 24px 17px 22px; box-shadow: 0 0 0 5px var(--line); } .gtag.nopic::before, .gtag.nopic::after { content: none !important; }
 .gtag > .gin { position: absolute; left: 30px; right: 30px; top: 150px; bottom: 34px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
 .gtag h3 { margin: 0; font: 400 43px/1 var(--inked); letter-spacing: .02em; text-transform: uppercase; color: #c22a20; -webkit-text-stroke: 6px var(--line); paint-order: stroke fill; overflow-wrap: break-word; text-wrap: balance; }
 .gtag p { margin: 0; }
