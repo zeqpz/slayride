@@ -33,6 +33,7 @@
     packs.set(id, p);
     p.ready = (async () => {
       const tiles = soft(pic(dir(w) + "tiles_" + k + ".webp")), tag = soft(pic(dir(w) + "tag.webp"));
+      if (w === "snowed" || w === "naughty" || w === "stash") p.fs = Promise.all(["fs_a", "fs_b"].map(n => soft(pic(dir(w) + n + ".webp"))));   // (held, so the sign is there when it drops in)
       if (w !== "base") {
         const j = await fetch(dir(w) + "frame_" + k + ".json").then(r => r.ok ? r.json() : Promise.reject(new Error("no frame for " + w)));
         const fire = j.lights.some(q => q.k === "flame" || q.k === "spark");
@@ -109,6 +110,8 @@
     if (!p || !p.tiles) load(w).then(() => { if (cells === w) repaint(); });
     repaint();
   }
+  // the free-spins counter hangs in the bonus's own material (hud.css moves it, world.css shapes it; NOG BOMB has no bonus of its own)
+  const counter = w => { const s = document.documentElement.style, on = w === "snowed" || w === "naughty" || w === "stash"; for (const k of ["a", "b"]) if (on) s.setProperty("--fs-" + k, `url("${dir(w)}fs_${k}.webp")`); else s.removeProperty("--fs-" + k); };
   const plates = w => { const b = $("board"); if (b) b.style.setProperty("--tag", `url("${dir(w)}tag.webp")`); };   // the sacks' name plates
   function repaint() {
     if (typeof tileStamps !== "undefined") tileStamps.clear();
@@ -119,6 +122,7 @@
   document.addEventListener("world:will", e => { e.detail.wait(load(e.detail.to)); });
   document.addEventListener("world:cover", e => {
     const w = e.detail.to;
+    counter(w);
     if (staged && w !== "base" && !e.detail.instant) return;   // (the board changes in front of the player: turn())
     staged = false;
     frame(w); setCells(w);
@@ -141,8 +145,8 @@
   function fetchAll() {
     if (fetched) return; fetched = true;
     const k = side(), u = [];
-    for (const w of ["snowed", "naughty", "stash", "nog"]) for (const f of ["frame_" + k + ".json", "frame_" + k + ".webp", "tiles_" + k + ".webp", "tag.webp", "frame_" + k + "_off.webp"].concat(PHONE ? [] : ["frame_" + k + "_lit.webp"]))
-      if (!(w === "naughty" && /_off/.test(f))) u.push(dir(w) + f);
+    for (const w of ["snowed", "naughty", "stash", "nog"]) for (const f of ["frame_" + k + ".json", "frame_" + k + ".webp", "tiles_" + k + ".webp", "tag.webp", "fs_a.webp", "fs_b.webp", "frame_" + k + "_off.webp"].concat(PHONE ? [] : ["frame_" + k + "_lit.webp"]))
+      if (!(w === "naughty" && /_off/.test(f)) && !(w === "nog" && /fs_/.test(f))) u.push(dir(w) + f);
     if (!PHONE) for (const w of ["naughty", "stash"]) u.push(dir(w) + "frame_" + k + "_mbx.webp", dir(w) + "frame_" + k + "_mby.webp");
     if (!PHONE) u.push(dir("base") + "frame_" + k + "_mby.webp");
     if (window.WorldTrans) u.push(...WorldTrans.all());

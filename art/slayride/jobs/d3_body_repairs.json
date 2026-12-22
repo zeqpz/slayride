@@ -1,0 +1,23 @@
+[
+ {
+  "name": "d3_santa_body",
+  "aspect_ratio": "2:3",
+  "refs": [
+   "art/slayride/raw/_santa_body_in.png",
+   "art/slayride/raw/santa_base.png"
+  ],
+  "prompt": "Reproduce the attached picture EXACTLY - the same character, the same position, size, proportions, crop and framing, the same linework, colours, hatching and the fully TRANSPARENT background - with ONLY these repairs: it is a headless, handless coat for a cut-out puppet and its shoulder on the VIEWER'S RIGHT is badly cut. Repair that shoulder: the thick black fur collar runs in one clean plump curve from the neck over the shoulder and down the front, with neat clumped fur tufts along its outer edge and no loose ragged spikes; the red velvet sleeve on the viewer's right comes out from under that fur at a full round shoulder (no flat cut-off top, no gap, no bite), the upper arm hanging down to where the picture ends it now, with drawn folds and a clean ink outline all round. Also clean the torn edge of the black fur cuff at the far left. Nothing else changes, nothing is added: no head, no hands. (The second picture shows the same coat without sleeves, for how the fur collar runs.)\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "background": "transparent",
+  "quality": "high"
+ },
+ {
+  "name": "d3_brutus_body",
+  "aspect_ratio": "3:2",
+  "refs": [
+   "art/slayride/raw/_brutus_body_in.png"
+  ],
+  "prompt": "Reproduce the attached picture EXACTLY - the same character, the same position, size, proportions, crop and framing, the same linework, colours, hatching and the fully TRANSPARENT background - with ONLY these repairs: REMOVE the gold chain lying in the snow between his hooves completely, and the dark smudge beside his front hoof on the viewer's right of the front pair; draw every hoof whole and clean. Where the bell will hang, the cream chest fur is a little smudged: redraw it as clean clumped ink fur. He stays headless and tailless as drawn, with his spiked collar. Nothing else changes.\n\nSTYLE: gritty hand-inked underground gig-poster / tattoo-flash illustration, as in the attached reference: heavy confident black ink outlines with lively varied line weight, scratchy fur and hair drawn as clumps of fine ink strokes, lots of fine hatching and cross-hatching in the shadows, small ink flecks and stipple grit, a slightly worn screen-print feel. Saturated but grimy colours - blood red, deep pine green, cream-white snow with lilac-blue shadows, ice blue, warm gold - laid flat with two or three hard-edged cel-shade tones and crisp white highlights. Exaggerated, attitude-heavy proportions. NOT a clean vector cartoon, NO soft airbrush gradients, NO glow haze, NO 3D render, NO CGI, NO photo. No watermark, no signature, no logo, no text or letters anywhere unless the brief asks for them. NO smoke, steam or vapour anywhere in the picture (smoke is simulated and added separately by animation).",
+  "background": "transparent",
+  "quality": "high"
+ }
+]

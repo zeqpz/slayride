@@ -35,18 +35,21 @@ open over a striped shirt, cigar, tattoo NAUGHTY on the forearm, black boots. Br
 bloodshot eyes, green-tinted crooked antlers, spiked collar on a chain Santa holds. Snowman: lumpy, mean, jagged
 coal-teeth scowl, carrot nose, bowler hat with a red band, green scarf, stick arms, a red electric guitar.
 Turnarounds and expressions: Stage 6.
-Santa's live rig (v3, 2026-12-16, `tools/slayride/chars/char_rig.py` + `cut_v3.py`): Santa and Brutus are each one
-connected mesh deformed by blended bone weights, so joints bend and stretch with no gaps between parts; the beckoning
-hand has four three-bone fingers and a two-bone thumb that curl one after another. The toss keeps its drawn coin-hold
-and flick hands, dissolved in and out. Toss release frame 11 and shove armfuls 15/31/46 are unchanged.
-The raised arm's fur cuff (2026-12-17) is its own rigid layer, `cuff_r`, that moves with the upper arm, drawn over the
-body and under the forearm (the forearm and both toss hands hang from it). Under it the coat has a drawn hanging sleeve
-and only a light pull from the arm (`arm_r_coat`, at most 0.35), and the elbow rises with the wrist so the upper arm
-hardly swings. The coat under the arm used to stretch up to 17x in the toss and turn inside out; it is now at most 1.7x
-in every clip (numbers and pictures in `art/slayride/work/santa_armpit/`).
-Brutus (2026-12-17) is drawn at Santa's left foot, which the mirror put toward the reels, under the frame. He is shown
-turned round at Santa's other side, his collar under the chain hanging from Santa's fist (`BRUTUS` in index.html: the
-rig's `move` option shifts his mesh and his paws' shadows in the art, `charrig.js`).
+Santa's live rig (v4, 2026-12-22, `tools/slayride/chars`): one skeleton, and SLOTS that swap drawings on it the way a
+cut-out animator does - seven heads (away, look, front, peer, laugh, blow, roar), fifteen hands, five Brutus heads and five
+whole-body key drawings (lean, laugh, rain, rodeo, whip), every one an edit of his own master so he stays the same man. He
+faces the reels now; the master's head (drawn looking the other way) is how he looks down at Brutus.
+- Pipeline: `cut_acts.py` (drawings -> pieces) -> `char_rig.py` in Blender with `santa_rig.py` (bones, weights, slots, springs)
+  and `santa_acts.py` (every act, pose to pose) -> `pack_rig.py` -> `assets/santa/rig`. Look at any clip with `sheet.py`.
+- A drawing is swapped on the fastest frame of a move, under a smear of itself (`~h` / `~v` pieces: the picture dragged along one
+  axis); how much smear shows is measured in Blender from how fast the piece moves. Standing still he is always sharp.
+- Three tracks play at once: his body, his head, Brutus. `frontend/santaplay.js` decides what and when: small acts while the game
+  waits, his eyes on the columns and on what pays, and the board's features out of his hands (lighter, cord, smoke, coins).
+- The big moments are shapes with one-word names: LEAN (two scatters down), LAUGH (BIG), Y (MEGA), RODEO (EPIC: he is on the
+  reindeer), WHIP (a bonus is won). A teased bonus that does not come: he looks at the board, at you, and his ash falls off.
+- Outfits are the same pieces drawn again (`cut_skin.py`: snowed, stash; naughty is a recolour), packed to the same places, so a
+  change of clothes is a change of atlas (`assets/santa/skin/<world>`). nog keeps his clothes and gets the mug.
+- Brutus stands at Santa's far side facing out, on the chain from his fist; he turns his head to the reels and to Santa.
 
 ## 9. Technical limits
 Masters: symbols 512 (1024 high/scatter/feature), backgrounds 3840x2160 + 2160x3840. Transparent output keyed from flat

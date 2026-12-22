@@ -24,7 +24,7 @@
   const WAY = { base: "snow", snowed: "snow", naughty: "gate", stash: "lid", nog: "nog" };
   const m = MOB ? "_m" : "";
   const PICS = {
-    snow: ["snow_lead" + m, "snow_trail" + m, "snow_body", "snow_wisps", "snow_field", "snow_near"],
+    snow: ["snow_lead" + m, "snow_trail" + m, "snow_body" + m].concat(MOB ? [] : ["snow_wisps", "snow_field", "snow_near"]),
     gate: ["gate", "gate_mb", "chain", "chain_mb"], lid: ["lid", "lid_mb"],
     nog: ["nog_lead", "nog_trail", "nog_body", "nog_field", "nog_specks"],
   };
@@ -65,7 +65,7 @@
   const img = (name, css, to, cls = "") => { const h = pic(name), n = h.im.isConnected ? h.im.cloneNode() : h.im; n.className = cls; n.style.cssText = css; to.appendChild(n); return n; };
 
   // what is under the cover has been drawn: two frames on (a hidden page draws none: a moment)
-  const drawn = () => Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise(r => setTimeout(r, 420))]);
+  const drawn = () => Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise(r => setTimeout(r, 340))]);
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const landed = a => Promise.race([a.finished.catch(() => {}), wait((a.effect.getComputedTiming().endTime || 1000) + 260)]);
 
@@ -78,12 +78,61 @@
     let did = false;
     const fire = () => { if (did) return; did = true; try { under && under(); } catch (e) { console.warn("trans under:", e); } };
     if (RM) return fade(way, fire);
+    const om = o.leave || o.omen === false ? null : omen(world, o.lead);
+    if (om) o = Object.assign({}, o, { go_: om.ready });
     await prime(way, 1500);
     const root = div("wt " + way, "", document.body);
     root.setAttribute("aria-hidden", "true");
-    try { await WAYS[way](root, async () => { fire(); await drawn(); }, o); }
-    finally { fire(); root.remove(); release(); }
+    try { await WAYS[way](root, async () => { fire(); if (om) om.end(); await drawn(); }, o); if (o.turn && way !== "nog" && window.WorldLook && WorldLook.staged) await turn(world); }
+    finally { fire(); if (om) om.end(); root.remove(); release(); }
   }
+  // ---- the OMEN: what the board feels coming, in the second before the wall reaches it (the symbols' act, or, in a bought
+  // bonus, the time its pictures and the wall's first painting take: something always moves there)
+  //   snowed   a gust: flakes streak past, the sacks swing, the bulbs sink to blue, ice bites at the frame's corners
+  //   naughty  the lights die one after another, the yard goes dark, something hits the frame twice
+  //   stash    something heavy knocks from inside: the board hops, coins jump off its beam, a gleam races round
+  //   nog      the pressure rises: the board shudders harder and harder, the lamps stutter
+  // omen(world, lead): once per change; .ready after `lead` ms, .end() under the cover. It goes on until then, however long.
+  let om = null;
+  function omen(w, lead = 620) {
+    if (om && om.w === w) return om;
+    if (om) om.end();
+    const p = P(), bits = [], anims = [], stops = [], me = { w, ready: RM ? Promise.resolve() : wait(lead * p * (quick() ? .45 : 1)), end() { if (om !== me) return; om = null; stops.forEach(f => f()); anims.forEach(a => { try { a.cancel(); } catch (e) { /* its element is gone */ } }); bits.forEach(b => b.remove()); if (window.FrameLights && FrameLights.omen) FrameLights.omen(null); } };
+    om = me;
+    if (RM || document.hidden) return me;
+    const board = $("board"), t = (ms, fn) => { const id = later(ms * p, () => { if (om === me) fn(); }); stops.push(() => clearTimeout(id)); };
+    if (window.FrameLights && FrameLights.omen) FrameLights.omen(w, 900 * p);
+    // the sacks and their plates swing on their feet, the outer ones wider, none together
+    const swing = (deg, ms, n) => document.querySelectorAll("#jpBar .sk, #jpBar .sktag").forEach((e, i) => {
+      const k = e.classList.contains("sktag") ? .45 : 1, base = k < 1 ? getComputedStyle(e).rotate : "0deg", b = base === "none" ? 0 : parseFloat(base) || 0, r = v => `${(b + v * deg * k).toFixed(2)}deg`, d = i % 4;
+      e.style.transformOrigin = k < 1 ? "50% 0" : "50% 92%";
+      stops.push(() => { e.style.transformOrigin = ""; });
+      anims.push(go(e, [{ rotate: r(0), easing: "ease-out" }, { rotate: r(1), offset: .22, easing: "ease-in-out" }, { rotate: r(-.55), offset: .52, easing: "ease-in-out" }, { rotate: r(.4), offset: .78, easing: "ease-in-out" }, { rotate: r(0) }], (ms + d * 70) * p, { delay: d * 55 * p, iterations: n }));
+    });
+    const knock = (x, y, r = 0) => anims.push(go(board, [{ translate: "0 0", rotate: "0deg", easing: "cubic-bezier(.1,.8,.4,1)" }, { translate: `${x}px ${y}px`, rotate: `${r}deg`, offset: .22, easing: "cubic-bezier(.5,0,.7,.6)" }, { translate: `${-x * .35}px ${-y * .4}px`, rotate: `${-r * .4}deg`, offset: .55, easing: "ease-in-out" }, { translate: "0 0", rotate: "0deg" }], 260 * p, { fill: "none" }));
+    if (w === "snowed") {
+      snd("snowWhoosh", .8, { vol: .4 });
+      swing(5.5, 950, Infinity); anims.push(go(board, [{ rotate: "0deg", translate: "0 0" }, { rotate: ".45deg", translate: "5px 1px" }, { rotate: ".12deg", translate: "1px 0" }, { rotate: ".35deg", translate: "4px 1px" }, { rotate: "0deg", translate: "0 0" }], 1500 * p, { iterations: Infinity, easing: "ease-in-out" }));
+      if (!MOB) {
+        const f = div("wtf womenair", `background:url("${X}snow_field.webp") 0 0 / auto 100% repeat-x`, document.body); bits.push(f);
+        anims.push(f.animate([{ transform: "translate3d(-45vw,0,0)" }, { transform: `translate3d(${1.4 * innerHeight * 1.06 - innerWidth * .45}px,0,0)` }], { duration: 760 * p, iterations: Infinity }), f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420 * p, fill: "both" }));
+        frostbite(board, bits, stops, p);
+      }
+    } else if (w === "naughty") {
+      const d = div("womendark", "", document.body); bits.push(d); anims.push(go(d, [{ opacity: 0 }, { opacity: .5 }], 800 * p, { easing: "steps(5, end)" }));
+      t(120, () => { snd("landChain", .7, { vol: .8 }); knock(-5, 2, -.3); swing(3, 620, 1); }); t(430, () => { snd("landBrick", .55, { vol: .7 }); knock(6, 3, .4); });
+      t(1150, () => { snd("landChain", .6, { vol: .6 }); knock(-4, 2, -.25); });
+    } else if (w === "stash") {
+      const bang = k => { snd("landWood", .65 + .1 * k, { vol: .8 }); snd("sackCoin", .9 + .1 * k, { vol: .7 }); knock(k % 2 ? 2 : -2, -9 - 2 * k, k % 2 ? .35 : -.3); swing(4, 420, 1);
+        if (!MOB) { const h = div("wturn", "", board); bits.push(h); spill(h, board.offsetWidth, board.offsetHeight, [0, .03, 1, .28], 5 + k, p); } };
+      t(60, () => bang(0)); t(360, () => bang(1)); t(1150, () => bang(2));
+    } else if (w === "nog") {
+      const kf = [{ translate: "0 0" }]; for (let i = 1; i < 22; i++) { const a = .6 + 4.2 * (i / 21) ** 1.6; kf.push({ translate: `${(i % 2 ? a : -a).toFixed(1)}px ${((i % 3) - 1) * a * .5}px` }); }
+      anims.push(go(board, kf, 900 * p, { iterations: 1 })); swing(2.4, 260, Infinity); cue("tr_nog_build", { vol: .6, rate: 1.2 });
+    }
+    return me;
+  }
+
   async function fade(way, fire) {
     const root = div("wt", "background:" + DARK[way], document.body);
     await landed(go(root, [{ opacity: 0 }, { opacity: 1 }], 180));
@@ -103,56 +152,61 @@
     div("wtf", inner, div("wtb", `${css};-webkit-mask:${g};mask:${g}`, sheet)).animate(kf, { duration: ms, iterations: Infinity });
   }
   // Everything is mounted on the screen a moment, all but invisible, so its first painting is not in the middle of the flight
-  async function ready(root) {
+  async function ready(root, go_) {
     root.style.opacity = ".004";
     await Promise.race([Promise.all([...root.querySelectorAll("img")].map(i => i.decode ? i.decode().catch(() => {}) : 0)), wait(600)]);
     await drawn();
+    if (go_) await go_;                 // (and there it waits for its moment)
     root.style.opacity = "";
   }
   const WAYS = {
-    async snow(root, change, { dir = 1, sound = true } = {}) {
+    async snow(root, change, { dir = 1, sound = true, go_ = null } = {}) {
       const W = innerWidth, H = innerHeight, p = P(), h = H * 1.07, x = v => `translate3d(${v.toFixed(1)}px,0,0)`;
       if (dir < 0) root.style.transform = "scaleX(-1)";
+      const bh = h, tile = bh * 1.9;                       // (the inside repeats every 1.9 of its height)
       const sheets = [];
-      const sheet = (ahead, flip, dim) => {
+      const sheet = (ahead, flip) => {
         const L = pic("snow_lead" + m).im, T = pic("snow_trail" + m).im;
-        const lw = h * (L.naturalWidth / L.naturalHeight || .66), tw = h * (T.naturalWidth / T.naturalHeight || .66), bw = Math.ceil(W * 1.12);
-        const s = div("wts", `height:${h}px;top:${(H - h) / 2}px;width:${lw + bw + tw - 4}px;${flip ? "scale:1 -1;" : ""}`, root);
+        const lw = h * (L.naturalWidth / L.naturalHeight || .65), tw = h * (T.naturalWidth / T.naturalHeight || .65), bw = Math.ceil(W * 1.12);
+        const w = lw + bw + tw, s = div("wts", `height:${h}px;top:${(H - h) / 2}px;width:${w}px;${flip ? "scale:1 -1;" : ""}`, root);
+        // its inside runs in under both edges, which thin out over it: clouds rolling over one another, a wall of them and,
+        // nearer and faster, torn drifts
+        const in_ = div("wtb", `left:${tw * .4}px;top:0;height:100%;width:${bw + tw * .6 + lw * .6}px`, s), span = bw + tw + lw;
+        const run = (name, tl, speed) => {
+          const r = div("wtf", `top:0;left:${-tl}px;width:${span + tl}px;height:100%`, in_);
+          for (let k = 0; k * tl < (speed ? span + tl : span) + tl; k++) img(name, `left:${k * tl + (speed ? 0 : tl)}px;top:0;height:100%;width:${tl + 1}px;will-change:transform`, r);
+          if (speed) r.animate([{ transform: x(0) }, { transform: x(tl) }], { duration: tl / speed, iterations: Infinity });
+        };
+        run("snow_body" + m, tile, ahead ? 0 : 1.15);
+        if (!ahead && !MOB) run("snow_wisps", bh * 1.7, 2.5);
         img("snow_trail" + m, `left:0;top:0;height:100%;width:${tw}px`, s);
-        body(s, `left:${tw - 2}px;top:0;height:100%;width:${bw}px`, "snow_body", `left:0;top:0;width:640px;height:100%;transform-origin:0 0;transform:scaleX(${bw / 640})`);
         img("snow_lead" + m, `right:0;top:0;height:100%;width:${lw}px`, s);
-        if (!ahead) passing(s, `left:${tw * .62}px;top:0;height:100%;width:${bw + tw * .38 + lw * .34}px`, "90deg", `top:0;height:100%;left:-1500px;width:${bw + tw + 1500}px;background:url("${X}snow_wisps.webp") 0 0 / 1500px 100% repeat-x`, [{ transform: x(0) }, { transform: x(1500) }], 620);
-        if (dim) s.style.opacity = dim;
-        sheets.push({ s, w: lw + bw + tw - 4, lw, tw, ahead });
-        return s;
+        sheets.push({ s, w, lw, tw, ahead });
       };
-      if (!MOB) sheet(.17, true, "");
-      sheet(0, false, "");
-      const fl = (name, len, k) => {
-        const f = div("wtf", `top:-3%;height:106%;width:${len * W}px;background:url("${X + name}.webp") 0 0 / auto ${k * 100}% repeat-x`, root);
-        return f;
-      };
-      const F = MOB ? [] : [fl("snow_field", 2.1, 1), fl("snow_near", 1.5, 1)];
-      const T1 = 640 * p, T2 = 700 * p;
-      await ready(root);
+      if (!MOB) sheet(.17, true);
+      sheet(0, false);
+      const fl = (name, len) => div("wtf", `top:-3%;height:106%;width:${len * W}px;background:url("${X + name}.webp") 0 0 / auto 100% repeat-x`, root);
+      const F = MOB ? [] : [fl("snow_field", 2.1), fl("snow_near", 1.5)];
+      const T1 = 640 * p, T2 = 640 * p;
+      await ready(root, go_);
       if (sound) cue("tr_snow_build", { rate: 1.12 / Math.max(.8, p) }, ["snowWhoosh"]);
       // the air fills first: flakes and clumps ahead of the front, racing it all the way
       F.forEach((f, i) => go(f, [{ transform: x(-(i ? 1.5 : 2.1) * W) }, { transform: x(W * 1.05) }], (i ? 1000 : 1480) * p, { delay: (i ? 260 : 0) * p, easing: "cubic-bezier(.35,.2,.65,.8)" }));
       const ins = sheets.map(q => {
-        // (it covers the screen at `full` and flies on until nothing of its front is left in sight)
-        const from = -q.w - q.lw * .02, full = W - q.w + q.lw * .36, on = W - q.w + q.lw, v = (full - from) / (T1 - q.ahead * 380 * p), T = T1 - q.ahead * 380 * p + (on - full) / v;
-        return go(q.s, [{ transform: x(from), easing: "cubic-bezier(.42,.05,.72,.78)" }, { transform: x(full), offset: 1 - (on - full) / v / T, easing: "linear" }, { transform: x(on) }], T);
+        // (it covers the screen at `full` and flies on, slowing, until nothing of its front is left in sight)
+        const from = -q.w - q.lw * .02, full = W - q.w + q.lw * .34, on = W - q.w + q.lw * 1.02, t1 = T1 - q.ahead * 380 * p, v = (full - from) / t1, T = t1 + (on - full) / v * 1.5;
+        return go(q.s, [{ transform: x(from), easing: "cubic-bezier(.42,.05,.72,.78)" }, { transform: x(full), offset: t1 / T, easing: "cubic-bezier(.33,.5,.6,1)" }, { transform: x(on) }], T);
       });
       await started(ins);
       await wait(T1 + 10);
       if (sound) cue("tr_snow_hit");
       await change();
       if (sound) cue("tr_snow_exit", {}, ["swishOut", .9]);
-      const outs = sheets.map(q => go(q.s, [{ transform: x(-q.tw) }, { transform: x(W * 1.02) }], T2, { delay: q.ahead ? 0 : 50 * p, easing: "cubic-bezier(.3,.28,.62,.94)" }));
+      const outs = sheets.map(q => go(q.s, [{ transform: x(-q.tw * .42) }, { transform: x(W * 1.02) }], T2, { delay: q.ahead ? 0 : 40 * p, easing: "cubic-bezier(.3,.24,.62,.94)" }));
       await landed(outs[outs.length - 1]);
     },
 
-    async nog(root, change, { leave = false, sound = true } = {}) {
+    async nog(root, change, { leave = false, sound = true, go_ = null, turn: onBoard = false } = {}) {
       const W = innerWidth, H = innerHeight, p = P();
       const w = Math.max(W * 1.06, H * .95), sheets = [], y = v => `translate3d(0,${v.toFixed(1)}px,0)`;
       const sheet = (ahead, flip, off) => {
@@ -162,7 +216,7 @@
         img("nog_trail", `left:0;top:0;width:100%;height:${th}px`, s);
         body(s, `left:0;top:${th - 2}px;width:100%;height:${bh}px`, "nog_body", `left:0;top:0;width:100%;height:500px;transform-origin:0 0;transform:scaleY(${bh / 500})`);
         if (!ahead) passing(s, `left:0;top:${th * .7}px;width:100%;height:${bh + th * .3 + lh * .4}px`, "180deg", `left:0;width:100%;top:-1000px;height:${bh + th + 1000}px;background:url("${X}nog_specks.webp") 50% 0 / 1200px 1000px repeat`, [{ transform: y(0) }, { transform: y(1000) }], 760);
-        const lead = img("nog_lead", `left:0;bottom:0;width:100%;height:${lh}px;transform-origin:50% 0`, s);
+        const lead = img("nog_lead", `left:0;bottom:0;width:100%;height:${lh}px;transform-origin:50% 0;transform:scaleY(.62)`, s);
         sheets.push({ s, lead, h: lh + bh + th - 4, lh, th, ahead });
       };
       if (!MOB) sheet(.1, true, W * .015);
@@ -171,18 +225,20 @@
       if (F[0]) root.prepend(F[0]);   // (the thrown drops fly ahead of it and after it, never over it: on the nog only their outlines showed)
       const T1 = 660 * p, T2 = 720 * p;
       await ready(root);
+      if (go_) { sheets.forEach(q => go(q.s, [{ transform: y(-q.h) }, { transform: y(-q.h + q.lh * (q.ahead ? .5 : .34)) }], 420 * p, { easing: "cubic-bezier(.2,.8,.4,1)" })); await go_; }
       if (sound) later(T1 * .2, () => cue("tr_nog_hit", { vol: leave ? .7 : 1 }, ["swishIn", .7]));
       F.forEach((f, i) => go(f, [{ transform: y(-2.3 * H) }, { transform: y(H * 1.05) }], (1500 + i * 160) * p, { delay: 120 * p, easing: "cubic-bezier(.45,.1,.6,.9)" }));
       const ins = sheets.map(q => {
         // thick stuff: it bulges over the edge, hangs a moment, then its own weight takes it, the drips pulled long
         go(q.lead, [{ transform: "scaleY(.62)" }, { transform: "scaleY(.8)", offset: .3 }, { transform: "scaleY(1.22)" }], T1, { easing: "ease-in" });
         const a = -q.h, b = H - q.h + q.lh * .5;
-        return go(q.s, [{ transform: y(a), easing: "cubic-bezier(.2,.8,.5,1)" }, { transform: y(a + q.lh * .42), offset: .26, easing: "cubic-bezier(.55,.05,.85,.6)" }, { transform: y(b) }], T1 - q.ahead * 900 * p);
+        return go(q.s, [{ transform: y(go_ ? a + q.lh * (q.ahead ? .5 : .34) : a), easing: "cubic-bezier(.2,.8,.5,1)" }, { transform: y(a + q.lh * (go_ ? .56 : .42)), offset: .26, easing: "cubic-bezier(.55,.05,.85,.6)" }, { transform: y(b) }], T1 - q.ahead * 900 * p);
       });
       later(T1 * .75, () => { if (sound) cue(leave ? "tr_nog_exit" : "tr_nog_settle", {}, ["landSnow", .6, { vol: .9 }]); });
       await landed(ins[ins.length - 1]);
       await change();
-      if (!leave) {   // the fuses and the still's lamps catch as it drains off them
+      const board = !leave && onBoard && window.WorldLook && WorldLook.staged ? wait(T2 * .3).then(() => turn("nog")) : null;       // (as it drains off the board, the frame itself is seen to change)
+      if (!leave && !board) {   // the fuses and the still's lamps catch as it drains off them
         if (window.FrameLights && FrameLights.dark) { FrameLights.dark(); later(T2 * .45, () => FrameLights.enter(720)); }
         if (sound) later(T2 * .45, () => cue("tr_nog_fuse"));
       }
@@ -190,12 +246,13 @@
         T2, { delay: q.ahead ? 90 * p : 0 }));
       await landed(outs[0]);
       await landed(outs[outs.length - 1]);
+      if (board) await board;
     },
 
     // ---- two iron doors. In: they rush in from the sides and slam (a crack of light, a shiver, rust and sparks), two
     // chains lash across and snap taut. Out: the chains burst, the doors swing back on their hinges.
     // Leaving the bonus it runs the other way: they swing shut, then are dragged apart.
-    async gate(root, change, { leave = false, sound = true } = {}) {
+    async gate(root, change, { leave = false, sound = true, go_ = null } = {}) {
       const W = root.clientWidth, H = root.clientHeight, p = P();   // (a little bigger than the screen: it shivers)
       root.style.perspective = Math.max(W, H) * 1.15 + "px";
       const G = pic("gate").im, ar = (G.naturalWidth / G.naturalHeight) || 1.777, k = Math.max(W / ar, H), gw = k * ar;
@@ -208,7 +265,7 @@
         return { d, mb, sh, sd };
       };
       const D = [door(-1), door(1)];
-      await ready(root);
+      await ready(root, go_);
       let hit;
       if (!leave) {
         const T = 470 * p;
@@ -265,7 +322,7 @@
     },
 
     // ---- the crate's lid, hinged along the top of the screen
-    async lid(root, change, { sound = true } = {}) {
+    async lid(root, change, { sound = true, go_ = null } = {}) {
       const W = root.clientWidth, H = root.clientHeight, p = P();
       root.style.perspective = Math.max(W, H) * 1.05 + "px"; root.style.perspectiveOrigin = "50% 38%";
       const G = pic("lid").im, ar = (G.naturalWidth / G.naturalHeight) || 1.81, k = Math.max(W / ar, H), gw = k * ar;
@@ -275,7 +332,7 @@
       const mb = MOB ? null : img("lid_mb", css + ";opacity:0", d), sh = div("wtshade", "opacity:0", d);
       const r = v => `rotateX(${v}deg)`;
       const T = 600 * p;
-      await ready(root);
+      await ready(root, go_);
       if (sound) snd("swishIn", .75);
       go(sh, [{ opacity: .7 }, { opacity: 0, offset: .68 }, { opacity: 0 }], T);
       if (mb) go(mb, [{ opacity: .4 }, { opacity: 1, offset: .35 }, { opacity: 1, offset: .64 }, { opacity: 0, offset: .69 }, { opacity: 0 }], T);
@@ -373,7 +430,7 @@
   // itself has nothing to wait for
   async function turn(w, when = Promise.resolve()) {
     const L = window.WorldLook, F = window.FrameLights, pk = L && L.have(w);
-    const plain = async () => { await when; L.frame(w); L.setCells(w); if (F && F.enter) F.enter(280); };
+    const plain = async () => { await when; bitten = false; L.frame(w); L.setCells(w); if (F && F.enter) F.enter(280); };
     if (!L) return;
     if (L.shown === w) { L.setCells(w); return; }
     if (RM || MOB || quick() || !pk || !pk.frame || document.hidden) { await plain(); return; }
@@ -381,7 +438,8 @@
     L.turning = w;
     const start = async () => { await when; if (F && F.snuff) F.snuff(); host.classList.remove("prep"); };
     try {
-      if (w === "naughty" || w === "stash") await timbers(w, pk, board, host, fl, p, start);
+      if (w === "nog") await pour(w, pk, board, host, fl, p, start);
+      else if (w === "naughty" || w === "stash") await timbers(w, pk, board, host, fl, p, start);
       else await shards(w, pk, board, host, fl, p, start);
     } catch (e) { console.warn("turn:", e && e.message); }
     finally {
@@ -454,6 +512,54 @@
     host.classList.add("done");
     await wait(260 * p);
   }
+  // nog: it comes over the top of the frame and runs down it, and what it leaves behind it is the still. Only the frame is wet:
+  // the reels are never covered
+  async function pour(w, pk, board, host, fl, p, start) {
+    const L = window.WorldLook, box = pk.json.box, bw = board.offsetWidth, bh = board.offsetHeight, fit = board.getBoundingClientRect().width / bw || 1, dpr = Math.min(1.5, (devicePixelRatio || 1) * fit);
+    const x0 = Math.min(0, box[0]), y0 = Math.min(0, box[1]), x1 = Math.max(1, box[2]), y1 = Math.max(1, box[3]), W = (x1 - x0) * bw, H = (y1 - y0) * bh;
+    const mk = () => { const c = document.createElement("canvas"); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); return [c, g]; };
+    const [cv, g] = mk(), [old, o] = mk(), [neu, n] = mk(), [sil, s] = mk(), [wet, q] = mk(), lead = await pic("nog_lead").p;
+    if (!lead) return;
+    const put = (c, im, b) => c.drawImage(im, (b[0] - x0) * bw, (b[1] - y0) * bh, (b[2] - b[0]) * bw, (b[3] - b[1]) * bh);
+    put(o, $("paintframe"), [0, 0, 1, 1]);
+    const lg = $("framelogo");
+    if (lg && lg.naturalWidth) { const k = Math.min(lg.offsetWidth / lg.naturalWidth, lg.offsetHeight / lg.naturalHeight), lw = lg.naturalWidth * k, lh = lg.naturalHeight * k; o.drawImage(lg, lg.offsetLeft - x0 * bw + (lg.offsetWidth - lw) / 2, lg.offsetTop - y0 * bh + (lg.offsetHeight - lh) / 2, lw, lh); }
+    put(n, pk.frame, box); s.drawImage(old, 0, 0, W, H); s.drawImage(neu, 0, 0, W, H);
+    // the front of the pour: its drawn drips, thinning out upward to a wet film
+    const hb = W * 1.04 * lead.naturalHeight / lead.naturalWidth, bandOf = flip => { const c = document.createElement("canvas"); c.width = Math.round(W * 1.04 * dpr); c.height = Math.round(hb * dpr); const x = c.getContext("2d"); if (flip) { x.translate(c.width, 0); x.scale(-1, 1); }
+      x.drawImage(lead, 0, 0, c.width, c.height); const gr = x.createLinearGradient(0, 0, 0, c.height * .5); gr.addColorStop(0, "#000"); gr.addColorStop(1, "transparent"); x.globalCompositeOperation = "destination-out"; x.fillStyle = gr; x.fillRect(0, 0, c.width, c.height * .5); return c; };
+    const A1 = bandOf(false), A2 = bandOf(true);
+    cv.style.cssText = `position:absolute;left:${PC(x0)};top:${PC(y0)};width:${PC(x1 - x0)};height:${PC(y1 - y0)}`;
+    g.drawImage(old, 0, 0, W, H); host.appendChild(cv);
+    await start();
+    board.classList.add("wturning"); fl.style.visibility = "hidden";
+    const T = 780 * p;
+    await new Promise(done => {
+      let t0 = 0, over = false; const end = () => { if (!over) { over = true; done(); } };
+      later(T + 500, end);
+      const step = now => {
+        if (over) return;
+        if (!t0) t0 = now;
+        const u = Math.min(1, (now - t0) / T), e = .3 * u + .7 * u * u * (3 - 2 * u), Y = -hb * .8 + (H + hb * .55) * e;      // (thick: slow over the edge, then its weight takes it)
+        const Y2 = Y - hb * (.16 + .1 * Math.sin(u * 3));
+        g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.drawImage(old, 0, 0, W, H);
+        const line = Math.max(0, Math.min(H, Y2 + hb * .52)), px = Math.round(line * dpr);
+        if (px > 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, px); g.drawImage(neu, 0, 0, cv.width, px, 0, 0, cv.width, px); }
+        q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "source-over"; q.clearRect(0, 0, wet.width, wet.height);
+        q.drawImage(A2, -W * .02 * dpr, Y * dpr); q.drawImage(A1, -W * .02 * dpr, Y2 * dpr);
+        q.globalCompositeOperation = "destination-in"; q.drawImage(sil, 0, 0);
+        g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(wet, 0, 0);
+        if (u >= 1) { end(); return; }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      later(T * .5, () => flip(w, p));
+    });
+    L.frame(w); fl.style.visibility = ""; cv.remove();
+    if (window.FrameLights && FrameLights.enter) FrameLights.enter(640);
+    cue("tr_nog_fuse");
+    await wait(200 * p);
+  }
   // coins shaken off the crate's beam
   function spill(host, bw, bh, r, n, p) {
     for (let i = 0; i < n; i++) {
@@ -462,6 +568,63 @@
       go(a, [{ transform: "translate3d(0,0,0)", easing: "cubic-bezier(.2,.7,.5,1)" }, { transform: `translate3d(${dx * .35}px,${-up}px,0)`, offset: .3, easing: "cubic-bezier(.45,0,.85,.5)" }, { transform: `translate3d(${dx}px,${bh * 1.05}px,0)` }], T);
       go(b, [{ transform: "rotate(0deg)" }, { transform: `rotate(${rnd(-500, 500)}deg)` }], T);
     }
+  }
+
+  let bitten = false;         // (the omen's frost took the corners this time)
+  const rng = seed => () => (seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296;
+  const trace = (c, T, k, cx, cy, grow = 0) => { c.beginPath(); T.forEach(([x, y], n) => { const X_ = cx + (x - cx) * k, Y_ = cy + (y - cy) * k, d = Math.hypot(X_ - cx, Y_ - cy) || 1; c[n ? "lineTo" : "moveTo"](X_ + (X_ - cx) / d * grow, Y_ + (Y_ - cy) / d * grow); }); c.closePath(); };
+  // a jittered net over the frame (W x H; the reels' window il..ir, it..ib), each square split in two
+  function net(W, H, il, it, ir, ib) {
+    const R = rng(77), jit = () => -.36 + .72 * R(), nx = 19, ny = 17, sx = W / nx, sy = H / ny, pts = [], S = [];
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const a = jit(), b = jit(); pts.push([(i + (i && i < nx ? a : 0)) * sx, (j + (j && j < ny ? b : 0)) * sy]); }
+    const q = (i, j) => pts[j * (nx + 1) + i];
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const [A, B, C, D] = [q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1)];
+      for (const T of R() < .5 ? [[A, B, C], [A, C, D]] : [[A, B, D], [B, C, D]]) {
+        const l = Math.min(T[0][0], T[1][0], T[2][0]), r = Math.max(T[0][0], T[1][0], T[2][0]), t = Math.min(T[0][1], T[1][1], T[2][1]), b = Math.max(T[0][1], T[1][1], T[2][1]), jt = R();
+        if (l > il + 6 && r < ir - 6 && t > it + 60 && b < ib - 6) continue;            // wholly inside the reels
+        const cx = (T[0][0] + T[1][0] + T[2][0]) / 3, cy = (T[0][1] + T[1][1] + T[2][1]) / 3;
+        const u = Math.min(cx, W - cx) / (W / 2), up = 1 - cy / H;                       // from the feet up, then along the beams to the sign
+        const far = Math.min(Math.hypot(u * 1.1, up), Math.hypot(u * 1.1, up - .8));      // from the nearest corner of the frame
+        S.push({ T, cx, cy, l, t, r, b, far: far + jt * .05, corner: far + jt * .05 < .2, at: (cy > ib ? u * .3 : up * .55 + u * .42) + jt * .1 - .05 });
+      }
+    }
+    return S;
+  }
+  // one shard bursting out: a plate of frost, a little too big, then the ice itself (u: 0..1 of its life)
+  function sprout(g, ice, s, u, dpr) {
+    const k = u < .45 ? .35 + 1.0 * (u / .45) * (2 - u / .45) * .85 : 1.2 - .2 * ((u - .45) / .55);
+    g.save(); trace(g, s.T, k, s.cx, s.cy); g.clip();
+    g.translate(s.cx, s.cy); g.scale(k, k); g.translate(-s.cx, -s.cy);
+    g.drawImage(ice, s.l * dpr, s.t * dpr, (s.r - s.l) * dpr, (s.b - s.t) * dpr, s.l, s.t, s.r - s.l, s.b - s.t);
+    g.globalCompositeOperation = "source-atop"; g.globalAlpha = u < .3 ? .95 : Math.max(0, 1 - (u - .3) / .6) * .8;
+    g.fillStyle = "#eef8ff"; g.fillRect(s.l - 4, s.t - 4, s.r - s.l + 8, s.b - s.t + 8);
+    g.restore();
+  }
+  // the omen's ice: only the frame's four corners, biting inward, shard by shard
+  async function frostbite(board, bits, stops, p) {
+    const L = window.WorldLook, me = om;
+    await Promise.race([L.load("snowed"), wait(1500)]);
+    const pk = L.have("snowed");
+    if (om !== me || !pk || !pk.frame) return;
+    const box = pk.json.box, [ol, ot, or, ob] = L.opening(), bw = board.offsetWidth, bh = board.offsetHeight, fit = board.getBoundingClientRect().width / bw || 1, dpr = Math.min(1.4, (devicePixelRatio || 1) * fit);
+    const x0 = Math.min(0, box[0]), y0 = Math.min(0, box[1]), x1 = Math.max(1, box[2]), y1 = Math.max(1, box[3]), W = (x1 - x0) * bw, H = (y1 - y0) * bh;
+    const mk = () => { const c = document.createElement("canvas"); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); return c; };
+    const cv = mk(), ice = mk(), i2 = ice.getContext("2d"), g = cv.getContext("2d"), host = div("wturn", "", board);
+    i2.setTransform(dpr, 0, 0, dpr, 0, 0); i2.drawImage(pk.frame, (box[0] - x0) * bw, (box[1] - y0) * bh, (box[2] - box[0]) * bw, (box[3] - box[1]) * bh);
+    cv.style.cssText = `position:absolute;left:${PC(x0)};top:${PC(y0)};width:${PC(x1 - x0)};height:${PC(y1 - y0)}`;
+    host.appendChild(cv); bits.push(host); bitten = true;
+    const S = net(W, H, (ol - x0) * bw, (ot - y0) * bh, (or - x0) * bw, (ob - y0) * bh).filter(s => s.corner).sort((a, b) => a.far - b.far), POP = 190 * p, SPAN = 560 * p;
+    let t0 = 0, live = true; stops.push(() => { live = false; });
+    const step = now => {
+      if (!live) return;
+      if (!t0) t0 = now;
+      const t = now - t0; let more = false;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const s of S) { const u = (t - s.far / .25 * SPAN) / POP; if (u < 1) more = true; if (u <= 0) continue; sprout(g, ice, s, Math.min(.999, u), dpr); }
+      if (more) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
 
   // ice: the frame is cut into angular shards; from the feet up and in from the ends they burst out over the wood, each a
@@ -481,30 +644,17 @@
     // the new frame once at this size, to cut shards from
     const ice = document.createElement("canvas"); ice.width = cv.width; ice.height = cv.height;
     { const c = ice.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); bx(box, pk.frame, c); }
-    // a jittered net over the frame, each square split in two
-    const nx = 19, ny = 17, sx = W / nx, sy = H / ny, pts = [];
-    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) pts.push([(i + (i && i < nx ? rnd(-.36, .36) : 0)) * sx, (j + (j && j < ny ? rnd(-.36, .36) : 0)) * sy]);
-    const q = (i, j) => pts[j * (nx + 1) + i], S = [];
-    const il = (ol - x0) * bw, it = (ot - y0) * bh, ir = (or - x0) * bw, ib = (ob - y0) * bh;
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-      const [A, B, C, D] = [q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1)];
-      for (const T of Math.random() < .5 ? [[A, B, C], [A, C, D]] : [[A, B, D], [B, C, D]]) {
-        const l = Math.min(T[0][0], T[1][0], T[2][0]), r = Math.max(T[0][0], T[1][0], T[2][0]), t = Math.min(T[0][1], T[1][1], T[2][1]), b = Math.max(T[0][1], T[1][1], T[2][1]);
-        if (l > il + 6 && r < ir - 6 && t > it + 60 && b < ib - 6) continue;            // wholly inside the reels
-        const cx = (T[0][0] + T[1][0] + T[2][0]) / 3, cy = (T[0][1] + T[1][1] + T[2][1]) / 3;
-        const u = Math.min(cx, W - cx) / (W / 2), up = 1 - cy / H;                       // from the feet up, then along the beams to the sign
-        S.push({ T, cx, cy, l, t, r, b, at: (cy > ib ? u * .3 : up * .55 + u * .42) + rnd(-.05, .05) });
-      }
-    }
+    const S = net(W, H, (ol - x0) * bw, (ot - y0) * bh, (or - x0) * bw, (ob - y0) * bh);
+    const set = s => { a.save(); trace(a, s.T, 1, s.cx, s.cy, 1.2); a.clip(); a.clearRect(s.l - 3, s.t - 3, s.r - s.l + 6, s.b - s.t + 6);
+      a.drawImage(ice, (s.l - 3) * dpr, (s.t - 3) * dpr, (s.r - s.l + 6) * dpr, (s.b - s.t + 6) * dpr, s.l - 3, s.t - 3, s.r - s.l + 6, s.b - s.t + 6); a.restore(); s.done = true; };
     const lo = Math.min(...S.map(s => s.at)), hi = Math.max(...S.map(s => s.at)), GROW = 640 * p, POP = 175 * p;
-    S.forEach(s => { s.at = (s.at - lo) / (hi - lo) * GROW; s.done = false; });
+    S.forEach(s => { s.at = (s.at - lo) / (hi - lo) * GROW; s.done = false; if (bitten && s.corner) set(s); });      // (the corners the omen's frost has already taken)
     S.sort((m_, n_) => m_.at - n_.at);
-    bx([0, 0, 1, 1], $("paintframe"), g);
+    if (bitten) { g.drawImage(acc, 0, 0); host.classList.add("shown"); } else bx([0, 0, 1, 1], $("paintframe"), g);
     host.appendChild(cv);
     await start();
     board.classList.add("wturning", "keeplogo");
     later(140 * p, () => { fl.style.visibility = "hidden"; });
-    const path = (c, T, k, cx, cy, grow = 0) => { c.beginPath(); T.forEach(([x, y], n) => { const X_ = cx + (x - cx) * k, Y_ = cy + (y - cy) * k, d = Math.hypot(X_ - cx, Y_ - cy) || 1; c[n ? "lineTo" : "moveTo"](X_ + (X_ - cx) / d * grow, Y_ + (Y_ - cy) / d * grow); }); c.closePath(); };
     await new Promise(done => {
       let t0 = 0, first = 0, over = false;
       const finish = () => { if (!over) { over = true; done(); } };
@@ -520,19 +670,12 @@
           if (u <= 0) break;
           if (s.done) continue;
           if (u >= 1) {
-            a.save(); path(a, s.T, 1, s.cx, s.cy, 1.2); a.clip(); a.clearRect(s.l - 3, s.t - 3, s.r - s.l + 6, s.b - s.t + 6);
-            a.drawImage(ice, (s.l - 3) * dpr, (s.t - 3) * dpr, (s.r - s.l + 6) * dpr, (s.b - s.t + 6) * dpr, s.l - 3, s.t - 3, s.r - s.l + 6, s.b - s.t + 6); a.restore();
+            set(s);
             g.drawImage(acc, (s.l - 3) * dpr, (s.t - 3) * dpr, (s.r - s.l + 6) * dpr, (s.b - s.t + 6) * dpr, s.l - 3, s.t - 3, s.r - s.l + 6, s.b - s.t + 6);
-            s.done = true; while (first < S.length && S[first].done) first++;
+            while (first < S.length && S[first].done) first++;
             continue;
           }
-          const k = u < .45 ? .35 + 1.0 * (u / .45) * (2 - u / .45) * .85 : 1.2 - .2 * ((u - .45) / .55);
-          g.save(); path(g, s.T, k, s.cx, s.cy); g.clip();
-          g.translate(s.cx, s.cy); g.scale(k, k); g.translate(-s.cx, -s.cy);
-          g.drawImage(ice, s.l * dpr, s.t * dpr, (s.r - s.l) * dpr, (s.b - s.t) * dpr, s.l, s.t, s.r - s.l, s.b - s.t);
-          g.globalCompositeOperation = "source-atop"; g.globalAlpha = u < .3 ? .95 : Math.max(0, 1 - (u - .3) / .6) * .8;
-          g.fillStyle = "#eef8ff"; g.fillRect(s.l - 4, s.t - 4, s.r - s.l + 8, s.b - s.t + 8);
-          g.restore();
+          sprout(g, ice, s, u, dpr);
         }
         if (first >= S.length) { finish(); return; }
         requestAnimationFrame(step);
@@ -544,7 +687,7 @@
     cue("tr_snowed_hit", {}, ["iceBreak", .8, { vol: 1 }]); cue("tr_snowed_settle", { delay: 70 }); quake(.4);
     go(board, [{ translate: "0 0" }, { translate: "0 6px" }, { translate: "0 -2.5px" }, { translate: "0 0" }], 230, { fill: "none" });
     if (window.FrameLights && FrameLights.enter) FrameLights.enter(520);
-    cv.remove(); flip(w, p);
+    cv.remove(); bitten = false; flip(w, p);
     await wait(240 * p);
   }
 
@@ -620,8 +763,9 @@
 
   window.WorldTrans = {
     first: () => PICS.snow.map(n => X + n + ".webp"), all: () => [...new Set(Object.values(PICS).flat())].map(n => X + n + ".webp"),
+    omen, early(w) { if (!RM) { prime(WAY[w], 0, w); if (window.WorldLook) WorldLook.load(w); } },
     WAY, prime: w => prime(WAY[w] || w, 0, w), cover, arrive, turn, drop,
-    snow: (under, o) => cover("base", under, o),
+    snow: (under, o) => cover("base", under, Object.assign({ omen: false }, o)),
     // leaving a bonus: its lights die, its own material shuts over it, the base game is there when it opens
     leave(world, under) { if (window.FrameLights && FrameLights.snuff && !RM) FrameLights.snuff(); if (world === "snowed" && !RM) cue("tr_snowed_exit"); return cover(world, under, { leave: true, dir: -1 }); },
   };

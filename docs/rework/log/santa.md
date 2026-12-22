@@ -1,0 +1,59 @@
+# Santa stream log (rework 2026-12-22)
+
+Score: 0-2 each on reads at game size / fits the inked world / weight and timing / belongs to this moment / no AI tell (10).
+Sheets: `tools/slayride/chars/sheet.py` (the packed rig in the game's own player), `tools/slayride/qa/capture.py` (real rounds).
+
+## 1. How far the rig could go, and what widened it
+- v3, measured on captures: his chest turns at most 5.5 deg, the raised hand never leaves his shoulder, his head is DRAWN looking
+  away from the reels; the 4 s "big win" moves the outline a few px. Pushed further the one-piece collar tears.
+- Take A, wider weights and more degrees: 4/10, same outline, and a man painted looking away cannot watch a board. Rejected.
+- Take B, replacement drawings in slots on one skeleton: 10/10. Kept.
+- Take C (first springs): what hangs (cord, list, chain) kept frame 0's angle and stood out sideways; now it hangs from the
+  drawing's own angle.
+
+## 2. Acts (frames at 30 a second)
+"v3" is what shipped before. Where only one take is listed, one take was made and kept.
+| Act | Takes | Score | Verdict |
+|---|---|---|---|
+| idle (240) | v3: the raised "come here" hand for ever / hand on his gut, weight rolled hip to hip / the same, 1.7x the breath and sway | 4 / 7 / 9 | the raised hand was half of the statue; it is an act now |
+| head: board, you, Brutus, over his glasses | v3: one drawing turned / four drawings swapped in a dip with the eyes shut | 3 / 10 | |
+| cigar (150) | v3: a pull through the teeth / takes it out, holds it, rolls the smoke at the board | 4 / 9 | |
+| watch, ring, scratch, stare, tug | one take each | 8-10 | tug: Brutus roars in his face, he looks at you |
+| beckon | arm placed by IK: it dragged the belly hand off his body / keyed at the joints | 4 / 8 | |
+| eye (118) | lean and point: the finger went behind the post / shorter forearm, pointing up at the board | 5 / 9 | |
+| Brutus: snow, paw, bark, smug, rise | paw 40 px, invisible at game size / 74 px; the rest one take | 6 / 8 | |
+| lighter (contact +4 f) | follow-through carried the hand behind the post / stopped short of it | 7 / 10 | |
+| cracker (contact +4 f) | fist hauled past his face: a muddle / down to his chest, his whole back in it | 5 / 9 | |
+| bong (contact +5 f) | the old exhale sprites: torn paper / thirteen billows rolling over each other | 4 / 8 | |
+| toss, no-look toss, handful | toss by IK / keyed at the joints; the others one take | 6 / 8 | |
+| lean (anticipation) | v3: rig lean / whole-body drawing | 4 / 10 | |
+| BIG laugh | v3 / shaking on the spot / three gusts, folding up between them | 2 / 7 / 9 | |
+| MEGA rain | arms held up / "more! more!", three heaves / the same without a whole-figure smear on the heaves | 6 / 7 / 9 | the smear blurred his planted feet |
+| EPIC rodeo, bonus whip | one take each (rodeo's bucks made a third bigger) | 10 | |
+| lose | v3: slump and shoo / looks at the board, at you, ash falls, "well?" | 5 / 10 | |
+
+## 3. Outfits
+snowed 10 (every drawing edited; under 1 px off the base's linework), stash 9 (no coat, braces, rolled sleeves; the edit drew a
+chest under the loose heads: cut back to the base's outline), naughty 9 (recolour in code: oxblood, violet glass, lit eyes).
+
+## 4. Measurements
+Isolated bench (his rig alone in the game's own player, 1200x675, CPU slowed 4x, five interleaved pairs on a busy machine; ms of
+work a second, median): idle 461 before, 266 after; big win 383 / 434; bonus 390 / 297. The first two pairs were made before his smoke stopped holding the
+quiet base at full rate. The spread is wide (a pair can swing 2x). Whole page, not slowed, three rounds, median main-thread ms a second:
+idle 775 before the rework, 635 on polish at 82e5dc0+, 551 here; big win 784 / 610 / 554.
+What does not depend on the machine: vertices skinned at rest 6,680 -> 3,123,
+in a whole-body act 1,270-2,100; his canvas is 26 % smaller; at rest he draws every other frame; nothing runs while he is hidden,
+under a bonus intro or in a hidden tab. Phones still never load him.
+
+Contacts (measured in the page, his act already out): lighter 311-340 ms (the wait it replaces: 312), cracker 135-138 (213), smoke in
+the column 574-695 (inside the bong's 820). Not warned in time: 348 / 173. Under Rapid, Skip, reduced motion or off screen every hook
+answers null and the old waits run.
+
+Download at 1200x675: 0.2 MB of atlas with him, then 0.9 MB (his other hands and heads, the whole-body drawings) a moment after;
+motion and meshes 1.9 MB (were 0.9). An outfit 1.1-1.3 MB, fetched when its world is announced.
+
+## 5. Notes for the other streams
+- Hooks (frontend/santaplay.js): `lighter(cell)`, `cracker(cell, gold)`, `draw()` then `smoke({x, y, w, h})` (window px), `cue(nextEvent)`,
+  `at(cell)`, `column(r)`, `spin()`, `tier(0..2)`, `react(kind)`. A promise resolves at the contact; null means "use your own wait".
+- His part ends at the contact: the fire, the torn cracker and the bong's own smoke are the board's.
+- Two servers must not share a port on Windows: a second one binds silently and answers some of the first one's requests.

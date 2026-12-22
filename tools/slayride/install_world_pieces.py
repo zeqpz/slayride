@@ -119,34 +119,99 @@ def flames():
     save(out, os.path.join(A, "flames.webp"), 88)
 
 
+def tint(a, c): return np.dstack([a[..., :3] * np.array(c, np.float32), a[..., 3]])
+
+
+def over(out, spr, x, y, wrap=True):
+    """Lay a premultiplied picture on another at (x, y); past either side it comes back in at the other."""
+    H, W = out.shape[:2]; h, w = spr.shape[:2]
+    ys, xs = np.arange(h) + y, np.arange(w) + x
+    ok = (ys >= 0) & (ys < H); spr = spr[ok]; ys = ys[ok]
+    if wrap: xs = xs % W
+    else: k = (xs >= 0) & (xs < W); spr = spr[:, k]; xs = xs[k]
+    g = np.ix_(ys, xs); out[g] = spr + out[g] * (1 - spr[..., 3:] / 255)
+
+
 def snow():
-    """The avalanche: a leading edge, a body of nothing but speed, a trailing edge (the other drawing, turned round)."""
-    H = 1080
-    pic = {}
-    for nm, src in (("lead", "wx_snowedge_a"), ("trail", "wx_snowedge_b")):
-        a = keyed(src); a = shrink(a, round(a.shape[1] * H / a.shape[0]), H)
-        soft = smear(a, 46, "x")
-        q = .62                                                 # mostly the drawing, with its own streak drawn out behind it
-        p = np.dstack([a[..., :3] * a[..., 3:] / 255, a[..., 3:]]) * q + np.dstack([soft[..., :3] * soft[..., 3:] / 255, soft[..., 3:]]) * (1 - q)
-        pic[nm] = np.dstack([p[..., :3] / np.maximum(p[..., 3:] / 255, 1e-3), p[..., 3]])
-    # the body: every row one long streak (the row's own mean at the drawings' solid end), a little uneven along its length
-    L = pic["lead"][:, :120, :3].mean(1); T = pic["trail"][:, :120, :3].mean(1)
-    n = 640
-    rng = np.random.default_rng(7)
-    var = cv2.GaussianBlur(rng.normal(size=(H, n * 3)).astype(np.float32), (0, 0), sigmaX=70, sigmaY=1.1)[:, n:2 * n]
-    var = var / np.abs(var).max() * 26
-    fade = np.clip(np.minimum(np.arange(n), n - 1 - np.arange(n)) / 90, 0, 1)
-    body = L[:, None] + (var * fade)[..., None] * np.array([1, .96, .8])
-    for nm in ("lead", "trail"):
-        p = pic[nm]; w = 260; u = (np.linspace(0, 1, w) ** 1.2)[None, :, None]
-        p[:, :w, :3] = L[:, None] * (1 - u) + p[:, :w, :3] * u; p[:, :w, 3] = np.maximum(p[:, :w, 3], 255 * (1 - u[..., 0] * .999)); p[:, :40, 3] = 255
-        xs = np.nonzero((p[..., 3] > 8).any(0))[0]; pic[nm] = p[:, :xs.max() + 4]
-    save(pic["lead"], os.path.join(A, "x", "snow_lead.webp"), 84)
-    save(pic["trail"][:, ::-1], os.path.join(A, "x", "snow_trail.webp"), 84)
-    save(body, os.path.join(A, "x", "snow_body.webp"), 84)
-    for nm in ("lead", "trail"):
-        p = pic[nm] if nm == "lead" else pic[nm][:, ::-1]
-        save(shrink(p, round(p.shape[1] * .6), round(p.shape[0] * .6)), os.path.join(A, "x", f"snow_{nm}_m.webp"), 80)
+    """The avalanche, all of it the same drawing: a leading edge, a trailing edge (the other drawing, turned round), and an
+    inside made of the edge again and again. Two depths: a wall of cloud fronts rolling one over another, right up to the
+    edges of the screen, and torn clouds passing in front of it, faster. Both repeat along the flight.
+    (Take 1 filled the inside with each row's mean colour: lines from side to side that read as blinds. Take 2: loose clouds
+    over those lines. Take 3, this: no line anywhere.)"""
+    H = 1000
+    F = {n: keyed(src) for n, src in (("a", "wx_snowedge_a"), ("b", "wx_snowedge_b"))}
+    pm = lambda a: np.dstack([a[..., :3] * a[..., 3:] / 255, a[..., 3]]).astype(np.float32)
+    cache = {}
+    def front(n, sc, flip):
+        if (n, sc, flip) in cache: return cache[(n, sc, flip)]
+        a = F[n][::-1] if flip else F[n]
+        h = round(H * sc); cache[(n, sc, flip)] = r = pm(shrink(a, round(a.shape[1] * h / a.shape[0]), h))
+        return r
+    # the edges of the wall: fading, on the inside, into what rolls behind them
+    for nm, n in (("lead", "a"), ("trail", "b")):
+        p = front(n, 1.0, False); xs = np.nonzero((p[..., 3] > 8).any(0))[0]; p = p[:, :xs.max() + 4]
+        u = np.clip((np.arange(p.shape[1]) / p.shape[1] - .26) / .26, 0, 1)
+        n2 = cv2.GaussianBlur(np.random.default_rng(3).normal(size=(H, p.shape[1])).astype(np.float32), (0, 0), 34); n2 = n2 / np.abs(n2).max() * .22
+        p = p * np.clip(u[None] * 1.44 - .22 + n2, 0, 1)[..., None]
+        s_ = smear(np.dstack([p[..., :3] / np.maximum(p[..., 3:] / 255, 1e-3), p[..., 3]]), 16, "x")
+        q = np.dstack([p[..., :3] / np.maximum(p[..., 3:] / 255, 1e-3), p[..., 3]])
+        q = np.where(np.arange(q.shape[1])[None, :, None] > q.shape[1] * .6, q * .7 + s_ * .3, q)
+        if nm == "trail": q = q[:, ::-1]
+        save(q, os.path.join(A, "x", f"snow_{nm}.webp"), 84)
+        save(shrink(q, round(q.shape[1] * .62), round(H * .62)), os.path.join(A, "x", f"snow_{nm}_m.webp"), 80)
+    # the wall behind: fronts stacked from right to left, each throwing its shadow on the one it rolls over
+    W = 1900; rng = np.random.default_rng(21)
+    N = 7; items = []
+    for i in range(N):
+        sc = rng.uniform(1.0, 1.3); items.append((W * i / N + rng.uniform(-40, 40), "ab"[i % 2], sc, bool(rng.integers(2)), rng.uniform(0, 1), i))
+    tones = [(1, 1, 1), (.84, .86, .97), (.95, .96, 1), (.78, .81, .95), (1, 1, 1), (.88, .9, .98), (.92, .93, 1)]
+    out = np.zeros((H, W * 4, 4), np.float32)          # (four turns long, right to left; the third is cut out: each front lies over
+    for rep in range(4, -2, -1):                       #  its right-hand neighbour all the way round, so it repeats without a seam)
+        for x, n, sc, fl, oy, i in sorted(items, key=lambda q: -q[0]):
+            p = tint(front(n, sc, fl), tones[i]); y = -int((p.shape[0] - H) * oy); X_ = int(x) + rep * W - round(p.shape[1] * .62)
+            if X_ > W * 3 + 60 or X_ + p.shape[1] < W: continue
+            sh = cv2.GaussianBlur(np.roll(p[..., 3], 26, 1), (0, 0), 17) * .5
+            over(out, np.dstack([sh[..., None] / 255 * np.array([78, 84, 148]), sh]), X_, y, False)
+            over(out, p, X_, y, False)
+    out = out[:, W * 2:W * 3]
+    assert out[..., 3].min() > 250
+    Image.fromarray(np.clip(out[..., :3], 0, 255).astype(np.uint8)).save(os.path.join(RAW, "_snow_body_full.png"))      # (wisps() cuts from it)
+    save(shrink(out[..., :3], round(W * .72), round(H * .72)), os.path.join(A, "x", "snow_body.webp"), 80)              # (it only ever flies past)
+    save(shrink(out[..., :3], round(W * .5), round(H * .5)), os.path.join(A, "x", "snow_body_m.webp"), 78)
+
+
+def wisps():
+    """What passes in front of the avalanche's inside (snow() first)."""
+    H = 1000
+    body = np.asarray(Image.open(os.path.join(RAW, "_snow_body_full.png")).convert("RGB")).astype(np.float32)
+    # torn drifts in front of it: heads of piled-up lobes cut from the same drawing (its inside, where the clouds are thickest),
+    # inked round again, their tails blown thin behind them
+    W2 = 1700; out = np.zeros((H, W2, 4), np.float32); rng = np.random.default_rng(8)
+    for i, fy in enumerate([.12, .64, .36, .88, .22, .72, .5]):
+        cw, ch = int(rng.uniform(330, 600)), int(rng.uniform(150, 270)); pad = 40
+        m = np.zeros((ch + 2 * pad, cw + 2 * pad), np.uint8)
+        for k in range(13):                                          # the head: lobes crowding to the right, smaller toward the tail
+            t = k / 12; r = ch * (.17 + .2 * t) * rng.uniform(.8, 1.15)
+            cv2.circle(m, (int(pad + cw * (.3 + .55 * t)), int(pad + ch * (.5 + rng.uniform(-.34, .34) * (1 - .4 * t)))), int(r), 1, -1)
+        cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); edge = max(cs, key=len)[:, 0]     # small lobes all along its edge
+        q = 0
+        while q < len(edge):
+            r = ch * rng.uniform(.07, .14); cv2.circle(m, tuple(int(v) for v in edge[q]), int(r), 1, -1); q += int(r * 1.5)
+        m = m.astype(np.float32); hh, ww = m.shape
+        # its drawing: the brightest stretch of the wall that size, lit more than what it passes
+        L = cv2.blur(np.concatenate([body, body[:, :ww]], 1).mean(-1), (ww, hh)); best = L[hh // 2:H - hh // 2, ww // 2 + (i * 270) % 1500: ww // 2 + (i * 270) % 1500 + 380]
+        y_, x_ = np.unravel_index(np.argmax(best), best.shape); X0 = x_ + (i * 270) % 1500; t = np.take(body[y_:y_ + hh], np.arange(X0, X0 + ww) % body.shape[1], axis=1)
+        ink = np.clip((t.mean(-1, keepdims=True) - 95) / 80, 0, 1)      # (the snow lit, its ink left black)
+        t = np.clip(255 - (255 - t) * (1 - ink * [.42, .2, .32][i % 3]), 0, 255)
+        soft = cv2.GaussianBlur(m, (0, 0), 1.1); line = np.clip(cv2.GaussianBlur(cv2.dilate((m > .5).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(np.float32) - cv2.erode((m > .5).astype(np.uint8), np.ones((5, 5), np.uint8)), (0, 0), .8) * 1.4, 0, 1)
+        n2 = cv2.GaussianBlur(rng.normal(size=(hh, ww)).astype(np.float32), (0, 0), sigmaX=60, sigmaY=5); n2 /= np.abs(n2).max()
+        xx = np.arange(ww)[None] / ww; tail = np.clip((xx - .16 + n2 * .16) / .2, 0, 1)
+        line *= np.clip((xx - .34) / .1, 0, 1)
+        al = np.clip(soft * tail, 0, 1); c = np.dstack([(t[..., :3] * (1 - line[..., None]) + np.array([26, 32, 74]) * line[..., None]) * al[..., None], al * 255])
+        sh = cv2.GaussianBlur(al, (0, 0), 14) * 120
+        X_, Y_ = int(W2 * i / 7 + rng.uniform(-30, 30)), int(H * fy - hh / 2)
+        over(out, np.dstack([sh[..., None] / 255 * np.array([70, 76, 140]), sh]), X_ + 16, Y_ + 18); over(out, c.astype(np.float32), X_, Y_)
+    save(shrink(np.dstack([out[..., :3] / np.maximum(out[..., 3:] / 255, 1e-3), out[..., 3]]), round(W2 * .72), round(H * .72)), os.path.join(A, "x", "snow_wisps.webp"), 78)
 
 
 def nog():
@@ -242,25 +307,10 @@ def fields():
     F = np.asarray(Image.open(os.path.join(ROOT, "art", "slayride", "flakes.webp")).convert("RGBA")).astype(np.float32)
     F[..., :3] = F[..., :3] * .55 + 255 * .45
     sp = [F[y:y + h, x:x + w] for x, y, w, h in FLAKES]
-    save(scatter(1400, 1000, sp, 150, (9, 34), 5, "x", 2.2), os.path.join(A, "x", "snow_field.webp"), 74)
-    n = scatter(1400, 1000, sp[8:], 13, (60, 130), 9, "x", 1.6); n = np.dstack([n[..., :3], n[..., 3] * .8])
+    save(scatter(1400, 1000, sp, 150, (9, 34), 5, "x", 1.3), os.path.join(A, "x", "snow_field.webp"), 74)
+    n = scatter(1400, 1000, sp[8:], 13, (60, 130), 9, "x", .8); n = np.dstack([n[..., :3], n[..., 3] * .8])
     q = np.dstack([n[..., :3] * n[..., 3:] / 255, n[..., 3]]).astype(np.float32); q = cv2.GaussianBlur(q, (0, 0), 4)   # (out of focus: right in front of the camera)
     save(shrink(np.dstack([q[..., :3] / np.maximum(q[..., 3:] / 255, 1e-3), q[..., 3]]), 700, 500), os.path.join(A, "x", "snow_near.webp"), 70)
-    # inside the avalanche: whole clouds of powder tearing past (they give the white its speed while it covers the screen)
-    Pf = np.asarray(Image.open(os.path.join(ROOT, "art", "slayride", "puffs.webp")).convert("RGBA")).astype(np.float32)
-    rng = np.random.default_rng(12); Wp, Hp = 1500, 1000; out = np.zeros((Hp, Wp, 4), np.float32)
-    boxes = [(6, 98, 394, 264), (400, 174, 400, 175), (800, 99, 400, 258), (4, 532, 396, 182), (400, 455, 400, 271), (800, 466, 400, 252)]
-    for i in range(15):
-        x, y, w, h = boxes[i % 6]; c = Pf[y:y + h, x:x + w]; k = rng.uniform(.5, 1.05)
-        c = shrink(c, int(w * k), int(h * k)); c = np.dstack([c[..., :3], np.clip((c[..., 3] - 46) * 255 / 209, 0, 255)])     # (without the haze that fills its box)
-        fe = np.minimum(np.arange(c.shape[1]), np.arange(c.shape[1])[::-1]) / 40; fv = np.minimum(np.arange(c.shape[0]), np.arange(c.shape[0])[::-1]) / 12
-        c[..., 3] *= np.clip(fe, 0, 1)[None] * np.clip(fv, 0, 1)[:, None]
-        c = np.pad(c, ((0, 0), (70, 70), (0, 0))); c = smear(c, 64, "x") * .6 + c * .4
-        q = np.dstack([c[..., :3] * c[..., 3:] / 255, c[..., 3]]) * .9
-        X, Y = int(i * Wp / 15 + rng.uniform(-40, 40)), int(rng.uniform(-60, Hp - 90)); hh, ww = q.shape[:2]
-        ys = np.arange(hh) + Y; ok = (ys >= 0) & (ys < Hp); g = np.ix_(ys[ok], (np.arange(ww) + X) % Wp); q = q[ok]
-        out[g] = q + out[g] * (1 - q[..., 3:] / 255)
-    save(np.dstack([out[..., :3] / np.maximum(out[..., 3:] / 255, 1e-3), out[..., 3]]), os.path.join(A, "x", "snow_wisps.webp"), 70)
     # the nog: drops and nutmeg, cut from its own drawing's top edge
     a = keyed("wx_nog_b", 0); top = a[:int(a.shape[0] * .24)]
     k, lab, st, _ = cv2.connectedComponentsWithStats((top[..., 3] > 90).astype(np.uint8), 8)
@@ -283,6 +333,57 @@ def pieces():
                 save(smear(a, 34, ax), os.path.join(A, w, f"frame_{k}_mb{ax}.webp"), 66)
 
 
+def lengthen(t, W2, lo=.2, hi=.8):
+    """Longer by repeating a run of its own calm middle, the joins cross-faded (never a stretch)."""
+    W = t.shape[1]; E = W2 - W
+    if E <= 0: return t if E == 0 else cutrun(t, -E, 1)
+    k = int(np.ceil(E / (W * (hi - lo) * .7))); L = E // k; rest = E - L * k; ov = max(10, min(34, L // 3)); best = None
+    for st in range(int(W * lo), max(int(W * lo) + 2, int(W * hi) - L - ov), 2):
+        d = np.abs(t[:, st:st + ov] - t[:, st + L:st + L + ov]).mean()
+        if best is None or d < best[0]: best = (d, st)
+    st = best[1]; u = np.linspace(0, 1, ov)[None, :, None]; out = t[:, :st + L]
+    for i in range(k):
+        j = t[:, st + L:st + L + ov] * (1 - u) + t[:, st:st + ov] * u          # (out of the run's end, back into its start)
+        out = np.concatenate([out, j, t[:, st + ov:st + L]], 1)
+    out = np.concatenate([out, t[:, st + L:]], 1)
+    return lengthen(out, W2, lo, hi) if rest > 24 else cv2.resize(out, (W2, out.shape[0]), interpolation=cv2.INTER_AREA) if rest else out
+
+
+def fsplates():
+    """The free-spins counter's sign in each bonus's own material, two shapes (beside the board, and long on an upright
+    phone): an ice slab, a riveted iron plate, a green panel in brass. Made of pieces already drawn: the reels' blank cells,
+    and NAUGHTY LIST's own sign with its lettering plated over with iron from the gate."""
+    def cell(n):
+        a = keyed(n); _, _, st, _ = cv2.connectedComponentsWithStats((a[..., 3] > 128).astype(np.uint8), 8)
+        x, y, w, h, _ = max((q for q in st[1:]), key=lambda q: q[4]); return a[y:y + h, x:x + w]
+    # the iron plate
+    a = raw("wf_naughty_wide_a.v2").astype(np.float32); g = raw("wx_gate_b").astype(np.float32)
+    P = np.array([(761, 404), (996, 392), (1008, 405), (1016, 391), (1256, 387), (1263, 396), (1264, 424), (1298, 452), (1314, 454), (1313, 584), (1286, 591), (1264, 612), (1259, 641),
+                  (780, 657), (768, 642), (762, 612), (744, 596), (715, 590), (709, 580), (712, 466), (744, 455), (760, 430)], np.int32)
+    face = np.array([(800, 430), (1230, 418), (1240, 448), (1274, 486), (1274, 566), (1236, 596), (1228, 618), (806, 630), (798, 604), (756, 570), (754, 488), (792, 458)], np.int32)
+    H, W = a.shape[:2]
+    iron = np.concatenate([g[492:738, 462:770], g[492:738, 462:770][:, ::-1][:, 2:270]], 1)         # one sheet, mirrored on at its end
+    src = np.zeros_like(a); y0, x0 = 402, 735; src[y0:y0 + iron.shape[0], x0:x0 + iron.shape[1]] = iron
+    m = np.zeros((H, W), np.uint8); cv2.fillPoly(m, [face], 1); m = cv2.GaussianBlur(cv2.erode(m, np.ones((9, 9), np.uint8)).astype(np.float32), (0, 0), 3.5)[..., None]
+    src = src * .82 + np.array([10, 10, 16])
+    a = a * (1 - m) + src * m
+    al = np.zeros((H, W), np.uint8); cv2.fillPoly(al, [P], 255); ln = np.zeros((H, W), np.uint8); cv2.polylines(ln, [P], True, 255, 7, cv2.LINE_AA)
+    af = np.maximum(cv2.GaussianBlur(al.astype(np.float32), (0, 0), .7), ln); lf = (ln / 255.)[..., None]
+    a = a * (1 - lf) + np.array([12, 10, 14]) * lf
+    b = (704, 382, 1319, 663); plate = np.dstack([a, af])[b[1] - 12:b[3] + 24, b[0]:b[2]].astype(np.float32)
+    # (the sign hangs a little askew in the frame: levelled, up and down only, so its edge can be lengthened)
+    pm = np.dstack([plate[..., :3] * plate[..., 3:] / 255, plate[..., 3]]); k_ = 17 / 495
+    pm = cv2.warpAffine(pm, np.array([[1, 0, 0], [k_, 1, 0]], np.float32), (pm.shape[1], pm.shape[0]), flags=cv2.INTER_CUBIC); pm = np.clip(pm, 0, 255)
+    plate = np.dstack([pm[..., :3] / np.maximum(pm[..., 3:] / 255, 1e-3), pm[..., 3]]); ys = np.nonzero((plate[..., 3] > 60).any(1))[0]; plate = plate[ys.min():ys.max() + 1]
+    kinds = {"snowed": cell("wt_snowed_b"), "naughty": plate, "stash": cell("wt_stash_b")}
+    for w, t in kinds.items():
+        for nm, hh, asp in (("a", 216, 2.1), ("b", 200, 3.45)):
+            q = shrink(t, round(t.shape[1] * hh / t.shape[0]), hh); q = lengthen(q, round(hh * asp), *((.56, .86) if w == "naughty" else (.2, .8)))
+            save(q, os.path.join(A, w, f"fs_{nm}.webp"), 88)
+    c = np.asarray(Image.open(os.path.join(A, "x", "chain.webp")).convert("RGBA")).astype(np.float32)[48:-48]
+    c = np.rot90(c).copy(); save(shrink(c, 30, round(c.shape[0] * 30 / c.shape[1])), os.path.join(A, "naughty", "chain_v.webp"), 90)
+
+
 if __name__ == "__main__":
-    only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else ["tiles", "flames", "snow", "nog", "gate", "lid", "chain", "fields", "pieces"]
+    only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else ["tiles", "flames", "snow", "wisps", "nog", "gate", "lid", "chain", "fields", "pieces", "fsplates"]
     for n in only: globals()[n]()

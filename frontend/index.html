@@ -197,7 +197,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   button:disabled { opacity: .45; cursor: default; }
   :focus-visible { outline: 2px solid var(--fs-green); outline-offset: 2px; }
 
-
   /* Whole UI scales to the window so a round is always visible without scrolling — see
      fitToScreen(): #app is laid out at window-size / fit and scaled back down, so the header
      and controls still span the full width at any factor. The scenery (#bgwall, .charfx) is
@@ -809,28 +808,17 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   }
   /* (owner, 2026-11-18) every intro card has its description at every size: the full one on a big card, a short one
      at a size that reads (min 10px) where the card is small - a laptop's or a phone's - instead of none or 9px type */
-  .fbox p.fshort { display: none; margin: 2.5cqw 0 0; font-size: max(5.4cqw, 10px); line-height: 1.3; font-weight: 600;
+  /* (2026-12-22: the short one at every size, set larger: the whole rules are in Santa's ledger now) */
+  .fbox p.flong { display: none; }
+  .fbox p.fshort { display: block; margin: 2.5cqw 0 0; font-size: max(6.1cqw, 10px); line-height: 1.3; font-weight: 600;
     color: #232a45; -webkit-text-stroke: 0; text-shadow: none; }
   .fbox p.fshort b { color: #B4410A; }
   @container (max-width: 300px) {
-    .fbox p.flong { display: none; }
-    .fbox p.fshort { display: block; }
     .fbox .ficon { width: 44%; }
   }
   /* Slay Ride: every face on Power Outage's cards is Fredoka (its other font names all point at Fredoka); ours
      are real fonts, so the cards ask for Fredoka by name */
   .features .fcont { font-family: "Fredoka", var(--disp); }
-  /* the sacks' card: the ? coin, with the four prizes going round under its ? in their own colours */
-  .fbox .fjp {
-    position: absolute; left: -8%; right: -8%; bottom: -4%; display: flex; flex-direction: column; align-items: center;
-    font-family: "Fredoka", var(--num); font-weight: 700; line-height: .95; color: var(--heat, #FFD23F);
-    -webkit-text-stroke: 1.15cqw #141B33; paint-order: stroke fill; text-shadow: 0 .7cqw 0 #141B33;
-  }
-  .fbox .fjp .jl { font-size: 5.6cqw; letter-spacing: .12em; }
-  .fbox .fjp .jv { font-size: 9.5cqw; letter-spacing: .02em; white-space: nowrap; }   /* a sack's prize range: "x125-x500" */
-  .fbox .fjp .jv.long { font-size: 7.4cqw; letter-spacing: 0; }
-  .fbox .fjp.tick { animation: fmultpop .38s cubic-bezier(.2,.9,.3,1.3); }
-  @media (prefers-reduced-motion: reduce) { .fbox .fjp { animation: none !important; } }
 
   .info {
     width: 26px; height: 26px; border-radius: 50%; line-height: 1;
@@ -848,57 +836,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      pointer - for the fifth of a second it takes to shrink away */
   .infowrap.leaving[hidden] { display: flex; }
   .leaving { pointer-events: none; }
-  /* The panel stands on the sprayed plate: its thin violet band is the art's own, held at its
-     proportions by the border-image while the charcoal ground stretches to whatever height the
-     rules run to. The panel redefines the palette for itself - every rule below reads the
-     variables, so the paytable, the tables and the buttons follow without one of them being
-     restated (the 2026-10-24 rules further down set the light ink the charcoal wants). */
-  .infopanel {
-    max-width: 780px; width: 100%; max-height: 86vh; overflow: auto;
-    padding: 24px 28px; background: none; border: 20px solid transparent;
-    border-image: none 4.9% 6.25% fill / 20px stretch;
-    box-shadow: 0 14px 34px rgba(0, 0, 0, .6);
-    color: var(--ink);                  /* whatever has no colour of its own inherits from here,
-                                           not from the dark game underneath */
-    --ink: #17161c;                     /* body copy, dark now the ground is light */
-    --ink-soft: #46434f;
-    --line: rgba(18, 16, 24, .34);
-    --panel: rgba(255, 255, 255, .16);
-    --panel2: rgba(255, 255, 255, .26);
-    --gold: #6d4600;                    /* the accents, taken down to where they read on grey */
-    --spray: #3C0C6C;                   /* the deep violet the plate's own border is painted in */
-    --green: #11642f;
-    --teal: #0f5f58;
-    --purple: #46308c;
-  }
-  .infopanel::-webkit-scrollbar { width: 8px; }
-  .infopanel::-webkit-scrollbar-thumb { background: rgba(18, 16, 24, .4); border-radius: 99px; }
-  /* rules page — everything in the legible face; the graffiti font is for the game, not the fine print */
-  .infopanel section { margin-bottom: 20px; }
-  .infopanel h4 { font-family: var(--disp); font-size: 17px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
-  .infopanel .fine { font-size: 11.5px; color: var(--ink-soft); }
-  .kvgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
-  .kvgrid > div { border: 1px solid var(--line); padding: 8px 10px; font-family: var(--legible); }
-  .kvgrid span { display: block; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-soft); }
-  .kvgrid b { display: block; font-size: 18px; margin: 2px 0; }
-  .kvgrid small { color: var(--ink-soft); font-size: 11px; font-family: var(--read); }
-  .paytable { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; }
-  .prow { display: grid; grid-template-columns: 48px 1fr; gap: 4px 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-family: var(--legible); font-size: 13px; }
-  .prow .ptext { grid-column: 1 / -1; color: var(--ink); line-height: 1.55; font-family: var(--read); font-size: 13.5px; }
-  .ptile { width: 48px; height: 48px; object-fit: contain; border: 1px solid var(--line); background: var(--panel2); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--disp); box-sizing: border-box; }
-  .ptile.wild { color: var(--spray); }  .ptile.multi { background: var(--panel2) url("assets/flat/GP.webp") center / 86% no-repeat; color: var(--amber); text-shadow: 0 1px 0 #000, 0 0 4px #000; }
-  .ptile.multi small { color: var(--ink); text-shadow: 0 1px 0 #000, 0 0 3px #000; }
-  .ptile span { font-size: 14px; }  .ptile small { font-size: 8px; letter-spacing: .14em; color: var(--ink-soft); }
-  .pname { font-weight: 600; }  .pname small { display: block; color: var(--ink-soft); font-weight: 400; font-size: 10px; letter-spacing: .12em; }
-  /* six cluster-size tiers per symbol, laid out as two rows of three so the columns line up */
-  .pvals { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 3px 14px; }
-  .pvals b { color: var(--gold); margin-right: 4px; }  .pvals em { font-style: normal; color: var(--ink-soft); margin-left: 4px; }
-  table.modes, table.guide { width: 100%; border-collapse: collapse; font-family: var(--legible); font-size: 13px; }
-  table.modes th, table.modes td, table.guide td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
-  table.modes th { color: var(--ink-soft); font-weight: 600; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; }
-  table.modes td, table.guide td { font-family: var(--read); font-size: 13.5px; }   /* the descriptions; the bold keys keep the game face */
-  table td em { font-style: normal; color: #9C94A8; }
-  @media (max-width: 640px) { .paytable, .kvgrid { grid-template-columns: 1fr; } }
 
   /* ---------- the rules panel (HUD v3, 2026-11-03) ----------
      In the HUD's paint: 0.5 black with a blur behind it, the greyish-purple outline, plain white
@@ -906,115 +843,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      bold. Every category is a quiet outlined box; the paytable cards and the tables follow. The
      replay and error panels share it. The rules panel itself rises out of the bar (#infoWrap, with
      the bar's rules). */
-  html .infopanel {
-    --ink: #f4f1f8; --ink-soft: #c4bcd2; --line: rgba(196, 188, 210, .16);
-    --gold: #ffd23c; --green: #FFB547; --spray: #FFE2A8; --panel: rgba(255, 255, 255, .05); --panel2: rgba(255, 255, 255, .08);
-    background: var(--hud-fill); border: 2px solid var(--hud-line); border-image: none; border-radius: 22px;
-    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-    box-shadow: 0 18px 44px rgba(0, 0, 0, .45);
-    font-family: var(--hud-font); color: var(--ink); padding: 22px 22px 18px;
-    scrollbar-width: thin; scrollbar-color: rgba(196, 188, 210, .35) transparent;
-  }
-  html .infopanel, html .infopanel p, html .infopanel td, html .infopanel th, html .infopanel .prow, html .infopanel .ptext, html .infopanel .kvgrid, html .infopanel .kvgrid small, html .infopanel .fine, html .infopanel .legal, html .infopanel .replaymeta, html .infopanel table.hist td, html .infopanel table.hist th {
-    font-family: var(--hud-font); font-weight: 400; color: var(--ink);
-    -webkit-text-stroke: 0; paint-order: normal; letter-spacing: .005em; text-shadow: none;
-  }
-  html .infopanel h3 {
-    font-family: var(--hud-font); font-weight: 700; font-size: 24px; letter-spacing: .14em; text-transform: uppercase;
-    color: #fff; -webkit-text-stroke: 0; text-shadow: none; text-align: center; margin: 2px 0 16px;
-  }
-  html .infopanel section {
-    position: relative; margin: 0 0 14px; padding: 14px 16px 12px;
-    background: rgba(255, 255, 255, .035); border: 1.5px solid var(--hud-line); border-radius: 16px; box-shadow: none;
-  }
-  html .infopanel section > h4 {
-    position: static; margin: 0 0 10px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
-    font-family: var(--hud-font); font-weight: 600; font-size: 13px; letter-spacing: .16em; text-transform: uppercase;
-    color: var(--spray); -webkit-text-stroke: 0; text-shadow: none;
-  }
-  html .infopanel section:has(> .legal:only-child) { background: none; padding-top: 12px; }
-  html .infopanel b, html .infopanel strong { font-family: var(--hud-font); font-weight: 700; }
-  html .infopanel p { font-size: 14.5px; line-height: 1.6; margin: 0 0 10px; }
-  html .infopanel p b, html .infopanel td b { color: var(--green); font-weight: 700; }
-  html .infopanel .fine { font-size: 13px; color: var(--ink-soft); }
-  html .infopanel .legal { font-size: 12px; color: var(--ink-soft); line-height: 1.55; margin: 0; }
-  /* the headline numbers: three outlined tiles */
-  html .infopanel .kvgrid { gap: 10px; margin: 12px 0; }
-  html .infopanel .kvgrid > div {
-    border: 1.5px solid var(--hud-line); border-radius: 14px; padding: 10px 12px; text-align: center;
-    background: rgba(255, 255, 255, .04); box-shadow: none;
-  }
-  html .infopanel .kvgrid span { font-family: var(--hud-font); font-weight: 600; font-size: 11.5px; letter-spacing: .14em; color: var(--ink-soft); -webkit-text-stroke: 0; }
-  html .infopanel .kvgrid b { font-family: var(--hud-font); font-weight: 700; font-size: 26px; color: #fff; -webkit-text-stroke: 0; }
-  html .infopanel .kvgrid small { font-size: 12px; color: var(--ink-soft); }
-  /* tables: rounded rows */
-  html .infopanel table.modes, html .infopanel table.guide, html .infopanel table.hist { border-collapse: separate; border-spacing: 0 5px; }
-  html .infopanel table.modes td, html .infopanel table.guide td, html .infopanel table.hist td {
-    border: 0; padding: 9px 12px; font-size: 14px; line-height: 1.45;
-    background: rgba(255, 255, 255, .04); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
-  }
-  html .infopanel table td:first-child { border-left: 1px solid var(--line); border-radius: 12px 0 0 12px; }
-  html .infopanel table td:last-child { border-right: 1px solid var(--line); border-radius: 0 12px 12px 0; }
-  html .infopanel table.guide td:first-child { width: 22%; white-space: nowrap; }
-  html .infopanel table.guide td:first-child b { color: #fff; }
-  html .infopanel table.modes th, html .infopanel table.hist th {
-    border: 0; padding: 2px 12px; font-size: 11.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
-    color: var(--ink-soft); -webkit-text-stroke: 0;
-  }
-  html .infopanel table td em { color: var(--gold); font-style: normal; }
-  html .infopanel table.hist td { font-variant-numeric: tabular-nums; }
-  html .infopanel table.hist td.win { color: var(--green); font-weight: 600; }
-  html .infopanel table.hist td.zero { color: var(--ink-soft); }
-  html .infopanel .tbl { overflow-x: auto; }
-  /* the paytable: each symbol on an outlined card, its six pays as little chips */
-  html .infopanel .paytable { gap: 10px; margin-top: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  html .infopanel .prow {
-    grid-template-columns: 56px 1fr; gap: 6px 12px; padding: 10px 12px;
-    border: 1.5px solid var(--hud-line); border-radius: 14px; background: rgba(255, 255, 255, .04); box-shadow: none;
-    font-size: 14px;
-  }
-  html section > .prow + .prow { margin-top: 10px; }
-  html .infopanel .ptile {
-    width: 56px; height: 56px; border: 1.5px solid var(--hud-line); border-radius: 12px;
-    background: rgba(255, 255, 255, .07); padding: 3px;
-  }
-  html .infopanel .pname { font-weight: 700; font-size: 16px; -webkit-text-stroke: 0; }
-  html .infopanel .pname small { color: var(--spray); font-weight: 600; font-size: 11px; -webkit-text-stroke: 0; }
-  html .infopanel .pvals { gap: 5px 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  html .infopanel .pvals > div {
-    border-radius: 999px; padding: 3px 8px; text-align: center; white-space: nowrap; font-size: 13px; overflow: hidden;
-    background: rgba(255, 255, 255, .06); border: 1px solid var(--line);
-  }
-  html .infopanel .pvals b { color: var(--spray); margin-right: 3px; }
-  html .infopanel .pvals em { color: var(--gold); margin-left: 3px; }
-  html .infopanel .ptext { font-size: 14px; line-height: 1.5; }
-  /* the special symbols' Multi tiles: the intro plate's Multi - the brick with its value climbing
-     and warming, round and round (cycleMult) - in place of the flat picture */
-  html .infopanel .ptile.livemult { position: relative; container-type: inline-size; padding: 2px; }
-  .ptile.livemult img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
-  html .infopanel .ptile.livemult .fmult {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    font-family: var(--num); font-weight: 400; font-size: 44cqw; line-height: 1; letter-spacing: 0; white-space: nowrap;
-    color: var(--heat, var(--fs-green)); -webkit-text-stroke: 0;
-    text-shadow: 0 1px 0 rgba(0, 0, 0, .9), 0 0 3px rgba(0, 0, 0, .9), 0 0 8px var(--heat, var(--fs-green));
-    transition: color .35s ease, text-shadow .35s ease;
-  }
-  .ptile.livemult .fmult.tick { animation: fmultpop .38s cubic-bezier(.2, .9, .3, 1.3); }
-  @media (prefers-reduced-motion: reduce) { .ptile.livemult .fmult.tick { animation: none; } }
-  /* Close (and the replay's Play, the error's Reload): a plain outlined pill */
-  html .infopanel .infoclose[hidden] { display: none; }   /* the replay's Play stays hidden until the round has loaded */
-  html .infopanel .infoclose, html #infoClose {
-    display: block; margin: 8px auto 2px; min-width: 170px; padding: 13px 30px;
-    border: 2px solid var(--hud-line); border-image: none; border-radius: 999px; background: rgba(255, 255, 255, .08);
-    font-family: var(--hud-font); font-weight: 700; font-size: 15px; line-height: 1; letter-spacing: .16em; text-transform: uppercase;
-    color: #fff; -webkit-text-stroke: 0; text-shadow: none;
-    transition: background-color .15s, border-color .15s, transform .12s;
-  }
-  html .infopanel .infoclose:hover:not(:disabled), html #infoClose:hover:not(:disabled) { background: rgba(255, 255, 255, .15); border-color: var(--hud-hi); filter: none; transform: none; }
-  html .infopanel .infoclose:active:not(:disabled), html #infoClose:active:not(:disabled) { transform: scale(.96); }
-  html .infopanel::-webkit-scrollbar { width: 10px; }
-  html .infopanel::-webkit-scrollbar-thumb { background: rgba(196, 188, 210, .32); border-radius: 99px; border: 3px solid transparent; background-clip: padding-box; }
-  @media (max-width: 640px) { html .infopanel .paytable, html .infopanel .kvgrid { grid-template-columns: 1fr; } }
+
   /* autoplay: the twin-arrow icon button; while running it shows the rounds left and turns */
   .info.auto { width: auto; min-width: 34px; height: 34px; padding: 0 8px; display: inline-flex; align-items: center; gap: 6px; }
   .info.auto svg { width: 18px; height: 18px; fill: currentColor; stroke: currentColor; stroke-width: 2.6; stroke-linecap: butt; }
@@ -1025,67 +854,11 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   @keyframes autospin { to { transform: rotate(360deg); } }
   /* replay mode: a viewer, not a player — every way of staking is gone, not just disabled */
   body.replay .betbox, body.replay #bonusBtn, body.replay #autoBtn, body.replay #spinBtn { display: none; }
-  /* the Bet Replay card (stake-rgs-integration: the layout that passed review) - every figure a multiple of the base
-     bet; scaled to fit the window (bootReplay: --rpk), never scrolled; two columns in a short, wide window */
-  #replayWrap .rpcard { width: min(440px, calc(100vw - 20px)); max-height: none; overflow: visible; text-align: center; transform-origin: 50% 50%; scale: var(--rpk, 1); }
-  #replayWrap .rphead { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 0 12px; }
-  #replayWrap .rphead h3 { margin: 0; overflow-wrap: break-word; }
-  #replayWrap .rptag { font: 700 11px/1 var(--legible); letter-spacing: .22em; padding: 5px 11px 4px; border-radius: 999px; background: var(--gold, #FFC93C); color: #140d10; }
-  #replayWrap .rpbox { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 16px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 12px; padding: 11px 14px; margin: 0 0 10px; text-align: left; background: rgba(255, 255, 255, .04); }
-  #replayWrap .rpbox span { display: block; overflow-wrap: break-word; hyphens: auto; font: 600 11px/1.25 var(--legible); letter-spacing: .05em; text-transform: uppercase; color: var(--ink); opacity: .72; }
-  #replayWrap .rpbox b { display: block; font: 700 17px/1.3 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
-  #replayWrap .rpbox:last-child b { color: var(--gold, #FFC93C); }
-  #replayWrap .rpstatus { margin: 2px 0 8px; }
-  #replayWrap .rpstatus:empty { display: none; }
-  #replayWrap .rpgo { display: block; width: 100%; margin: 4px 0 10px; padding: 11px 18px; font-size: 16px; }
-  #replayWrap .rpfine { margin: 0; font-size: 11px; opacity: .72; }
-  @media (max-height: 340px) and (min-aspect-ratio: 3 / 2) {   /* Popout S and friends: the boxes side by side */
-    #replayWrap .rpcard { width: min(700px, calc(100vw - 16px)); padding: 10px 14px; }
-    #replayWrap .rphead { flex-direction: row; justify-content: center; margin: 0 0 8px; }
-    #replayWrap .rphead { flex-wrap: wrap; }
-    #replayWrap .rphead h3 { font-size: 20px; line-height: 1.1; }
-    #replayWrap .rpboxes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
-    #replayWrap .rpbox span { font-size: 10px; letter-spacing: .02em; text-transform: none; }
-    #replayWrap .rpbox { margin: 0 0 8px; padding: 7px 11px; gap: 5px; align-content: start; grid-template-columns: minmax(0, 1fr); }
-    #replayWrap .rpbox b { font-size: 14px; }
-    #replayWrap .rpgo { padding: 8px 16px; font-size: 14px; margin: 2px 0 6px; }
-  }
-  .infopanel h3 {
-    margin: 0 0 12px; font-family: var(--disp); font-size: 22px; letter-spacing: .06em;
-    text-transform: uppercase; color: var(--spray);
-  }
-  /* the descriptions read in plain text; the titles, anything in bold, the pay values and the
-     recent-rounds table keep the game's own faces */
-  .infopanel p { font-family: var(--read); font-size: 14px; line-height: 1.6; color: var(--ink); margin: 0 0 14px; }
-  .infopanel p.legal { color: var(--ink-soft); font-size: 11.5px; line-height: 1.7; }
-  .infopanel b, .infopanel strong { font-family: var(--legible); }
-  /* The plain buttons wear the sprayed boxes the rest of the UI does: the replay's Play on the
-     yellow pill, Close on the lime box, the count picks on the magenta box of the sound and info
-     buttons - each stretched to the text it carries. (The Bonus panel's Play and the auto play
-     picker's Start are lettered: .wordbtn.) */
-  .infoclose {
-    font-family: var(--disp); font-size: 16px; letter-spacing: .08em; text-transform: uppercase;
-    min-width: 150px; padding: 13px 30px 12px; border: 0;
-    background: linear-gradient(#FFE2A8, #FFB547 55%, #E07A12); border-radius: 999px; box-shadow: 0 0 0 2px #0A0A0F, 0 0 14px rgba(255, 181, 71, .45);
-    color: #171203; text-shadow: 0 2px 0 rgba(255, 255, 255, .22);
-    transition: transform .14s cubic-bezier(.3,.8,.4,1), filter .14s linear;
-  }
-  .infoclose:hover:not(:disabled) { transform: scale(1.04); filter: brightness(1.07); }
-  .infoclose:active:not(:disabled) { transform: scale(.96); }
+
   /* Close is a dismissal, not a go: the lime box, its corners kept by slicing */
-  #infoClose {
-    background: none; border: 16px solid transparent;
-    border-image: none 22% fill / 16px stretch;
-    padding: 2px 16px; color: #152300; text-shadow: 0 2px 0 rgba(255, 255, 255, .25);
-  }
-  .infoclose.ghost { background: transparent; color: var(--ink-soft); border-color: var(--line); margin-left: 10px; }
-  .infopanel .cost { font-family: var(--mono); font-size: 22px; font-weight: 700; letter-spacing: .12em; color: var(--gold); margin: 0 0 16px; }
+
   .info.off { opacity: .65; }
-  table.hist { width: 100%; border-collapse: collapse; font-family: var(--legible); font-size: 12px; margin-bottom: 6px; }
-  table.hist td, table.hist th { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  table.hist th { color: var(--ink-soft); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
-  table.hist td.win { color: var(--green); font-weight: 600; }
-  table.hist td.zero { color: var(--ink-soft); }
+
   .banner.mega .big { color: #FF7A1A; text-shadow: 0 4px 0 rgba(0,0,0,.75), 0 0 22px rgba(0,0,0,.9), 0 0 34px rgba(255, 122, 26,.55); }
 
   /* main — slots front and center, info cards beneath */
@@ -1756,13 +1529,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   /* Bonus chooser — a card in the middle of the screen that drifts very slightly, so it
      reads as floating over the game rather than pinned to it. The pop-in lives on the
      wrapper and the drift on the card itself: two transforms, two elements, no conflict. */
-  .bonuspop { animation: bonuspop .42s cubic-bezier(.2,.9,.3,1.35); }
-  @keyframes bonuspop {
-    0%   { transform: scale(.6) translateY(18px); opacity: 0; }
-    58%  { transform: scale(1.05) translateY(-4px); opacity: 1; }
-    80%  { transform: scale(.985); }
-    100% { transform: scale(1); }
-  }
+
   @keyframes bonusdrift {   /* a few px of wander, never enough to be hard to click */
     0%   { transform: translate(0, 0) rotate(0deg); }
     25%  { transform: translate(5px, -7px) rotate(.45deg); }
@@ -1776,74 +1543,16 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      its neon too: the plate's cyan tube lit and flickering like the button's (.bglow, below) */
   /* the plate and its shadow on a layer of their own: a filter on the heading itself would shade
      the tube's glow and keep it from screening onto the panel the way the button's does */
-  /* The feature-buy cards (owner, 2026-10-27): each is a plate of its own - a title plate, its
-     scatter big, the spins it gives, and its price as the x-cost over the money, both large
-     (Stake wants the price plain to see). The chosen card burns with a neon tube in its own
-     paint, lime for the Bonus and violet for the Extreme Bonus - the tube stutters now and then
-     like the symbols' .tglow and its halo breathes - and the other one is dimmed until the
-     pointer is on it. The description stays in the markup for assistive tech, out of sight. */
-  .bonuscard {
-    --acc: #FF7A1A; --acchi: #FFC08A; --accd: #6E2A06; --glow: 255, 42, 61;
-    container-type: inline-size;   /* the spins figure is sized to the card (cqw), so "10, 12, 15 or 17" always fits */
-    position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%;
-    background: linear-gradient(180deg, rgba(58, 54, 66, .96), rgba(24, 22, 30, .97) 56%, rgba(14, 13, 18, .98));
-    border: 2px solid #0b0a0d; border-radius: 16px;
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, .09), inset 0 -3px 0 rgba(0, 0, 0, .35), 0 5px 0 rgba(0, 0, 0, .45);
-    padding: 12px 10px; cursor: pointer; color: #fff;
-    /* the same 3D as the opening screen's plates (tiltPlates): the card tips toward the
-       cursor, lifts and grows a touch while the mouse is on it (--glare is the hover, eased),
-       its art rides above it and a sheen slides across it */
-    --mx: 0; --my: 0; --glare: 0;
-    transform: perspective(700px) rotateX(calc(var(--my) * -22deg)) rotateY(calc(var(--mx) * 22deg))
-      translateY(calc(var(--glare) * -3px)) scale(calc(1 + var(--glare) * .04));
-  }
-  .bonuscard::after {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    background: radial-gradient(circle at calc(50% + var(--mx) * 100%) calc(50% + var(--my) * 100%),
-      rgba(255,255,255,.26) 0%, rgba(255,255,255,.08) 28%, rgba(255,255,255,0) 60%);
-    opacity: var(--glare);
-  }
-  /* the card not chosen is dimmed - its title, its scatter and its spins, never its price, which
-     stays as plain to read as the chosen one's - until the pointer or the keyboard is on it */
-  .bonuscard .ttl, .bonuscard .cardart, .bonuscard .spins { transition: filter .25s ease, opacity .25s ease; }
-  .bonuscard:not(.on):not(:hover):not(:focus-visible) :is(.ttl, .spins) { filter: brightness(.55) saturate(.55); opacity: .85; }
+
   /* the title plate, in the card's paint */
-  /* the spins it gives: the figures large in white, FREE SPINS under them in the card's paint */
-  .bonuscard .spins {
-    display: flex; flex-direction: column; align-items: center; line-height: 1.05;
-    font-family: "Fredoka", var(--label); font-weight: 700; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase;
-    color: var(--acc); -webkit-text-stroke: 3px #0b0a0d; paint-order: stroke fill;
-  }
-  .bonuscard .spins b {
-    font-family: "Fredoka", var(--num); font-weight: 700; font-size: min(25px, 12.5cqw); letter-spacing: .03em; text-transform: none; white-space: nowrap;
-    color: #fff; -webkit-text-stroke: 4.5px #0b0a0d; margin-bottom: 2px;
-  }
-  /* its price (paintBonus): the x-cost over the money, on a dark well of its own */
-  .bonuscard .mult {
-    display: flex; flex-direction: column; align-items: center; width: 100%; margin-top: 2px; padding: 6px 6px 7px;
-    border-radius: 12px; background: rgba(0, 0, 0, .5); border: 2px solid rgba(0, 0, 0, .85);
-    box-shadow: inset 0 0 0 1px rgba(var(--glow), .22);
-  }
-  .bonuscard .mult b {
-    font-family: "Fredoka", var(--num); font-weight: 700; font-size: 26px; line-height: 1; letter-spacing: .04em;
-    color: #fff; -webkit-text-stroke: 4.5px #000; paint-order: stroke fill;
-  }
-  .bonuscard .mult span {
-    font-family: "Fredoka", var(--num); font-weight: 700; font-size: 17px; line-height: 1.2; letter-spacing: .05em;
-    color: var(--gold); -webkit-text-stroke: 3.5px #000; paint-order: stroke fill;
-  }
-  .bonuscard .desc {
-    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
-    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
-  }
+
   /* the neon, lit on the chosen card only: a tube hugging the card and a halo spilling off it */
   @keyframes ncardHalo { 0%, 100% { opacity: .6; transform: scale(.985); } 50% { opacity: 1; transform: scale(1.02); } }
   @keyframes ncardTube {
     0%, 100% { opacity: .95; } 37% { opacity: 1; } 38% { opacity: .25; } 39% { opacity: 1; }
     41% { opacity: .4; } 42.5% { opacity: 1; } 70% { opacity: .85; }
   }
-  .bonuscard:disabled { transform: none; opacity: .4; cursor: default; }   /* a card that cannot be bought lies flat */
-  .bonuscard:disabled::after { display: none; }
+
   /* bet stepper inside the panel — same control as the bar, driving the same bet, on a dark well
      of its own with the bar's own - and + plates (and their live rims) a size up */
   /* the words and figures in the info panel's lettering (owner, 2026-10-26) */
@@ -1851,17 +1560,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 /* the glyph is in the art */
   #bonusBetUp   { background-image: none; }
   #bonusBetDown { background-image: none; }
-  /* a phone keeps the two cards side by side, each a size down, so the whole buy fits one screen
-     (upright only: a narrow window lying on its side, like the 400x225 popout, takes the sideways
-     layout below instead) */
-  @media (max-width: 560px) and (orientation: portrait) {
-/* the note's second line clear of the plate's dripping bottom rim */
-    .bonuscard { padding: 9px 6px; gap: 5px; border-radius: 14px; }
-    .bonuscard .spins { font-size: 10.5px; letter-spacing: .1em; }
-    .bonuscard .spins b { -webkit-text-stroke-width: 3.5px; }   /* its size follows the card (10cqw) */
-    .bonuscard .mult b { font-size: 21px; }
-    .bonuscard .mult span { font-size: 14px; }
-  }
+
   /* a short window: the heading and the scatters give up some height first */
 
   /* ...but a short upright phone (an iPhone SE's 375x667) keeps the phone's room under the note */
@@ -1870,44 +1569,16 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      PLAY it printed over the plate's frayed bottom rim on desktop and phone - the rim is drawn to
      the plate's height, so no fixed padding clears it everywhere). The sideways layout below is a
      grid with its own places and keeps the note across the foot. */
-  /* A short, wide window - a laptop's 576-680 px, the 800x450 and 400x225 popouts, a phone on its
-     side - lays the buy out sideways (2026-10-27): the two cards on the left; the bet, the total and
-     PLAY on the right; the heading over both and the note under both. It needs half the height, so
-     it is drawn near full size where the upright panel was shrunk to a quarter. The panel keeps one
-     design width here and fitBonus scales it to the window, width and height both. */
 
-  @media (prefers-reduced-motion: reduce) {
-    .bonuspop, .bonuspanel, .bonuscard .nhalo, .bonuscard .ntube { animation: none !important; }
-  }
-  /* The rules panel rises out of the bar too, standing just over the HUD's top edge (--hud-top,
-     set when it opens). No dim behind it (owner, 2026-11-03: just the HUD and the panel): the
-     wrap stays a clear layer over the page, so a press anywhere outside the panel closes it. */
-  #infoWrap {
-    align-items: flex-end; padding: 16px 16px calc(var(--hud-top, 150px) + 12px);
-  }
   /* The bonus shop and the rules panel blur the whole screen behind them - wall, board, characters
      and HUD (owner, 2026-11-05) - with a slight dim. The wrap itself is that one layer: it fades in
      here and out with showMenu's exit, and a press on it outside the panel still closes the menu.
      A lighter blur on phones, where the GPU has less to spare. */
-  #bonusWrap, #infoWrap {
-    background: rgba(8, 6, 10, .34);
-    -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
-    animation: menuBlurIn .18s ease-out;
-  }
-  @keyframes menuBlurIn { from { opacity: 0; } to { opacity: 1; } }
+
   /* a phone: no blur at all (perf, 2026-11-10 - the live board and scene animate under it, so the blur was
      redone every frame over the whole screen); a darker veil instead */
-  @media (max-width: 760px), (max-height: 520px) {
-    #bonusWrap, #infoWrap { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(8, 6, 10, .62); }
-  }
-  #infoWrap .infopanel {
-    max-height: calc(100vh - var(--hud-top, 150px) - 44px); transform-origin: 50% 100%;
-    animation: infoRise .3s cubic-bezier(.2, .9, .3, 1.1);
-  }
-  @keyframes infoRise { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
-  /* (the 2026-11-03 fade of the board and the pair while the menu is up is gone: the menus blur the
-     whole screen instead - #bonusWrap, #infoWrap above) */
-  @media (prefers-reduced-motion: reduce) { #infoWrap .infopanel, #bonusWrap, #infoWrap { animation: none; } }
+
+
   /* Portrait phone layout (the characters' own rules are up with the other character rules):
      the tag on the wall moves up to the top quarter so the pair stands in front of it, the
      board drops to the bottom of its column so it sits just above the controls, and the
@@ -1924,7 +1595,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     :root { --wall-x: 6%; }   /* an upright phone sees the summit hut and the trail sign beside the board */
     .main { justify-content: flex-end; }
   }
-  #bonusWrap .bc.on { box-shadow: 0 0 0 2px var(--acc), 0 0 30px color-mix(in srgb, var(--acc) 50%, transparent); }
+
   /* the figure on its way down from the board to the bar */
   .winpop.winfly { position: fixed; z-index: 60; animation: none; will-change: transform, opacity; }
 
@@ -2027,46 +1698,10 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   @keyframes lcSub { 0% { opacity: 0; translate: 0 40px; scale: .7; } 100% { opacity: 1; translate: 0 0; scale: 1; } }
   @media (prefers-reduced-motion: reduce) { .lastch, .lastch::after, .lastch *, .fsplus { animation: none !important; } }
 
-  /* The bonus shop (Tipsy Harvest's format, in our paint): a row of cards - each a banner of its own
-     (art/ui-src/bonus_banners: a night street scene with the scatter on it), its heat in drips, its
-     name, a line on what it does, the max win, the price at the live bet and GET - over a bar with the
-     balance and the bet to play. GET asks once more (CONFIRM) before it charges. */
-  .bshop {
-    position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px;
-    padding: 18px 20px 20px; font-family: "Fredoka", var(--num); color: #f4f1f8;
-  }
-  .bshoptitle {
-    margin: 0; font-family: "Fredoka", var(--num); font-weight: 700; font-size: 22px; letter-spacing: .22em;
-    text-transform: uppercase; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .5);
-  }
-  .bshopx {
-    position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; padding: 0; border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, .25); background: rgba(20, 18, 24, .7); cursor: pointer; color: #fff;
-  }
-  .bshopx::before, .bshopx::after { content: ""; position: absolute; left: 50%; top: 50%; width: 18px; height: 3px; border-radius: 2px; background: currentColor; translate: -50% -50%; rotate: 45deg; }
-  .bshopx::after { rotate: -45deg; }
-  .bshopx:hover { border-color: #fff; }
 /* the banner art carries its own icon */
   @keyframes bsArm { to { filter: brightness(1.18); transform: scale(1.03); } }
   /* the bar under the cards: what you have, and what each spin plays */
-  .bshopbar {
-    display: flex; align-items: center; gap: 22px; padding: 10px 26px; border-radius: 16px;
-    background: var(--hud-fill); border: 2px solid #000; box-shadow: 0 0 0 2px rgba(255, 255, 255, .06) inset;
-  }
-  .bsstat { display: flex; flex-direction: column; gap: 3px; }
-  .bsstat .lbl { font-weight: 600; font-size: 14px; letter-spacing: .16em; text-transform: uppercase; color: var(--hud-soft); }
-  .bsstat .val { font-weight: 700; font-size: 28px; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .bsplay { align-items: center; }
-  .bssep { width: 2px; align-self: stretch; background: rgba(255, 255, 255, .16); }
-  .bsbet { display: flex; align-items: center; gap: 14px; }
-  .bshop #bonusBetDown, .bshop #bonusBetUp {
-    position: relative; width: 32px; height: 32px; padding: 0; border: 0; background: #fff; cursor: pointer; filter: none; transform: none;
-    -webkit-mask: var(--chev) center / 70% no-repeat; mask: var(--chev) center / 70% no-repeat;
-  }
-  .bshop #bonusBetUp { rotate: 180deg; }
-  .bshop #bonusBetDown:hover:not(:disabled), .bshop #bonusBetUp:hover:not(:disabled) { background: var(--hud-on); }
-  .bshop #bonusBetDown:disabled, .bshop #bonusBetUp:disabled { opacity: .3; cursor: default; }
-  .bshop #bonusBetDown::before, .bshop #bonusBetUp::before { content: none; }
+
   :root {
     --drip: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'><path d='M10 1C10 1 3 10 3 15a7 7 0 0 0 14 0C17 10 10 1 10 1z'/></svg>");
     --chev: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'><path d='M5 9l7 7 7-7'/></svg>");
@@ -2281,156 +1916,15 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      NAUGHTY LIST): dark rounded cards, the art fading into the card, the logo, a line on what it is, the price
      at the live bet and a pill - green PLAY for a bonus, amber ACTIVATE for a special spin. The bet arrows
      with the bet at the foot, the close X in the corner. A phone stacks the cards and scrolls. */
-  #bonusWrap { padding: 0; }
-  #bonusWrap .bonuspop { max-height: 100vh; max-width: 100vw; overflow-y: auto; overflow-x: hidden; padding: 18px; transform-origin: 50% 50%; scrollbar-width: thin; }
-  #bonusWrap .bonuspop.fit { max-height: none; overflow: visible; }
-  #bonusWrap .bshop { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 14px; width: min(980px, calc(100vw - 36px));
-    padding: 18px 20px 16px; border-radius: 22px; background: linear-gradient(180deg, rgba(22, 16, 30, .96), rgba(10, 8, 16, .97));
-    border: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 24px 60px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 122, 26, .15); font-family: "Fredoka", var(--num); color: #f4f1f8; }
-  #bonusWrap .bshoptitle { text-align: center; font-size: 20px; letter-spacing: .26em; margin: 0 0 2px; }
-  #bonusWrap .bshopx { top: 12px; right: 12px; z-index: 3; }
-  #bonusWrap .bsrow { display: grid; gap: 14px; }
-  #bonusWrap .bsrow.wide { grid-template-columns: 1fr 1fr; }
-  #bonusWrap .bsrow.tall { grid-template-columns: 1fr 1fr 1fr; }
-  #bonusWrap .bc { --acc: #FF7A1A; position: relative; overflow: hidden; border-radius: 18px; background: #120d18; isolation: isolate;
-    border: 1px solid rgba(255, 255, 255, .09); box-shadow: 0 10px 24px rgba(0, 0, 0, .5); display: flex; transition: transform .2s ease, box-shadow .2s ease; }
-  #bonusWrap .bc:hover { transform: translateY(-3px); box-shadow: 0 16px 30px rgba(0, 0, 0, .6), 0 0 0 1px color-mix(in srgb, var(--acc) 60%, transparent), 0 0 24px color-mix(in srgb, var(--acc) 30%, transparent); }
-  #bonusWrap .bc.armed { box-shadow: 0 0 0 2px var(--acc), 0 0 30px color-mix(in srgb, var(--acc) 50%, transparent); }
-  #bonusWrap .bc .bcart { position: absolute; z-index: -1; object-fit: cover; pointer-events: none; }
-  #bonusWrap .bc.wide { min-height: 196px; }
-  #bonusWrap .bc.wide .bcart { right: 0; top: 0; height: 100%; width: 68%; object-position: 78% 50%;   /* (the plain 16:9 pictures: their subject in the right half) */
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 46%); mask-image: linear-gradient(90deg, transparent 0, #000 46%); }
-  #bonusWrap .bc.tall { flex-direction: column; min-height: 400px; }
-  #bonusWrap .bc.tall .bcart { left: 0; top: 0; width: 100%; height: 74%; object-position: 50% 30%;
-    -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 100%); mask-image: linear-gradient(180deg, #000 52%, transparent 100%); }
-  #bonusWrap .bcbody { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; }
-  #bonusWrap .bc.wide .bcbody { width: 56%; justify-content: center; background: linear-gradient(90deg, rgba(18, 13, 24, .95) 60%, transparent); }
-  #bonusWrap .bc.tall .bcbody { margin-top: auto; align-items: center; text-align: center; padding-top: 0; }
-  #bonusWrap .bclogo { width: 100%; max-width: 270px; height: 64px; object-fit: contain; object-position: left center; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .7)); }
-  #bonusWrap .bc.tall .bclogo { object-position: center; height: 70px; }
-  #bonusWrap .bcdesc { margin: 0; font-family: "Fredoka", var(--read); font-weight: 500; font-size: 14px; line-height: 1.35; color: rgba(244, 241, 248, .82); min-height: 2.7em; }
-  #bonusWrap .bcodds { margin: -4px 0 0; font-size: 12px; letter-spacing: .04em; color: #FFB547; }
-  #bonusWrap .bcfoot { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
-  #bonusWrap .bc.tall .bcfoot { flex-direction: column; gap: 8px; }
-  #bonusWrap .bcprice { display: flex; flex-direction: column; line-height: 1.05; }
-  #bonusWrap .bc.tall .bcprice { align-items: center; }
-  #bonusWrap .bcprice b { font-size: 24px; font-weight: 700; color: #FFA640; text-shadow: 0 0 12px rgba(255, 166, 64, .35); white-space: nowrap; }
-  #bonusWrap .bcprice small { font-size: 12px; letter-spacing: .12em; color: rgba(244, 241, 248, .55); text-transform: uppercase; }
-  #bonusWrap .bcbtn { flex: none; min-width: 132px; padding: 11px 22px; border-radius: 999px; border: 0; cursor: pointer;
-    font-family: "Fredoka", var(--num); font-weight: 700; font-size: 16px; letter-spacing: .14em; text-transform: uppercase; color: #fff;
-    background: linear-gradient(180deg, #4BE36A, #1E9E3C); box-shadow: 0 4px 0 #136b28, 0 6px 16px rgba(30, 158, 60, .45); text-shadow: 0 1px 0 rgba(0, 0, 0, .35);
-    transition: filter .15s, transform .1s; margin-left: auto; }
-  #bonusWrap .bc.tall .bcbtn { margin-left: 0; width: 100%; }
-  #bonusWrap .bcbtn.amber { background: linear-gradient(180deg, #FFD07A, #F29A1F); box-shadow: 0 4px 0 #a5600c, 0 6px 16px rgba(242, 154, 31, .45); color: #2a1600; text-shadow: 0 1px 0 rgba(255, 255, 255, .4); }
-  #bonusWrap .bcbtn:hover:not(:disabled) { filter: brightness(1.12); }
-  #bonusWrap .bcbtn:active:not(:disabled) { transform: translateY(2px); }
-  #bonusWrap .bcbtn.confirm { animation: bcConfirm .7s ease-in-out infinite alternate; }
-  @keyframes bcConfirm { to { filter: brightness(1.3); box-shadow: 0 4px 0 rgba(0, 0, 0, .3), 0 0 24px var(--acc); } }
-  #bonusWrap .bcbtn:disabled { filter: grayscale(.85) brightness(.6); cursor: not-allowed; }
-  #bonusWrap .bshopbar { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 10px 14px 2px; border-top: 1px solid rgba(255, 255, 255, .08); }
-  #bonusWrap .bsstat { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  #bonusWrap .bsstat .lbl { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: rgba(244, 241, 248, .55); }
-  #bonusWrap .bsstat .val { font-size: 20px; font-weight: 700; }
-  #bonusWrap .bsbet { display: flex; align-items: center; gap: 12px; }
-  #bonusWrap .bsbet button { width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .25); background: #1d1626; color: #fff; cursor: pointer; position: relative; padding: 0; }
-  #bonusWrap .bsbet button::before { content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; border-left: 3px solid currentColor; border-bottom: 3px solid currentColor; translate: -35% -50%; rotate: 45deg; }
-  #bonusWrap .bsbet #bonusBetUp::before { rotate: -135deg; translate: -65% -50%; }
-  #bonusWrap .bsbet button:disabled { opacity: .35; cursor: default; }
-  #bonusWrap .bshop #bonusBetDown, #bonusWrap .bshop #bonusBetUp { -webkit-mask: none; mask: none; rotate: none; width: 46px; height: 46px; border-radius: 50%;
-    background: radial-gradient(circle at 50% 35%, #3a2c48, #1d1626 70%); border: 2px solid #FFB547; color: #fff;
-    box-shadow: 0 0 10px rgba(255, 181, 71, .35), inset 0 1px 0 rgba(255, 255, 255, .15); }
-  #bonusWrap .bshop #bonusBetDown::before, #bonusWrap .bshop #bonusBetUp::before { width: 14px; height: 14px; border-left-width: 4px; border-bottom-width: 4px; }
-  #bonusWrap .bshop #bonusBetDown:hover:not(:disabled), #bonusWrap .bshop #bonusBetUp:hover:not(:disabled) { background: #2a2036; border-color: #FFB547; color: #FFB547; }
-  #bonusWrap .bshop #bonusBetDown::before, #bonusWrap .bshop #bonusBetUp::before { content: ""; }
-  #bonusWrap .bshopbar { background: transparent; border: 0; border-top: 1px solid rgba(255, 255, 255, .08); border-radius: 0; box-shadow: none; }
-  /* The buy panel, flat TV-cartoon like the HUD and the symbols (owner, 2026-11-13: "all the graphics in the buy
-     bonus hud" - no gloss, no gradient-lit buttons, no glows): solid blue and navy, thick ink outlines and hard
-     offset shadows; PLAY orange, ACTIVATE white, the bet arrows orange. */
-  #bonusWrap .bshop { background: #1F45B8; border: 4px solid #0C0C12; box-shadow: 7px 9px 0 #0C0C12; }
-  #bonusWrap .bshoptitle { color: #fff; text-shadow: 2px 3px 0 #0C0C12; }
-  /* the card's colour edge (owner, 2026-11-17): a plain dark border at rest, and the card's own colour all the way
-     round it - a real border, so the drop shadow never hides a side - only while it is hovered or selected (an armed
-     buy, or NAUGHTY CHANCE / NOG BOMB switched on) */
-  #bonusWrap .bc { background: #14245E; border: 3px solid #0C0C12; box-shadow: 4px 6px 0 #0C0C12; transition: border-color .15s ease, box-shadow .15s ease; }
-  #bonusWrap .bc:hover { border-color: var(--acc); box-shadow: 0 0 0 2px #0C0C12, 4px 6px 0 2px #0C0C12, 0 0 22px color-mix(in srgb, var(--acc) 65%, transparent); }
-  #bonusWrap .bc.armed, #bonusWrap .bc.on { border-color: var(--acc); box-shadow: 0 0 0 2px #0C0C12, 4px 6px 0 2px #0C0C12, 0 0 30px var(--acc); filter: brightness(1.06); }
-  #bonusWrap .bc.wide .bcbody { background: linear-gradient(90deg, #14245E 62%, transparent); }
-  #bonusWrap .bclogo { filter: drop-shadow(3px 4px 0 #0C0C12); }
-  #bonusWrap .bcdesc { color: #fff; }
-  #bonusWrap .bcprice b { color: #FF9A40; text-shadow: 2px 2px 0 #0C0C12; }
-  #bonusWrap .bcprice small, #bonusWrap .bsstat .lbl { color: #CFE0FF; }
-  #bonusWrap .bcbtn { background: #FF7A1A; color: #fff; border: 3px solid #0C0C12; box-shadow: 3px 4px 0 #0C0C12; text-shadow: 2px 2px 0 #0C0C12; }
-  #bonusWrap .bcbtn.amber { background: #fff; color: #1F45B8; border: 3px solid #0C0C12; box-shadow: 3px 4px 0 #0C0C12; text-shadow: none; }
-  #bonusWrap .bcbtn:hover:not(:disabled) { filter: none; background: #FF9A40; }
-  #bonusWrap .bcbtn.amber:hover:not(:disabled) { background: #FFE9D6; }
-  #bonusWrap .bcbtn:active:not(:disabled) { transform: translate(2px, 3px); box-shadow: 1px 1px 0 #0C0C12; }
-  #bonusWrap .bshop #bonusBetDown, #bonusWrap .bshop #bonusBetUp { background: #FF7A1A; border: 3px solid #0C0C12; box-shadow: 2px 3px 0 #0C0C12; color: #fff; }
-  #bonusWrap .bshop #bonusBetDown:hover:not(:disabled), #bonusWrap .bshop #bonusBetUp:hover:not(:disabled) { background: #FF9A40; border-color: #0C0C12; color: #fff; }
-  #bonusWrap .bshopbar { border-top: 3px solid #0C0C12; }
-  #bonusWrap .bshopx { background: #FF7A1A; border: 3px solid #0C0C12; box-shadow: 2px 3px 0 #0C0C12; color: #fff; }
-  #bonusWrap .bsbet .val { min-width: 110px; text-align: center; }
-  #bonusWrap .bssep { width: 1px; height: 34px; background: rgba(255, 255, 255, .12); }
-  /* A phone (owner, 2026-11-10: no scrolling): the two special spins as compact rows, the three bonuses side
-     by side as small upright cards - the whole buy on one screen, fitBonus() scaling only what is left over */
-  @media (max-width: 760px) {
-    #bonusWrap .bonuspop { padding: 8px; }
-    #bonusWrap .bshop { padding: 12px 10px 10px; gap: 10px; width: calc(100vw - 16px); max-width: 520px; }
-    #bonusWrap .bshoptitle { font-size: 17px; }
-    #bonusWrap .bshopx { top: 8px; right: 8px; }
-    #bonusWrap .bsrow.wide { grid-template-columns: 1fr; gap: 8px; }
-    #bonusWrap .bsrow.tall { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    #bonusWrap .bc { border-radius: 14px; }
-    #bonusWrap .bc.wide { flex-direction: row; min-height: 124px; }
-    #bonusWrap .bc.wide .bcart { width: 60%;
-      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 50%); mask-image: linear-gradient(90deg, transparent 0, #000 50%); }
-    #bonusWrap .bc.wide .bcbody { width: 70%; padding: 10px 12px; gap: 5px; background: linear-gradient(90deg, rgba(18, 13, 24, .96) 62%, transparent); }
-    #bonusWrap .bc.tall { min-height: 262px; }
-    #bonusWrap .bc.tall .bcart { height: 62%; }
-    #bonusWrap .bc.tall .bcbody { padding: 0 6px 8px; gap: 4px; }
-    #bonusWrap .bclogo { height: 38px; }
-    #bonusWrap .bc.tall .bclogo { height: 34px; }
-    #bonusWrap .bcdesc { font-size: 12px; line-height: 1.3; min-height: 0; }
-    #bonusWrap .bc.tall .bcdesc { font-size: 10.5px; line-height: 1.25; }
-    #bonusWrap .bcodds { font-size: 11px; margin-top: -2px; }
-    #bonusWrap .bcfoot { flex-direction: row; align-items: center; gap: 10px; margin-top: 2px; }
-    #bonusWrap .bc.tall .bcfoot { flex-direction: column; gap: 5px; }
-    #bonusWrap .bcprice b { font-size: 18px; }
-    #bonusWrap .bc.tall .bcprice b { font-size: 15px; }
-    #bonusWrap .bcprice small { font-size: 10px; }
-    #bonusWrap .bcbtn { min-width: 0; width: auto; padding: 8px 16px; font-size: 13px; margin-left: 0; }
-    #bonusWrap .bc.tall .bcbtn { width: 100%; padding: 7px 4px; font-size: 12px; }
-    #bonusWrap .bshopbar { gap: 12px; padding-top: 8px; }
-    #bonusWrap .bsbet .val { min-width: 84px; }
-  }
+
+
   /* The buy panel in black and white (owner, 2026-11-19: "make the blue and orange a more simple 0.5 transparent hud
      thats black and white for the buy bonus hud"): one black sheet at half opacity with a white keyline, the cards a
      faint white wash on it with a thin white edge (solid white when hovered or picked), white type, PLAY a white pill
      with black lettering, ACTIVATE / the bet arrows / the close X white outlines that fill white when pressed. No
      colour but the card art. Last in the sheet, so it beats the phone rules above as well. */
-  #bonusWrap .bshop { background: rgba(0, 0, 0, .5); border: 2px solid rgba(255, 255, 255, .85); box-shadow: none; color: #fff; }
-  #bonusWrap .bshoptitle { color: #fff; text-shadow: none; }
-  #bonusWrap .bc { --acc: #fff; background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(255, 255, 255, .45); box-shadow: none; }
-  #bonusWrap .bc:hover { border-color: #fff; box-shadow: 0 0 0 1px #fff; transform: none; }
-  #bonusWrap .bc.armed, #bonusWrap .bc.on { border-color: #fff; box-shadow: 0 0 0 2px #fff, 0 0 18px rgba(255, 255, 255, .45); filter: none; }
-  #bonusWrap .bc.wide .bcbody { background: linear-gradient(90deg, rgba(0, 0, 0, .55) 58%, transparent); }
-  #bonusWrap .bclogo { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
-  #bonusWrap .bcdesc { color: rgba(255, 255, 255, .9); }
-  #bonusWrap .bcodds { color: #fff; }
-  #bonusWrap .bcprice b { color: #fff; text-shadow: none; }
-  #bonusWrap .bcprice small, #bonusWrap .bsstat .lbl { color: rgba(255, 255, 255, .62); }
-  #bonusWrap .bcbtn, #bonusWrap .bcbtn:not(:disabled) { background: #fff; color: #000; border: 2px solid #fff; box-shadow: none; text-shadow: none; }
-  #bonusWrap .bcbtn.amber, #bonusWrap .bcbtn.amber:not(:disabled) { background: transparent; color: #fff; border: 2px solid #fff; }
-  #bonusWrap .bcbtn:hover:not(:disabled) { background: rgba(255, 255, 255, .82); filter: none; }
-  #bonusWrap .bcbtn.amber:hover:not(:disabled) { background: #fff; color: #000; }
-  #bonusWrap .bcbtn:active:not(:disabled) { transform: scale(.97); box-shadow: none; }
-  #bonusWrap .bcbtn.confirm { animation: bcConfirmBW .7s ease-in-out infinite alternate; }
-  @keyframes bcConfirmBW { from { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } to { box-shadow: 0 0 0 4px rgba(255, 255, 255, .35), 0 0 22px rgba(255, 255, 255, .55); } }
-  #bonusWrap .bcbtn:disabled { background: transparent; color: rgba(255, 255, 255, .4); border-color: rgba(255, 255, 255, .25); filter: none; }
-  #bonusWrap .bshop #bonusBetDown, #bonusWrap .bshop #bonusBetUp, #bonusWrap .bshopx { background: transparent; border: 2px solid #fff; box-shadow: none; color: #fff; }
-  #bonusWrap .bshop #bonusBetDown:hover:not(:disabled), #bonusWrap .bshop #bonusBetUp:hover:not(:disabled), #bonusWrap .bshopx:hover { background: #fff; border-color: #fff; color: #000; }
-  #bonusWrap .bshopbar { border-top: 1px solid rgba(255, 255, 255, .35); }
-  #bonusWrap .bssep { background: rgba(255, 255, 255, .35); }
-  @media (max-width: 760px) { #bonusWrap .bc.wide .bcbody { background: linear-gradient(90deg, rgba(0, 0, 0, .6) 60%, transparent); } }
+
+
   /* a bigger board (owner, 2026-11-10: "make the square bigger"): on a wide screen the page is fitted by its
      height, so the empty bands above the topper and between the frame and the bar went - the board
      takes the room (about 11% bigger at 16:9); the side padding is thinner for a phone, fitted by width */
@@ -2522,8 +2016,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .skcoin b { position: absolute; left: -100%; top: 0; width: 300%; height: 100%; opacity: 0; background: url("assets/sacks/coin_mb.webp") center / 100% 100% no-repeat; }
   .sktrail { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   @media (prefers-reduced-motion: reduce) { .sk .skart, .sk .skpick, .skburst { animation: none !important; } .sk { transition: none; } }
-  /* the pop-ups' info panel keeps its own dark paint, so its text stays easy to read */
-  html .infopanel { background: rgba(8, 8, 10, .9) !important; border-color: rgba(255, 255, 255, .6) !important; }
+
   /* ---------- Slay Ride board: dark night-blue planks behind the reels (art/highpeaks/raw/board_bg.png) ---------- */
   .boardplate { background: linear-gradient(rgba(4, 8, 24, .35), rgba(4, 8, 24, .55)), url("assets/board_bg.webp") center / cover, #0a0c18 !important;
     /* (owner, 2026-11-18: "make sure the boarder outline and the background matches the size and doesnt leave any gaps")
@@ -2584,7 +2077,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   }
   @media (prefers-reduced-motion: reduce) { .reel.antic::after { animation: none; opacity: .5; } }
 
-
   /* The yeti's box (placeYeti, yeti.js): right of the board in the room beside it (--side, from fitToScreen), his feet
      on the frame's bottom log, as tall as about 60% of the frame - under the bonus counter, which stands at the top of
      the glass on the same side and draws over him (it comes after him in the page). He is sized by the box's height
@@ -2633,15 +2125,14 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      (assets/cards/card_*.webp, tools/slayride/install_feature_cards.py, which writes the block after this). Before: the
      board's own log frame, a carved plank for the title, a pale frosted panel for the copy, snow on top and icicles.
      They DROP in one after another, land with a bounce and a puff of snow (fanPlates), and then hang and sway like
-     signs on a nail - turning about their top edge, each at its own pace - instead of floating. Each icon bobs over
-     a slow wheel of rays in its feature's colour. */
+     signs on a nail - turning about their top edge, each at its own pace - instead of floating. Each icon bobs.
+     (their titles, and the sacks' prize tag: panels.css) */
   .fbox { animation: fsway 4.2s ease-in-out infinite; filter: drop-shadow(0 12px 14px rgba(4, 12, 40, .5)); }
-  .fbox:nth-child(1) { --fa: #B77BFF; }
-  .fbox:nth-child(2) { --fa: #6BD052; animation-duration: 4.9s; animation-delay: -1.3s; }
-  .fbox:nth-child(3) { --fa: #5CC8FF; animation-duration: 4.5s; animation-delay: -2.6s; }
+  .fbox:nth-child(2) { animation-duration: 4.9s; animation-delay: -1.3s; }
+  .fbox:nth-child(3) { animation-duration: 4.5s; animation-delay: -2.6s; }
   /* a sign turning about its top edge: its middle swings the other way by half its height times the angle */
   @keyframes fsway { 0%, 100% { rotate: 1.3deg; translate: -1.55% 0; } 50% { rotate: -1.3deg; translate: 1.55% 0; } }
-  .fbox:hover { filter: drop-shadow(calc(var(--mx) * -22px) calc(16px - var(--my) * 14px) 22px rgba(4, 12, 40, .7)) drop-shadow(0 0 20px color-mix(in srgb, var(--fa, #fff) 55%, transparent)); }
+  .fbox:hover { filter: drop-shadow(calc(var(--mx) * -22px) calc(16px - var(--my) * 14px) 22px rgba(4, 12, 40, .7)); }
   .fbox .fin { left: var(--fin-l, 13.5%); right: var(--fin-r, 13.5%); top: var(--fin-t, 11.4%); bottom: var(--fin-b, 15.5%); }
   /* CARDS-BEGIN */
   /* (install_feature_cards.py) the three intro cards: one box, one aspect, each its own picture and text box */
@@ -2650,18 +2141,9 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .fbox:nth-child(2) { --cimg: url("assets/cards/card_bonus.webp"); --fin-l: 15.24%; --fin-r: 15.07%; --fin-t: 20.64%; --fin-b: 11.09%; }
   .fbox:nth-child(3) { --cimg: url("assets/cards/card_extreme.webp"); --fin-l: 15.28%; --fin-r: 15.06%; --fin-t: 16.34%; --fin-b: 11.14%; }
   /* CARDS-END */
-  /* the title is inked on the parchment (2026-12-17, the wood-and-ice cards: cream letters on cream paper were lost):
-     deep red letters with a cream edge and a soft drop */
-  .fbox h3 { height: 15cqw; width: 86%; align-self: center; margin: 0 0 3.2cqw; font-size: 5.3cqw; letter-spacing: .07em; line-height: 1.08;
-    color: #8A1C0E; -webkit-text-stroke: .7cqw #FFF6DE; paint-order: stroke fill; text-shadow: 0 .45cqw 0 rgba(70, 30, 8, .35); }
   .fbox p, .fbox p.fshort { color: #1C3260; }
   .fbox p b, .fbox p.fshort b { color: #C4430A; }
   .fbox .ficon { isolation: isolate; margin-top: 1cqw; }
-  .fbox .ficon::before { content: ""; position: absolute; inset: -20%; z-index: -1; border-radius: 50%; opacity: .85;
-    background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--fa, #5CC8FF) 70%, transparent) 0 10deg, transparent 10deg 24deg);
-    -webkit-mask: radial-gradient(circle, #000 24%, transparent 68%); mask: radial-gradient(circle, #000 24%, transparent 68%);
-    animation: fhalo 16s linear infinite; }
-  @keyframes fhalo { to { rotate: 360deg; } }
   .fbox .ficon img { animation: ficonBob 2.8s ease-in-out infinite; }
   .fbox:nth-child(2) .ficon img { animation-delay: -.9s; }
   .fbox:nth-child(3) .ficon img { animation-delay: -1.8s; }
@@ -2670,56 +2152,18 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   @container (max-width: 170px) { .fbox .ficon { width: 36%; margin-top: 0; } .fbox h3 { margin-bottom: 1.5cqw; } }   /* (a phone's card) */
   /* the puff of snow a card kicks up as it lands (fanPlates) */
   .fpuff { position: fixed; z-index: 3; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff 35%, rgba(255, 255, 255, .55) 62%, rgba(255, 255, 255, 0) 72%); }
-  @media (prefers-reduced-motion: reduce) { .fbox .ficon::before, .fbox .ficon img { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .fbox .ficon img { animation: none !important; } }
 
   /* THE BONUS BUY MENU keeps its black-and-white glass (owner rule, 2026-11-10) and comes alive: the cards rise in
      one after another, their pictures breathe (a slow push-in, each on its own beat), the lettering floats, snow
      drifts down behind the cards, and the card under the pointer lifts with its picture pushed in. */
-  #bonusWrap .bshop { isolation: isolate; backdrop-filter: blur(3px); }
-  #bonusWrap .bssnow { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
-  #bonusWrap .bssnow i { position: absolute; left: 0; right: 0; top: -260px; bottom: 0; opacity: .5;
-    background-image: radial-gradient(circle at 20px 30px, #fff 0 2px, transparent 3px), radial-gradient(circle at 130px 90px, #fff 0 1.5px, transparent 2.5px),
-      radial-gradient(circle at 210px 180px, #fff 0 2.4px, transparent 3.4px), radial-gradient(circle at 80px 220px, #fff 0 1.6px, transparent 2.6px);
-    background-size: 260px 260px; animation: bsSnow 9s linear infinite; will-change: transform; }
-  #bonusWrap .bssnow i + i { opacity: .28; background-size: 170px 170px; top: -170px; animation: bsSnow2 6.5s linear infinite; }
-  @keyframes bsSnow { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(26px, 260px, 0); } }
-  @keyframes bsSnow2 { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-17px, 170px, 0); } }
-  #bonusWrap .bshoptitle { animation: bsTitle .55s cubic-bezier(.2, .9, .3, 1.2) both; }
-  @keyframes bsTitle { from { opacity: 0; letter-spacing: .6em; } to { opacity: 1; letter-spacing: .26em; } }
-  #bonusWrap .bc { animation: bcRise .5s cubic-bezier(.2, .9, .3, 1.15) both; transition: transform .22s cubic-bezier(.2, .9, .3, 1.3), border-color .15s ease, box-shadow .2s ease; }
-  #bonusWrap .bsrow.wide .bc:nth-child(1) { animation-delay: .06s; }
-  #bonusWrap .bsrow.wide .bc:nth-child(2) { animation-delay: .12s; }
-  #bonusWrap .bsrow.tall .bc:nth-child(1) { animation-delay: .18s; }
-  #bonusWrap .bsrow.tall .bc:nth-child(2) { animation-delay: .25s; }
-  #bonusWrap .bsrow.tall .bc:nth-child(3) { animation-delay: .32s; }
-  @keyframes bcRise { from { opacity: 0; translate: 0 26px; scale: .96; } to { opacity: 1; translate: 0 0; scale: 1; } }
-  #bonusWrap .bc:hover { transform: translateY(-5px); border-color: #fff; box-shadow: 0 0 0 1px #fff, 0 14px 26px rgba(0, 0, 0, .5), 0 0 22px rgba(255, 255, 255, .28); }
-  #bonusWrap .bc .bcart { animation: bcArt 11s ease-in-out infinite alternate; transition: scale .5s cubic-bezier(.2, .8, .3, 1); will-change: transform; }
-  #bonusWrap .bc.wide .bcart { transform-origin: 70% 50%; }
-  #bonusWrap .bc.tall .bcart { transform-origin: 50% 35%; }
-  #bonusWrap .bsrow .bc:nth-child(2) .bcart { animation-delay: -4s; animation-duration: 13s; }
-  #bonusWrap .bsrow .bc:nth-child(3) .bcart { animation-delay: -7s; animation-duration: 12s; }
-  @keyframes bcArt { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.08) translate3d(-1.2%, -1.4%, 0); } }
-  #bonusWrap .bc:hover .bcart { scale: 1.06; }
-  #bonusWrap .bclogo { animation: bcLogo 3.4s ease-in-out infinite; }
-  #bonusWrap .bsrow .bc:nth-child(2) .bclogo { animation-delay: -1.1s; }
-  #bonusWrap .bsrow .bc:nth-child(3) .bclogo { animation-delay: -2.2s; }
-  @keyframes bcLogo { 0%, 100% { translate: 0 1.5px; rotate: -.7deg; } 50% { translate: 0 -3px; rotate: .7deg; } }
-  #bonusWrap .bc.tall .bcbtn:not(:disabled):not(.confirm) { animation: bcBreath 2.6s ease-in-out infinite; }
-  #bonusWrap .bsrow.tall .bc:nth-child(2) .bcbtn { animation-delay: -.85s; }
-  #bonusWrap .bsrow.tall .bc:nth-child(3) .bcbtn { animation-delay: -1.7s; }
-  @keyframes bcBreath { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } 50% { box-shadow: 0 0 0 3px rgba(255, 255, 255, .22), 0 0 16px rgba(255, 255, 255, .4); } }
-  #bonusWrap .bcbtn { transition: transform .15s cubic-bezier(.2, .9, .3, 1.4), background .15s ease, color .15s ease; }
-  #bonusWrap .bc:hover .bcbtn:not(:disabled) { transform: scale(1.05); }
-  #bonusWrap .bcprice b { font-variant-numeric: tabular-nums; }
-  @media (prefers-reduced-motion: reduce) {
-    #bonusWrap .bc, #bonusWrap .bc .bcart, #bonusWrap .bclogo, #bonusWrap .bcbtn, #bonusWrap .bshoptitle, #bonusWrap .bssnow i { animation: none !important; }
-  }
-  /* (phones, by screen size) no drifting snow layer and no breathing pictures - fewer compositor layers on WebKit */
-  @media (max-width: 760px), (max-height: 520px) {
-    #bonusWrap .bssnow { display: none; }
-    #bonusWrap .bc .bcart { animation: none; will-change: auto; }
-  }
+
+
+
+
+
+
+
   /* ---------- Slay Ride, 2026-11-27: the win figures are blocky GLACIER ice (owner, with a reference: "this win font
      is boring ... we want a blocky glacier font like this", for the total win and the bonus's count of rounds too).
      The numerals are pictures (assets/num/*.webp, cut from art/highpeaks/raw/num_glacier_a.png: chunky block digits of
@@ -2790,16 +2234,13 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   /* the win screens: no burst sprite sheet (never fetched on a phone), no screen-sized flash, no fade of the whole screen */
   html.mob .twflash { display: none !important; }
   html.mob .totalwin { transition: none !important; }
-  /* the Bonus panel cuts in and holds still: its pop animated the whole panel, its snow is two will-change layers
-     falling for ever and each card's picture a slow zoom of its own */
-  html.mob .bonuspop, html.mob .bonuspop.fit { animation: none !important; }
+
   /* with no blur behind them the panel and the bar's pop-ups were half-black over a sharp, busy game: a near-black
      of their own instead, and they cut in (the fade was a layer the size of the screen) */
-  html.mob #bonusWrap .bshop { background: rgba(10, 10, 14, .93); }
-  html.mob #bonusWrap, html.mob #infoWrap, html.mob #infoWrap .infopanel, html.mob .hudpop { animation: none !important; }
-  html.mob #bonusWrap .bssnow { display: none !important; }
-  html.mob #bonusWrap .bc .bcart { animation: none !important; transition: none !important; will-change: auto !important; }
-  html.mob #bonusWrap .bclogo, html.mob #bonusWrap .bc .bcbtn { animation: none !important; }   /* the logos' bob, the buttons' breathing */
+
+  html.mob .hudpop { animation: none !important; }
+
+     /* the logos' bob, the buttons' breathing */
   /* the bar cuts out of a win screen's way and back (its drop and pop animated the whole bar; hudBack never leaves
      .back on a phone) */
   html.mob .bottom, html.mob .bottom.back, html.mob .bottom.away { animation: none !important; transition: none !important; }
@@ -2813,7 +2254,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   html.mob .features:not(.up) { visibility: hidden; }
   html.mob body.features-up #app, html.mob body:has(> #intro:not(.gone)) #app { visibility: hidden; }
   html.mob .fbox, html.mob .features .fcont .ftxt { transform: none !important; }
-  html.mob .fbox, html.mob .fbox::after, html.mob .fbox .ficon::before, html.mob .fbox .ficon img, html.mob .fbox .fjp { animation: none !important; }
+  html.mob .fbox, html.mob .fbox::after, html.mob .fbox .ficon img, html.mob .fbox .fjp { animation: none !important; }
   html.mob .bonusintro, html.mob .bonusintro .wall, html.mob .bonusintro .inner { transition: none !important; }
   html.mob .bonusintro .inner { transform: none !important; }
   /* ---------- Slay Ride transitions (contracts/screens.json; owner 2026-12-09: "add transitions for everything
@@ -2828,22 +2269,13 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .pageveil.on { opacity: 1; }
   .pageveil.lift { transition: opacity .45s ease-out; }
   /* the Bonus Buy sheet swings down like a hung sign, snow shaken off its top; the cards rise one after another */
-  #bonusWrap:not(.leaving) .bshop { animation: signDown .66s cubic-bezier(.3, 1.2, .45, 1) both; transform-origin: 50% -40px; }
-  @keyframes signDown { 0% { translate: 0 -105vh; rotate: -5deg; } 58% { translate: 0 1.5%; rotate: 2.4deg; } 76% { translate: 0 0; rotate: -1.1deg; } 90% { rotate: .4deg; } 100% { translate: 0 0; rotate: 0deg; } }
-  #bonusWrap:not(.leaving) .bc { animation: cardRise .46s cubic-bezier(.2, .9, .3, 1.15) backwards; animation-delay: calc(.34s + var(--ci, 0) * .075s); }
-  #bonusWrap .bsrow.wide .bc:nth-child(2) { --ci: 1; }
-  #bonusWrap .bsrow.tall .bc:nth-child(1) { --ci: 2; } #bonusWrap .bsrow.tall .bc:nth-child(2) { --ci: 3; } #bonusWrap .bsrow.tall .bc:nth-child(3) { --ci: 4; }
-  @keyframes cardRise { from { translate: 0 70px; opacity: 0; } }
-  #bonusWrap .signflake { position: absolute; top: 0; z-index: 5; border-radius: 50%; background: #fff; pointer-events: none; box-shadow: 0 0 4px rgba(255, 255, 255, .8);
-    animation: signFlake 1.1s cubic-bezier(.4, 0, .9, .6) forwards; }
-  @keyframes signFlake { to { translate: var(--dx, 0) 160px; opacity: 0; } }
+
+
+
   /* CONFIRM: the armed card lifts, its banner shakes, its price flashes */
-  #bonusWrap .bc.armed { animation: armLift .3s cubic-bezier(.3, 1.5, .5, 1) both; }
-  @keyframes armLift { to { translate: 0 -6px; } }
-  #bonusWrap .bc.armed .bclogo { animation: banShake .46s ease-in-out; }
-  @keyframes banShake { 20% { rotate: -4deg; } 40% { rotate: 3.5deg; } 60% { rotate: -2deg; } 80% { rotate: 1deg; } }
-  #bonusWrap .bc.armed .bcprice b { animation: priceFlash .45s ease-out 2; }
-  @keyframes priceFlash { 40% { filter: brightness(2) drop-shadow(0 0 8px #FFD27A); } }
+
+
+
   /* a win headline melts away as its screen goes */
   .totalwin.melt .twin { transition: opacity .34s ease-in, transform .34s ease-in, filter .34s ease-in; opacity: 0; transform: translateY(16px) scale(1.06, .86); filter: blur(4px); }
   html.mob .totalwin.melt .twin { filter: none; }
@@ -2851,11 +2283,10 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .notice.err.on { animation: errShake .36s ease-in-out; }
   @keyframes errShake { 20% { translate: -7px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 2px 0; } }
   /* the rules unroll like a list and roll back up */
-  #infoWrap .infopanel { transform-origin: 50% 0; animation: infoUnroll .4s cubic-bezier(.3, .8, .4, 1); }
-  @keyframes infoUnroll { from { clip-path: inset(0 0 100% 0 round 14px); translate: 0 -10px; } to { clip-path: inset(0 0 0 0 round 14px); translate: 0 0; } }
+
   @media (prefers-reduced-motion: reduce) {
-    #bonusWrap .bshop, #bonusWrap .bc, #bonusWrap .bc.armed, #bonusWrap .bc.armed .bclogo, #bonusWrap .bc.armed .bcprice b, #fsCard::before, #fsCard::after,
-    .notice.err.on, #infoWrap .infopanel { animation: none !important; }
+    #fsCard::before, #fsCard::after,
+    .notice.err.on { animation: none !important; }
     .totalwin.melt .twin { transform: none; filter: none; }
   }
 
@@ -2916,6 +2347,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 </style>
 <link rel="stylesheet" href="world.css">
 <link rel="stylesheet" href="hud.css">
+<link rel="stylesheet" href="panels.css">
 </head>
 <body>
 <div id="camfar" class="camlayer"><div id="bgwall" role="img" aria-label="Santa’s after-hours lounge at the North Pole"></div></div>
@@ -3004,29 +2436,23 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 </div>
 
 <div class="infowrap" id="bonusWrap" hidden>
-  <div class="bonuspop">
-    <!-- The bonus-buy menu (2026-11-10): two wide cards (NAUGHTY CHANCE, NOG BOMB) over three tall ones
-         (SANTA’S STASH, SNOWED IN, NAUGHTY LIST), written by paintBonus() from BUYS. A buy asks once more (CONFIRM)
-         before it charges. -->
-    <div class="bshop" role="dialog" aria-modal="true" aria-label="Bonus buy">
-      <div class="bssnow" aria-hidden="true"><i></i><i></i></div>
-      <button type="button" class="bshopx" id="bonusClose" aria-label="Close"></button>
-      <h3 class="bshoptitle" id="bonusTitle">Bonus Buy</h3>
-      <div class="bsrow wide" id="bshopWide"></div>
-      <div class="bsrow tall" id="bshopTall"></div>
-      <div class="bshopbar">
-        <div class="bsstat"><span class="lbl">Balance</span><span class="val" id="bshopBal">0.00</span></div>
-        <i class="bssep" aria-hidden="true"></i>
-        <div class="bsstat bsplay">
-          <span class="lbl">Play</span>
-          <div class="bsbet">
-            <button type="button" id="bonusBetDown" aria-label="Lower bet"></button>
-            <span class="val" id="bonusBetVal">1.00</span>
-            <button type="button" id="bonusBetUp" aria-label="Raise bet"></button>
-          </div>
-        </div>
+  <!-- The bonus stall (panels.js, panels.css): five posters on hooks, written by paintBonus() from BUYS, and the counter with the
+       balance and the bet. A buy asks once more (CONFIRM) before it charges. -->
+  <div class="bshop" role="dialog" aria-modal="true" aria-label="Bonus buy">
+    <h3 class="sr" id="bonusTitle">Bonus Buy</h3>
+    <i class="bssign" aria-hidden="true"></i>
+    <div class="bsrow" id="bshopWide"></div>
+    <div class="bsrow" id="bshopTall"></div>
+    <div class="bshopbar">
+      <div class="bsstat"><span class="lbl">Balance</span><span class="val" id="bshopBal">0.00</span></div>
+      <div class="bsbet">
+        <button type="button" class="arrowbtn back" id="bonusBetDown" aria-label="Lower bet"></button>
+        <div class="bsstat"><span class="lbl">Bet</span><span class="val" id="bonusBetVal">1.00</span></div>
+        <button type="button" class="arrowbtn" id="bonusBetUp" aria-label="Raise bet"></button>
       </div>
     </div>
+    <button type="button" class="ringbtn" id="bonusClose" aria-label="Close"></button>
+    <i class="bsrush" aria-hidden="true"></i>
   </div>
 </div>
 
@@ -3045,7 +2471,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 </div>
 
 <div class="infowrap" id="replayWrap" hidden>
-  <div class="infopanel rpcard" role="dialog" aria-modal="true" aria-labelledby="rpTitle">
+  <div class="gtag rpcard" role="dialog" aria-modal="true" aria-labelledby="rpTitle"><div class="gin">
     <div class="rphead"><span class="rptag" data-rp="tag">REPLAY</span><h3 id="rpTitle" data-rp="title">Bet Replay</h3></div>
     <div class="rpboxes">
       <div class="rpbox">
@@ -3059,26 +2485,27 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
         <div><span data-rp="win">Total Win</span><b id="rpWin">—</b></div>
       </div>
     </div>
-    <p class="fine rpstatus" id="replayStatus" data-rp="loading">Loading the round…</p>
-    <button class="infoclose rpgo" id="replayPlay" hidden data-rp="start">Start Replay</button>
-    <p class="fine rpfine" data-rp="fine">This is a replay of a previous bet round. No bets will be placed.</p>
-  </div>
+    <p class="rpstatus" id="replayStatus" data-rp="loading">Loading the round…</p>
+    <button class="ibtn" id="replayPlay" type="button" hidden data-rp="start">Start Replay</button>
+    <p class="rpfine" data-rp="fine">This is a replay of a previous bet round. No bets will be placed.</p>
+  </div></div>
 </div>
 
 <div class="infowrap" id="errorWrap" hidden>
-  <div class="infopanel" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle">
+  <div class="gtag err" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle"><div class="gin">
     <h3 id="errorTitle">Can't connect</h3>
     <p id="errorMsg"></p>
-    <button class="infoclose" id="errorRetry" type="button">Reload</button>
-  </div>
+    <button class="ibtn" id="errorRetry" type="button">Reload</button>
+  </div></div>
 </div>
 <div class="notice" id="notice" role="status" aria-live="polite"></div>
 
 <div class="infowrap" id="infoWrap" hidden>
-  <div class="infopanel" role="dialog" aria-modal="true" aria-label="Game information">
-    <h3>Game Information</h3>
-    <div id="rulesBody"></div>
-    <button class="infoclose" id="infoClose">Close</button>
+  <!-- Santa's ledger: panels.js builds the book round these, and lays rules.js's words out on its pages -->
+  <div class="ledger" role="dialog" aria-modal="true" aria-label="Game information">
+    <h3 class="sr">Game Information</h3>
+    <button type="button" class="ringbtn" id="infoClose" aria-label="Close"></button>
+    <div class="lg-measure" id="rulesBody" aria-hidden="true"></div>
   </div>
 </div>
 
@@ -3098,9 +2525,10 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 <script src="worldtrans.js"></script>
 <script src="boardgl.js"></script>
 <script src="hud.js"></script>
+<script src="panels.js"></script>
 <script src="hudfit.js"></script>
 <script src="soundworld.js"></script>
-<script>if (!window.MOBILE) document.write('<script src="charrig.js"><\/script><script src="yeti.js"><\/script>');</script>
+<script>if (!window.MOBILE) document.write('<script src="charrig.js"><\/script><script src="yeti.js"><\/script><script src="santaplay.js"><\/script>');</script>
 <script>
 "use strict";
 
@@ -4854,7 +4282,7 @@ function dropReel(r, ev, wait, inExtra = 0, onCrewLeader = null, slow = 1) {
         settled = Math.max(settled, startAt[y] + ms);
       }
       // the column thuds as its last tile lands, and hands over once the slowest has settled
-      later(lastHit + 30 * tt, () => { boardThud(r); sfxGap("reelStop", 40, (.97 + r * .012) * sndFast(), { pan: sndPan(r) }); sfxGap("landSnow", 40, .78 + r * .02, { pan: sndPan(r), vol: .9 }); });
+      later(lastHit + 30 * tt, () => { boardThud(r); if (window.SantaPlay) SantaPlay.column(r); sfxGap("reelStop", 40, (.97 + r * .012) * sndFast(), { pan: sndPan(r) }); sfxGap("landSnow", 40, .78 + r * .02, { pan: sndPan(r), vol: .9 }); });
       later(settled + 20 * tt, finish);
     });
     later(wait + 8000, finish);   // a hidden tab must never hang the round
@@ -4978,7 +4406,7 @@ function fatal(title, html) {
   $("errorTitle").textContent = title;
   $("errorMsg").innerHTML = html;
   $("errorWrap").hidden = false;
-  $("errorRetry").focus({ preventScroll: true });
+  const card = $("errorWrap").querySelector(".gtag"); Panels.tagFit(card); Panels.tagIn(card, $("errorRetry"));
 }
 $("errorRetry").addEventListener("click", () => location.reload());
 // the opening screens are up: nothing may be staked behind them
@@ -6325,9 +5753,10 @@ const Scene = (() => {
     // scene changes under the snow (owner, 2026-12-10: "snow covering the screen")
     if (!quiet) {
       going = name;
+      if (world !== "base" && !REDUCED_MOTION && !window.MOBILE) WorldLook.staged = true;   // (the frame turns on the board, in sight: WorldTrans.turn)
       await ready;
       if (going !== name) return;   // (called off, or on to another scene, while its pictures were decoding)
-      await new Promise(r => WorldTrans.cover(world === "base" ? World.now : world, r, { leave: world === "base" }).then(() => World.did()));
+      await new Promise(r => WorldTrans.cover(world === "base" ? World.now : world, r, { leave: world === "base", turn: true, lead: 420 }).then(() => World.did()));
       if (going !== name) return;
     }
     const a = el();
@@ -6562,7 +5991,7 @@ const Sacks = (() => {
   const RATE = { mini: 1, minor: 1.122, major: 1.26, max: 1.498 };   // the clink, a note per sack: D E F# A
   const TABLE = JP_PRIZES;
   // when the coin leaves his hand in the toss, and the three armfuls in the shove (tools/slayride/chars/char_rig.py, 30 fps)
-  const TOSS_AT = 11 / 30 * 1000, SHOVE_AT = [15, 31, 46].map(f => f / 30 * 1000);
+  const TOSS_AT = 11 / 30 * 1000;
   const n = { mini: 0, minor: 0, major: 0, max: 0 };
   const el = l => document.querySelector(`#jpBar .sk.${l}`);
   const art = l => { const e = el(l); return e && e.querySelector(".skart"); };
@@ -6655,6 +6084,7 @@ const Sacks = (() => {
     }
   }
   function star(x, y, R, a, rot) {
+    if (!(R > .1)) return;   // (a frame's own time can be a hair before the glint's start: a radius under 0 throws and stops the whole canvas)
     const gr = tg.createRadialGradient(x, y, 0, x, y, R);
     gr.addColorStop(0, `rgba(255, 244, 200, ${(.75 * a).toFixed(3)})`); gr.addColorStop(.3, `rgba(255, 196, 80, ${(.3 * a).toFixed(3)})`); gr.addColorStop(1, "rgba(255, 170, 40, 0)");
     tg.fillStyle = gr; tg.fillRect(x - R, y - R, R * 2, R * 2);
@@ -6805,6 +6235,7 @@ const Sacks = (() => {
     const q = hand, kind = handKind; hand = []; handKind = null;
     sfxGap("sackToss", 90, .96 + Math.random() * .08);
     const p = kind === "toss_many" && palm();
+    if (kind && q[0]) SantaPlay.sack(el(q[0].l));   // his eyes follow it up
     if (p) { sfx("sackToss", 1.08, { vol: .8 }); handful(p, q); return; }
     q.forEach((c, j) => {
       const h = santa();
@@ -6817,7 +6248,7 @@ const Sacks = (() => {
   function throwNow() {
     handT = 0;
     const many = hand.length > 1 || hand.some(c => c.k > 1);
-    const kind = many && Yeti.react("toss_many") ? "toss_many" : Yeti.react("toss") ? "toss" : null;
+    const kind = many && Yeti.react("toss_many") ? "toss_many" : SantaPlay.toss() ? "toss" : null;
     if (kind) {
       const ms = releaseIn(kind);
       handKind = kind; handAt = performance.now() + ms;
@@ -6930,12 +6361,11 @@ const Sacks = (() => {
       });
       return;
     }
-    const his = !!santa() && Yeti.react("shove");
-    const times = his ? SHOVE_AT : [0, 330, 660];
+    const times = [0, 330, 660];
     await new Promise(done => {
       const safe = setTimeout(done, times[2] + 1400);
       times.forEach((ms, j) => setTimeout(() => {
-        const p = (his && santa()) || spot(cell), to = Math.round(was + (need - was) * (j + 1) / 3);
+        const p = spot(cell), to = Math.round(was + (need - was) * (j + 1) / 3);
         sfx("sackToss", 1 + j * .05, { vol: .8 });
         for (let q = 0; q < 5; q++) {
           send({ x: p.x + (Math.random() - .5) * 20, y: p.y + (Math.random() - .5) * 16 }, l, 0, { wait: q * 36, dx: (Math.random() - .5) * 16,
@@ -7023,6 +6453,7 @@ const handlers = {
       const act = winAct(w.positions, { max: !!m.maxWin });   // lit from its middle outward, each symbol acting as it lights
       winFxSound(w.positions.length);
       Cam.cluster(w.positions.map(at), cents(w.win) / Math.max(1, bet()));
+      if (window.SantaPlay) SantaPlay.at(at(w.positions[w.positions.length >> 1]));   // his eyes go to what pays
       const winX = cents(w.win) / Math.max(1, bet()), big = Math.min(1, Math.log10(1 + Math.max(0, winX)) / 2);   // 1x .15, 10x .52, 100x 1
       sfx("line", sndStep(), { vol: .8 + .5 * big });
       if (SYM_WIN_SFX[w.symbol]) sfx(SYM_WIN_SFX[w.symbol], 1, { vol: .85 + .4 * Math.min(1, Math.max(0, size - 5) / 10) });
@@ -7083,10 +6514,10 @@ const handlers = {
     }
     const me = at(ev);
     if (ev.kind === "zippo") {
+      const his = window.SantaPlay && SantaPlay.lighter(me);   // Santa flicks the ember onto it: a promise at the contact
       rigPlay(me, "hit");
       sfx("zippoFlick");
       Cam.punch(me, .4);
-      const his = window.SantaPlay && SantaPlay.lighter ? SantaPlay.lighter(me) : null;   // Santa flicks the ember onto it: a promise at the contact (null: he can't)
       await (his || hold(380));
       const fire = fireShow((ev.cells || []).map(rc), rc(ev), [...(ev.burned || []), ev].map(rc), (r, y) => setCell(r, y, { name: "X" }));
       boardFlash("multi", 16);
@@ -7312,7 +6743,7 @@ const handlers = {
 
   async wincap(ev) {
     clearFxWins(); clearWinChip(true);
-    charReact("big_win");
+    charReact("epic");
     boardFlash("fs");
     Cam.quake(1);
     if (window.SceneFX) SceneFX.surge();
@@ -7328,11 +6759,13 @@ const handlers = {
     if (!cells.length) return;
     for (const c of cells) { c.classList.add("pulse"); rigPlay(c, "hit"); }
     Cam.trigger(cells, ev.symbol === "DS");
-    charReact("bonus");   // the yeti's wild one
+    charReact("bonus");   // he cracks the chain over the board
     if (window.SceneFX) SceneFX.surge();
     sfx("bonusTrigger");
     tick(`<b>${ev.symbol === "DS" ? "NAUGHTY LIST" : "SNOWED IN"}</b> — ${ev.totalFs} free spins`);
-    await hold(1400);
+    await hold(560);
+    WorldTrans.omen(ev.symbol === "DS" ? "naughty" : "snowed");   // (the board feels it coming: worldtrans.js)
+    await hold(840);
   },
 
   async enterBonus(ev) {
@@ -7347,7 +6780,9 @@ const handlers = {
       if (window.SceneFX) SceneFX.surge();
       sfx("bonusTrigger");
       boardFlash("fs");
-      await hold(1400);
+      await hold(560);
+      WorldTrans.omen("stash");
+      await hold(840);
     }
     Cam.reset();
     await bonusIntro(state.fsTotal || 10, kind === "midnight", kind, () => {
@@ -7837,6 +7272,8 @@ async function presentRound(round, { settle = true } = {}) {
   // leaves for the free spins (paintFsWin), whatever the cap
   state.roundPayout = typeof round.payout === "number" ? round.payout : Math.round(mult * bet());
   const evs = round.events || [];
+  // a bonus in this round: its world is fetched and decoded from now on, while the reels still turn
+  { const b = evs.find(e => e.type === "enterBonus"); if (b) { const w = World.of(b.reason || "premium"); WorldTrans.early(w); World.will(w); } }
   // a new round: every cell back at x1 (NITRO's preload and a bonus's grid arrive as events)
   state.grid = emptyGrid(); state.max = new Set(); paintGrid();
   if ((round.mode || state.mode) === "nitro") {   // NITRO SPIN: the street race, and its logo on the first spin
@@ -7848,9 +7285,11 @@ async function presentRound(round, { settle = true } = {}) {
   }
   // a handler may take the events that follow it as well (pumps of one step fire together): state.evi
   state.evs = evs;
+  if (window.SantaPlay) SantaPlay.spin();
   for (state.evi = 0; state.evi < evs.length; state.evi++) {
     const ev = evs[state.evi];
     state.peek = evs[state.evi + 1] || null;
+    if (window.SantaPlay) SantaPlay.cue(state.peek);
     const fn = handlers[ev.type];
     try { if (fn) await fn(ev); }
     catch (e) { console.error("event", ev.type, e); }
@@ -7889,7 +7328,7 @@ async function presentRound(round, { settle = true } = {}) {
     // it passes (BIG -> MEGA -> XTREME, the same marks the bonus uses). It holds a moment and
     // gives the board back on its own. Smaller wins have had their say on the clusters.
     if ((mult > OVER_BOARD_AT || state.jpWon) && !state.totalShown) {   // a bonus has already shown its own; a jackpot always gets it
-      charReact(mult >= WIN_TIERS[0].at ? "big_win" : "win");
+      charReact(mult >= WIN_TIERS[0].at ? "count" : "win");   // (his big acts land with the headlines: SantaPlay.tier)
       state.tallied = true;     // the popup does the counting now
       state.totalShown = true;
       await totalWinScreen(win, { total: false });
@@ -7908,13 +7347,13 @@ async function presentRound(round, { settle = true } = {}) {
 // the last two. It is also the only route into the bonus modes — nothing else calls
 // playRound() with anything but "base".
 // The menu's cards (2026-11-10), by the math's mode keys. wide: the two special spins on top; the rest tall.
-// PLAY (green) buys a bonus; ACTIVATE (amber) turns a special spin on until it is turned off.
+// GET buys a bonus; ACTIVATE turns a special spin on until it is turned off.
 const BUYS = [
   { mode: "chance", wide: true, art: "chance", logo: "logo_chance", title: "NAUGHTY CHANCE", desc: "Every spin with about 1.7x the chance of triggering a bonus. Stays on until you turn it off", btn: "Activate", acc: "#FFB547" },
   { mode: "nitro", wide: true, art: "nitro", logo: "logo_nitro", title: "NOG BOMB", desc: "Every cell preloaded from x16 to x2048 on each spin. Stays on until you turn it off", btn: "Activate", acc: "#5B8CFF" },
-  { mode: "fillup", art: "fillup", logo: "logo_fillup", title: "SANTA’S STASH", desc: "Collect sticky Ornaments - 3 spins, back to 3 whenever something lands", btn: "Play", acc: "#FF7A1A" },
-  { mode: "premium", art: "premium", logo: "logo_premium_zombie", title: "SNOWED IN", desc: "Buried in a blizzard: 10 free spins with sticky multipliers", btn: "Play", acc: "#4F9BFF" },
-  { mode: "midnight", art: "midnight", logo: "logo_midnight", title: "NAUGHTY LIST", desc: "10 free spins with every cell starting at x4, sticky multipliers", btn: "Play", acc: "#8A6BFF" },
+  { mode: "fillup", art: "fillup", logo: "logo_fillup", title: "SANTA’S STASH", desc: "Collect sticky Ornaments - 3 spins, back to 3 whenever something lands", btn: "Get", acc: "#FF7A1A" },
+  { mode: "premium", art: "premium", logo: "logo_premium_zombie", title: "SNOWED IN", desc: "Buried in a blizzard: 10 free spins with sticky multipliers", btn: "Get", acc: "#4F9BFF" },
+  { mode: "midnight", art: "midnight", logo: "logo_midnight", title: "NAUGHTY LIST", desc: "10 free spins with every cell starting at x4, sticky multipliers", btn: "Get", acc: "#8A6BFF" },
 ];
 // The ACTIVATE spins stay on (owner, 2026-11-10: "you dont have to go back and activate it every time"): once
 // confirmed, every press of Spin (Space, autoplay) plays that mode at its price until it is turned off - on its card
@@ -7940,125 +7379,7 @@ function paintActive() {
   }
 }
 function resolveBuys() {}
-let bshopArmed = null, bshopArmT = 0;
-function bshopCard(o) {
-  const card = document.createElement("div");
-  card.className = "bc " + (o.wide ? "wide" : "tall");
-  card.dataset.mode = o.mode;
-  card.style.setProperty("--acc", o.acc);
-  card.innerHTML =
-    `<img class="bcart" src="assets/menu/${o.art}.webp" alt="" draggable="false">` +
-    `<div class="bcbody"><img class="bclogo" src="assets/menu/${o.logo}.webp" alt="${T(o.title)}" draggable="false">` +
-    `<p class="bcdesc"></p><div class="bcfoot"><div class="bcprice"><b></b><small></small></div>` +
-    `<button type="button" class="bcbtn${o.btn === "Activate" ? " amber" : ""}"></button></div></div>`;
-  card.querySelector(".bcdesc").textContent = T(o.desc);
-  if (o.odds) card.querySelector(".bcdesc").insertAdjacentHTML("afterend", `<p class="bcodds">${T(o.odds)}</p>`);
-  card.querySelector(".bcbtn").addEventListener("click", () => bshopGet(o, card));
-  return card;
-}
-let bshopBusy = false;
-function bshopGet(o, card = null) {
-  if (bshopBusy) return;
-  if (state.active === o.mode) {   // the mode that is on: its card turns it off, no confirmation needed
-    setActive(null); sfx("toggle", .9); paintBonus(); return;
-  }
-  if (bshopArmed !== o.mode) {   // the first press asks; the second, within a few seconds, buys
-    bshopArmed = o.mode;
-    clearTimeout(bshopArmT);
-    bshopArmT = setTimeout(() => { bshopArmed = null; paintBonus(); }, 4000);
-    sfx("bet", 1.1);
-    paintBonus();
-    return;
-  }
-  bshopArmed = null; clearTimeout(bshopArmT);
-  sfx("buyConfirm");
-  const go = () => {
-    bshopBusy = false;
-    closeBonus();
-    if (ACTIVATE_MODES.includes(o.mode)) setActive(o.mode);   // on from now: this spin, and every one after it
-    playRound(o.mode);
-  };
-  if (!card || REDUCED_MOTION || window.MOBILE || !card.animate) { go(); return; }
-  bshopBusy = true;   // the card punches out at the player, then the shop goes and the round starts
-  const punch = card.animate([{ scale: "1", opacity: 1 }, { scale: "1.07", opacity: 1, offset: .3 }, { scale: "1.55", opacity: 0 }],
-    { duration: 280, easing: "cubic-bezier(.4,0,.8,.6)", fill: "forwards" });
-  punch.finished.catch(() => {}).then(() => { go(); setTimeout(() => punch.cancel(), 700); });   // (the card is whole again next time the shop opens)
-}
-function paintBonus() {
-  const wrap = $("bonusWrap");
-  if (!wrap || wrap.hidden) return;
-  const live = BUYS.filter(o => MODE_COST[o.mode] > 0);
-  for (const [id, wide] of [["bshopWide", true], ["bshopTall", false]]) {
-    const row = $(id), mine = live.filter(o => !!o.wide === wide);
-    if (row.dataset.modes !== mine.map(o => o.mode).join()) {
-      row.replaceChildren(...mine.map(bshopCard));
-      row.dataset.modes = mine.map(o => o.mode).join();
-    }
-    row.hidden = !mine.length;
-  }
-  for (const card of document.querySelectorAll("#bonusWrap .bc")) {
-    const o = BUYS.find(x => x.mode === card.dataset.mode), cost = MODE_COST[o.mode], price = cost * bet();
-    const over = price > state.balance, btn = card.querySelector(".bcbtn"), armed = bshopArmed === o.mode, capped = !modeOpen(o.mode);
-    card.querySelector(".bcprice b").textContent = fmt(price);
-    card.querySelector(".bcprice small").textContent = T(`${fmtMult(cost)}x bet`);
-    card.classList.toggle("armed", armed);
-    btn.classList.toggle("confirm", armed && !over && !capped);
-    const on = state.active === o.mode;
-    card.classList.toggle("on", on);
-    btn.textContent = on ? T("Turn off") : capped ? T("Lower the bet") : over ? T("Low balance") : armed ? T("Confirm") : T(o.btn);
-    btn.disabled = !on && (over || capped);
-  }
-  $("bshopBal").textContent = fmtBal(state.balance);
-  $("bonusBetVal").textContent = fmt(bet());
-  $("bonusBetUp").disabled = state.betIdx >= state.bets.length - 1;
-  $("bonusBetDown").disabled = state.betIdx <= 0;
-}
-function closeBonus() {
-  if (!$("bonusWrap").hidden) sfx("menuClose");
-  if (music.want === "menu") musicTo("base", 1.2);   // the base game's loop picks up where it left off
-  showMenu($("bonusWrap"), false);
-  $("bonusBtn").classList.remove("open");
-}
-function openBonus() {
-  if (REPLAY || !RGS.state.authenticated || state.playing) return;
-  if (!$("bonusWrap").hidden) { closeBonus(); return; }   // the same button closes it
-  closeBars();   // the panel covers the bar: the volume bars go with it
-  showMenu($("bonusWrap"), true);
-  $("bonusBtn").classList.add("open");
-  sfx("menuOpen");
-  if (!REDUCED_MOTION) Trans.later(360, () => {   // the sign lands and the snow on its top edge shakes off
-    const shop = $("bonusWrap").querySelector(".bshop");
-    if (!shop || $("bonusWrap").hidden) return;
-    for (let i = 0; i < (window.MOBILE ? 10 : 18); i++) {
-      const f = document.createElement("i"), size = 4 + Math.random() * 6;
-      f.className = "signflake";
-      f.style.cssText = `left:${(3 + Math.random() * 94).toFixed(1)}%;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;--dx:${((Math.random() - .5) * 60).toFixed(0)}px;animation-delay:${(Math.random() * 180).toFixed(0)}ms`;
-      shop.appendChild(f);
-      setTimeout(() => f.remove(), 1400);
-    }
-  });
-  musicTo("menu", .8);
-  bshopArmed = null;
-  paintBonus();
-  fitBonus();
-  $("bonusClose").focus({ preventScroll: true });
-}
-// A short window (a laptop's 650 px, a phone on its side, a popout): the whole buy shrinks to fit
-// rather than running off the screen - prices, steppers and PLAY all stay on screen. Both ways: the
-// sideways layout keeps one design width, wider than a 400 px popout.
-// Never a scroll (owner, 2026-11-10: "big enough to where you dont have to scroll"): the panel is laid out
-// at its full height (.fit lifts the box's 100vh cap - shrinking that capped, scrolling box is what cut the
-// bottom row off) and the whole of it scaled to the window, a phone's stacked cards included.
-function fitBonus() {
-  const pop = document.querySelector("#bonusWrap .bonuspop"), panel = document.querySelector("#bonusWrap .bshop");
-  if (!pop || !panel || $("bonusWrap").hidden) return;
-  pop.style.scale = "";
-  pop.classList.add("fit");
-  const pad = 2 * (parseFloat(getComputedStyle(pop).paddingTop) || 18);
-  const k = Math.min((innerHeight - 8) / (panel.offsetHeight + pad), (innerWidth - 4) / (panel.offsetWidth + pad));
-  pop.style.scale = k < 1 ? k.toFixed(3) : "";
-}
-addEventListener("resize", fitBonus);
+// (the stall itself - the posters, their prices, the confirm step, opening and shutting - is in panels.js)
 $("bonusBtn").addEventListener("click", () => openBonus());
 $("activePill").addEventListener("click", () => { if (state.playing) return; setActive(null); sfx("toggle", .9); });
 // The Bonus button hums while the pointer rests on it - a mouse pointer, that is: a finger
@@ -8080,11 +7401,7 @@ $("activePill").addEventListener("click", () => { if (state.playing) return; set
   // stops with it, and comes back when the button does if the pointer never left
   new MutationObserver(() => { if (btn.disabled) stop(); else start(); }).observe(btn, { attributes: true, attributeFilter: ["disabled"] });
 }
-$("bonusClose").addEventListener("click", () => closeBonus());
-$("bonusBetUp").addEventListener("click", () => { state.betIdx = Math.min(state.betIdx + 1, state.bets.length - 1); sfx("bet", 1.22); refreshBet(); });
-$("bonusBetDown").addEventListener("click", () => { state.betIdx = Math.max(state.betIdx - 1, 0); sfx("bet", 0.8); refreshBet(); });
-$("bonusWrap").addEventListener("click", e => { if (e.target === $("bonusWrap")) closeBonus(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("bonusWrap").hidden) closeBonus(); });
+wireBonus();
 
 /** One round. Resolves true when it ran to completion, false when it did not start or
  *  failed — autoplay stops on false. */
@@ -8109,6 +7426,7 @@ async function playRound(mode) {
   let ok = true;
 
   try {
+    if (BONUS_KINDS[mode]) WorldTrans.early(World.of(mode));   // (a bought bonus is known before the answer)
     // The RGS debits on /play and returns both the new balance and the round to animate.
     const d = await RGS.play(bet(), mode);
     setBalance(RGS.state.balance, "down");
@@ -8235,19 +7553,15 @@ function recordRound(mode, amount, payout, mult) {
     localStorage.setItem(histKey(), JSON.stringify(h.slice(0, 50)));
   } catch (e) { /* storage blocked */ }
 }
-function historyHtml() {
+function historyRows() {   // as the ledger writes them (rules.js)
   let h = [];
   try { h = JSON.parse(localStorage.getItem(histKey()) || "[]"); } catch (e) { /* ignore */ }
-  if (!h.length) return "";
-  const name = Object.fromEntries(Object.entries({ ...MODE_NAMES, base: "Spin" }).map(([k, v]) => [k, T(v)]));
-  const rows = h.slice(0, 20).map(x => {
+  const name = { ...MODE_NAMES, base: "Spin" };
+  return h.slice(0, 20).map(x => {
     const d = new Date(x.t);
     const when = d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-    const cls = x.payout > 0 ? "win" : "zero";
-    return `<tr><td>${when}</td><td>${name[x.mode] || x.mode}</td><td>${fmt(x.amount)}</td><td class="${cls}">${fmt(x.payout)}</td><td class="${cls}">${(x.mult || 0).toFixed(2)}x</td></tr>`;
-  }).join("");
-  return `<section><h4>${T("Recent rounds")}</h4><p class="fine">${T("Your last rounds on this device, in the token you are playing with. The balance shown in the game is always the amount the server reports.")}</p>
-    <div class="tbl"><table class="hist"><tr><th>${T("When")}</th><th>${T("Mode")}</th><th>${T("Bet")}</th><th>${T("Win")}</th><th>x</th></tr>${rows}</table></div></section>`;
+    return { t: x.t, when, mode: name[x.mode] || x.mode, bet: fmt(x.amount), pays: fmt(x.payout), x: (x.mult || 0).toFixed(2) + "x", win: x.payout > 0 };
+  });
 }
 function refreshBet() {
   // with an ACTIVATE mode on, the bar shows what a spin really costs (the bet x the mode's cost), labelled with it
@@ -8354,13 +7668,8 @@ function mountYeti(box) {
   // Santa beckons and Brutus snarls toward the reels
   // (2026-12-10, owner: "make santa claus just standing on snow not the sleigh") the sleigh is gone from the plates
   // (tools/slayride/remove_sleigh.py): he and Brutus stand on the open snowfield
-  // (owner, 2026-12-17: "Put the dog on the other side of santa the board is covering the dog up") Brutus is drawn at
-  // Santa's left foot, which the mirror puts toward the reels, where the frame hid his head: he is turned round and
-  // stood at Santa's other side (art px, before the mirror; his paws' shadows go with him), his collar under the
-  // chain hanging from Santa's fist - Santa has him on the leash
-  const BRUTUS = { prefix: "b_", bone: "b_", spots: [552, 903], a: -1, b: 1277 };   // (every piece of his: b_body, b_leash, ...)
-  return L.then(c => Yeti.mount(box, Object.assign({ base: "assets/santa/rig/", flip: true, headroom: 1.04, move: BRUTUS },
-      c && c.yeti_drift ? { hide: ["snow"], ground: { src: c.yeti_drift.src } } : {})))
+  // (owner, 2026-12-17: Brutus stands at Santa's far side, on the chain from his fist: the rig itself is built so now)
+  return L.then(() => Yeti.mount(box, { base: "assets/santa/rig/", flip: true, headroom: 1.04, skin: window.SantaPlay ? SantaPlay.skin() : null }))
     .then(ok => { if (ok && window.Layers) Yeti.mood(Layers.mood(Scene.now), 0); return ok; }).catch(() => false)
     .then(ok => {
       // (2026-12-10) a load that failed (a dropped fetch on a slow link) is tried again, three times at most, instead of
@@ -8370,7 +7679,7 @@ function mountYeti(box) {
     });
 }
 let yetiTries = 0, placeAgain = null;
-let charReact = kind => { if (window.FrameLights) FrameLights.mood(kind); if (window.Yeti) Yeti.react(kind); }, charEnter = () => {}, charExit = () => {};
+let charReact = kind => { if (window.FrameLights) FrameLights.mood(kind === "epic" || kind === "count" ? "big_win" : kind); if (window.SantaPlay) SantaPlay.react(kind); }, charEnter = () => {}, charExit = () => {};
 const charsLoaded = Promise.resolve([]);
 
 /* ---------- fit to screen ---------- */
@@ -8568,6 +7877,7 @@ function assetUrls() {
   for (const n of ["total_win", "big_win", "mega_win", "xtreme_win"]) urls.add("assets/" + n + ".webp");
   for (const n of ["logo_fillup", "logo_premium_zombie", "logo_midnight", "logo_nitro", "logo_chance"]) urls.add("assets/menu/" + n + ".webp");   // the bonus screens' and the buy menu's lettering
   for (const n of ["chance", "fillup", "premium", "nitro", "midnight"]) urls.add("assets/menu/" + n + ".webp");
+  for (const u of Panels.pics()) urls.add(u);   // the ledger and the bonus stall
   for (const n of ["plate_zombie", "plate_nitro", "plate_midnight", "plate_stash"]) urls.add(plateUrl("assets/scene/" + n + ".webp"));   // the bonus scenes
   for (const n of ["zombie", "nitro", "midnight"]) urls.add(plateUrl("assets/scene/signpatch_" + n + ".webp"));   // and their play-time sign patches
   // a plate named in :root is the desktop one; on a phone-sized window only its _m twin is drawn
@@ -8577,7 +7887,7 @@ function assetUrls() {
 // What the loading screen and the first board do not show waits until the game is up (perf, 2026-11-10: the
 // load bar carried ~16 MB of pictures, a third of them the buy menu, the win screens and the bonus scenes);
 // it comes down right after, long before any of it can be asked for, and is held the same way.
-const LATER_PIC = /assets\/(trans\/|glacier\/[ABCDGHJKLMQTVXZ]\.|last_chance|menu\/|fillup\/|scene\/plate_|scene\/clouds_|(big|mega|xtreme|total)_win|win\/|list\/|bonus_panel|info_panel|banner_box)/;
+const LATER_PIC = /assets\/(trans\/|glacier\/[ABCDGHJKLMQTVXZ]\.|last_chance|menu\/|panels\/(?!price)|fillup\/|scene\/plate_|scene\/clouds_|(big|mega|xtreme|total)_win|win\/|list\/|bonus_panel|info_panel|banner_box)/;
 function preloadLater() {
   WorldLook.fetchAll();   // (the four worlds' own pictures, into the browser's cache one at a time)
   // (phones: brought into the browser's cache one at a time and not held - a held picture keeps its decoded pixels
@@ -9175,6 +8485,7 @@ function totalWinScreen(amount, { total = true } = {}) {
       head.classList.remove("blank");
       head.classList.add("tier");     // the tier's bright splash, its lettering laid over it
       wrap.setAttribute("aria-label", T(t.label) + " " + fmt(amount));
+      if (window.SantaPlay) SantaPlay.tier(WIN_TIERS.indexOf(t));
       headFx(wrap, head, WIN_TIERS.indexOf(t));   // the slam, the sparks and the knock, harder every tier
       head.classList.remove("hit"); restyle(head); head.classList.add("hit");
       ring(t.rate);   // the same ring, a step higher at every mark
@@ -9307,7 +8618,6 @@ function tiltPlates(plates) {
   });
   return { stop() { stopped = true; if (raf) cancelAnimationFrame(raf); raf = 0; } };
 }
-tiltPlates(document.querySelectorAll(".bonuscard"));   // the buy-bonus cards carry the same 3D (see .bonuscard)
 // The intro plates arrive as one stack in the middle of their row - fanned a few degrees, the
 // middle one on top - and are dealt out to their places, eased, a beat apart (owner, 2026-11-03).
 // On `translate` / `rotate` added on top of the plates' own drift, so nothing jumps as the drift
@@ -9398,11 +8708,11 @@ function runFeatures() {
         T(`A <b>?</b> can drop onto the board on any spin, and more often in the bonuses. When the spin has played out, one of Santa’s four sacks bursts and pays its hidden prize: <b>MINI x5 to x20</b>, <b>MINOR x25 to x100</b>, <b>MAJOR x125 to x500</b> or <b>MAX x1,000 to x5,000</b> the bet. The coins Santa tosses into them are for show.`),
         T(`A <b>?</b> bursts one of Santa’s sacks for a hidden prize: <b>MINI</b> to <b>MAX</b>, up to <b>x5,000</b>.`)) +
       box(`<img src="${SYM.BS.img}" alt="${T("FS scatter")}" draggable="false">`,
-        T("FS scatter \u00b7 Bonus"),
+        `${T("FS scatter")}<br>${T("Bonus")}`,
         T(`<b>3</b> anywhere start <b>SANTA’S STASH</b>: sticky Ornaments worth <b>x0.2</b> to <b>x500</b> pile up while the spin baubles last. <b>4</b> or more start <b>SNOWED IN</b>: <b>10</b> free spins where every cell multiplier stays for the whole bonus.`),
         T(`<b>3</b> start <b>SANTA’S STASH</b>, <b>4</b> or more <b>SNOWED IN</b>: <b>10</b> free spins, sticky multipliers.`)) +
       box(`<img src="${SYM.DS.img}" alt="${T("XFS scatter")}" draggable="false">`,
-        T("XFS scatter \u00b7 Extreme"),
+        `${T("XFS scatter")}<br>${T("Extreme")}`,
         T(`<b>3</b> anywhere - or <b>3</b> or more tokens of both kinds together - start <b>NAUGHTY LIST</b>: <b>10</b> free spins with sticky cell multipliers, every cell starting at <b>x4</b>, and Christmas Bongs landing far more often.`),
         T(`<b>3</b> start <b>NAUGHTY LIST</b>: <b>10</b> free spins, every cell from <b>x4</b>.`)) +
     `</div>` +
@@ -9478,6 +8788,7 @@ function runFeatures() {
 }
 runFeatures();
 introDone = introDone.then(() => featuresDone);   // a resumed round waits for this screen too
+introDone.then(() => setTimeout(Panels.warm, 1200));
 introDone.then(() => setTimeout(releaseGonePics, 1500));   // its cards are gone for good: let their pictures go
 
 /* ---------- bonus intro ---------- */
@@ -9639,7 +8950,9 @@ function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", und
     // (staged: the board keeps its wooden frame until it is back on screen, and turns there: WorldTrans.turn)
     const liveScene = () => { WorldLook.staged = !REDUCED_MOTION && !window.MOBILE; Scene.to(BONUS_SCENE[kind] || "zombie", true); document.documentElement.classList.add("biwall"); };
     if (REDUCED_MOTION) { restyle(wrap); wrap.classList.add("black"); liveScene(); step(560, enter); }
-    else Trans.bonusIn(kind, () => {
+    // (painted ahead, all but invisible, while its omen and its wall are on their way: world.css .warm)
+    else wrap.classList.add("warm"), Trans.bonusIn(kind, () => {
+      wrap.classList.remove("warm");
       liveScene();
       wrap.classList.add("cut", "black");
       restyle(wrap);
@@ -9649,9 +8962,8 @@ function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", und
   });
 }
 
-// Opens or closes a menu - the bonus panel, the info panel, the auto play picker, a sound bar.
-// Closing does not snap it out: it gives a tiny swell and shrinks away back the way it popped
-// out, fading as it goes, in a fifth of a second. The hidden attribute is still the menu's
+// Opens or closes a menu - the bonus stall, the ledger, the auto play picker, a sound bar.
+// Closing does not snap it out: it plays its way off (Panels.leave). The hidden attribute is still the menu's
 // state and is set the moment it closes, so nothing that asks whether a menu is open has to
 // know about the exit; .leaving (and inert) keeps it drawn but out of reach while it goes.
 // Opening it again mid-exit cuts the exit short and pops it in afresh.
@@ -9668,33 +8980,7 @@ function showMenu(el, on) {
   if (REDUCED_MOTION || document.hidden || window.MOBILE) { el.hidden = true; return; }
   el.classList.add("leaving"); el.inert = true;   // first, so it is never drawn as gone in between
   el.hidden = true;
-  // the curve: a quick swell, then a shrink you can see, and only at the end does it fade out
-  const ms = 220, anims = [];
-  const exit = (lead, swell, mid, end) => [
-    { offset: 0, transform: lead + "scale(1)", opacity: 1, easing: "cubic-bezier(.3,0,.6,1)" },
-    { offset: .18, transform: lead + swell, opacity: 1, easing: "cubic-bezier(.5,0,.8,.6)" },
-    { offset: .62, transform: lead + mid, opacity: .92, easing: "cubic-bezier(.3,0,.7,1)" },
-    { offset: 1, transform: lead + end, opacity: 0 },
-  ];
-  if (el.id === "bonusWrap") {
-    // the Bonus Buy: its cards drop, the sheet swings up out of sight, the veil fades
-    const shop = el.querySelector(".bshop");
-    anims.push(el.animate([{ opacity: 1 }, { opacity: 1, offset: .45 }, { opacity: 0 }], { duration: 460, easing: "ease-in", fill: "forwards" }));
-    el.querySelectorAll(".bc").forEach((c, i) => anims.push(c.animate([{ translate: "0 0", opacity: 1 }, { translate: "0 80px", opacity: 0 }],
-      { duration: 210, delay: 28 * i, easing: "cubic-bezier(.5,0,.9,.5)", fill: "forwards" })));
-    if (shop) anims.push(shop.animate([{ translate: "0 0", rotate: "0deg" }, { translate: "0 1.5%", rotate: "-1deg", offset: .22 }, { translate: "0 -110vh", rotate: "4deg" }],
-      { duration: 380, delay: 80, easing: "cubic-bezier(.5,0,.85,.45)", fill: "forwards" }));
-  } else if (el.id === "infoWrap") {
-    // the rules roll back up into their top edge while the dim lifts
-    const part = el.firstElementChild || el;
-    anims.push(el.animate([{ opacity: 1 }, { offset: .6, opacity: .8 }, { opacity: 0 }], { duration: 300, easing: "ease-in", fill: "forwards" }));
-    anims.push(part.animate([{ clipPath: "inset(0 0 0 0 round 14px)" }, { clipPath: "inset(0 0 100% 0 round 14px)" }], { duration: 300, easing: "cubic-bezier(.5,0,.8,.5)", fill: "forwards" }));
-  } else if (el.classList.contains("infowrap")) {
-    // a full-screen panel: it shrinks into the middle while the dim behind it lifts
-    const part = el.firstElementChild || el;
-    anims.push(el.animate([{ opacity: 1 }, { offset: .55, opacity: .75 }, { opacity: 0 }], { duration: ms, easing: "ease-in", fill: "forwards" }));
-    anims.push(part.animate(exit("", "scale(1.035)", "scale(.74)", "scale(.42)"), { duration: ms, fill: "forwards" }));
-  }
+  const anims = Panels.leave(el);   // the stall is hauled up, the book claps shut and drops away
   el._leave = anims;
   Promise.all(anims.map(a => a.finished)).then(() => { if (el._leave === anims) stopLeaving(el); }, () => {});
 }
@@ -9898,51 +9184,10 @@ document.addEventListener("visibilitychange", async () => {
 });
 
 /* ---------- game information ---------- */
-(function info() {
-  const wrap = $("infoWrap"), open = $("menuBtn"), close = $("infoClose");   // the three-line button
-  if (!wrap || !open) return;
-  // The rules' cell-multiplier tiles wear the intro plate's: a Gas Pump with a value doubling up
-  // its table and warming with it (cycleMult); a Fuel Drop tile runs through the drops' values.
-  let multStops = [];
-  const stopMults = () => { multStops.forEach(s => s()); multStops = []; };
-  function liveMults() {
-    stopMults();
-    for (const t of $("rulesBody").querySelectorAll(".ptile.multi")) {
-      const drop = /drop/i.test(t.textContent);
-      const tile = document.createElement("div");
-      tile.className = "ptile livemult";
-      tile.innerHTML = `<img src="${(drop ? SYM.FDA : SYM.GP).img}" alt="" draggable="false"><span class="fmult" aria-hidden="true"></span>`;
-      t.replaceWith(tile);
-      multStops.push(cycleMult(tile.querySelector(".fmult"), drop ? [.2, .5, 1, 2, 3, 5, 10, 15, 20, 50, 100, 250, 500] : FEATURE_VALUES));
-    }
-  }
-  const show = on => {
-    if (wrap.hidden === !on) return;
-    if (on) {
-      closeBars();   // the panel covers the bar: the volume bars go with it
-      hudTop();
-      $("rulesBody").innerHTML = historyHtml() + RULES.render({ bet: bet(), fmt, social: SOCIAL, modeCost: MODE_COST });
-      liveMults();
-    } else stopMults();
-    showMenu(wrap, on);
-    document.body.classList.toggle("menu-open", on);   // the board and the pair step out while it is up
-    sfx(on ? "menuOpen" : "menuClose");
-    // the panel is modal: the keyboard belongs inside it while it is up, and back on the
-    // button that opened it once it is gone
-    if (on) close.focus({ preventScroll: true });
-    else if (!open.disabled) open.focus({ preventScroll: true });
-  };
-  // the panel stands on the bar: the dim and the panel's foot stop at the HUD's top edge
-  function hudTop() {
-    const f = document.querySelector(".hudframe");
-    if (f) wrap.style.setProperty("--hud-top", Math.max(0, innerHeight - f.getBoundingClientRect().top).toFixed(0) + "px");
-  }
-  addEventListener("resize", () => { if (!wrap.hidden) hudTop(); });
-  open.addEventListener("click", () => show(true));
-  close.addEventListener("click", () => show(false));
-  wrap.addEventListener("click", e => { if (e.target === wrap) show(false); });   // click-away
-  document.addEventListener("keydown", e => { if (e.key === "Escape") show(false); });
-})();
+Panels.wireInfo(() => {
+  const history = historyRows();
+  return { bet: bet(), fmt, social: SOCIAL, modeCost: MODE_COST, history, stamp: JSON.stringify([history[0] && history[0].t, MODE_COST]) };
+});
 
 /* ---------- boot ---------- */
 /* ---------- bet replay ---------- */
@@ -9989,12 +9234,7 @@ async function bootReplay(p) {
   const wrap = $("replayWrap"), card = wrap.querySelector(".rpcard"), status = $("replayStatus"), play = $("replayPlay");
   for (const el of wrap.querySelectorAll("[data-rp]")) el.textContent = W[el.dataset.rp];
   card.setAttribute("aria-label", W.title);
-  const fit = () => {   // scaled to fit the window, never scrolled
-    card.style.setProperty("--rpk", "1");
-    const k = Math.min(1, (innerHeight - 12) / card.offsetHeight, (innerWidth - 12) / card.offsetWidth);
-    card.style.setProperty("--rpk", k.toFixed(3));
-  };
-  addEventListener("resize", () => { if (!wrap.hidden) fit(); });
+  const fit = () => Panels.tagFit(card);   // scaled whole to the window, never scrolled
   // multipliers written like the money beside them: "," between thousands, "." before the decimals, whatever the locale
   const fmtX = v => fmtMult(v).replace(/^(\d+)/, d => d.replace(/\B(?=(\d{3})+(?!\d))/g, ",")) + "x";
   const paint = round => {
@@ -10007,7 +9247,8 @@ async function bootReplay(p) {
     $("rpWin").textContent = round ? fmt(Math.round(round.payoutMultiplier * bet())) : "\u2014";
   };
   paint(null);
-  wrap.hidden = false; fit();
+  await Panels.soon(["tag", "tag_l"], 900);
+  wrap.hidden = false; fit(); Panels.tagIn(card);
   let round = null, played = false;
   const load = async () => {
     $("rpTitle").textContent = W.title;
@@ -10036,11 +9277,12 @@ async function bootReplay(p) {
     wrap.hidden = true; play.dataset.phase = "playing";
     state.playing = true; state.skip = false;
     setButtons(false);
+    if (window.SantaPlay) SantaPlay.seed(+(p.event || p.id || 0) || Math.round((round.payoutMultiplier || 0) * 100) + (round.events || []).length);   // (a replay: he acts alike)
     try { await presentRound(round, { settle: false }); } catch (e) { /* shown in the ticker */ }
     state.playing = false; played = true;
     setButtons(false);   // the viewer's bar stays off, but Rapid and the menu come back
     play.textContent = W.again; play.dataset.phase = "done";
-    wrap.hidden = false; fit();
+    wrap.hidden = false; fit(); Panels.tagIn(card);
   });
   await load();
 }

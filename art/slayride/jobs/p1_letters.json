@@ -1,0 +1,16 @@
+{
+ "common": {
+  "model": "openai/gpt-image-2.6-sunburst"
+ },
+ "jobs": [
+  {
+   "name": "p_letters",
+   "aspect_ratio": "3:2",
+   "background": "opaque",
+   "refs": [
+    "art/slayride/raw/c_book.png"
+   ],
+   "prompt": "A lettering specimen sheet of the hand-painted capitals used for the red headings in the reference (PAYS, SANTA'S SACKS): chunky, upright, slightly uneven brush capitals with dry rough ends, very legible. Draw each character SOLID BLACK with no outline and no inside marks, all capitals the same height, each well apart from its neighbours, in 6 rows of 8, exactly in this order:\nrow 1: A B C D E F G H\nrow 2: I J K L M N O P\nrow 3: Q R S T U V W X\nrow 4: Y Z 0 1 2 3 4 5\nrow 5: 6 7 8 9 & ! ? '\nrow 6: . , : - / % ( )\nPlain white background, solid black ink only. No guide lines, no boxes, no other marks."
+  }
+ ]
+}

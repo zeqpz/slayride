@@ -29,33 +29,14 @@ HEADROOM, REST_H, GROUND_Y, CX = 1.04, 1521, 1525, 630
 
 
 def santa_rgba():
-    """Santa and Brutus in their rest pose (idle:0), as the game draws them at 16:9: flipped, his ground line on the
-    box's bottom edge, centred - an RGBA picture the plate's size."""
-    sys.path.insert(0, os.path.join(HERE, 'chars'))
-    import qa_rig
-    man, parts, clips = qa_rig.load('santa')
-    M = clips['idle'][0]
-    pad = 200
-    sh = qa_rig.shown(man, parts, 'idle', 0)
-    a = qa_rig.draw_pad(man, sh, M, pad).astype(np.float32)
-    b1 = a
-    # qa_rig.draw paints on (60,64,80); a second pass on white is made by patching its backdrop colour
-    src = open(qa_rig.__file__, encoding='utf-8').read()
-    ns = {'__file__': qa_rig.__file__}
-    exec(compile(src.replace('out[..., :3] = (60, 64, 80)', 'out[..., :3] = (255, 255, 255)').replace('if __name__ == "__main__":', 'if False:'), 'qa_w', 'exec'), ns)
-    b2 = ns['draw_pad'](man, sh, M, pad).astype(np.float32)
-    alpha = 1 - (b2 - b1).mean(axis=2) / (255 - np.array([60, 64, 80]).mean())
-    alpha = alpha.clip(0, 1)
-    rgb = np.where(alpha[..., None] > 1e-3, (b1 - (1 - alpha[..., None]) * np.array([60, 64, 80])) / np.maximum(alpha[..., None], 1e-3), 0)
-    rgba = np.dstack([rgb.clip(0, 255), alpha * 255]).astype(np.uint8)
-    im = Image.fromarray(rgba, 'RGBA').transpose(Image.FLIP_LEFT_RIGHT)   # flip: true
-    s = (BOX[3] - BOX[1]) / HEADROOM / REST_H
-    im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
-    # art x (flipped about the padded canvas) -> plate: cx lands on the box centre, the ground line on its bottom
-    W = man['art'][0] + 2 * pad
-    cx_flipped = (W - (CX + pad)) * s
-    gy = (GROUND_Y + pad) * s
-    ox, oy = round((BOX[0] + BOX[2]) / 2 - cx_flipped), round(BOX[3] - gy)
+    """Santa and Brutus at rest, as the game draws them at 16:9 (chars/sheet.py --still: the packed rig in its own player), on
+    an RGBA picture the plate's size."""
+    import subprocess, tempfile
+    h, tmp = BOX[3] - BOX[1], os.path.join(tempfile.mkdtemp(), 'santa.png')
+    subprocess.run([sys.executable, os.path.join(HERE, 'chars', 'sheet.py'), tmp, 'idle', '--still', '--h', str(h)], check=True)
+    im = Image.open(tmp).convert('RGBA')                        # his canvas: the box and charrig.js's ROOM round it
+    w = round(h * 1260 / 1521)
+    ox, oy = round((BOX[0] + BOX[2]) / 2 - im.width / 2), round(BOX[1] - .24 * h)
     plate = Image.new('RGBA', (PW, PH), (0, 0, 0, 0))
     plate.alpha_composite(im, (ox, oy)) if ox >= 0 and oy >= 0 else plate.paste(im, (ox, oy), im)
     return plate
