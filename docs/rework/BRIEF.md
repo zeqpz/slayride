@@ -42,6 +42,21 @@ smoothness optimized and easy flow."
 - In a bonus the same bar only takes a quiet matching tone (a token per world), eased over with the world.
 - Lighter than before: no backdrop-filter, no box-shadow animation, no repaints at rest.
 
+## 3c. Layered scenes (owner, 2026-12-22)
+"Focus on the backgrounds, lay them out better: animated foreground like moving bushes, snow blowing slightly, something
+slight / santa and an area that blends with where he is standing / mid ground which is houses and any accessories / and the
+background with snow etc. It also needs to be reanimated and optimized way more."
+Four planes, in every world: FAR (sky, hills, falling snow) - MID (houses and their props) - STAGE (Santa and the ground he
+stands in, one continuous piece of snow with the scene) - NEAR (bushes, branches, drift crest, moving gently in place).
+Planes never slide or bounce against each other; life is inside each plane.
+
+## 3d. Santa and symbols are animated in Blender (owner, 2026-12-22)
+"Remember how santa is animated and the workflow we must go through in blender to animate him and symbols." Every pose,
+act, outfit and symbol clip is authored in the Blender pipeline (tools/slayride/chars, tools/slayride/blender: cut pieces ->
+mesh -> armature -> weights -> keys -> baked jiggle -> fit pass -> contact-sheet QA -> pack) and played live by the
+runtime. Page code only picks clips, blends them, adds small look-at offsets and times contacts. No CSS wiggles standing in
+for a clip.
+
 **Banned (instant fail):** blurred or gradient glow blobs; web panels (rounded translucent boxes, backdrop blur, 1 px
 borders); flat CSS/canvas circles standing in for drawn things; stretched pictures; a zoom of a still as a transition;
 white or magenta fringes on cut-outs; system fonts; emoji; elements that fade in all together; linear motion;
@@ -56,7 +71,8 @@ Everybody else READS it. Assets: `assets/world/<world>/...` (frame, tiles, sign)
 
 | Stream | Owns | Never touches |
 |---|---|---|
-| Worlds | world.js, frames, tile look, plates, transitions (`Trans`), bonus intro/outro, sacks' look per world | HUD markup/CSS, Santa's rig |
+| Worlds | world.js, frames and their lights, reel cells, name sign, sacks' look, transitions (`Trans`), bonus intro/outro | HUD, Santa's rig, scenery |
+| Scenes | layers.js, skyfx.js, scenefx.js, assets/scene: the four planes of the base game and every world, Santa's ground | frames, cells, transitions |
 | HUD | the bottom bar, spin, bonus button, FS counter plate, autoplay/volume pop-ups, notice (see 3b) | the board, panels |
 | Panels | Game Information book, Bonus menu, replay card, error card | HUD, board |
 | Santa | charrig.js, yeti.js, tools/slayride/chars, assets/santa, new santaplay.js | the board's own drawing |
