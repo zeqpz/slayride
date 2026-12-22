@@ -247,6 +247,19 @@ const HudBar = (() => {
     if (!(n > 0) && !playing) arrows.stop();
   }
 
+  /* ---------- the bonus button ---------- */
+  // It lies still; every ten seconds or so of a quiet game its sack gives one shove, as if something in it moved. (It used
+  // to float and bob for ever: two animations that never ended.)
+  function shove() {
+    const b = byId("bonusBtn"), wait = 9000 + Math.random() * 5000;
+    setTimeout(shove, wait);
+    if (!b || b.disabled || document.hidden || turning || b.matches(":hover, .open") || document.querySelector(".infowrap:not([hidden]), .hudpop:not([hidden])")) return;
+    b.animate([
+      { transform: "none", easing: "cubic-bezier(.4, 0, .7, .4)" }, { transform: "rotate(1.6deg) translateY(1%)", offset: .16, easing: "cubic-bezier(.2, .7, .3, 1)" },
+      { transform: "rotate(-3.4deg) translateY(-3%)", offset: .38, easing: "cubic-bezier(.5, 0, .5, 1)" }, { transform: "rotate(2deg) translateY(0)", offset: .62, easing: "cubic-bezier(.4, 0, .6, 1)" },
+      { transform: "rotate(-.8deg)", offset: .82, easing: "ease-in-out" }, { transform: "none" }], { duration: 820, pseudoElement: "::after" });
+  }
+
   /* ---------- the bet's tick ---------- */
   // a raised bet rolls up into its place, a lowered one down
   function tick(dir, change) {
@@ -256,9 +269,29 @@ const HudBar = (() => {
     el.animate([{ transform: `translateY(${dir * 38}%)`, opacity: 0, easing: "cubic-bezier(.2, .7, .3, 1)" }, { transform: `translateY(${-dir * 5}%)`, opacity: 1, offset: .62, easing: "ease-in-out" }, { transform: "none", opacity: 1 }], 170);
   }
 
+  /* ---------- the pop-ups' place ---------- */
+  // Over the tab that opened it, clear of the bar by its pointer's length, pulled back inside the row where the tab stands
+  // at its end; its pointer stays on the tab (--ax). `left` and `bottom` are layout lengths and rects are the screen's, so
+  // they are divided back by the page's --fit. The pop's own size is read off its layout: its rect is mid-swing as it opens.
+  let up = null;
+  function place(pop, btn) {
+    const row = document.querySelector(".bottom"), frame = document.querySelector(".hudframe");
+    if (!row || !frame || !pop || !btn) return;
+    up = [pop, btn];
+    const rr = row.getBoundingClientRect(), br = btn.getBoundingClientRect(), k = rr.width / Math.max(1, row.offsetWidth) || 1;
+    const s = parseFloat(getComputedStyle(pop).scale) || 1, w = pop.offsetWidth, half = w * s * k / 2, mid = br.left + br.width / 2;
+    const lo = rr.left + half + 10 * k, hi = rr.right - half - 10 * k, cx = lo <= hi ? Math.max(lo, Math.min(hi, mid)) : mid;
+    pop.style.left = ((cx - rr.left) / k).toFixed(1) + "px";
+    pop.style.bottom = ((rr.bottom - frame.getBoundingClientRect().top) / k + 14).toFixed(1) + "px";
+    pop.style.setProperty("--ax", Math.max(24, Math.min(w - 24, (mid - (cx - half)) / (s * k))).toFixed(1) + "px");
+  }
+  const again = () => { if (up && !up[0].hidden) place(...up); };
+
   build();
+  addEventListener("resize", () => requestAnimationFrame(again));   // after fitToScreen has the new --fit
+  if (!calm && !window.MOBILE) setTimeout(shove, 12000);
   matchMedia("(max-width: 1100px) and (orientation: portrait)").addEventListener?.("change", build);
   const bar = document.querySelector(".hudbar");
-  if (bar && window.ResizeObserver) new ResizeObserver(rule).observe(bar);
-  return { build, arrows, auto, tick };
+  if (bar && window.ResizeObserver) new ResizeObserver(() => { rule(); again(); }).observe(bar);
+  return { build, arrows, auto, tick, place, shove };
 })();

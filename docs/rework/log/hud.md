@@ -46,3 +46,25 @@ with a stop in the arrow, because that is what a press does.
 
 ON is the white key with a black glyph; sound off is a dark key with a crossed speaker. Locked + and - go quiet after 350 ms,
 so a quick round never blinks them. Phones: 41 px of screen per key, grown outward (measured 390x844: 42-50 px, was 18-28).
+
+## 5. The bonus button and the mode pill - "open me" / "this is on"
+| Take | Score | Verdict |
+|---|---|---|
+| **A inked rim, a dark edge under it, a hard shadow; the picture drops onto its edge when pressed** | **9** | the bar's weight and light on the same art; kept |
+| B only a shadow | 6 | the thin rim still looked pasted on |
+| C a white hair inside a thicker rim | 6 | a second ring round the brass one, fussy |
+
+Idle: the endless float + bob (two animations for ever) is gone; it lies still and shoves once every 9-14 s of a quiet game
+(0.8 s, wind-up, tip, settle). Still for ever scored 7 (dead beside a living scene), a slow breath 5 (never at rest).
+The pill is the bar's slab in small, its mode's own colour only on the name; it opens out of the bar.
+
+## 6. Pop-ups and the notice - "part of the bar"
+| Take | Score | Verdict |
+|---|---|---|
+| A swings up with a fade | 6 | half see-through on the way: a web card |
+| B unfolds from its foot, solid | 8 | right material, stops dead |
+| C slides up whole with a fade | 5 | passes over the spin key |
+| **D B's unfold out of the tab with A's overshoot (0.24 s), and folds back with a small wind-up (0.16 s)** | **9** | kept |
+
+The blur, the glass and the 60-times-a-second layout tracking are gone: `HudBar.place()` puts a pop-up over its tab when it
+opens and when the bar's size changes. The notice is the slab too; an error adds a red line inside the ink.

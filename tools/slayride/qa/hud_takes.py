@@ -6,7 +6,8 @@ to the bar at real size and at 2x. Needs the mock RGS (rgs/mock_rgs.py <port>) a
         [--page index_before.html] [--around SELECTOR] [--cur USD] [--world naughty]
 
 Each take is a stylesheet laid over the page's own (none given: the page as it is). hover / press use the real pointer,
-so :hover and :active are the browser's. Rows are states, columns takes.
+so :hover and :active are the browser's. Rows are states, columns takes. (A js: state with commas in it: separate the
+states with ;; instead.)
 """
 import base64, io, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -24,7 +25,7 @@ def opt(k, d=None, flag=False, many=False):
 
 PORT = opt("--port", "8912"); W, H = (int(v) for v in opt("--size", "1200x675").split("x")); MOB = opt("--mobile", flag=True)
 TAKES = [t.split("=", 1) for t in opt("--take", many=True)] or [["page", ""]]
-STATES = opt("--states", "rest").split(","); PAD = [float(v) for v in opt("--pad", "10,10,10,10").split(",")]
+STATES = opt("--states", "rest"); STATES = STATES.split(";;" if ";;" in STATES else ","); PAD = [float(v) for v in opt("--pad", "10,10,10,10").split(",")]
 DPR = float(opt("--dpr", "2")); PAGE = opt("--page", ""); AROUND = opt("--around", ".hudframe"); CUR = opt("--cur"); WORLD = opt("--world")
 os.environ["SLOT_MOCK"] = f"http://localhost:{PORT}"
 import cdp

@@ -10794,6 +10794,7 @@ function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", und
 // Opening it again mid-exit cuts the exit short and pops it in afresh.
 function showMenu(el, on) {
   if (!el) return;
+  if (el.classList.contains("hudpop")) { el.hidden = !on; return; }   // the bar's own pop-ups open and close in hud.css
   if (on) {
     if (el._leave) { stopLeaving(el); restyle(el); }   // flushed out of sight first, so its pop-in plays afresh
     el.hidden = false;
@@ -10830,14 +10831,6 @@ function showMenu(el, on) {
     const part = el.firstElementChild || el;
     anims.push(el.animate([{ opacity: 1 }, { offset: .55, opacity: .75 }, { opacity: 0 }], { duration: ms, easing: "ease-in", fill: "forwards" }));
     anims.push(part.animate(exit("", "scale(1.035)", "scale(.74)", "scale(.42)"), { duration: ms, fill: "forwards" }));
-  } else {
-    // a pop-up shrinks back into the button it grew out of (its transform-origin); a sound bar
-    // folds down into its button the way it rose out of it
-    // (the HUD's own pop-ups are centred by their `translate`, so their exit needs no lead)
-    const lead = !el.classList.contains("hudpop") && (el.classList.contains("vpop") || (el.classList.contains("popover") && !el.classList.contains("right"))) ? "translateX(-50%) " : "";
-    const bar = el.classList.contains("vpop") && !el.classList.contains("hudpop");   // the volume panel shrinks away like any pop-up
-    anims.push(el.animate(bar ? exit(lead, "scale(1.04, 1.06)", "scale(.9, .55)", "scale(.75, .12)")
-                             : exit(lead, "scale(1.05)", "scale(.68)", "scale(.3)"), { duration: ms, fill: "forwards" }));
   }
   el._leave = anims;
   Promise.all(anims.map(a => a.finished)).then(() => { if (el._leave === anims) stopLeaving(el); }, () => {});
@@ -10856,10 +10849,7 @@ function openPop(id) {
     const on = pid === id;
     showMenu($(pid), on);
     $(bid).classList.toggle("open", on);
-    if (on) {   // it rises out of the bar over its tab, and follows the bar while it is up
-      placePop($(pid), $(bid));
-      if (!barTrack) barTrack = requestAnimationFrame(trackBars);
-    }
+    if (on) HudBar.place($(pid), $(bid));   // it rises out of the bar over its tab
   }
 }
 function closePops() { openPop(null); }
@@ -10906,101 +10896,9 @@ function setVol(key, v) {
   applyVolumes();
   saveVol();
 }
-// The pop hangs off .bottom rather than off its own button, because the bar wraps on a
-// phone and a pop anchored to a wrapped button opens straight through the row above it.
-// It sits 10px clear of its button, or of whatever is stacked over the button - only the
-// controls it would actually land on, so on one row it still hugs the icon.
-// Every measurement is a rect divided back out by the page's fit-to-screen scale, since
-// `left` and `bottom` are layout lengths and rects are not.
-function placePop(pop, btn, dx = 0) {   // dx: a layout-px nudge sideways, for two pops over one button
-  const row = document.querySelector(".bottom");
-  if (!row || !pop || !btn) return;
-  const rr = row.getBoundingClientRect(), br = btn.getBoundingClientRect();
-  const k = rr.width / Math.max(1, row.offsetWidth);
-  const pr = pop.getBoundingClientRect(), half = pr.width / 2;
-  // A pop marked data-side="left" (the volume panel: the speaker tab sits under the menu tab,
-  // so from above its pointer could only land on the menu) stands beside the HUD instead, level
-  // with its tab, the pointer on the tab's outer side - wherever there is room for it there,
-  // which also keeps it off the board. Without the room it rises over the tab as usual.
-  const frame = btn.closest(".hudframe");
-  if (pop.dataset.side === "left" && frame) {
-    const fr = frame.getBoundingClientRect(), s0 = pr.width / Math.max(1, pop.offsetWidth);
-    const gap = 16 * k * s0;
-    if (fr.left - rr.left - 10 * k >= pr.width + gap) {
-      pop.classList.add("side");
-      const by = br.top + br.height / 2;
-      const foot = Math.min(by + pr.height / 2, fr.bottom);         // level with the tab, never below the HUD
-      const left = ((fr.left - gap - half - rr.left) / k) + "px";   // its centre (the pop is centred on `left`)
-      const bottom = ((rr.bottom - foot) / k) + "px";
-      const ay = Math.max(18, Math.min(pop.offsetHeight - 18, (by - (foot - pr.height)) / Math.max(.01, s0))).toFixed(1) + "px";
-      if (pop.style.left !== left) pop.style.left = left;
-      if (pop.style.bottom !== bottom) pop.style.bottom = bottom;
-      if (pop.style.getPropertyValue("--ay") !== ay) pop.style.setProperty("--ay", ay);
-      return;
-    }
-  }
-  pop.classList.remove("side");
-  // Centre on the button, then pull back inside the bar. The three-line button sits at the
-  // very left edge and its pop-up is three buttons wide, so centred alone puts the first one
-  // off the side of the screen.
-  const margin = 10 * k;
-  const lo = rr.left + half + margin, hi = rr.right - half - margin;
-  let cx = br.left + br.width / 2 + dx * k;
-  if (lo <= hi) cx = Math.max(lo, Math.min(hi, cx));
-  const left = ((cx - rr.left) / k) + "px";
-  // Rise clear of the button, and of anything stacked over it that the pop would land on.
-  // A button inside an already-open pop-up sits above the whole bar, so this resolves to
-  // "10px over the button" for it and to "10px over the tallest thing in the way" otherwise.
-  //
-  // Only things in the bar's own flow count. The pop-ups hang off the bar as children of it,
-  // so measuring them here makes each one clear the other: open one, and the next frame
-  // lifts it past the first, and the frame after that lifts it again. That is a runaway -
-  // it put both of them a hundred thousand pixels off the top of the screen.
-  let top = br.top;
-  for (const el of row.children) {
-    const r = el.getBoundingClientRect();
-    if (!r.width && !r.height) continue;   // a hidden child is a 0x0 box at the page origin
-    const pos = getComputedStyle(el).position;
-    if (pos === "absolute" || pos === "fixed") continue;   // an overlay, not part of the bar
-    if (r.right > cx - half && r.left < cx + half) top = Math.min(top, r.top);
-  }
-  const bottom = ((rr.bottom - top) / k + 14) + "px";   // clear of the bar by its pointer's length
-  if (pop.style.left !== left) pop.style.left = left;        // only write on a real move, so
-  if (pop.style.bottom !== bottom) pop.style.bottom = bottom;  // the tracker costs reads only
-  // the pointer on the pop's foot sits over the button even where the pop was pulled aside
-  // (--ax, in the pop's own px: its rect carries its scale)
-  const s = pr.width / Math.max(1, pop.offsetWidth), w = pop.offsetWidth;
-  const ax = Math.max(24, Math.min(w - 24, (br.left + br.width / 2 - (cx - half)) / Math.max(.01, s))).toFixed(1) + "px";
-  if (pop.style.getPropertyValue("--ax") !== ax) pop.style.setProperty("--ax", ax);
-}
-const placeBar = b => placePop($(b.pop), $(b.btn), b.dx || 0);
-
-// The row reflows for reasons no resize event reports: the bet figure gets wider, the
-// autoplay counter appears, the spin button swaps for skip. Any of those slides the cluster
-// sideways under an already-open pop-up. Re-measure every frame while one is up - it costs a
-// few rect reads and stops on its own the moment the last one closes.
-let barTrack = 0;
-function trackBars() {
-  barTrack = 0;
-  let any = false;
-  for (const b of BUSES) {
-    if ($(b.pop).hidden) continue;
-    placeBar(b);
-    any = true;
-  }
-  for (const [pid, bid] of Object.entries(POPS)) {   // the auto play picker rides the bar the same way
-    if ($(pid).hidden) continue;
-    placePop($(pid), $(bid));
-    any = true;
-  }
-  if (any) barTrack = requestAnimationFrame(trackBars);
-}
 function showBar(b, on) {
   showMenu($(b.pop), on);
-  if (on) {
-    placeBar(b);   // placed in the same task as the unhide, so it never paints adrift
-    if (!barTrack) barTrack = requestAnimationFrame(trackBars);
-  }
+  if (on) HudBar.place($(b.pop), $(b.btn));   // in the same task as the unhide, so it never paints adrift
   $(b.btn).classList.toggle("open", on);
   $(b.btn).setAttribute("aria-expanded", on ? "true" : "false");
 }
