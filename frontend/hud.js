@@ -260,13 +260,35 @@ const HudBar = (() => {
       { transform: "rotate(-.8deg)", offset: .82, easing: "ease-in-out" }, { transform: "none" }], { duration: 820, pseudoElement: "::after" });
   }
 
-  /* ---------- the bet's tick ---------- */
-  // a raised bet rolls up into its place, a lowered one down
+  /* ---------- the figures ---------- */
+  // A count: the digits that change this frame stand in a span of their own, smeared up and down while they fly (.sm, a
+  // still picture of the blur) and sharp again once only the last one is moving. countTo lands the exact figure as text.
+  function roll(el, text) {
+    const was = el.textContent;
+    let i = 0;
+    while (i < text.length && was[i] === text[i]) i++;
+    if (!el._tail || el._tail.parentNode !== el) { el._tail = document.createElement("span"); el.replaceChildren(document.createTextNode(""), el._tail); }
+    el.firstChild.data = text.slice(0, i); el._tail.textContent = text.slice(i);
+    el._tail.className = i < text.length - 1 ? "sm" : "";
+  }
+  // a line's win landing in the bar: its slot lights in the line's colour and settles
+  function hit(col) {
+    const st = byId("winStat");
+    if (!st || calm) return;
+    st.style.setProperty("--hit", col);
+    st.animate([{ opacity: .6 }, { opacity: .42, offset: .25 }, { opacity: 0 }], { duration: 520, easing: "ease-out", pseudoElement: "::after" });
+  }
+  // a changed bet: the old figure rolls out the way the button points, the new one rolls in behind it
   function tick(dir, change) {
-    const el = byId("betVal"), was = el.textContent;
+    const el = byId("betVal"), was = el.textContent, size = el.style.fontSize;
     change();
     if (calm || el.textContent === was) return;
-    el.animate([{ transform: `translateY(${dir * 38}%)`, opacity: 0, easing: "cubic-bezier(.2, .7, .3, 1)" }, { transform: `translateY(${-dir * 5}%)`, opacity: 1, offset: .62, easing: "ease-in-out" }, { transform: "none", opacity: 1 }], 170);
+    const old = el.cloneNode(false), go = { duration: 170, easing: "cubic-bezier(.25, .8, .35, 1)" };
+    old.removeAttribute("id"); old.textContent = was; old.style.fontSize = size; old.classList.add("out"); old.setAttribute("aria-hidden", "true");
+    el.parentNode.querySelectorAll(".out").forEach(o => o.remove());
+    el.after(old);
+    old.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(${-dir * 70}%)`, opacity: 0 }], go).finished.finally(() => old.remove());
+    el.animate([{ transform: `translateY(${dir * 70}%)`, opacity: 0 }, { transform: `translateY(${-dir * 6}%)`, opacity: 1, offset: .7 }, { transform: "none", opacity: 1 }], go);
   }
 
   /* ---------- the pop-ups' place ---------- */
@@ -293,5 +315,5 @@ const HudBar = (() => {
   matchMedia("(max-width: 1100px) and (orientation: portrait)").addEventListener?.("change", build);
   const bar = document.querySelector(".hudbar");
   if (bar && window.ResizeObserver) new ResizeObserver(() => { rule(); again(); }).observe(bar);
-  return { build, arrows, auto, tick, place, shove };
+  return { build, arrows, auto, roll, hit, tick, place, shove };
 })();

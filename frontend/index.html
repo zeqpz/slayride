@@ -1822,10 +1822,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      are on scale, so the two never fight. */
   #fsCard { display: none; --acc: #FF7A1A; --glow: 255, 42, 61; text-align: center; }
   #fsCard.x { --acc: #5B8CFF; --glow: 91, 140, 255; }
-  #fsCard.on { display: block; transform-origin: 50% 0; animation: fsIn .8s cubic-bezier(.3, .9, .4, 1) .35s both; }
-  #fsCard.leaving { animation: fsOut .42s cubic-bezier(.5, 0, .9, .5) forwards; }
-  @keyframes fsIn { 0% { translate: 0 -150px; rotate: -4deg; opacity: 0; } 12% { opacity: 1; } 58% { translate: 0 8px; rotate: 2.2deg; } 76% { translate: 0 -3px; rotate: -1deg; } 90% { rotate: .4deg; } 100% { translate: 0 0; rotate: 0deg; opacity: 1; } }
-  @keyframes fsOut { 0% { translate: 0 0; rotate: 0deg; opacity: 1; } 25% { translate: 0 6px; rotate: -1.5deg; } 100% { translate: 0 -160px; rotate: 3deg; opacity: 0; } }
   .fsplate {
     /* 86px tall (it was 74): the rim bands are drawn to the plate's height, and at 74 the BONUS WIN
        figures sat on the bottom one (2026-11-03 QA) */
@@ -1847,10 +1843,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   #fsNow .cur { display: inline-block; font-size: 34px; line-height: 1; }
   #fsNow .of { font-size: 22px; color: var(--acc); -webkit-text-stroke-width: 4px; }
   #fsNow .tot { font-size: 24px; }
-  #fsNow .cur.tick { animation: fsTick .5s cubic-bezier(.2, 1.4, .3, 1); }
-  @keyframes fsTick { 0% { scale: 1.75; color: var(--acc); } 100% { scale: 1; color: #fff; } }
-  .fsplate.retrig { animation: fsRetrig .6s cubic-bezier(.2, 1.4, .3, 1); }
-  @keyframes fsRetrig { 0% { scale: 1; } 25% { scale: 1.16; } 100% { scale: 1; } }
   .fsplus {
     position: absolute; left: 50%; top: 0; z-index: 3; pointer-events: none; white-space: nowrap;
     font-family: "Fredoka", var(--num); font-weight: 700; font-size: 30px; color: var(--acc);
@@ -3106,14 +3098,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   @keyframes banShake { 20% { rotate: -4deg; } 40% { rotate: 3.5deg; } 60% { rotate: -2deg; } 80% { rotate: 1deg; } }
   #bonusWrap .bc.armed .bcprice b { animation: priceFlash .45s ease-out 2; }
   @keyframes priceFlash { 40% { filter: brightness(2) drop-shadow(0 0 8px #FFD27A); } }
-  /* the in-bonus counter drops in on two chains and is hauled back up (fsIn / fsOut above, restyled) */
-  #fsCard { position: relative; }
-  #fsCard::before, #fsCard::after { content: ""; position: absolute; bottom: 100%; width: 13px; height: 90px; opacity: 0; pointer-events: none;
-    background: url("assets/trans/chain.webp") center bottom / 100% auto no-repeat; filter: drop-shadow(0 2px 2px #000); }   /* (drawn gold chain, as the board frame's) */
-  #fsCard::before { left: 24%; } #fsCard::after { right: 24%; }
-  #fsCard.on::before, #fsCard.on::after { animation: chainHaul 1.25s .35s ease-in both; }
-  #fsCard.leaving::before, #fsCard.leaving::after { animation: none; opacity: 1; }
-  @keyframes chainHaul { 0%, 62% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 -60px; } }
   /* a win headline melts away as its screen goes */
   .totalwin.melt .twin { transition: opacity .34s ease-in, transform .34s ease-in, filter .34s ease-in; opacity: 0; transform: translateY(16px) scale(1.06, .86); filter: blur(4px); }
   html.mob .totalwin.melt .twin { filter: none; }
@@ -5274,7 +5258,7 @@ function countTo(el, from, to, ms, f = fmt) {
     if (p >= 1) { finish(); return; }
     // ease-out, snapped to whole cents: only the landed figure may carry sub-cent digits
     const v = from + (to - from) * (1 - Math.pow(1 - p, 3));
-    el.textContent = f(Math.round(v / 10000) * 10000);
+    HudBar.roll(el, f(Math.round(v / 10000) * 10000));
     t.raf = requestAnimationFrame(step);
   };
   tweens.set(el, { token, raf: requestAnimationFrame(step), land: setTimeout(finish, ms + 150) });
@@ -5466,23 +5450,22 @@ function flyWinToHud(chip) {
   const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
   const k = Math.max(.2, Math.min(1.2, b.height / Math.max(1, a.height)));
   sfxGap("floatAway", 300);
-  const anim = ghost.animate([
-    { transform: "translate(0, 0) scale(1)", opacity: 1, easing: "cubic-bezier(.3, .6, .5, 1)" },
-    { offset: .2, transform: `translate(${(dx * .03).toFixed(1)}px, -16px) scale(1.06)`, opacity: 1, easing: "cubic-bezier(.6, 0, .9, .45)" },
-    { offset: .9, transform: `translate(${(dx * .97).toFixed(1)}px, ${(dy * .97).toFixed(1)}px) scale(${(k * 1.05).toFixed(3)})`, opacity: 1 },
+  // its motion blur: three copies on the same path a few ms behind, faint, showing only while it is fast
+  const ms = 640 * tempo(), path = fade => [
+    { transform: "translate(0, 0) scale(1)", opacity: fade ? 0 : 1, easing: "cubic-bezier(.3, .6, .5, 1)" },
+    { offset: .2, transform: `translate(${(dx * .03).toFixed(1)}px, -16px) scale(1.06)`, opacity: fade ? 0 : 1, easing: "cubic-bezier(.6, 0, .9, .45)" },
+    { offset: .9, transform: `translate(${(dx * .97).toFixed(1)}px, ${(dy * .97).toFixed(1)}px) scale(${(k * 1.05).toFixed(3)})`, opacity: fade || 1 },
     { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${k.toFixed(3)})`, opacity: 0 },
-  ], { duration: 640 * tempo(), fill: "forwards" });
-  // as it lands, the bar's figure flashes in this line's own colour (its green-to-purple count hue,
-  // with the same glow) and eases back to the bar's white (owner, 2026-11-05)
-  const col = chip.style.color || getComputedStyle(chip).color;
-  return anim.finished.catch(() => {}).then(() => {
-    ghost.remove();
-    dst.animate([
-      { color: col, textShadow: `0 0 6px ${col}, 0 0 18px ${col}, 0 2px 0 rgba(0, 0, 0, .35)` },
-      { offset: .35, color: col, textShadow: `0 0 6px ${col}, 0 0 18px ${col}, 0 2px 0 rgba(0, 0, 0, .35)` },
-      { color: "#fff", textShadow: "0 2px 0 rgba(0, 0, 0, .35), 0 0 14px rgba(255, 213, 74, .4)" },
-    ], { duration: 900 * tempo(), easing: "ease-out" });
+  ];
+  const trail = window.MOBILE ? [] : [.34, .22, .12].map((fade, i) => {
+    const g = ghost.cloneNode(true); document.body.insertBefore(g, ghost);
+    g.animate(path(fade), { duration: ms, delay: 9 * (i + 1), fill: "both" });
+    return g;
   });
+  const anim = ghost.animate(path(0), { duration: ms, fill: "forwards" });
+  // as it lands, the bar's WIN takes the light in this line's own colour and settles (HudBar.hit)
+  const col = chip.style.color || getComputedStyle(chip).color;
+  return anim.finished.catch(() => {}).then(() => { ghost.remove(); trail.forEach(g => g.remove()); HudBar.hit(col); });
 }
 // figures still on their way down: the bar's WIN counts once they have landed
 let winGates = [];

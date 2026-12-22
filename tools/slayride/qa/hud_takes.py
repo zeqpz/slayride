@@ -25,7 +25,7 @@ def opt(k, d=None, flag=False, many=False):
 
 PORT = opt("--port", "8912"); W, H = (int(v) for v in opt("--size", "1200x675").split("x")); MOB = opt("--mobile", flag=True)
 TAKES = [t.split("=", 1) for t in opt("--take", many=True)] or [["page", ""]]
-STATES = opt("--states", "rest"); STATES = STATES.split(";;" if ";;" in STATES else ","); PAD = [float(v) for v in opt("--pad", "10,10,10,10").split(",")]
+STATES = opt("--states", "rest"); STATES = STATES.split(";;" if ";;" in STATES or STATES.startswith("js:") else ","); PAD = [float(v) for v in opt("--pad", "10,10,10,10").split(",")]
 DPR = float(opt("--dpr", "2")); PAGE = opt("--page", ""); AROUND = opt("--around", ".hudframe"); CUR = opt("--cur"); WORLD = opt("--world")
 os.environ["SLOT_MOCK"] = f"http://localhost:{PORT}"
 import cdp

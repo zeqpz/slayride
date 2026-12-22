@@ -26,6 +26,11 @@
   --hud-soft: rgba(255, 255, 255, .64); --hud-font: "Hud Digits", "Fredoka", "Segoe UI", Roboto, Arial, sans-serif;
   --press: cubic-bezier(.3, 1.7, .5, 1);   /* a release: up past its place, and settled */
 }
+/* each bonus's tone (world.js puts its name on the page) */
+html[data-world="snowed"] { /* ice under a night sky */ --bar-hi: #52738e; --bar-mid: #2a4055; --bar-lo: #121d2a; --bar-side: #060b12; --bar-khi: #7196b1; --bar-kmid: #3e5b76; --bar-klo: #1e2f40; --bar-sphi: #a4c4d8; --bar-spmid: #5d83a0; --bar-splo: #2f485f; --bar-soft: #b5ccdc; --bar-onlo: #c2d6e4; }
+html[data-world="naughty"] { /* cold iron, violet in the light */ --bar-hi: #605872; --bar-mid: #363045; --bar-lo: #17141f; --bar-side: #08070d; --bar-khi: #7d7293; --bar-kmid: #49405e; --bar-klo: #241e30; --bar-sphi: #a99cc4; --bar-spmid: #6b5e88; --bar-splo: #3b334f; --bar-soft: #bfb6d0; --bar-onlo: #cec7de; }
+html[data-world="stash"] { /* the lid of the green chest */ --bar-hi: #566c61; --bar-mid: #2e3f38; --bar-lo: #141c19; --bar-side: #070b0a; --bar-khi: #718a7c; --bar-kmid: #41584d; --bar-klo: #1e2c27; --bar-sphi: #a6bcab; --bar-spmid: #5f7a6c; --bar-splo: #32473e; --bar-soft: #b9c8bd; --bar-onlo: #cbd6cc; }
+html[data-world="nog"] { /* burnt barrel wood */ --bar-hi: #755c52; --bar-mid: #45322e; --bar-lo: #1e1512; --bar-side: #0b0806; --bar-khi: #967869; --bar-kmid: #5e453b; --bar-klo: #2f201c; --bar-sphi: #c7a48e; --bar-spmid: #846152; --bar-splo: #4a352e; --bar-soft: #d3c0b3; --bar-onlo: #e2d1c5; }
 @property --h-hi { syntax: "<color>"; inherits: true; initial-value: #5c5f78; }
 @property --h-mid { syntax: "<color>"; inherits: true; initial-value: #353747; }
 @property --h-lo { syntax: "<color>"; inherits: true; initial-value: #181820; }
@@ -43,6 +48,7 @@
   --h-lit: var(--bar-lit); --h-ink: var(--bar-ink); --h-well: var(--bar-well); --h-on: var(--bar-on); --h-onlo: var(--bar-onlo);
   transition: --h-hi .7s ease, --h-mid .7s ease, --h-lo .7s ease, --h-side .7s ease, --h-khi .7s ease, --h-kmid .7s ease, --h-klo .7s ease, --h-sphi .7s ease, --h-spmid .7s ease, --h-splo .7s ease;
 }
+html.mob .bottom { transition: none; }   /* (it changes under the transition's cover there) */
 
 /* ---------- its place ---------- */
 .bottom {
@@ -147,13 +153,21 @@
   font: 700 calc(34px * var(--hs, 1))/1 var(--hud-font); letter-spacing: 0; min-width: 0; max-width: 100%; text-align: left; white-space: nowrap;
   color: #fff; text-shadow: 0 calc(2px * var(--hs, 1)) 0 rgba(6, 5, 12, .75);
 }
-.hudstat.win { align-items: center; box-sizing: border-box; padding: 0 calc(12px * var(--hs, 1)); }
+.hudstat .val .sm { opacity: .86; text-shadow: 0 -.1em 0 rgba(255, 255, 255, .3), 0 .1em 0 rgba(255, 255, 255, .3), 0 -.2em 0 rgba(255, 255, 255, .12), 0 .2em 0 rgba(255, 255, 255, .12); }
+/* the WIN's slot: dark while it is empty, lit while it holds a win (::before), and struck as one lands (::after, hit()) */
+.hudstat.win { position: relative; align-self: stretch; align-items: center; box-sizing: border-box; padding: 0 calc(12px * var(--hs, 1)); }
+.hudstat.win::before, .hudstat.win::after { content: ""; position: absolute; left: 1.4%; right: 1.4%; top: 13.4%; bottom: 16.4%; opacity: 0; pointer-events: none; }
+.hudstat.win::before { background: linear-gradient(rgba(255, 255, 255, .17), rgba(255, 255, 255, .06)); transition: opacity .22s ease; }
+.hudstat.win:not(.zero)::before { opacity: 1; }
+.hudstat.win::after { background: var(--hit, #fff); }
+.hudstat.win > * { position: relative; z-index: 1; }
 .hudstat.win .val { text-align: center; transition: opacity .2s ease; }
 .hudstat.win.zero .val { opacity: .38; }
 .hudstat.win .lbl { transition: color .2s ease; }
 .hudstat.win:not(.zero) .lbl { color: #fff; }
 .hudbet { display: flex; align-items: center; justify-content: flex-end; gap: calc(12px * var(--hs, 1)); min-width: 0; }
-.hudstat.bet { flex: 1 1 0; align-items: flex-end; }
+.hudstat.bet { position: relative; flex: 1 1 0; align-items: flex-end; }
+.hudstat.bet .out { position: absolute; right: 0; bottom: 0; }
 .hudstat.bet .val { text-align: right; }
 .hudstat.bet.boost .lbl { color: #fff; }   /* an ACTIVATE mode is on: what a spin really costs, labelled with it */
 .chip.juris { display: inline-flex; align-items: center; background: rgba(6, 5, 12, .5); border-radius: 9px; padding: 4px 9px; }
@@ -315,3 +329,52 @@ body.replay .betstep, body.replay .spinwrap { display: none; }     /* the viewer
 .notice b { color: #fff; font-weight: 700; }
 .notice.err { box-shadow: inset 0 0 0 1.6px #f0555a; white-space: normal; border-radius: 14px; }
 .notice.err b { color: #ffb3b3; }
+
+/* ---------- the free-spins counter ----------
+   The red sign (owner, 2026-12-10: "the same fonts / theme as our game"), so its art stays the page's; this is how it moves.
+   Beside the board it comes down from over the screen on two chains, solid all the way: a drop, a swing, a settle, and the
+   chains run back up. At the end they catch it and haul it out the way it came. Under the board (an upright window) there is
+   no sky to come from: it drops open from its top edge. */
+#fsCard { position: relative; --off: calc(-64vh / max(var(--fit, 1), .2)); }
+#fsCard.on { display: block; transform-origin: 50% 0; animation: fsIn .92s .3s both; }
+#fsCard.leaving { animation: fsOut .42s forwards; }
+@keyframes fsIn {
+  0% { translate: 0 var(--off); rotate: -2deg; animation-timing-function: cubic-bezier(.45, .1, .75, .7); }
+  46% { translate: 0 12px; rotate: 2.4deg; animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
+  64% { translate: 0 -7px; rotate: -1.5deg; animation-timing-function: ease-in-out; }
+  82% { translate: 0 2px; rotate: .7deg; animation-timing-function: ease-in-out; }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+@keyframes fsOut {
+  0% { translate: 0 0; animation-timing-function: cubic-bezier(.3, .6, .5, 1); } 26% { translate: 0 9px; rotate: -.8deg; animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+  100% { translate: 0 var(--off); rotate: 1.4deg; }
+}
+#fsCard::before, #fsCard::after {
+  content: ""; position: absolute; bottom: calc(100% - 9px); width: 13px; height: calc(0px - var(--off)); pointer-events: none; visibility: hidden;
+  background: url("assets/trans/chain.webp") center bottom / 100% auto repeat-y;   /* (drawn gold chain, as the board frame's) */
+}
+#fsCard::before { left: 24%; } #fsCard::after { right: 24%; }
+#fsCard.on::before { animation: chainHaul 1.7s .3s both; } #fsCard.on::after { animation: chainHaul 1.7s .36s both; }
+@keyframes chainHaul {
+  0%, 66% { visibility: visible; translate: 0 0; animation-timing-function: cubic-bezier(.3, .6, .5, 1); } 74% { translate: 0 5px; animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+  99.9% { visibility: visible; translate: 0 var(--off); } 100% { visibility: hidden; translate: 0 var(--off); }
+}
+#fsCard.leaving::before, #fsCard.leaving::after { animation: none; visibility: visible; }
+html:not(.railside) #fsCard { --off: 0px; }
+html:not(.railside) #fsCard::before, html:not(.railside) #fsCard::after { display: none; }
+html:not(.railside) #fsCard.on { animation: fsOpen .5s .3s both; }
+html:not(.railside) #fsCard.leaving { animation: fsOpen .22s reverse both; }
+@keyframes fsOpen {
+  0% { transform: scale(.94, 0); animation-timing-function: cubic-bezier(.3, .6, .4, 1); } 50% { transform: scale(1, 1.06); animation-timing-function: ease-in-out; }
+  78% { transform: scale(1, .985); animation-timing-function: ease-in-out; } 100% { transform: none; }
+}
+/* the count turning over: the numeral stamps down and settles; a retrigger gives the whole sign one knock */
+#fsNow .cur { transform-origin: 50% 80%; }
+#fsNow .cur.tick { animation: fsTick .34s both; }
+@keyframes fsTick {
+  0% { transform: translateY(-34%) scale(1.22); animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 34% { transform: translateY(3%) scale(1.08, .86); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  66% { transform: translateY(0) scale(.97, 1.05); animation-timing-function: ease-in-out; } 100% { transform: none; }
+}
+.fsplate.retrig { animation: fsRetrig .5s both; }
+@keyframes fsRetrig { 0% { transform: none; } 14% { transform: scale(.97); } 38% { transform: scale(1.07) rotate(.6deg); } 68% { transform: scale(.99) rotate(-.3deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { #fsCard.on, #fsCard.leaving, #fsCard::before, #fsCard::after, #fsNow .cur.tick, .fsplate.retrig { animation: none !important; } }

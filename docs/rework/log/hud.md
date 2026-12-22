@@ -68,3 +68,24 @@ The pill is the bar's slab in small, its mode's own colour only on the name; it 
 
 The blur, the glass and the 60-times-a-second layout tracking are gone: `HudBar.place()` puts a pop-up over its tab when it
 opens and when the bar's size changes. The notice is the slab too; an error adds a red line inside the ink.
+
+## 7. The figures - "you won / this is your bet"
+- Digits are Fredoka Bold's own, set to one width (`hud_font.py`, 1.7 KB inside hud.css): a count no longer shakes.
+- WIN holding a win: A type alone 6 (no livelier than the balance); B the key's steel behind it 6 (read as a button);
+  C white plate 5 (reads as switched on, flashes at every line); D gold figure 6 (the owner took yellow off the bar on
+  2026-11-26); **E a quiet light in its slot, white figure, a 1.1 pop - 9, kept**. A landing win strikes the slot in its own
+  line's colour (opacity only; the old one repainted a glow on the figure for 0.9 s).
+- Motion blur (brief 3e): a win flying down drags three faint copies 9 ms apart, gone as it lands; digits that change this
+  frame are smeared up and down, sharp again when only the last one moves. No live filter.
+- Bet: **the old figure rolls out the way the button points, the new one rolls in behind it (0.17 s) - 9, kept**. The whole
+  figure nudging (6) and the old scale bump (5) were tried in code first and did not say which way it went.
+
+## 8. The free-spins counter
+The red sign and its glacier letters stay (owner, 2026-12-10), so only its motion is reworked. It used to fade in and out
+with two short chains hanging from nothing. Now it drops from over the screen on chains that reach it, swings, settles, and
+they run back up; at the end they haul it out. The count stamps down (0.34 s) instead of swelling to 1.75x.
+
+## 9. World tones
+Twelve tokens a world, `html[data-world]`: ice blue, cold iron with violet, chest green, burnt barrel wood. Full strength 7
+(another bar), the spin key alone 6 (half done), **three quarters over the base steel - 9, kept**. Eased over 0.7 s on the bar
+only (typed custom properties on `.bottom`, so nothing else on the page is restyled); cut on phones, under the transition.
