@@ -152,6 +152,126 @@ cue('tr_nog_exit', 'tr_nog', 'world', -28, 'The nog sucked away down the drain, 
     lambda: clear(cut('nog_drain_2', 4.45, 1.4, fin=.1, fout=.12)), lambda: clear(swell(cut('nog_drain_1', 5.0, 1.3, fin=.1, fout=.12), .8, .3))], most=1)
 
 
+# ------------------------------------------------------------------ Santa (no words, no voice anywhere) and Brutus
+def pops(key, spots, gaps, d=.06):
+    """Single clicks lifted off a take and set in a tighter run"""
+    at, L = 0.0, []
+    for s_, g_ in zip(spots, gaps):
+        L.append((hit(key, s_, d, back=.05, fade=.5), at, -1 if len(L) % 2 else 0)); at += g_
+    return mix(L)
+
+
+def around(key, near, pre, post, fin=.08, back=.3):
+    """The loudest moment near `near`, always `pre` s into the piece: a crack that lands on the same frame in every take"""
+    x = B.clean(key); a = int((near - back) * SR); e = env(x); pk = a + int(np.argmax(e[a:int((near + back) * SR)]))
+    s0 = pk - int(pre * SR); y = x[max(0, s0):pk + int(post * SR)].copy()
+    if s0 < 0: y = np.vstack([np.zeros((-s0, 2)), y])
+    n = int(fin * SR); y[:n] *= np.linspace(0, 1, n)[:, None]
+    return tail(y, .25)
+
+
+def flint(seed):
+    """The wheel of a lighter: a short rasp of steel"""
+    rng = np.random.default_rng(seed); n = int(.05 * SR); t = np.arange(n) / n
+    return X.bandnoise(rng, n, 3200, 10500) * np.sin(np.pi * t) * (.55 + .45 * np.sign(np.sin(2 * np.pi * 9 * t)))
+
+
+def flutter(f, d, seed, rate=38, drop=.35):
+    """A spinning coin's ring, beating as it turns"""
+    t = np.arange(int(d * SR)) / SR; r = rate * (1 - drop * t / d)
+    a = .55 + .45 * np.abs(np.sin(np.pi * np.cumsum(r) / SR + seed))
+    return B.ends((np.sin(2 * np.pi * f * t) + .5 * np.sin(2 * np.pi * f * 2.32 * t + 1) + .25 * np.sin(2 * np.pi * f * 3.9 * t + 2)) * a * np.exp(-t / (d * .38)), .05)
+
+
+def inhale(d, seed):
+    """Air pulled through a cigar: a narrow band opening as he draws, no throat in it"""
+    n = int(d * SR); u = np.arange(n) / n; rng = np.random.default_rng(seed)
+    return B.svf_band(rng.standard_normal(n), 900 + 1500 * u, .7) * np.sin(np.pi * u ** 1.3) ** .8
+
+
+cue('santa_draw', 'santa', 'santa', -36, 'A draw on the cigar: air through it, the tobacco crackling as it glows (1.1 s)', [
+    lambda: mix([(inhale(1.1, 3), 0, -3), (swell(flat(cut('cigar_draw_1', .2, 1.1), .3, .4), .8, .2), .05, 0)]),
+    lambda: mix([(inhale(1.1, 4), 0, -3), (swell(flat(cut('cigar_draw_2', 2.0, 1.1), .3, .4), .8, .2), .05, 0)]),
+    lambda: mix([(inhale(1.1, 5), 0, -4), (swell(flat(cut('cigar_draw_3', 1.5, 1.1), .3, .4), .8, .2), .05, 0)])], most=1)
+cue('santa_exhale', 'santa', 'santa', -36, 'The smoke let out: air only (1.3 s)', [
+    lambda: mix([(X.breath(1.35, 21), 0, 0)]), lambda: mix([(X.breath(1.2, 22, lo=(800, 280), hi=(3800, 1300)), 0, 0)])], most=1)
+cue('santa_lighter', 'santa', 'santa', -33, 'His lighter: the lid, the wheel twice, the flame (lid 0, wheel .16 and .30, flame .36 s)', [
+    lambda: mix([(hit('watch_lid_1', 1.4, .08), 0, 0), (flint(1), .16, -5), (flint(2), .30, -4), (hit('ember_catch_3', .3, .3), .36, -1)]),
+    lambda: mix([(hit('watch_lid_3', .5, .08), 0, 0), (flint(3), .15, -5), (flint(4), .30, -4), (hit('ember_catch_2', .2, .4), .36, -2)])], most=1)
+cue('santa_ember', 'santa', 'santa', -35, 'The ember flicked: a fizz flying off (.6 s)', [
+    lambda: mix([(B.pan(B.whoosh(.6, 1500, 4200, peak=.25, lp=9000, seed=31), 0), 0, -4), (die(cut('ember_fly_1', .12, .6)), 0, 0), (die(W.norm(X.crackle(.6, 45, seed=31, lo=2500, hi=10000))), 0, -4)]),
+    lambda: mix([(B.pan(B.whoosh(.55, 1700, 4600, peak=.3, lp=9000, seed=32), 0), 0, -4), (cut('ember_fly_3', 2.15, .6), 0, 0), (die(W.norm(X.crackle(.6, 45, seed=32, lo=2500, hi=10000))), 0, -4)])], most=2)
+cue('santa_catch', 'santa', 'santa', -31, 'It catches: a quick soft fwoomp', [
+    lambda: clear(hit('ember_catch_1', .15, .5), 5, -4), lambda: clear(hit('ember_catch_2', .2, .6), 5, -4), lambda: clear(hit('ember_catch_3', .3, .35), 5, -4)], most=2)
+cue('santa_string', 'santa', 'santa', -31, 'A string or rope yanked: the zip, and it snaps tight', [
+    lambda: hit('rope_yank_1', 2.05, .5), lambda: hit('rope_yank_2', .3, .55), lambda: hit('rope_yank_3', 1.0, .6)], most=2)
+cue('santa_chain', 'santa', 'santa', -31, 'The gold leash tugged taut', [
+    lambda: hit('chain_tug_1', .5, .45), lambda: hit('chain_tug_2', .9, .5), lambda: hit('chain_tug_3', .5, .5)], most=2)
+cue('santa_whip', 'santa', 'santa', -27, 'The chain cracked like a whip: the links swing, then the crack .4 s in', [
+    lambda: clear(around('chain_crack_3', 3.6, .4, .5), 5, -3), lambda: clear(around('chain_crack_1', 4.75, .4, .4), 8, -5), lambda: around('chain_crack_2', 4.45, .4, .5)], most=1)
+cue('santa_shake', 'santa', 'santa', -32, 'Snow shaken off the coat: heavy flaps, snow pattering down', [
+    lambda: cut('coat_shake_1', .1, 1.6, fin=.004, fout=.4), lambda: cut('coat_shake_2', .12, 1.5, fin=.004, fout=.4), lambda: mix([(hit('coat_shake_3', .5, .6), 0, 0), (hit('coat_shake_3', 1.7, .5), .5, -2), (hit('coat_shake_3', 2.45, .8), .95, -4)])], most=1)
+cue('santa_watch_open', 'santa', 'santa', -36, 'The watch lid clicked open', [
+    lambda: hit('watch_lid_1', 1.4, .12), lambda: hit('watch_lid_3', .5, .1)], most=1)
+cue('santa_watch_shut', 'santa', 'santa', -34, 'The watch lid snapped shut', [
+    lambda: hit('watch_lid_1', 3.25, .12), lambda: hit('watch_lid_3', 1.2, .1)], most=1)
+cue('santa_knuckles', 'santa', 'santa', -33, 'Knuckles cracked: four pops in half a second', [
+    lambda: pops('knuckles_1', (.56, .99, 1.62, 2.0), (.13, .09, .16, .1)), lambda: pops('knuckles_3', (.4, 1.0, 1.7, 2.4), (.09, .15, .1, .1)), lambda: pops('knuckles_2', (.3, 1.1, 1.92, 2.8), (.15, .1, .12, .1))], most=1)
+cue('santa_belly', 'santa', 'santa', -32, 'The belly patted twice, hollow (.24 s apart)', [
+    lambda: mix([(hit('belly_pat_2', .5, .3), 0, 0), (hit('belly_pat_2', 1.5, .3), .24, -1), (low(110, 70, .25, .08), .004, -7), (low(105, 66, .25, .08), .244, -8)]),
+    lambda: mix([(hit('belly_pat_3', 1.85, .3), 0, 0), (hit('belly_pat_3', 2.85, .3), .24, -1), (low(110, 70, .25, .08), .004, -7), (low(105, 66, .25, .08), .244, -8)])], most=1)
+cue('santa_laugh', 'santa', 'santa', -31, 'What a belly laugh moves, without a voice: five heaves, the belly, the coat and the gold chains bouncing (.21 s apart)', [
+    lambda: mix([(low(96 - 5 * i, 58, .2, .07), .21 * i, -3 - i) for i in range(5)] + [(hit('chain_tug_3', .5, .2), .03 + .21 * i, -7 - i) for i in range(5)] + [(hit('belly_pat_3', (.5, 1.85, 2.85)[i % 3], .2), .21 * i, -5 - i) for i in range(5)]),
+    lambda: mix([(low(92 - 5 * i, 56, .2, .07), .21 * i, -3 - i) for i in range(5)] + [(hit('chain_tug_1', .5, .2), .03 + .21 * i, -7 - i) for i in range(5)] + [(hit('belly_pat_2', (.5, 1.5, 3.65)[i % 3], .2), .21 * i, -5 - i) for i in range(5)])], most=1)
+cue('santa_coin', 'santa', 'santa', -33, 'A coin off the thumb, its ring beating as it spins', [
+    lambda: mix([(hit('thumb_coin_1', .2, .25), 0, 0), (flutter(2349, .55, 1), .006, -5)]), lambda: mix([(hit('thumb_coin_3', .15, .25), 0, 0), (flutter(2637, .5, 2, 42), .006, -5)]),
+    lambda: mix([(hit('thumb_coin_3', .6, .2), 0, 0), (flutter(2217, .6, 3, 33), .006, -5)]), lambda: mix([(hit('thumb_coin_2', .1, .2), 0, 0), (flutter(2489, .45, 4, 47), .006, -5)])], most=3, wob=.06)
+cue('santa_rain', 'santa', 'santa', -29, 'Handfuls of gold thrown up and raining down (2 s)', [
+    lambda: die(cut('coins_throw_1', 1.75, 2.1, fout=.6), .4), lambda: die(cut('coins_throw_2', 3.7, 2.1, fout=.6), .4), lambda: die(cut('coins_throw_3', 2.05, 2.1, fout=.6), .4)], most=2)
+cue('santa_shovel', 'santa', 'santa', -30, 'A shovel into the gold and out, coins sliding off', [
+    lambda: cut('coin_shovel_1', .55, 1.9, fout=.6), lambda: cut('coin_shovel_2', .15, 1.8, fout=.6), lambda: mix([(hit('coin_shovel_3', .15, .6), 0, 0), (cut('coin_shovel_3', 1.4, 1.5, fout=.5), .35, -2)])], most=1)
+
+cue('brutus_growl', 'santa', 'santa', -30, 'A growl low in the throat (1.4 s)', [
+    lambda: R.eq(cut('b_growl_1', .3, 1.5, fin=.08, fout=.35), 1000, 9, .6), lambda: R.eq(cut('b_growl_2', 2.1, 1.5, fin=.08, fout=.35), 1000, 9, .6), lambda: R.eq(cut('b_growl_3', 2.5, 1.4, fin=.08, fout=.35), 1000, 9, .6)], most=1)
+cue('brutus_snort', 'santa', 'santa', -31, 'One wet angry snort', [
+    lambda: cut('b_snort_1', .45, .7, fin=.02), lambda: cut('b_snort_2', 1.2, .75, fin=.02), lambda: cut('b_snort_3', .5, .6, fin=.02), lambda: cut('b_snort_2', 3.1, .7, fin=.02)], most=1)
+cue('brutus_bite', 'santa', 'santa', -28, 'The jaws snap shut and wood splinters', [
+    lambda: hit('b_bite_1', .65, .9), lambda: hit('b_bite_2', .55, .8), lambda: hit('b_bite_3', 1.3, .9)], most=1)
+cue('brutus_pull', 'santa', 'santa', -31, 'Straining on the leash: hooves scraping, the chain creaking tight (1.4 s)', [
+    lambda: mix([(cut('b_pull_3', .3, 1.4, fin=.04, fout=.3), 0, 0), (cut('chain_tug_2', .2, .6, fin=.05), .1, -8)]), lambda: mix([(cut('b_pull_3', 5.2, 1.4, fin=.04, fout=.3), 0, 0), (cut('chain_tug_1', .3, .6, fin=.05), .2, -8)]),
+    lambda: mix([(cut('b_pull_2', 8.2, 1.3, fin=.04, fout=.3), 0, 0), (cut('chain_tug_2', .2, .6, fin=.05), .15, -8)])], most=1)
+cue('brutus_shake', 'santa', 'santa', -31, 'His head shaken hard: lips and fur flapping, the collar bell (1 s)', [
+    lambda: mix([(cut('b_shake_3', .1, 1.1, fin=.02, fout=.3), 0, 0), (X.sleigh(.9, 11, seed=61, f_lo=1900, f_hi=2700, swell=lambda u: np.sin(np.pi * min(1, u * 1.1 + .1))), .04, -8)]),
+    lambda: mix([(cut('b_shake_2', 2.45, 1.1, fin=.02, fout=.3), 0, 0), (X.sleigh(.9, 12, seed=62, f_lo=1900, f_hi=2700, swell=lambda u: np.sin(np.pi * min(1, u * 1.1 + .1))), .04, -8)])], most=1)
+cue('brutus_bellow', 'santa', 'santa', -27, 'A rutting bellow (1.3-1.9 s)', [
+    lambda: R.eq(cut('b_bellow_1', .15, 1.3, fin=.04, fout=.3), 1300, 4, .6), lambda: R.eq(cut('b_bellow_3', .3, 1.9, fin=.05, fout=.35), 1300, 4, .6)], most=1)
+cue('brutus_hoof', 'santa', 'santa', -30, 'One hard stomp on frozen ground', [
+    lambda: hit('b_buck_1', .6, .35), lambda: hit('b_buck_1', 2.7, .35), lambda: hit('b_buck_3', 1.4, .35), lambda: hit('b_buck_2', 2.5, .3)], most=3, wob=.06)
+
+# ------------------------------------------------------------------ the yard
+cue('env_gust', 'yard', 'yard', -39, 'A gust through the yard, coming and going (2.8 s)', [
+    lambda: cut('gust_2', 2.3, 2.9, fin=.8, fout=1.2), lambda: cut('gust_3', 2.0, 2.9, fin=.8, fout=1.2)], most=1)
+cue('env_bush', 'yard', 'yard', -40, 'A snowy bush brushed: needles, a little snow sifting down', [
+    lambda: cut('bush_3', .4, .7, fin=.03, fout=.25), lambda: cut('bush_3', 1.5, .8, fin=.03, fout=.3), lambda: cut('bush_2', 1.3, .85, fin=.03, fout=.25), lambda: cut('bush_1', .35, .75, fin=.03, fout=.25)], most=2, wob=.08)
+cue('env_clump', 'yard', 'yard', -38, 'A clump of snow dropping into snow', [
+    lambda: hit('snow_clump_3', 1.12, .5), lambda: hit('snow_clump_1', .35, .6), lambda: hit('snow_clump_2', 1.6, .6)], most=2, wob=.1)
+cue('env_lantern', 'yard', 'yard', -42, 'The lantern swinging on its hook: one thin squeak', [
+    lambda: B.dark(cut('lantern_1', 1.15, .5, fin=.03, fout=.15), 6000), lambda: B.dark(cut('lantern_2', 1.95, .45, fin=.03, fout=.15), 6000), lambda: B.dark(cut('lantern_2', 2.95, .5, fin=.03, fout=.15), 6000)], most=1, wob=.08)
+cue('env_awning', 'yard', 'yard', -38, 'A stall awning flapping once', [
+    lambda: hit('awning_1', .3, .4), lambda: hit('awning_1', 1.3, .35), lambda: hit('awning_1', 2.3, .4), lambda: hit('awning_1', 3.15, .3)], most=2, wob=.08)
+cue('ui_page', 'yard', 'ui', -35, 'A stiff page turned', [
+    lambda: cut('page_turn_1', 1.5, .8, fin=.05, fout=.3), lambda: cut('page_turn_3', .35, .8, fin=.05, fout=.25), lambda: cut('page_turn_3', 2.55, .6, fin=.03, fout=.25)], most=2)
+cue('ui_book_open', 'yard', 'ui', -33, 'The big book opened: leather creaking, the pages falling open (.42 s in)', [
+    lambda: mix([(swell(cut('book_open_1', .5, .55, fin=.05), .8, .3), 0, -5), (hit('book_open_1', 2.6, .5), .42, 0)]),
+    lambda: mix([(swell(cut('book_open_2', .55, .5, fin=.05), .8, .3), 0, -5), (hit('book_open_2', 3.75, .55), .42, 0)])], most=1)
+cue('ui_book_shut', 'yard', 'ui', -32, 'The book clapped shut', [
+    lambda: R.eq(hit('book_shut_1', 1.32, .45), 1800, 6, .6), lambda: R.eq(hit('book_shut_2', .5, .45), 1800, 6, .6)], most=1)
+cue('ui_poster', 'yard', 'ui', -34, 'A poster picked off its nail: a quick rip and a flutter', [
+    lambda: cut('poster_1', .52, .7, fin=.008, fout=.2), lambda: cut('poster_2', .65, .75, fin=.008, fout=.2)], most=1)
+cue('ui_tag', 'yard', 'ui', -37, 'A gift tag flicked', [
+    lambda: hit('gift_tag_1', .53, .16), lambda: hit('gift_tag_2', .16, .12), lambda: hit('gift_tag_2', 1.05, .16)], most=2, wob=.08)
+
+
 # ------------------------------------------------------------------ building
 def mono(x):
     return x if x.ndim == 1 else x.mean(1)
@@ -169,6 +289,11 @@ def build(names):
             e = env(y); pk = int(np.argmax(e > e.max() - 1.5))
             files.append(dict(ms=round(len(y) / SR * 1000), lufs=round(A.lufs(y), 1), peak=round(A.peak_db(y), 1), peak_at=round(pk / SR * 1000), bright=round(A.centroid(y, SR)),
                               air=round(float(10 * np.log10(A.band_ratio(y, SR, 12000, 24000) + 1e-9)), 1), speech=round(A.speech_score(y, SR)[0], 3)))
+        lo = min(f['lufs'] for f in files)                # a click that meets the ceiling first: its louder brothers come down to it
+        for f, i in zip(files, range(1, 9)):
+            if f['lufs'] - lo > .8:
+                p = os.path.join(OUT, f'{n}_{i}.wav'); y, _ = sf.read(p); g = lo + .5 - f['lufs']
+                sf.write(p, y * 10 ** (g / 20), SR, subtype='PCM_16'); f['lufs'] = round(lo + .5, 1); f['peak'] = round(f['peak'] + g, 1)
         import audit
         M = [audit.mel(sf.read(os.path.join(OUT, f'{n}_{i + 1}.wav'), always_2d=True)[0]) for i in range(len(files))]
         alike = np.mean([a @ b for i, a in enumerate(M) for b in M[i + 1:]]) if len(M) > 1 else 1

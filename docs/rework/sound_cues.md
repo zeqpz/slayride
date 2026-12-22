@@ -45,3 +45,57 @@ SoundWorld.duck(.4, 1.5);                                      // the music to 4
 | `tr_nog_settle` | Thick nog pouring down the wood, slowing to drips (2 s) | 2 | 1908-1926 | 214-536 | -31 |
 | `tr_nog_fuse` | The fuses catching round the frame: a spit and a fizzing run (1 s) | 2 | 1015 | 14 | -34 |
 | `tr_nog_exit` | The nog sucked away down the drain, one last glug | 2 | 1281-1373 | 950-998 | -28 |
+
+## Santa
+
+| Cue | What it is | Takes | Length ms | Peak ms | Level in game, LUFS |
+|---|---|---|---|---|---|
+| `santa_draw` | A draw on the cigar: air through it, the tobacco crackling as it glows (1.1 s) | 3 | 1131 | 217-764 | -36 |
+| `santa_exhale` | The smoke let out: air only (1.3 s) | 2 | 1192-1341 | 98-187 | -36 |
+| `santa_lighter` | His lighter: the lid, the wheel twice, the flame (lid 0, wheel .16 and .30, flame .36 s) | 2 | 503-723 | 6 | -33 |
+| `santa_ember` | The ember flicked: a fizz flying off (.6 s) | 2 | 551-585 | 10-96 | -35 |
+| `santa_catch` | It catches: a quick soft fwoomp | 3 | 133-552 | 5-36 | -31 |
+| `santa_string` | A string or rope yanked: the zip, and it snaps tight | 3 | 473-566 | 16-51 | -31 |
+| `santa_chain` | The gold leash tugged taut | 3 | 410-467 | 6-99 | -31 |
+| `santa_whip` | The chain cracked like a whip: the links swing, then the crack .4 s in | 3 | 648-871 | 378-397 | -27 |
+| `santa_shake` | Snow shaken off the coat: heavy flaps, snow pattering down | 3 | 1458-1713 | 20-800 | -32 |
+| `santa_watch_open` | The watch lid clicked open | 2 | 67-97 | 5 | -36 |
+| `santa_watch_shut` | The watch lid snapped shut | 2 | 72-92 | 4 | -34 |
+| `santa_knuckles` | Knuckles cracked: four pops in half a second | 3 | 388-425 | 4 | -33 |
+| `santa_belly` | The belly patted twice, hollow (.24 s apart) | 2 | 486-496 | 9-19 | -32 |
+| `santa_laugh` | What a belly laugh moves, without a voice: five heaves, the belly, the coat and the gold chains bouncing (.21 s apart) | 2 | 1054 | 12 | -31 |
+| `santa_coin` | A coin off the thumb, its ring beating as it spins | 4 | 437-590 | 5 | -33 |
+| `santa_rain` | Handfuls of gold thrown up and raining down (2 s) | 3 | 2000-2043 | 113-296 | -29 |
+| `santa_shovel` | A shovel into the gold and out, coins sliding off | 3 | 1711-1853 | 7-766 | -30 |
+
+## Brutus
+
+| Cue | What it is | Takes | Length ms | Peak ms | Level in game, LUFS |
+|---|---|---|---|---|---|
+| `brutus_growl` | A growl low in the throat (1.4 s) | 3 | 1370-1480 | 136-655 | -30 |
+| `brutus_snort` | One wet angry snort | 4 | 580-723 | 120-229 | -31 |
+| `brutus_bite` | The jaws snap shut and wood splinters | 3 | 763-860 | 6 | -28 |
+| `brutus_pull` | Straining on the leash: hooves scraping, the chain creaking tight (1.4 s) | 3 | 1139-1366 | 143-885 | -31 |
+| `brutus_shake` | His head shaken hard: lips and fur flapping, the collar bell (1 s) | 2 | 1063-1070 | 170 | -31 |
+| `brutus_bellow` | A rutting bellow (1.3-1.9 s) | 2 | 1228-1851 | 229-1145 | -27 |
+| `brutus_hoof` | One hard stomp on frozen ground | 4 | 257-331 | 12-37 | -30 |
+
+## The yard
+
+| Cue | What it is | Takes | Length ms | Peak ms | Level in game, LUFS |
+|---|---|---|---|---|---|
+| `env_gust` | A gust through the yard, coming and going (2.8 s) | 2 | 2646-2700 | 903-1163 | -39 |
+| `env_bush` | A snowy bush brushed: needles, a little snow sifting down | 4 | 600-772 | 124-461 | -40 |
+| `env_clump` | A clump of snow dropping into snow | 3 | 468-575 | 5-32 | -38 |
+| `env_lantern` | The lantern swinging on its hook: one thin squeak | 3 | 362-452 | 110-255 | -42 |
+| `env_awning` | A stall awning flapping once | 4 | 180-374 | 4-20 | -38 |
+
+## Menus and books
+
+| Cue | What it is | Takes | Length ms | Peak ms | Level in game, LUFS |
+|---|---|---|---|---|---|
+| `ui_page` | A stiff page turned | 3 | 526-769 | 140-550 | -35 |
+| `ui_book_open` | The big book opened: leather creaking, the pages falling open (.42 s in) | 2 | 836-896 | 419 | -33 |
+| `ui_book_shut` | The book clapped shut | 2 | 396-419 | 7-28 | -32 |
+| `ui_poster` | A poster picked off its nail: a quick rip and a flutter | 2 | 617-698 | 168-493 | -34 |
+| `ui_tag` | A gift tag flicked | 3 | 105-140 | 2 | -37 |

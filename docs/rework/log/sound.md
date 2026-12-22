@@ -74,3 +74,15 @@ snow burial (`tr_snow_*`, in the small pack that is always there). Cut from 54 n
   are .55-.80 alike (mean .69, was .78). The builds are .08-.58 alike, the exits under .49.
 - Refused: nog_drain take 3 (speech score .12; the only take that read like a voice here), a pouring take at 230 Hz (a rumble).
 
+## 5 and 6. Santa, Brutus, the yard, the menus (same tool, same list)
+
+24 cues for the acts, 10 small ones; two to four takes shipped of each so nothing repeats twice running. No voice in any of them: every
+finished take scores under .045 for speech (talk scores .18-.20).
+
+- `santa_whip`: the crack sat anywhere between .43 and .56 s; now always .4 s in, and the dull third take opened up.
+- `santa_laugh`: the raw belly rumbles (3 takes) came back as a steady 40-200 Hz roar with no laugh in it, and I cannot hear whether one would
+  convince, so none ships. Instead: what a laugh moves - five heaves .21 s apart of belly, coat and gold chains, each softer. Silent mouth.
+- Clicks (watch lid, knuckles, coin, tag) hit the ceiling before their loudness, up to 4.7 dB apart; the louder takes come down to the quietest.
+- `santa_lighter` is not the Lighter symbol's sound: its own lid, a synthetic flint, a soft catch, 5 dB quieter, so the two never read as one.
+- Left out: brutus pull take 1 and shake take 1 (noisy bed).
+
