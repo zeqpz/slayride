@@ -310,6 +310,9 @@ def d_cigar(a, sheet):
     skin = cut(over(skin, moved(a, [[1, 0, 98], [0, 1, 2]])), poly_mask(a.shape, gap, .8))
     skin = stroke(skin, curve([(352, 562), (351, 578), (343, 600), (331, 616)]), 6); skin = stroke(skin, curve([(313, 562), (307, 577), (301, 592)]), 6)
     hand = over(skin, hand)
+    # (the cigar's own shadow and outline are still on the finger where it lay: skin over them, up to the finger's edge)
+    joint = [(308, 562), (326, 566), (347, 566), (345, 582), (339, 596), (330, 608), (318, 606), (306, 598), (305, 580)]
+    hand = over(hand, cut(moved(a, [[1, 0, 98], [0, 1, 4]]), poly_mask(a.shape, joint, 1.4)))
     hand = stroke(hand, [(250, 606), (254, 610)], 9)
     hand = flip_x(hand, ax)
     # the cigar whole: its drawn lit end, the same leaf again behind it, the end he smokes from
@@ -408,6 +411,12 @@ def coin(src):
 
 
 # ------------------------------------------------------------------ the two whole-body paintings
+def biggest(a):
+    n, lab, st, _ = cv2.connectedComponentsWithStats((a[..., 3] > 60).astype(np.uint8), connectivity=8)
+    k = cv2.dilate((lab == 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))).astype(np.uint8), np.ones((5, 5), np.uint8))
+    return cut(a, k.astype(np.float32))
+
+
 def painting(name, a):
     if name == "rain":
         return strap(pad(a), **RAIN_STRAP)[PAD:-PAD, PAD:-PAD]
@@ -417,14 +426,18 @@ def painting(name, a):
     # the fist above the watch band, without the chain that comes out of it
     fist = [(856, 200), (836, 170), (838, 120), (860, 94), (902, 84), (929, 92), (933, 112), (938, 124), (948, 128), (962, 124), (996, 140), (1014, 172), (1014, 212), (996, 246),
             (962, 268), (944, 262), (930, 257), (908, 250), (890, 238), (872, 222)]
-    chain = [(934, 126), (938, 110), (932, 70), (960, 20), (990, 0), (1024, 0), (1024, 90), (990, 120), (962, 130), (948, 128), (940, 126)]
+    chain = [(929, 114), (926, 98), (931, 82), (943, 69), (956, 61), (961, 47), (974, 31), (993, 23), (1009, 27), (1017, 46), (1011, 67), (999, 83), (991, 90), (989, 104),
+             (977, 121), (958, 129), (950, 128), (944, 131), (930, 122)]
     m = poly_mask(p.shape, fist, .7)
     c, w = np.array((925.0, 178.0)), np.array((880.0, 246.0))       # the fist's middle, the wrist's: the forearm's line
     u = (c - w) / np.hypot(*(c - w))
     R = 2 * np.outer(u, u) - np.eye(2)                                # over about that line, and a little smaller: it is a punch at us, not a ham
     R = R * .86
     M = np.hstack([R, (w + (c - w) * .74 - R @ c)[:, None]])
-    turned = moved(cut(p, m * (1 - np.clip(cv2.GaussianBlur(poly_mask(p.shape, chain, 0), (0, 0), 3) * 6, 0, 1))), M)
+    turned = moved(cut(p, m * (1 - poly_mask(p.shape, chain, .6))), M)
+    # (where the chain lay against his fingers their outline had been the chain's: drawn again)
+    near = M @ (938, 118, 1)
+    turned = ink_edge(biggest(turned), poly_mask(p.shape, [(near[0] + 24 * math.cos(t), near[1] + 24 * math.sin(t)) for t in np.linspace(0, 6.28, 24)], 2), 5)
     rest = cut(p, 1 - m)
     ch = cut(p, poly_mask(p.shape, chain, .6))
     ch = moved(ch, [[1, 0, WHIP_CHAIN[0]], [0, 1, WHIP_CHAIN[1]]])

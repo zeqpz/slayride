@@ -175,6 +175,12 @@ POSES = {
 }
 
 
+# bone heat gives a drawing's parts to whichever bone is nearest: his raised hands in "rain" had their thumbs tied to the hat's
+# pom-pom beside them, and it tore them. Inside these boxes (sheet px) only the arm's own bones may hold: (drawing, box, bones, to)
+HEAT_ONLY = [("rain", (792, -20, 1060, 160), ("ar_u", "ar_f", "ar_h"), "ar_h"), ("rain", (-40, -20, 205, 165), ("al_u", "al_f", "al_h"), "al_h"),
+             ("whip", (838, -20, 1060, 262), ("ar_u", "ar_f", "ar_h", "lk"), "ar_h")]
+
+
 def pose_bones():
     out = []
     for p, (piece, B) in POSES.items():
@@ -503,7 +509,7 @@ def points():
     return {
         "tip": {"head:away": ("head", (418, 241)), "head:look": h("look", 461, 282, "cig2"), "head:front": h("front", 887, 298, "cig2"),
                 "head:peer": h("peer", 1453, 335, "cig2"), "head:laugh": h("laugh", 460, 712, "cig2"), "head:roar": h("roar", 1452, 808, "cig2"),
-                "hand:cigar": ("cigar_h", at("a_cigar", 292, 580, turned=True)), "fig:lean": g("lean", 970, 360, "cig"), "fig:laugh": g("laugh", 516, 160, "cig"),
+                "hand:cigar": ("cigar_h", at("a_cigar", 292, 580, turned=True)), "fig:lean": g("lean", 964, 329, "cig"), "fig:laugh": g("laugh", 516, 160, "cig"),
                 "fig:rain": g("rain", 422, 192, "cig"), "fig:rodeo": g("rodeo", 400, 205, "cig"), "fig:whip": g("whip", 708, 268, "cig")},
         "mouth": {"head:away": ("head", (480, 236)), "head:look": h("look", 380, 268), "head:front": h("front", 775, 275), "head:peer": h("peer", 1385, 275),
                   "head:laugh": h("laugh", 350, 700), "head:blow": h("blow", 922, 748), "head:roar": h("roar", 1345, 780),

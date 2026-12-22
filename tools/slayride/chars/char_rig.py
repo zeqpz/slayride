@@ -402,6 +402,24 @@ def heat_weights(arm_ob, ob, R, pose):
             j = kd.find(ob.data.vertices[i].co)[1]
             for gw in ob.data.vertices[j].groups:
                 ob.vertex_groups[gw.group].add([int(i)], gw.weight, "REPLACE")
+    for who, (x0, y0, x1, y1), mine, to in SR.HEAT_ONLY:
+        if who != pose:
+            continue
+        (ax, ay), (bx, by) = SR.at(SR.POSES[pose][0], x0, y0), SR.at(SR.POSES[pose][0], x1, y1)
+        names = {g.index: g.name for g in ob.vertex_groups}
+        n = 0
+        for v in ob.data.vertices:
+            x, y = v.co.x * 100 + R["art"][0] / 2, R["art"][1] / 2 - v.co.z * 100
+            if not (ax <= x <= bx and ay <= y <= by):
+                continue
+            far = [(g.group, g.weight) for g in v.groups if names[g.group][len(pose) + 1:] not in mine]
+            w = sum(k for _, k in far)
+            if w > .001:
+                n += 1
+                for g, _ in far:
+                    ob.vertex_groups[g].remove([v.index])
+                ob.vertex_groups[f"{pose}_{to}"].add([v.index], w, "ADD")
+        print(f"HEAT {pose}: {n} verts given back to {to}", flush=True)
     print(f"HEAT {pose}: {len(have)} verts, {len(miss)} from neighbours, groups {len(ob.vertex_groups)}", flush=True)
 
 

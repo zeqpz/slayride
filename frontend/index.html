@@ -6112,7 +6112,7 @@ const Sacks = (() => {
     q.forEach((c, j) => {
       const h = santa(), coin = h && kind === "toss" && !j ? Yeti.coin() : null;
       send(h || spot(c.cell), c.l, c.k, { wait: j * 70, loft: !!h, coin });
-      if (h && !j) flash(h.x, h.y, 26, 180);   // the ting off his thumb
+      if (h && !j && !coin) flash(h.x, h.y, 26, 180);   // (off his thumb no star: the coin leaving it is the thing to see, and the snap has its drawn ticks)
     });
   }
   // which throw: decided a moment after the first coin (the coins of one landing come together), and a flick that has
@@ -6122,7 +6122,8 @@ const Sacks = (() => {
     const many = hand.length > 1 || hand.some(c => c.k > 1);
     const kind = many && Yeti.react("toss_many") ? "toss_many" : SantaPlay.toss() ? "toss" : null;
     if (kind) {
-      const ms = releaseIn(kind);
+      // (a flick: the coin is in the air on the very frame the thumb lets it go - a timer and the next paint come ~20 ms after)
+      const ms = Math.max(0, releaseIn(kind) - (kind === "toss" ? 20 : 0));
       handKind = kind; handAt = performance.now() + ms;
       handT = setTimeout(release, ms);
       return true;
