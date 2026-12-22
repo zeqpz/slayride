@@ -95,7 +95,7 @@ NEAR = {
 #   lit / clean / unlit   the approved painting, and its two edits: the moving things taken out, every light put out
 #   out      rects where the clean edit replaces the painting (what is drawn live, or stands somewhere else now)
 #   move     (rect of the thing, its new middle x and foot y, scale)
-#   clouds   (rect, end that is free to ripple: 1 right, -1 left)
+#   clouds   (rect, end that is free to ripple: 1 right, -1 left); cloud_not: sky drawn anew in the clean edit that is no part of one
 #   swing    things that hang: (name, rect, pivot x, y, swing in degrees, light id or None)
 #   lights   (id, kind, [rects], resolution, red only) in order: a rect takes what the ones before it left.
 #            kind: fire | lamp | haunt | neon | far     resolution 1 = drawn detail, .125 = only the soft spill
@@ -121,9 +121,9 @@ PLATE = {
         bulbs=[(18, 537), (48, 538), (78, 524), (104, 509), (126, 493), (138, 512), (164, 513), (192, 525), (260, 538), (286, 530), (314, 522), (341, 545), (372, 550), (402, 560), (428, 565), (482, 591), (505, 594), (536, 600)],
         chimney=(348, 291, 84), far=(_CAB, _POST)),
     'snowed': dict(lit='p6_snowed_b', clean='p7_snowed_clean', unlit='p7_snowed_unlit', ground=672, shadow=(.2, .28, .5), dim=(.04, .13),
-        out=[(0, 0, 600, 190), (1330, 0, 580, 190), (1500, 236, 95, 110), (1330, 120, 385, 330), (150, 775, 710, 220)],
+        out=[(0, 0, 600, 190), (440, 0, 1470, 460), (150, 775, 710, 220)],      # (the whole sky: a box's edge ran through a painted cloud, in sight on the title)
         move=[((255, 780, 360, 205), 366, 886, .82, _SLEIGH)], heal=[(1346, 556, 22, 58)],
-        clouds=[((0, 0, 590, 184), 1), ((1332, 0, 565, 184), -1)],
+        clouds=[((0, 0, 590, 184), 1), ((1332, 0, 565, 184), -1)], cloud_not=[(405, 155), (440, 142), (472, 142), (505, 145), (545, 141), (592, 134), (592, 190), (405, 190)],   # (hatched sky under the tail)
         swing=[('lantern', (1506, 236, 82, 106), 1546, 238, 5, 'lamp')],
         lights=[('gable', 'fire', [(150, 355, 118, 112)], 1, 0), ('lamp_r', 'lamp', [(318, 548, 170, 160)], 1, 0), ('village', 'far', [(1236, 600, 170, 70)], 1, 0),
                 ('post', 'lamp', [(1500, 190, 215, 600)], .5, 0), ('yard', 'fire', [(60, 560, 560, 300)], .125, 0), ('pool', 'lamp', [(1270, 690, 450, 200)], .125, 0)],

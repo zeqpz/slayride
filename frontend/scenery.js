@@ -521,7 +521,7 @@
   function tick(ts) {
     raf = 0; if (idle()) { last = 0; timer = setTimeout(next, 250); return; }
     const dt = last ? Math.min(.1, (ts - last) / 1000) : TICK / 1000; last = ts; clock += dt; if (shown.stut.length && clock > shown.stut[shown.stut.length - 1] + .2) shown.stut.length = 0;
-    moveWind(dt); drawMid(shown, dt); drawNear(shown, dt);
+    aside(); moveWind(dt); drawMid(shown, dt); drawNear(shown, dt);
     raf = FrameLoop.raf(tick, TICK - (performance.now() - ts));
   }
   const next = () => { timer = 0; if (!raf) raf = requestAnimationFrame(tick); };
@@ -559,10 +559,14 @@
     const fr = document.getElementById("paintframe"), f = fr && fr.getBoundingClientRect(), bx = (w - vw) / 2, by = (h - vh) / 2;
     if (f && f.width > 0 && f.width < vw) {                                    // nothing is drawn behind the board
       const i = [f.left + f.width * .035, f.top + f.height * .13, f.right - f.width * .035, f.bottom - f.height * .05].map((v, j) => v + (j % 2 ? by : bx));
-      hole = i.map((v, j) => (v - (j % 2 ? oy : ox)) / u); S.nh = i.map(v => v / S.k);
-    } else { hole = [0, 0, 0, 0]; S.nh = hole; }
+      S.hole = [i.map((v, j) => (v - (j % 2 ? oy : ox)) / u), i.map(v => v / S.k)];
+    } else S.hole = null;
+    aside();
     if (at0) standAt(at0); kick();
   }
+  // on a bonus's title the board has stepped aside (html.biwall): the sky and the snow behind it are in sight then
+  const NONE = [0, 0, 0, 0];
+  function aside() { const h = document.documentElement.classList.contains("biwall") ? null : S.hole; hole = h ? h[0] : NONE; S.nh = h ? h[1] : NONE; }
   // where Santa stands (window px, from placeYeti): his shadow and tracks lie under him, the drift over his boots
   let at0 = null;
   function standAt(r) {

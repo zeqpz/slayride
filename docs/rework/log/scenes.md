@@ -133,3 +133,12 @@ nitro 0 played to the end: in and back out, no console line. Reduced motion: one
 - **Proof:** `tools/slayride/qa/world_proof.py` plays a real book and writes down every state of the page (world, plate, scenery, frame,
   outfit) with the frames of each change. premium 5, midnight 0, fillup 0, nitro 0 at 1200 x 675 and midnight 0 on a phone: never a
   mixed state but the frame's own turn on the board; console clean; only the base world held at the end.
+
+## 14. Details pass (looked at still, at full size)
+- **A bonus's title:** the board steps aside there, but the scenery still left the reels' place empty: a cloud ended on a straight edge and no snow
+  fell in the middle. The hole is only there while the board is (`aside()`).
+- **SNOWED IN's sky** had two more box edges, both in the pictures: painted clouds cut by the rect that takes the moving ones out (the whole
+  sky is the clean edit now), and a corner of hatched sky carried along by the drifting cloud (`cloud_not`).
+- **The title's list:** both sheets carry the same inked holly and an ink outline (`ink_papers.py`; the wide one's was glossy, the tall one had a purple
+  hair round it), and every item starts on one straight edge, right of the leaf.
+- The gold hairline along the widescreen bars is gone.

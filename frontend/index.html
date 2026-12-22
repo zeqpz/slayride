@@ -456,11 +456,8 @@ window.Ident = (() => {
   /* (2026-12-16) widescreen for the big moments (cineBars): the bars close in, and fade with the screen they belong to */
   .cine { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
   .cine i { position: absolute; left: 0; right: 0; height: 10.5vh; background: #040206; transition: transform .75s cubic-bezier(.16, .84, .24, 1); }
-  .cine i::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: rgba(255, 214, 120, .35); }
   .cine i:first-child { top: 0; transform: translateY(-102%); }
-  .cine i:first-child::after { bottom: 0; }
   .cine i:last-child { bottom: 0; transform: translateY(102%); }
-  .cine i:last-child::after { top: 0; }
   .cine.on i { transform: none; }
   @media (max-aspect-ratio: 1/1) { .cine i { height: 6vh; } }   /* (a phone held upright has no height to spare) */
   .totalwin .twin {
@@ -2286,24 +2283,23 @@ window.Ident = (() => {
   }
   html .bonusintro .bhow.sq { width: min(88vw, 46vh); }
   .bonusintro .bhow .bpad {
-    position: absolute; left: calc(var(--wl, 6%) + 2.5%); right: calc(var(--wr, 6%) + 2.5%); top: calc(var(--wt, 10%) + 1.5%); bottom: calc(var(--wb, 6%) + 2.5%);
+    position: absolute; left: var(--leaf, 10%); right: calc(var(--wr, 6%) + 3.5%); top: calc(var(--wt, 10%) + 1.5%); bottom: calc(var(--wb, 6%) + 2.5%);   /* (every item starts right of the holly's lower leaf: one straight edge) */
     font-family: "Slay Hand", "Segoe Print", "Comic Sans MS", cursive; font-weight: 400; font-size: var(--hfs, 15px); line-height: 1.24;
     letter-spacing: 0; color: #24306e; -webkit-text-stroke: 0; text-shadow: none; text-align: left; overflow: hidden; counter-reset: li;
   }
-  .bonusintro .bhow .bpad::before { content: ""; float: left; width: var(--hfw, 0); height: var(--hfh, 0); }   /* the holly's corner, written round */
   .bonusintro .bhow .bpad strong {
     display: block; margin: 0 0 .3em; text-align: center; font-weight: 400; font-size: 1.22em; letter-spacing: .02em; color: #a8241b;
     -webkit-text-stroke: 0; text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .16em;
   }
-  .bonusintro .bhow .bpad p { margin: 0 0 .32em; padding-left: 1.25em; position: relative; display: flow-root; }   /* (beside the holly, the whole item - its number too - moves clear of it) */
+  .bonusintro .bhow .bpad p { margin: 0 0 .32em; padding-left: 1.25em; position: relative; }
   .bonusintro .bhow .bpad p:last-child { margin-bottom: 0; }
   .bonusintro .bhow .bpad p::before { content: counter(li) "."; counter-increment: li; position: absolute; left: 0; color: #a8241b; }
   .bonusintro .bhow .bpad b { font-family: inherit; font-weight: 400; font-size: 1.06em; letter-spacing: 0; color: #a8241b; -webkit-text-stroke: 0; }
   /* WINART-BEGIN */
   .totalwin .twhead { --splash: url("assets/win/burst_wide.webp"); --sar: 1.8044; }                      /* an ice explosion, wider than tall */
   .totalwin .twhead[data-tier="mega"] { --splash: url("assets/win/burst_tall.webp"); --sar: 1.7961; --lk: .5; }   /* another, with room for two lines */
-  .bonusintro .bhow { --paper: url("assets/list/paper_wide.webp"); --par: 1.8038; --wl: 2.69%; --wr: 1.31%; --wt: 4.40%; --wb: 2.93%; --hfw: 19.18%; --hfh: 31.73%; }
-  .bonusintro .bhow.sq { --paper: url("assets/list/paper_square.webp"); --par: 0.9298; --wl: 2.27%; --wr: 2.45%; --wt: 2.54%; --wb: 3.97%; --hfw: 10.44%; --hfh: 18.14%; }
+  .bonusintro .bhow { --paper: url("assets/list/paper_wide.webp"); --par: 1.8038; --wl: 2.69%; --wr: 1.31%; --wt: 4.40%; --wb: 2.93%; --leaf: 9.8%; }
+  .bonusintro .bhow.sq { --paper: url("assets/list/paper_square.webp"); --par: 0.9298; --wl: 2.27%; --wr: 2.45%; --wt: 2.54%; --wb: 3.97%; --leaf: 12.2%; }
   /* WINART-END */
 </style>
 <link rel="stylesheet" href="world.css">
