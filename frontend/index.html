@@ -6769,9 +6769,10 @@ const Scene = (() => {
     // scene changes under the snow (owner, 2026-12-10: "snow covering the screen")
     if (!quiet) {
       going = name;
+      if (world !== "base" && !REDUCED_MOTION && !window.MOBILE) WorldLook.staged = true;   // (the frame turns on the board, in sight: WorldTrans.turn)
       await ready;
       if (going !== name) return;   // (called off, or on to another scene, while its pictures were decoding)
-      await new Promise(r => WorldTrans.cover(world === "base" ? World.now : world, r, { leave: world === "base" }).then(() => World.did()));
+      await new Promise(r => WorldTrans.cover(world === "base" ? World.now : world, r, { leave: world === "base", turn: true, lead: 420 }).then(() => World.did()));
       if (going !== name) return;
     }
     const a = el();

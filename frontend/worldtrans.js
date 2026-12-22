@@ -83,7 +83,7 @@
     await prime(way, 1500);
     const root = div("wt " + way, "", document.body);
     root.setAttribute("aria-hidden", "true");
-    try { await WAYS[way](root, async () => { fire(); if (om) om.end(); await drawn(); }, o); }
+    try { await WAYS[way](root, async () => { fire(); if (om) om.end(); await drawn(); }, o); if (o.turn && way !== "nog" && window.WorldLook && WorldLook.staged) await turn(world); }
     finally { fire(); if (om) om.end(); root.remove(); release(); }
   }
   // ---- the OMEN: what the board feels coming, in the second before the wall reaches it (the symbols' act, or, in a bought
@@ -206,7 +206,7 @@
       await landed(outs[outs.length - 1]);
     },
 
-    async nog(root, change, { leave = false, sound = true, go_ = null } = {}) {
+    async nog(root, change, { leave = false, sound = true, go_ = null, turn: onBoard = false } = {}) {
       const W = innerWidth, H = innerHeight, p = P();
       const w = Math.max(W * 1.06, H * .95), sheets = [], y = v => `translate3d(0,${v.toFixed(1)}px,0)`;
       const sheet = (ahead, flip, off) => {
@@ -216,7 +216,7 @@
         img("nog_trail", `left:0;top:0;width:100%;height:${th}px`, s);
         body(s, `left:0;top:${th - 2}px;width:100%;height:${bh}px`, "nog_body", `left:0;top:0;width:100%;height:500px;transform-origin:0 0;transform:scaleY(${bh / 500})`);
         if (!ahead) passing(s, `left:0;top:${th * .7}px;width:100%;height:${bh + th * .3 + lh * .4}px`, "180deg", `left:0;width:100%;top:-1000px;height:${bh + th + 1000}px;background:url("${X}nog_specks.webp") 50% 0 / 1200px 1000px repeat`, [{ transform: y(0) }, { transform: y(1000) }], 760);
-        const lead = img("nog_lead", `left:0;bottom:0;width:100%;height:${lh}px;transform-origin:50% 0`, s);
+        const lead = img("nog_lead", `left:0;bottom:0;width:100%;height:${lh}px;transform-origin:50% 0;transform:scaleY(.62)`, s);
         sheets.push({ s, lead, h: lh + bh + th - 4, lh, th, ahead });
       };
       if (!MOB) sheet(.1, true, W * .015);
@@ -237,7 +237,8 @@
       later(T1 * .75, () => { if (sound) cue(leave ? "tr_nog_exit" : "tr_nog_settle", {}, ["landSnow", .6, { vol: .9 }]); });
       await landed(ins[ins.length - 1]);
       await change();
-      if (!leave) {   // the fuses and the still's lamps catch as it drains off them
+      const board = !leave && onBoard && window.WorldLook && WorldLook.staged ? wait(T2 * .3).then(() => turn("nog")) : null;       // (as it drains off the board, the frame itself is seen to change)
+      if (!leave && !board) {   // the fuses and the still's lamps catch as it drains off them
         if (window.FrameLights && FrameLights.dark) { FrameLights.dark(); later(T2 * .45, () => FrameLights.enter(720)); }
         if (sound) later(T2 * .45, () => cue("tr_nog_fuse"));
       }
@@ -245,6 +246,7 @@
         T2, { delay: q.ahead ? 90 * p : 0 }));
       await landed(outs[0]);
       await landed(outs[outs.length - 1]);
+      if (board) await board;
     },
 
     // ---- two iron doors. In: they rush in from the sides and slam (a crack of light, a shiver, rust and sparks), two
@@ -436,7 +438,8 @@
     L.turning = w;
     const start = async () => { await when; if (F && F.snuff) F.snuff(); host.classList.remove("prep"); };
     try {
-      if (w === "naughty" || w === "stash") await timbers(w, pk, board, host, fl, p, start);
+      if (w === "nog") await pour(w, pk, board, host, fl, p, start);
+      else if (w === "naughty" || w === "stash") await timbers(w, pk, board, host, fl, p, start);
       else await shards(w, pk, board, host, fl, p, start);
     } catch (e) { console.warn("turn:", e && e.message); }
     finally {
@@ -508,6 +511,54 @@
     if (iron) cue("tr_naughty_candles");
     host.classList.add("done");
     await wait(260 * p);
+  }
+  // nog: it comes over the top of the frame and runs down it, and what it leaves behind it is the still. Only the frame is wet:
+  // the reels are never covered
+  async function pour(w, pk, board, host, fl, p, start) {
+    const L = window.WorldLook, box = pk.json.box, bw = board.offsetWidth, bh = board.offsetHeight, fit = board.getBoundingClientRect().width / bw || 1, dpr = Math.min(1.5, (devicePixelRatio || 1) * fit);
+    const x0 = Math.min(0, box[0]), y0 = Math.min(0, box[1]), x1 = Math.max(1, box[2]), y1 = Math.max(1, box[3]), W = (x1 - x0) * bw, H = (y1 - y0) * bh;
+    const mk = () => { const c = document.createElement("canvas"); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); return [c, g]; };
+    const [cv, g] = mk(), [old, o] = mk(), [neu, n] = mk(), [sil, s] = mk(), [wet, q] = mk(), lead = await pic("nog_lead").p;
+    if (!lead) return;
+    const put = (c, im, b) => c.drawImage(im, (b[0] - x0) * bw, (b[1] - y0) * bh, (b[2] - b[0]) * bw, (b[3] - b[1]) * bh);
+    put(o, $("paintframe"), [0, 0, 1, 1]);
+    const lg = $("framelogo");
+    if (lg && lg.naturalWidth) { const k = Math.min(lg.offsetWidth / lg.naturalWidth, lg.offsetHeight / lg.naturalHeight), lw = lg.naturalWidth * k, lh = lg.naturalHeight * k; o.drawImage(lg, lg.offsetLeft - x0 * bw + (lg.offsetWidth - lw) / 2, lg.offsetTop - y0 * bh + (lg.offsetHeight - lh) / 2, lw, lh); }
+    put(n, pk.frame, box); s.drawImage(old, 0, 0, W, H); s.drawImage(neu, 0, 0, W, H);
+    // the front of the pour: its drawn drips, thinning out upward to a wet film
+    const hb = W * 1.04 * lead.naturalHeight / lead.naturalWidth, bandOf = flip => { const c = document.createElement("canvas"); c.width = Math.round(W * 1.04 * dpr); c.height = Math.round(hb * dpr); const x = c.getContext("2d"); if (flip) { x.translate(c.width, 0); x.scale(-1, 1); }
+      x.drawImage(lead, 0, 0, c.width, c.height); const gr = x.createLinearGradient(0, 0, 0, c.height * .5); gr.addColorStop(0, "#000"); gr.addColorStop(1, "transparent"); x.globalCompositeOperation = "destination-out"; x.fillStyle = gr; x.fillRect(0, 0, c.width, c.height * .5); return c; };
+    const A1 = bandOf(false), A2 = bandOf(true);
+    cv.style.cssText = `position:absolute;left:${PC(x0)};top:${PC(y0)};width:${PC(x1 - x0)};height:${PC(y1 - y0)}`;
+    g.drawImage(old, 0, 0, W, H); host.appendChild(cv);
+    await start();
+    board.classList.add("wturning"); fl.style.visibility = "hidden";
+    const T = 780 * p;
+    await new Promise(done => {
+      let t0 = 0, over = false; const end = () => { if (!over) { over = true; done(); } };
+      later(T + 500, end);
+      const step = now => {
+        if (over) return;
+        if (!t0) t0 = now;
+        const u = Math.min(1, (now - t0) / T), e = .3 * u + .7 * u * u * (3 - 2 * u), Y = -hb * .8 + (H + hb * .55) * e;      // (thick: slow over the edge, then its weight takes it)
+        const Y2 = Y - hb * (.16 + .1 * Math.sin(u * 3));
+        g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.drawImage(old, 0, 0, W, H);
+        const line = Math.max(0, Math.min(H, Y2 + hb * .52)), px = Math.round(line * dpr);
+        if (px > 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, px); g.drawImage(neu, 0, 0, cv.width, px, 0, 0, cv.width, px); }
+        q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "source-over"; q.clearRect(0, 0, wet.width, wet.height);
+        q.drawImage(A2, -W * .02 * dpr, Y * dpr); q.drawImage(A1, -W * .02 * dpr, Y2 * dpr);
+        q.globalCompositeOperation = "destination-in"; q.drawImage(sil, 0, 0);
+        g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(wet, 0, 0);
+        if (u >= 1) { end(); return; }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      later(T * .5, () => flip(w, p));
+    });
+    L.frame(w); fl.style.visibility = ""; cv.remove();
+    if (window.FrameLights && FrameLights.enter) FrameLights.enter(640);
+    cue("tr_nog_fuse");
+    await wait(200 * p);
   }
   // coins shaken off the crate's beam
   function spill(host, bw, bh, r, n, p) {
