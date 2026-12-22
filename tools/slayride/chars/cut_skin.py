@@ -117,7 +117,7 @@ def naughty():
                     d = np.hypot(x + xx * w / a.shape[1] - ca.ELBOW[0], y + yy * h / a.shape[0] - ca.ELBOW[1])
                     red = red * np.clip((215 - d) / 20, 0, 1)
                 red = cv2.GaussianBlur(red.astype(np.float32), (0, 0), .8)[..., None]
-                coat = np.stack([rgb[..., 0] * .56, rgb[..., 1] * .42 + 4, rgb[..., 2] * .62 + 16], -1)
+                coat = np.stack([rgb[..., 0] * .72, rgb[..., 1] * .5 + 5, rgb[..., 2] * .75 + 26], -1)      # (his night scene darkens it again)
                 out = rgb * (1 - red) + coat * red
                 out = lens(out, a, name)
             else:

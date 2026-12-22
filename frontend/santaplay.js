@@ -277,19 +277,26 @@
 
   // ---- his clothes: a world's own atlases, drawn over the same meshes. Fetched when a world is coming, put on while the screen
   // is covered (world.js: world:will / world:cover); set by hand (QA), the attribute alone is enough
-  const SKINS = { snowed: 1, naughty: 1, stash: 1, nog: 1 }, DIR = "assets/santa/skin/", BASE_DIR = "assets/santa/rig/";
+  const SKINS = { snowed: 1, naughty: 1, stash: 1 }, DIR = "assets/santa/skin/", BASE_DIR = "assets/santa/rig/";
   let worn = "base", coming = null;
   const skinOf = w => (SKINS[w] ? w : "base");
   const spec = k => ({ name: k, base: k === "base" ? BASE_DIR : DIR + k + "/" });
   const fetchSkin = k => { if (!coming || coming.k !== k) coming = { k, p: Yeti.fetch(spec(k)).catch(() => null) }; return coming.p; };
+  let there = "base";
   async function dress(w) {
+    w = w || "base";
     const k = skinOf(w);
-    if (window.MOBILE || k === worn || !window.Yeti || !Yeti.up()) return;
+    if (window.MOBILE || !window.Yeti || !Yeti.up()) return;
+    if (w !== there && HIS[w]) {                                      // new surroundings: the first thing he does is that world's own
+      const own = Object.keys(HIS[w])[0];
+      setTimeout(() => { if (world() === w && can() && !Yeti.busy() && !Yeti.held()) { last = own; Yeti.act.now = Yeti.act(own); plan(7500); } }, 2400);
+    }
+    there = w;
+    if (k === worn) return;
     worn = k;
     const set = await fetchSkin(k);
     if (worn !== k || !set) return;
     Yeti.wear(set); coming = null;
-    if (HIS[k]) { const own = Object.keys(HIS[k])[0]; setTimeout(() => { if (can() && !Yeti.busy()) { last = own; Yeti.act.now = Yeti.act(own); plan(7000); } }, 2600); }
   }
   SP.skin = () => { worn = skinOf(world()); return worn === "base" ? null : spec(worn); };          // (what he is mounted in)
   if (!window.MOBILE) {

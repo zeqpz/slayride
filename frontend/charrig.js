@@ -553,7 +553,7 @@
     const mixc = (a, b, k) => { const A = rgb(a), Z = rgb(b); return (Math.round(A[0] + (Z[0] - A[0]) * k) << 16) | (Math.round(A[1] + (Z[1] - A[1]) * k) << 8) | Math.round(A[2] + (Z[2] - A[2]) * k); };
     const mixMul = (a, b) => { const A = rgb(a), Z = rgb(b); return (Math.round(A[0] * Z[0] / 255) << 16) | (Math.round(A[1] * Z[1] / 255) << 8) | Math.round(A[2] * Z[2] / 255); };
     const relight = now => {
-      if (light.to !== null) { const k = light.ms > 0 ? Math.min(1, (now - light.t0) / light.ms) : 1; light.body = mixc(light.from, light.to, k * k * (3 - 2 * k)); if (k >= 1) light.to = null; }
+      if (light.to !== null) { const k = light.ms > 0 ? Math.max(0, Math.min(1, (now - light.t0) / light.ms)) : 1; light.body = mixc(light.from, light.to, k * k * (3 - 2 * k)); if (k >= 1) light.to = null; }
       for (const q of parts) if (q.mesh) q.mesh.tint = light.body;
       for (const c of contact) c.s.tint = mixMul(ctint, light.body);
       touch();
@@ -738,7 +738,7 @@
           if (g === "core") { cutSprites(); ember.texture = LT.ember; halo.texture = flameHalo.texture = LT.halo; for (const p of particles.splice(0)) { p.s.visible = false; liveLayer.removeChild(p.s); pool.push(p.s); } }
           if (old) setTimeout(() => old.forEach(t => { try { t.destroy(true); } catch (e) { /* gone */ } }), 200);
         }
-        skinNow = set.sk; relight(0); touch();
+        skinNow = set.sk; relight(performance.now()); touch();
         return true;
       },
       emit(kind) { spawn(kind, performance.now()); },
