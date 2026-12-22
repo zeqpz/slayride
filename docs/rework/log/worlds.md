@@ -21,7 +21,7 @@ Sheets: `qa/shots/worlds/` (not committed). Art jobs: `art/slayride/jobs/w1_fram
 | nog a-c, first prompt | 6 | cinnamon where the sacks stand; read as snow |
 | nog a-c, barrels and copper | 7 / 9 / 7 | b: the barrels change the outline. Its gauges and fuses stood above the window: repainted lower by hand (`nog_tops`) |
 | squarer set, 2-3 takes each | 9 | naughty and nog redone once: the four sacks need a tall, level beam |
-Registered by the opening's own four sides, one scale both ways (at most 2 % off square, shared out, never stretched).
+Registered by the opening's own four sides, one scale both ways (about 2 % off square at most, shared out, never stretched).
 Signs: the world's name is drawn in the frame; SNOWED IN keeps the game's logo on a slab of ice.
 
 ## 3. Lights (`framelights.js`, `tools/slayride/world_lights.py`)
@@ -55,9 +55,9 @@ whatever it had last drawn; the flakes were aimed at the lowest spots and thinne
 | turn, ice: shards grow from the feet up | 9 | kept |
 | turn, iron / crate: four sides slam on, logs knocked off | 9 | sparks came before the slam on a busy machine: now timed from the animation's real start |
 | arrival: title thrown off, board drops in | 6 -> 9 | an empty half second, then the board jumped to a smaller size: laid out and painted ahead under the title; things in flight no longer count in fitToScreen |
-Times (1200x675, other work running): covered 0.65-1.1 s after the call, clear 1.5-2.0 s; phones 0.6-0.9 / 1.4-1.7 s; reduced
-motion a 0.7 s fade. Title to finished board about 1.9 s. Rapid and Skip swap the frame without the turn.
+Times (1200x675, other work running): covered 0.65-1.2 s after the call (decoding included), clear 1.5-2.2 s; phones 0.6-0.9 / 1.4-1.7 s; reduced
+motion a 0.5-0.8 s fade. Title to finished board about 1.9 s. Rapid and Skip swap the frame without the turn.
 
 ## Rejected
-The naughty list's zoom, the gift wrap, the swipe bands and the flake pile, and their pictures (2.6 MB) are gone. The zoom was the
+The naughty list's zoom, the gift wrap, the swipe bands and the flake pile, and their pictures (3.1 MB) are gone. The zoom was the
 owner's own ask on 2026-12-16; the brief now bans a zoom of a still.
