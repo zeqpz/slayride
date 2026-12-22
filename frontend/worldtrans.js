@@ -763,7 +763,7 @@
 
   window.WorldTrans = {
     first: () => PICS.snow.map(n => X + n + ".webp"), all: () => [...new Set(Object.values(PICS).flat())].map(n => X + n + ".webp"),
-    omen, early(w) { if (!RM) { prime(WAY[w], 0, w); if (window.WorldLook) WorldLook.load(w); } },
+    omen, early(w) { if (!RM) { prime(WAY[w], 0, w); if (window.WorldLook) WorldLook.load(w); if (window.Scenery) Scenery.load(w); } },
     WAY, prime: w => prime(WAY[w] || w, 0, w), cover, arrive, turn, drop,
     snow: (under, o) => cover("base", under, Object.assign({ omen: false }, o)),
     // leaving a bonus: its lights die, its own material shuts over it, the base game is there when it opens

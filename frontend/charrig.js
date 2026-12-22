@@ -9,8 +9,9 @@
    names the tracks it takes (rig.json clips[].tracks) and gives them back when it ends. The head's clips are made in his
    chest's space, so it rides the body whatever the body does, and the page may lean it a little toward a target (lookAt).
    SLOTS: some pieces are one of several drawings (his head, his hand, the whole figure: rig.json slots). A clip says which
-   is on show from which frame, and the two dissolve in a frame or two, on the fastest part of the move.
-   SMEARS: a drawing dragged along one axis, cross-faded in by the amount Blender measured for that frame (clips[].sm).
+   is on show from which frame. The change is a CUT on one frame - there are never two drawings of one thing on show.
+   SMEARS: a drawing dragged along one axis, laid over the sharp one by the amount Blender wrote for that frame (clips[].sm: how
+   fast it moves, and round every cut); past half way the sharp one goes, so he is never see-through.
    Live effects (ember and its halo, flame light, cigar smoke, coins, snow, ash) hang off points on his bones.
 
    CharRig.make({ host, base, flip, headroom, maxFps, reducedMotion, skin }) -> Promise<player | null>
@@ -319,7 +320,7 @@
     const T = NAMES.map((n, i) => ({ i, clip: null, t0: 0, last: -1, wait: false, held: false, fade: null, cut: 0, snap: new Float32Array(B * 6), live: new Uint8Array(B) }));
     const BASE = ["idle", "g_look", "b_idle"];
     const slots = {};
-    for (const s of Object.keys(man.slots)) slots[s] = { cur: null, prev: null, t0: 0, ms: 1, u: 1 };
+    for (const s of Object.keys(man.slots)) slots[s] = { cur: null, kick: 0 };
     const SLOT_T = { fig: 0, hand: 0, arml: 0, head: 1, bhead: 2 };
     const REL = new Float32Array(B * 6);                          // the head's bones in his chest's space, as they stand
     const inv = (m, j, out) => { const a = m[j], b = m[j + 1], c = m[j + 2], d = m[j + 3], e = 1 / (a * d - b * c || 1e-6), x = m[j + 4], y = m[j + 5];
@@ -356,12 +357,8 @@
       t.clip = clip; t.t0 = now - from * 1000 / fps; t.last = from - .001; t.wait = !!wait; t.C = C;
     };
     const start = (clip, now, wait, from) => { for (const tr of man.clips[clip].tracks) startOne(T[NAMES.indexOf(tr)], clip, now, wait, from); };
-    const setSlot = (s, a, now, frames) => {
-      const o = slots[s];
-      if (o.cur === a || !a) return;
-      if (o.u < 1 && o.prev === a) { o.prev = o.cur; o.cur = a; o.t0 = now - (1 - o.u) * o.ms; return; }      // (turned back half way)
-      o.prev = o.cur; o.cur = a; o.t0 = now; o.ms = Math.max(1, frames * 1000 / fps);
-    };
+    // another drawing, now. One the clip did not lead up to (it was cut short) comes in under a smear of its own (kick)
+    const setSlot = (s, a, now, led) => { const o = slots[s]; if (o.cur === a || !a) return; o.cur = a; o.kick = led ? 0 : now; };
     const attAt = (keys, f) => { let a = null; for (const k of keys) { if (k[0] <= f + .001) a = k; else break; } return a; };
 
     // ---- where he looks: a little lean of the head over whatever it is doing (critically damped)
@@ -374,7 +371,6 @@
     };
 
     // ---- posing
-    let bodyFig = 1;
     const poseTracks = (now, fs) => {
       for (const t of T) {
         const C = t.C, ks = C.k[t.i], f = fs[t.i];
@@ -397,23 +393,29 @@
         for (const [, j] of ks) { mul(L6, 0, REL, j, S, 0); mul(M, CHEST, S, 0, M, j); }
       }
     };
-    const alphaOf = (s, has) => {                                  // how much of a slot's drawing(s) shows in a dissolve
-      const o = slots[s], inn = has(o.cur) ? o.u : 0, out = o.u < 1 && has(o.prev) ? Math.min(1, 2 - 2 * o.u) : 0;
-      return Math.max(inn, out);
-    };
+    const on = (s, v) => slots[s].cur === v;
+    const KICK = { fig: 1, hand: 1, arml: 1, head: .5, bhead: .5 }, AXES = {};      // which axes each drawing has a smear along
+    for (const p of man.parts) if (p.sm) for (const v of p.att) ((AXES[p.slot] = AXES[p.slot] || {})[v] = AXES[p.slot][v] || []).push(p.sm);
+    const thin = k => 1 - Math.max(0, Math.min(1, (k - .5) * 2));                   // the sharp drawing under a smear: whole till half way
     const smAt = {};
     let onlySet = null;
     const show = (now, fs) => {
-      for (const [s, o] of Object.entries(slots)) o.u = o.prev === null ? 1 : Math.min(1, (now - o.t0) / o.ms);
-      for (const s in SLOT_T) { const t = T[SLOT_T[s]], K = t.C.sm && t.C.sm[s]; smAt[s] = K ? { h: K.h ? keyAt(K.h, fs[t.i]) : 0, v: K.v ? keyAt(K.v, fs[t.i]) : 0 } : null; }
-      const main = alphaOf("fig", a => a === "main"), noB = alphaOf("fig", a => man.skips_b.includes(a));
-      bodyFig = main;
+      for (const s in SLOT_T) {
+        const t = T[SLOT_T[s]], K = t.C.sm && t.C.sm[s], o = slots[s], ax = (AXES[s] || {})[o.cur] || [];
+        const m = smAt[s] = { h: K && K.h ? keyAt(K.h, fs[t.i]) : 0, v: K && K.v ? keyAt(K.v, fs[t.i]) : 0, top: 0 };
+        if (o.kick && ax.length) { const k = KICK[s] * Math.max(0, 1 - (now - o.kick) / 100); if (k > 0) m[ax[0]] = Math.max(m[ax[0]], k); else o.kick = 0; }
+        for (const x of ax) m.top = Math.max(m.top, m[x]);
+      }
+      const main = on("fig", "main") ? thin(smAt.fig.top) : 0, noB = man.skips_b.includes(slots.fig.cur) ? 1 : 0;
       for (const q of parts) {
         if (!q.mesh) continue;
         const p = q.p;
         let a = q.b ? 1 - noB : q.fig ? 1 : main;
-        if (p.slot && a) a *= alphaOf(p.slot, v => v !== null && p.att.includes(v));
-        if (a && smAt[p.slot]) { const k = smAt[p.slot]; if (p.sm) a *= k[p.sm]; else if (q.sm) a *= 1 - .8 * Math.max(q.sm.h ? k.h : 0, q.sm.v ? k.v : 0); } else if (p.sm) a = 0;
+        if (p.slot && a) {
+          if (!p.att.includes(slots[p.slot].cur)) a = 0;
+          else if (p.sm) a *= Math.min(1, 2 * smAt[p.slot][p.sm]);
+          else if (q.fv < 0 && p.att.length === 1) a *= thin(smAt[p.slot].top);      // (his cuff, shared by several hands, stays)
+        }
         if (a && q.fv >= 0) a *= FV[q.fv];
         if (q.hidden) a = 0;
         q.mesh.visible = a > .004;
@@ -421,7 +423,7 @@
       }
       deform();
       for (const c of contact) {
-        const sp = c.sp, fg = sp.fig ? alphaOf("fig", v => v === sp.fig) : sp.nofig ? 1 - alphaOf("fig", v => v === sp.nofig) : 1;
+        const sp = c.sp, fg = sp.fig ? +on("fig", sp.fig) : sp.nofig ? +!on("fig", sp.nofig) : 1;
         c.s.visible = fg > .01;
         if (!c.s.visible) continue;
         if (c.j < 0) { c.s.alpha = sp.a * fg; continue; }
@@ -431,8 +433,6 @@
       }
       touch();
     };
-    // which axes a drawing has a smear for (its sharp piece thins as the smear comes in)
-    for (const q of parts) if (!q.p.sm && q.p.slot && q.fv < 0) for (const z of parts) if (z.p.sm && z.p.slot === q.p.slot && z.p.att.some(a => q.p.att.includes(a))) (q.sm = q.sm || {})[z.p.sm] = true;
     const deform = () => {
       for (const q of parts) {
         if (!q.mesh || !q.mesh.visible) continue;
@@ -487,7 +487,7 @@
       if (!t || !p) return;
       const s = sprite(Array.isArray(t) ? t[0] : t);
       particles.push({ s, fr: Array.isArray(t) ? t : null, t0: performance.now() + (o.wait || 0), life: o.life || 900, x: p.x, y: p.y, vx, vy, g: o.g === undefined ? 2600 : o.g, r0: rnd() * 6.28,
-                       vr: (rnd() - .5) * (o.spin === undefined ? 9 : o.spin), k: (o.size || 40) / (Array.isArray(t) ? t[0] : t).frame.height, floor: o.floor || 0, fps: o.fps || 0 });
+                       vr: (rnd() - .5) * (o.spin === undefined ? 9 : o.spin), k: (o.size || 40) / (Array.isArray(t) ? t[0] : t).frame.height, floor: o.floor || 0, fps: o.fps || 0, whole: !!o.whole });
     };
     const COIN = () => LT.coin0 ? [0, 1, 2, 3, 4, 5, 6, 7].map(i => LT["coin" + i]) : null;
     const spawn = (kind, now) => {
@@ -509,6 +509,12 @@
         for (const h of ["hands", "hands2"]) for (let i = 0; i < 5; i++) thrown(C, pointAt(h), (rnd() - .5) * 760 + (h === "hands" ? -90 : 90), -900 - 760 * rnd(), { size: 54 + 22 * rnd(), life: 1500, g: 2100, fps: 15 + 9 * rnd(), spin: 5 });
         return;
       }
+      if (kind === "coinfall") {                                    // the one he picks out of the air: over his open hand, in it when it closes
+        const p = pointAt("palm");
+        if (p) thrown(COIN(), { x: p.x, y: p.y - 438 }, 0, 1270, { size: 62, life: 266, fps: 18, spin: 0, whole: true });
+        return;
+      }
+      if (kind === "bite") { const p = pointAt("toss"); for (let i = 0; i < 3; i++) thrown(LT.ember, p, 160 + 260 * rnd(), -160 - 260 * rnd(), { size: 12, life: 200, g: 1600 }); return; }
       if (kind === "ash") { thrown(LT.ash, pointAt("tip"), 20, 30, { size: 22, life: 900, g: 1500, spin: 5 }); return; }
       if (kind === "strike" || kind === "spark" || kind === "crack") {
         const p = kind === "crack" ? null : pointAt("flame");
@@ -543,7 +549,7 @@
         s.position.set(p.x + p.vx * t, y);
         if (p.fr) s.texture = p.fr[Math.floor(t * p.fps) % p.fr.length];
         s.rotation = p.r0 + p.vr * t;
-        s.scale.set(p.k * (u > .82 ? (1 - u) / .18 : 1));            // (it goes small, it does not fade)
+        s.scale.set(p.k * (u > .82 && !p.whole ? (1 - u) / .18 : 1));            // (it goes small, it does not fade)
       }
     };
     const emitBetween = (C, f0, f1, now) => { if (C.emit) for (const [fr, kind] of C.emit) if (fr > f0 && fr <= f1) spawn(kind, now); };
@@ -651,7 +657,18 @@
           if (f < t.last) { emitBetween(C, t.last, 1e9, now); emitBetween(C, C.loop_at ? C.loop_at[0] - .01 : -1, f, now); } else emitBetween(C, t.last, f, now);
         }
         t.last = f;
-        for (const s in SLOT_T) if (SLOT_T[s] === t.i && C.att[s]) { const k = attAt(C.att[s], f); if (k) setSlot(s, k[1], now, k[2]); }
+        for (const s in SLOT_T) {
+          if (SLOT_T[s] !== t.i || !C.att[s]) continue;
+          const k = attAt(C.att[s], f), o = slots[s], face = s === "head" || s === "bhead";
+          if (k && k[1] !== o.cur) {
+            if (face && k[0] === 0 && f < 3 && t.fade !== null) {      // a clip that opens on another face: it nods into it, eyes shut
+              if (t.nod !== t.t0) { t.nod = t.t0; if (t.i === 1) { look.vr -= 150; if (FR) FR.blinkNow(now, 0); } }
+              continue;
+            }
+            setSlot(s, k[1], now, k[0] > 0);
+          }
+          if (s === "head" && FR) for (const q of C.att.head) if (q[0] > f && q[0] - f < 2.7 && q[1] !== o.cur && t.shut !== q) { t.shut = q; FR.blinkNow(now, 0); }   // (and on every turn)
+        }
       }
       stepLook(dt);
       poseTracks(now, fs);
@@ -666,7 +683,7 @@
     const still0 = (clip, f) => {                                   // one still: a clip on a frame, the other tracks at rest
       const now = performance.now();
       for (const t of T) { const mine = man.clips[clip].tracks.includes(NAMES[t.i]); t.clip = mine ? clip : BASE[t.i]; t.C = man.clips[t.clip]; t.fade = null; t.wait = true; fs[t.i] = mine ? f : t.i === 1 ? 72 : 0; }
-      for (const s in SLOT_T) { const t = T[SLOT_T[s]], k = t.C.att[s] && attAt(t.C.att[s], fs[t.i]); if (k) { slots[s].cur = k[1]; slots[s].prev = null; } }
+      for (const s in SLOT_T) { const t = T[SLOT_T[s]], k = t.C.att[s] && attAt(t.C.att[s], fs[t.i]); if (k) { slots[s].cur = k[1]; slots[s].kick = 0; } }
       poseTracks(now, fs);
       if (FR) FR.update(T, fs, now, false);
       show(now, fs); setEmber(now); app.render();
@@ -710,11 +727,18 @@
         }
         return ms;
       },
+      // on to frame f of what he is doing (its way out, when something else wants him)
+      seek(f) {
+        const now = performance.now(), c = T[0].clip;
+        for (const t of T) { if (t.clip !== c) continue; t.i === 1 ? t.snap.set(REL) : t.snap.set(MB); t.live.fill(1); t.fade = now; t.cut = 3; t.wait = false; t.t0 = now - f * 1000 / fps; t.last = f; }
+      },
+      frame: () => fs[0],
       look(clip) { if (!alive || still || !usable(clip)) return false; BASE[1] = clip; const t = T[1]; if (t.C.tracks.length > 1 || t.clip === clip) return false; startOne(t, clip, performance.now(), true); if (FR) FR.blinkNow(performance.now(), 0); return true; },
       lookAt(r, x) { look.tr = r; look.tx = x || 0; },
       idle(track) { if (!alive || still) return false; thaw(); const now = performance.now(); for (const t of T) if ((!track || NAMES[t.i] === track) && t.clip !== BASE[t.i]) startOne(t, BASE[t.i], now, t.i === 1); return true; },
       busy: track => { const t = T[NAMES.indexOf(track)]; return !!t.C && !t.C.loop && !(t.i === 1 && t.C.tracks.length === 1); },
       clip: track => T[NAMES.indexOf(track)].clip,
+      fig: () => slots.fig.cur,                       // the whole-body drawing on show: where his feet are (scenery.js lays the snow over them)
       state: () => ({ clip: T[0].clip, head: T[1].clip, brutus: T[2].clip, frame: +fs[0].toFixed(1), slots: Object.fromEntries(Object.entries(slots).map(([k, v]) => [k, v.cur])), density: D.core.d, still, groups: Object.keys(groupUp),
                       particles: particles.length, res: +res.toFixed(3), skin: skinNow ? skinNow.name : "base", buffer: [app.canvas.width, app.canvas.height], verts: parts.reduce((n, q) => n + (q.mesh && q.mesh.visible ? q.p.verts : 0), 0) }),
       // the atlas he was loaded with has gone soft for the size he is shown at now (a window grown a lot): remount

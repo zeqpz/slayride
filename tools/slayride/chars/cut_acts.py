@@ -80,8 +80,10 @@ for _n in S_PIECES:
     if _n.startswith("h_"): SMEAR[_n] = ("h", 58)
     if _n.startswith("p_"): SMEAR[_n] = ("h", 110)
 SMEAR["p_rain"] = ("v", 110)
-SMEAR.update(h_away=("h", 58), a_light=("h", 80), a_rope=("h", 90), a_point=("h", 80), a_coin=("h", 80), a_fist=("v", 80),
-             a_open=("v", 80), a_cigar=("v", 60), hold=("v", 80), flick=("v", 90), many=("v", 80))
+# (across the forearm: how a hand moves as the arm swings about the elbow; along it too where an act pumps it)
+SMEAR.update(h_away=("h", 58), a_light=("h", 80), a_rope=("h", 90), a_point=("hv", 80), a_coin=("h", 80), a_fist=("hv", 80), a_open=("hv", 80),
+             a_cigar=("hv", 70), a_belly=("v", 80), a_watch=("h", 80), a_mug=("h", 80), a_list=("h", 80), a_own=("h", 80), hold=("hv", 80),
+             flick=("hv", 90), many=("hv", 80), arm_l=("h", 70), l_pull=("v", 80), p_main=("h", 110))
 B_SMEAR = dict(b_scowl=("h", 90), b_bellow=("h", 90), b_glance=("h", 90), b_shake=("h", 130), b_smug=("h", 90))
 
 
@@ -218,6 +220,27 @@ class Sink:
                 Image.fromarray(p).save(os.path.join(self.d, f"{name}~{ax}.png"))
                 self.meta[f"{name}~{ax}"] = dict(box=b)
 
+    def smear_of(self, name, layers, boxes, sm):
+        """Only the smear of several pieces laid together (a drawing the rig keeps in parts): name~<axis>."""
+        x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+        x1, y1 = max(b[0] + b[2] for b in boxes), max(b[1] + b[3] for b in boxes)
+        full = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0))
+        for im, b in zip(layers, boxes):
+            t = Image.new("RGBA", full.size, (0, 0, 0, 0))
+            t.paste(Image.fromarray(im), (b[0] - x0, b[1] - y0))
+            full.alpha_composite(t)
+        for ax in sm[0]:
+            p, b = smear(np.asarray(full).copy(), [x0, y0, x1 - x0, y1 - y0], ax, sm[1])
+            Image.fromarray(p).save(os.path.join(self.d, f"{name}~{ax}.png"))
+            self.meta[f"{name}~{ax}"] = dict(box=b)
+
+    def standing(self):
+        """The whole man at rest, smeared (p_main): what he is in the frame before he becomes a whole-body drawing."""
+        base = os.path.join(OUT, "santa", "parts_act")
+        names, meta = ("body", "h_look", "arm_l", "a_belly"), json.load(open(os.path.join(base, "parts.json")))["parts"] if self.d != base else self.meta
+        L = [np.asarray(Image.open(p if os.path.exists(p := os.path.join(self.d, n + ".png")) else os.path.join(base, n + ".png")).convert("RGBA")) for n in names]
+        self.smear_of("p_main", L, [meta[n]["box"] for n in names], SMEAR["p_main"])
+
     def crop(self, name, full, sm=None, **more):
         pic, box = cp.crop(full)
         self.put(name, pic, [int(v) for v in box], sm, **more)
@@ -352,6 +375,8 @@ def outfit(char, skin):
         full[y:y + h, x:x + w] = pic
         bx = json.load(open(os.path.join(OUT, "santa", "parts_v3", "parts.json")))["parts"]["cuff_r"]["box"]
         out.put("cuff_r", full[bx[1]:bx[1] + bx[3], bx[0]:bx[0] + bx[2]], bx)
+    if char == "santa":
+        out.standing()
     out.done()
     faces(char, skin)
     return out
@@ -378,7 +403,7 @@ def santa():
     yy = np.mgrid[0:H, 0:W][0].astype(np.float32)
     ch = arm.copy(); ch[..., 3] = (arm[..., 3] * np.clip((yy - 1000) / 5, 0, 1)).astype(np.uint8)
     arm[..., 3] = (arm[..., 3] * np.clip((1008 - yy) / 5, 0, 1)).astype(np.uint8)
-    out.crop("arm_l", arm); out.crop("chain_l", ch)
+    out.crop("arm_l", arm, SMEAR["arm_l"]); out.crop("chain_l", ch)
     for old, new in (("fore_r_hold", "hold"), ("fore_r_flick", "flick"), ("fore_r_many", "many")):
         out.crop("a_" + new, box_paste(np.zeros((H, W, 4), np.uint8), "santa", "parts", old), SMEAR[new])
     for name, (sheet, seed, k, src, dst, turn) in S_PIECES.items():
@@ -424,6 +449,11 @@ def santa():
     ox, oy = SR.at("p_whip", 975, 45) if SR.ACT.get("p_whip") else (1070, 246)
     pic, box, _ = place(strip, strip[..., 3] > 0, k, (10, h / 2), (ox, oy), 0)
     out.put("whipchain", pic, box)
+    v3d = os.path.join(OUT, "santa", "parts_v3")
+    vb = json.load(open(os.path.join(v3d, "parts.json")))["parts"]
+    own = ("fore_r", "f_pinky", "f_ring", "f_middle", "f_index")
+    out.smear_of("a_own", [np.asarray(Image.open(os.path.join(v3d, n + ".png")).convert("RGBA")) for n in own], [vb[n]["box"] for n in own], SMEAR["a_own"])
+    out.standing()
     out.done()
     return out
 

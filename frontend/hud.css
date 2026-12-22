@@ -361,6 +361,11 @@ body.replay .betstep, body.replay .spinwrap { display: none; }     /* the viewer
   99.9% { visibility: visible; translate: 0 var(--off); } 100% { visibility: hidden; translate: 0 var(--off); }
 }
 #fsCard.leaving::before, #fsCard.leaving::after { animation: none; visibility: visible; }
+/* beside the board it hangs over Santa's head, never in his face: its foot is on the top of his hat (--hat, placeYeti), or where
+   it always was if he stands lower than that. One rule for every world and size: only the sign's own art differs */
+html.railside .rail:has(#fsCard.on, #fsCard.leaving) { --s: min(1.25, calc(var(--side, 400) / 275)); --sh: 132px;
+  top: min(var(--hat, 9999px), calc(12px + var(--rfrh) * var(--fo-t) + var(--sh) * var(--s))) !important; transform: translateY(-7px) scale(var(--s)) translateY(-100%) !important; }
+html.railside .rail:has(#fsCard.fill) { --s: min(1, calc(var(--side, 400) / 370)); --sh: 150px; }
 html:not(.railside) #fsCard { --off: 0px; }
 html:not(.railside) #fsCard::before, html:not(.railside) #fsCard::after { display: none; }
 html:not(.railside) #fsCard.on { animation: fsOpen .5s .3s both; }

@@ -41,7 +41,7 @@ whole-body key drawings (lean, laugh, rain, rodeo, whip), every one an edit of h
 faces the reels now; the master's head (drawn looking the other way) is how he looks down at Brutus.
 - Pipeline: `cut_acts.py` (drawings -> pieces) -> `char_rig.py` in Blender with `santa_rig.py` (bones, weights, slots, springs)
   and `santa_acts.py` (every act, pose to pose) -> `pack_rig.py` -> `assets/santa/rig`. Look at any clip with `sheet.py`.
-- A drawing is swapped on the fastest frame of a move, under a smear of itself (`~h` / `~v` pieces: the picture dragged along one
+- Never two drawings of one thing at once: a drawing is CUT for another on the fastest frame of a move, both at the same angle, under a smear of itself (`~h` / `~v` pieces: the picture dragged along one
   axis); how much smear shows is measured in Blender from how fast the piece moves. Standing still he is always sharp.
 - Three tracks play at once: his body, his head, Brutus. `frontend/santaplay.js` decides what and when: small acts while the game
   waits, his eyes on the columns and on what pays, and the board's features out of his hands (lighter, cord, smoke, coins).
@@ -178,3 +178,10 @@ and the board's size never do.
 - **A transition is the world's material moving with weight** (avalanche, iron doors, crate lid, pouring nog), never a zoom, never a
   cross-fade. Pictures move on the compositor only, painted before they move; smears are baked and gone on landing.
 - Takes and reasons: `docs/rework/log/worlds.md`.
+
+## 16. Scenes in four planes (2026-12-22)
+Sections 10, 12 and 14 describe the scenes before this pass; the pictures and scripts they name (layers.js, skyfx.js, scenefx.js,
+`bonus_wall*`, `scene/layers`, `plate_<k>`) are gone. Every world is now FAR (soft), MID, STAGE and NEAR, painted at 4K, built by
+`tools/slayride/scene/` and played by `frontend/scenery.js`; places and numbers live in `tools/slayride/scene/worlds.py`, the takes
+and measurements in `docs/rework/log/scenes.md`. What still holds: nothing stretched, normal skies, planes never slide or bounce,
+every background alive.

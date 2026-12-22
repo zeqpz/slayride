@@ -1,0 +1,16 @@
+{
+ "common": {
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "4:3",
+  "resolution": "2K"
+ },
+ "jobs": [
+  {
+   "name": "p9_stage_base2",
+   "refs": [
+    "qa/shots/scenes/stage_base.png"
+   ],
+   "prompt": "This man and his deer were pasted onto the picture: they stand ON TOP of the snow like stickers. Redraw the ground round their feet so that they really stand IN it. 1) Both his boots are sunk DEEP, to the ankles: the red soles and the toe caps are completely hidden under a rounded bank of the same snow, with an uneven inked rim where the snow has been pushed up and a few crumbled lumps. All four of the deer's hooves are sunk in the same way, and the lowest loop of the chain is half buried. 2) A solid, flat, hard-edged shadow, a low pool hugging their feet and running a little to the right, not reaching down to the ink line of the nearer drift, dark blue-violet, breaking up into short ink hatching at its edge. 3) Four or five deep boot prints lead up to him from the left edge. The man, his coat, the deer and the chain above the snow stay EXACTLY as they are, not one line moves, same size, same place; the rest of the snow stays as it is and the new snow continues into it without any edge. Same hand-inked underground-comix drawing, same colours of snow, same framing to the pixel. No text."
+  }
+ ]
+}

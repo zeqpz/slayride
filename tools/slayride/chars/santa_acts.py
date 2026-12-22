@@ -8,11 +8,13 @@ only breathes. No two parts start or stop on the same frame.
 
 A clip: @clip(name, frames, loop, tracks, att, loop_at, contact, release, emit, sm)
   tracks   whose bones it moves: "santa" (his body), "head", "brutus". A track it does not name goes on with what it was doing
-  att      {slot: [(frame, drawing, dissolve frames)]} - the drawings it shows (santa_rig.SLOTS)
+  att      {slot: [(frame, drawing)]} - the drawings it shows (santa_rig.SLOTS). A change is a CUT: put it on the fastest frame of
+           the move; char_rig.py smears the old drawing into it and the new one out of it. A head has no speed to hide under: every
+           change of face gets a turn of its own here (turn(): a dip into the new direction, eyes shut, past it and back)
   loop_at  (a, b): it holds by looping frames a..b until the page lets it go on (a clip with a contact), or for ever
   contact  the frame the board must answer on (counted by the page from b)
   release  the frames a coin leaves his hand;  emit  [(frame, kind)] smoke, coins, ash, snow
-  sm       {slot: [(frame, amount)]} smear added by hand on a swap of the whole figure (the rest is measured: char_rig.py)
+  sm       {slot: [(frame, amount)]} smear added by hand (a whole figure thrown forward; the rest is measured: char_rig.py)
 Directions: +x toward the reels, rotations CCW. A head that faces the reels lifts its chin CCW; the "away" head and Brutus face
 the other way: CCW drops the nose."""
 import math
@@ -40,8 +42,8 @@ SOUNDS = {
     "g_rope": [(39, "santa_string")],
     "g_smoke": [(2, "santa_draw"), (43, "santa_exhale")],
     "win": [(14, "santa_knuckles")],
-    "big_win": [(12, "santa_laugh"), (50, "santa_laugh"), (83, "santa_belly")],
-    "mega": [(6, "santa_rain"), (66, "santa_rain")],
+    "big_win": [(12, "santa_laugh"), (46, "santa_laugh"), (54, "brutus_snort"), (69, "brutus_bellow"), (126, "santa_belly")],
+    "mega": [(6, "santa_rain"), (45, "brutus_shake"), (92, "santa_coin"), (107, "santa_knuckles")],
     "epic": [(4, "brutus_bellow"), (31, "brutus_hoof"), (62, "brutus_hoof"), (60, "santa_laugh"), (93, "brutus_hoof"), (100, "brutus_snort")],
     "bonus": [(8, "santa_whip"), (49, "santa_whip")],
     "anticipation": [(4, "santa_chain"), (8, "brutus_growl")],
@@ -91,15 +93,17 @@ class X:
         e = env1(s.f, s.n, 10) * amp
         s.rest(breath(s.f, 80, 1) * e, breath(s.f - 6, 80, 1) * e)
 
-    def arm(s, a, t0, t1, lift=(0, 0), wrist=0.0, slow=1.0, low=54):
-        """His hand leaves his belly for the drawing `a` at t0 and goes back at t1: up through one arc, swapped on its fastest
-        frame, over and back to its place. The act adds its own turns on top. (att: hand_att)"""
+    def arm(s, a, t0, t1, lift=(0, 0), wrist=0.0, slow=1.0, via=140, extra=0.0):
+        """His hand leaves his belly for the drawing `a` at t0 and goes back at t1 (att: hand_att). One arc round the elbow: the
+        resting hand swings up, and at `via` (degrees round the elbow, where both drawings point the same way) it is cut for the
+        other drawing, which carries the swing on, past its place and back. extra: what the act itself holds that drawing turned by."""
         k = slow
         fb, hb = ("fore_r", "hand_r") if a == "own" else (a + "_f", a + "_h")
-        s.R("belly_f", s.T((0, 0), (t0, 0), (t0 + 2 * k, 7), (t0 + 6 * k, -46), (t0 + 9 * k, -60), (t1, -60), (t1 + 4 * k, -46), (t1 + 9 * k, 6), (t1 + 14 * k, 0)))
-        s.R(fb, s.T((0, low), (t0 + 2 * k, low + 8), (t0 + 5 * k, low - 14), (t0 + 10 * k, -7), (t0 + 14 * k, 1.5), (t0 + 18 * k, 0), (t1 - 3 * k, 0), (t1, -5), (t1 + 5 * k, low), (t1 + 9 * k, low)))
-        s.R(hb, s.T((0, 16), (t0 + 4 * k, 18), (t0 + 9 * k, -10), (t0 + 14 * k, 4), (t0 + 18 * k, 0), (t1, 0), (t1 + 5 * k, -14), (t1 + 9 * k, 0)) + wrist)
-        u = s.T((0, 0), (t0, 0), (t0 + 2 * k, -.18), (t0 + 9 * k, 1.08), (t0 + 14 * k, 1), (t1, 1), (t1 + 8 * k, -.06), (t1 + 13 * k, 0))
+        c0, c1, B, X0 = t0 + 5 * k, t1 + 5 * k, via - 196, via - SR.HAND_DIR[a] - extra
+        s.R("belly_f", s.T((-99, 0), (t0, 0), (t0 + 2 * k, 7), (c0, B), (c0 + 3 * k, 1.4 * B), (c1 - 3 * k, 1.4 * B), (c1, B), (c1 + 5 * k, 7), (c1 + 10 * k, 0)))
+        s.R(fb, s.T((-99, 1.5 * X0), (c0 - 2 * k, 1.5 * X0), (c0, X0), (c0 + 5 * k, -8), (c0 + 9 * k, 2), (c0 + 13 * k, 0), (t1 - 2 * k, 0), (t1 + k, -5), (c1, X0), (c1 + 3 * k, 1.5 * X0)))
+        s.R(hb, s.T((-99, 14), (c0, 14), (c0 + 4 * k, -10), (c0 + 9 * k, 4), (c0 + 13 * k, 0), (t1, 0), (c1, -12), (c1 + 4 * k, 0)) + wrist)
+        u = s.T((-99, 0), (t0, 0), (t0 + 2 * k, -.18), (c0 + 4 * k, 1.08), (c0 + 9 * k, 1), (t1, 1), (c1 + 3 * k, -.06), (c1 + 8 * k, 0))
         s.R("arm_r", 0, lift[0] * u, lift[1] * u)
         s.R("shoulder_r", 0, 0, .22 * lift[1] * u)
         return u
@@ -122,6 +126,19 @@ class X:
         s.R("neck", .38 * r, .45 * x, .45 * y)
         s.R("head", .62 * r, .55 * x, .55 * y, sx, sy)
 
+    def turn(s, k, d, brutus=False):
+        """A change of face on frame k: a lean the other way, a dip into the turn (d: +1 toward the reels, -1 away, 0 the same
+        way: only the dip), the new face on the way through, past it and back. The hat, the beard and the ears follow on their springs."""
+        if not k - 6 < s.f < k + 12:
+            return
+        dip = s.T((k - 5, 0), (k - 3, .1), (k, 1), (k + 2, .5), (k + 5, -.25), (k + 8, 0))
+        x = d * s.T((k - 5, 0), (k - 3, -4), (k, 10), (k + 2, 15), (k + 5, -2), (k + 9, 0))
+        r = d * s.T((k - 5, 0), (k - 3, 2), (k, -3.5), (k + 2, -5), (k + 6, 1), (k + 10, 0))
+        if brutus:
+            s.R("b_neck", .5 * r, .7 * x, -13 * dip); s.R("b_head", r, 0, 0, 1 + .015 * dip, 1 - .03 * dip)
+        else:
+            s.head(r, x, -15 * dip, 1 + .014 * dip, 1 - .03 * dip)
+
     def squash(s, b, v):
         """b's squash (v < 0: flat and wide, > 0: tall), the volume kept, from its contact with the snow."""
         s.R(b, 0, 0, 0, 1 / math.sqrt(1 + v), 1 + v)
@@ -133,11 +150,11 @@ class X:
 
 
 def hand_att(a, t0, t1, slow=1.0, back="belly"):
-    return [(0, "belly", 3), (round(t0 + 5 * slow), a, 2), (round(t1 + 5 * slow), back, 2)]
+    return [(0, "belly"), (round(t0 + 5 * slow), a), (round(t1 + 5 * slow), back)]
 
 
 # =================================================================== the quiet base
-@clip("idle", 240, True, att={"fig": [(0, "main", 2)], "hand": [(0, "belly", 3)], "arml": [(0, "hang", 2)]})
+@clip("idle", 240, True, att={"fig": [(0, "main")], "hand": [(0, "belly")], "arml": [(0, "hang")]})
 def idle(s):
     """Three slow breaths of a heavy man, his weight rolled from one hip to the other once and a half; the hand resting on his
     gut rides it and pats it once; the fist takes up the chain and lets it out."""
@@ -151,7 +168,7 @@ def idle(s):
     s.R("fore_l", 5 * g); s.R("hand_l", 3 * g + 2 * wave(f, n, 2, .45)); s.R("grip_l", -3 * g, 0, 0, 1 - .03 * g, 1 - .03 * g)
 
 
-@clip("b_idle", 180, True, tracks=("brutus",), att={"bhead": [(0, "scowl", 3)]})
+@clip("b_idle", 180, True, tracks=("brutus",), att={"bhead": [(0, "scowl")]})
 def b_idle(s):
     f, n = s.f, s.n
     s.b_breathe(wave(f, n, 4))
@@ -164,14 +181,13 @@ def b_idle(s):
 # =================================================================== where he looks: his head's own track
 def look_clip(name, drawing, r=0.0, x=0.0, y=0.0, from_dx=8, sway=1.0):
     """He turns his head: a dip with the eyes shut, the new drawing on the way up, past it, and a hold that breathes."""
-    @clip(name, 132, tracks=("head",), att={"head": [(3, drawing, 2)]}, loop_at=(72, 132), cut=5, sm={"head": [(1, 0), (3, .75), (4, .5), (6, 0)]})
+    @clip(name, 132, tracks=("head",), att={"head": [(4, drawing)]}, loop_at=(72, 132), cut=5)
     def turn(s):
         f = s.f
-        dip = s.T((0, 0), (3, 1), (6, .5), (9, -.28), (13, .05), (17, 0), (131, 0))
-        go = s.T((0, .3), (3, .5), (8, 1.12), (13, .97), (18, 1), (131, 1))
+        go = s.T((0, 0), (4, .7), (8, 1.1), (13, .97), (18, 1), (131, 1))
         lo = f - 12
-        s.head(r * go - 3.0 * dip + sway * (.9 * wave(lo, 60, 1) + .5 * wave(lo, 60, 2, .3)), x * go + from_dx * (go - 1) + sway * 1.4 * wave(lo, 60, 1, .2),
-               y * go - 9 * dip + sway * 1.2 * wave(lo, 60, 1, .35), 1 + .012 * dip, 1 - .022 * dip)
+        s.turn(4, 1 if from_dx < 0 else -1)
+        s.head(r * go + sway * (.9 * wave(lo, 60, 1) + .5 * wave(lo, 60, 2, .3)), x * go + sway * 1.4 * wave(lo, 60, 1, .2), y * go + sway * 1.2 * wave(lo, 60, 1, .35))
     turn.__doc__ = name
     return turn
 
@@ -184,13 +200,13 @@ look_clip("g_peer", "peer", -7, 30, -8, -22, .7)
 
 # =================================================================== short acts, one at a time (santaplay.js picks them)
 @clip("cigar", 150, tracks=("santa", "head"), emit=[(48, "exhale"), (66, "exhale1")], ember=[(0, .4), (20, .5), (24, 1), (34, .8), (60, .4), (149, .4)],
-      att={"hand": [(0, "belly", 3), (6, "fist", 2), (18, "cigar", 2), (118, "fist", 2), (127, "belly", 2)], "head": [(0, "look", 3), (18, "blow", 2), (118, "look", 2)]})
+      att={"hand": [(0, "belly"), (6, "fist"), (18, "cigar"), (118, "fist"), (127, "belly")], "head": [(0, "look"), (18, "blow"), (118, "look")]})
 def cigar(s):
     """Takes the stub out of his teeth, holds it - cheeks full, not in a hurry - and lets the smoke roll out at the board."""
     s.alive(.5)
     for a, t0, t1 in (("fist", 1, 122),):
         u = s.arm(a, t0, t1, (-18, 18))
-    fr = [(0, 0), (8, 20), (14, 40), (18, 37), (22, 39), (33, 4), (38, 7), (44, 5), (100, 5), (104, 9), (114, 40), (118, 37), (123, 30), (128, 0), (149, 0)]
+    fr = [(0, 0), (6, 6), (14, 40), (18, 37), (22, 39), (33, 4), (38, 7), (44, 5), (100, 5), (104, 9), (114, 40), (118, 37), (123, 30), (128, 0), (149, 0)]
     s.R("fist_f", s.T(*fr)); s.R("cigar_f", s.T((0, 37), (18, 37), (22, 39), (33, 4), (38, 7), (44, 5), (100, 5), (104, 9), (114, 40), (118, 37), (149, 37)))
     s.R("cigar_h", s.T((0, 0), (18, 0), (26, -14), (36, 5), (44, 0), (70, -6), (92, 3), (114, 0), (149, 0)))
     full = s.T((0, 0), (12, -.2), (26, 1), (44, 1.06), (56, .2), (84, -.5), (104, 0), (149, 0))
@@ -201,11 +217,11 @@ def cigar(s):
            s.T((0, 0), (18, 2), (42, -8), (52, 20), (76, 17), (100, 0), (149, 0)), 4 * full)
 
 
-@clip("watch", 112, tracks=("santa", "head"), att={"hand": hand_att("watch", 4, 92), "head": [(0, "look", 3), (8, "front", 2), (100, "look", 2)]})
+@clip("watch", 112, tracks=("santa", "head"), att={"hand": hand_att("watch", 4, 92), "head": [(0, "look"), (8, "front"), (100, "look")]})
 def watch(s):
     """Checks the gold watch, then you, then the watch: he is billing you for this."""
     s.alive(.7)
-    s.arm("watch", 4, 92, (-26, -18), low=66)
+    s.arm("watch", 4, 92, (-26, -18), via=172, extra=34)
     s.R("watch_f", s.T((0, 34), (16, 34), (111, 34)))
     look = s.T((0, 0), (14, 1), (40, 1), (47, -.35), (52, -.2), (72, -.25), (78, 1), (90, .9), (100, 0), (111, 0))
     s.head(-4 * look, 0, -16 * look, 1 + .01 * look, 1 - .02 * look)
@@ -215,7 +231,7 @@ def watch(s):
     s.R("shoulder_l", 0, 0, 7 * hold(s.f, 46, 52, 70, 80))
 
 
-@clip("ring", 124, tracks=("santa", "head"), emit=[(23, "huff")], att={"hand": hand_att("fist", 3, 104), "head": [(0, "look", 3), (62, "front", 2), (84, "look", 2)]})
+@clip("ring", 124, tracks=("santa", "head"), emit=[(23, "huff")], att={"hand": hand_att("fist", 3, 104), "head": [(0, "look"), (62, "front"), (84, "look")]})
 def ring(s):
     """Huffs on the ruby, buffs it on his fur, holds it up to the light, and approves."""
     s.alive(.6)
@@ -228,8 +244,8 @@ def ring(s):
     s.head(s.T((0, 0), (16, -7), (22, -10), (28, -4), (40, -12), (58, -10), (68, 6), (84, 5), (96, -4), (104, 3), (123, 0)), s.T((0, 0), (20, 12), (30, 2), (123, 0)))
 
 
-@clip("tug", 128, tracks=("santa", "head", "brutus"), att={"arml": [(0, "hang", 2), (14, "pull", 2), (100, "hang", 2)], "hand": [(0, "belly", 3)],
-      "head": [(0, "look", 3), (6, "away", 2), (62, "front", 2), (110, "look", 2)], "bhead": [(0, "scowl", 3), (40, "bellow", 2), (76, "glance", 2), (112, "scowl", 2)]},
+@clip("tug", 128, tracks=("santa", "head", "brutus"), att={"arml": [(0, "hang"), (14, "pull"), (100, "hang")], "hand": [(0, "belly")],
+      "head": [(0, "look"), (6, "away"), (62, "front"), (110, "look")], "bhead": [(0, "scowl"), (40, "bellow"), (76, "glance"), (112, "scowl")]},
       emit=[(44, "spit")])
 def tug(s):
     """Two short tugs on the chain - heel. Brutus roars in his face. Santa turns to you: you see what I work with."""
@@ -253,7 +269,7 @@ def tug(s):
     s.R("b_tail1", 16 * shake(s.f, 4, hold(s.f, 40, 46, 66, 74)))
 
 
-@clip("scratch", 96, att={"hand": [(0, "belly", 3)]})
+@clip("scratch", 96, att={"hand": [(0, "belly")]})
 def scratch(s):
     """A long satisfied scratch of the gut, two slaps on it, and it goes on wobbling after he has stopped."""
     s.alive(.7)
@@ -268,13 +284,13 @@ def scratch(s):
     s.R("shoulder_l", 0, 0, 6 * d)
 
 
-@clip("eye", 118, tracks=("santa", "head"), att={"hand": hand_att("point", 46, 88), "head": [(0, "look", 3), (6, "peer", 2), (44, "look", 2)]})
+@clip("eye", 118, tracks=("santa", "head"), att={"hand": hand_att("point", 46, 88), "head": [(0, "look"), (6, "peer"), (44, "look")]})
 def eye(s):
     """Leans over to eye the board above his glasses, does not like it, and tells it so with one finger."""
     s.alive(.5)
     lean = s.T((0, 0), (5, -.18), (15, 1.06), (22, 1), (44, 1.02), (52, .8), (84, .75), (100, -.05), (110, 0), (117, 0))
     s.R("chest", -7.5 * lean, 10 * lean, -6 * lean); s.R("hips", -1.5 * lean, 22 * lean, -7 * lean); s.R("shoulder_l", 0, 0, 10 * lean)
-    s.arm("point", 46, 88, (4, 26), low=-64)
+    s.arm("point", 46, 88, (4, 26), extra=32)
     s.R("point_f", 32); s.R("arm_r", 0, -124 * hold(s.f, 48, 56, 86, 96))
     jab = bump(s.f, 60, 67) + bump(s.f, 69, 76)
     s.R("arm_r", 0, 16 * jab, 2 * jab); s.R("point_f", 7 * jab); s.R("chest", -1.6 * jab)
@@ -286,7 +302,7 @@ def eye(s):
 def beckon(s):
     """Come here. Two curls of the fingers, one after another, the index leading."""
     s.alive(.7)
-    s.arm("own", 3, 78, (6, 4), low=62)
+    s.arm("own", 3, 78, (6, 4))
     def curl(g):
         return track(g, [(0, .2), (20, -.2), (26, -.6), (31, 1.0), (35, .8), (40, -.5), (45, 1.0), (49, .8), (58, -.15), (66, 0), (99, 0)])
     s.hand(curl, (0, 2, 3, 4)); s.R("hand_r", 7 * curl(s.f + 1)); s.thumb(-.3 * bump(s.f, 24, 44))
@@ -295,7 +311,7 @@ def beckon(s):
     s.R("shoulder_l", 0, 0, 6 * bump(s.f, 20, 60))
 
 
-@clip("stare", 118, tracks=("head", "brutus"), att={"head": [(0, "look", 3), (15, "away", 2), (76, "front", 2)], "bhead": [(0, "scowl", 3), (6, "glance", 2), (58, "smug", 2), (100, "scowl", 2)]})
+@clip("stare", 118, tracks=("head", "brutus"), att={"head": [(0, "look"), (15, "away"), (76, "front")], "bhead": [(0, "scowl"), (6, "glance"), (58, "smug"), (100, "scowl")]})
 def stare(s):
     """Brutus looks up at him. He looks down at Brutus. Too long. Brutus grins first; Santa gives it to you."""
     g = s.T((0, 0), (12, -.2), (21, 1.08), (27, 1), (72, 1), (80, 0), (117, 0))
@@ -307,7 +323,7 @@ def stare(s):
     s.R("b_tail1", 18 * shake(s.f, 3.4, hold(s.f, 60, 66, 88, 98))); s.R("b_tail2", 9 * shake(s.f, 3.4, hold(s.f, 60, 66, 88, 98), .2))
 
 
-@clip("list", 176, tracks=("santa", "head"), att={"hand": hand_att("list", 2, 156), "head": [(0, "look", 3), (128, "front", 2), (158, "look", 2)]}, emit=[(70, "wisp")])
+@clip("list", 176, tracks=("santa", "head"), att={"hand": hand_att("list", 2, 156), "head": [(0, "look"), (128, "front"), (158, "look")]}, emit=[(70, "wisp")])
 def listing(s):
     """NAUGHTY LIST: the parchment comes up and drops open; he reads down it, checks a name against the board, and finds yours."""
     f = s.f
@@ -322,7 +338,7 @@ def listing(s):
     s.R("chest", -2.6 * read + s.T((0, 0), (126, 0), (134, 2.4), (150, 1.6), (166, 0), (175, 0))); s.R("shoulder_l", 0, 0, 8 * hold(f, 128, 134, 146, 158))
 
 
-@clip("mug", 150, tracks=("santa", "head"), att={"hand": hand_att("mug", 2, 124), "head": [(0, "look", 3), (84, "front", 2), (130, "look", 2)]}, emit=[(92, "huff")])
+@clip("mug", 150, tracks=("santa", "head"), att={"hand": hand_att("mug", 2, 124), "head": [(0, "look"), (84, "front"), (130, "look")]}, emit=[(92, "huff")])
 def mug(s):
     """NOG BOMB: swills it round twice, tips the mug back - all of it - and breathes out fire."""
     f = s.f
@@ -339,7 +355,7 @@ def mug(s):
 
 
 # =================================================================== Brutus on his own
-@clip("b_snow", 78, tracks=("brutus",), att={"bhead": [(0, "scowl", 3), (9, "shake", 2), (48, "scowl", 2)]},
+@clip("b_snow", 78, tracks=("brutus",), att={"bhead": [(0, "scowl"), (9, "shake"), (48, "scowl")]},
       emit=[(k, "snow") for k in (13, 16, 19, 22, 26, 30, 35)])
 def b_snow(s):
     """Shakes the snow off, nose to tail: the wave runs down him, and the ears arrive last."""
@@ -354,7 +370,7 @@ def b_snow(s):
     s.R("b_tail1", 30 * shake(f - 6, 5.4, hold(f, 16, 20, 48, 58))); s.R("b_tail2", 20 * shake(f - 7.5, 5.4, hold(f, 16, 20, 48, 58)))
 
 
-@clip("b_paw", 84, tracks=("brutus",), att={"bhead": [(0, "scowl", 3)]}, emit=[(24, "kick"), (42, "kick")])
+@clip("b_paw", 84, tracks=("brutus",), att={"bhead": [(0, "scowl")]}, emit=[(24, "kick"), (42, "kick")])
 def b_paw(s):
     """Paws the snow twice, head down: he would like to leave through somebody."""
     f = s.f
@@ -367,7 +383,7 @@ def b_paw(s):
     s.R("b_ear_n", -14 * d); s.R("b_ear_f", -12 * d); s.R("b_tail1", 10 * d)
 
 
-@clip("b_bark", 60, tracks=("brutus",), att={"bhead": [(0, "scowl", 3), (4, "bellow", 2), (40, "scowl", 2)]}, emit=[(9, "spit"), (26, "spit")])
+@clip("b_bark", 60, tracks=("brutus",), att={"bhead": [(0, "scowl"), (4, "bellow"), (40, "scowl")]}, emit=[(9, "spit"), (26, "spit")])
 def b_bark(s):
     f = s.f
     bk = track(f, [(0, 0), (4, -.4), (8, 1.1), (14, .55), (20, .1), (24, 1.1), (32, .6), (42, 0), (59, 0)])
@@ -376,7 +392,7 @@ def b_bark(s):
     s.R("b_ear_n", -10 * bk); s.R("b_ear_f", -10 * bk); s.R("b_tail1", 24 * shake(f, 4, hold(f, 4, 8, 34, 46)))
 
 
-@clip("b_smug", 90, tracks=("brutus",), att={"bhead": [(0, "scowl", 3), (6, "smug", 2), (72, "scowl", 2)]})
+@clip("b_smug", 90, tracks=("brutus",), att={"bhead": [(0, "scowl"), (6, "smug"), (72, "scowl")]})
 def b_smug(s):
     f = s.f
     s.b_breathe(breath(f, 45, 1) * env1(f, s.n))
@@ -387,7 +403,7 @@ def b_smug(s):
     s.R("b_tail1", 22 * shake(f, 3.6, hold(f, 12, 18, 56, 68))); s.R("b_tail2", 12 * shake(f, 3.6, hold(f, 12, 18, 56, 68), .2))
 
 
-@clip("b_rise", 74, tracks=("brutus",), att={"bhead": [(0, "scowl", 2), (3, "glance", 2)]}, loop_at=(44, 74), cut=6)
+@clip("b_rise", 74, tracks=("brutus",), att={"bhead": [(0, "scowl"), (3, "glance")]}, loop_at=(44, 74), cut=6)
 def b_rise(s):
     """Up on his haunches, eyes on the reels, one hoof hanging: he smells it too."""
     f = s.f
@@ -402,7 +418,7 @@ def b_rise(s):
 
 # =================================================================== the board's features come from him
 @clip("g_light", 78, tracks=("santa", "head"), loop_at=(12, 36), contact=40, cut=5, emit=[(8, "strike"), (40, "spark")],
-      att={"hand": hand_att("light", 0, 58, .8), "head": [(0, "look", 2)]})
+      att={"hand": hand_att("light", 0, 58, .8), "head": [(0, "look")]})
 def g_light(s):
     """The Lighter: the brass is already out and lit; a flick of the wrist throws the flame at its cell."""
     f = s.f
@@ -422,7 +438,7 @@ def g_light(s):
 
 
 @clip("g_rope", 84, tracks=("santa", "head"), loop_at=(12, 36), contact=40, cut=5,
-      att={"hand": hand_att("rope", 0, 62, .8), "head": [(0, "look", 2), (37, "roar", 1), (56, "look", 2)]})
+      att={"hand": hand_att("rope", 0, 62, .8), "head": [(0, "look"), (37, "roar"), (56, "look")]})
 def g_rope(s):
     """The Cracker: its cord is in his fist, tight; he hauls it with his whole back."""
     f = s.f
@@ -442,7 +458,7 @@ def g_rope(s):
 
 
 @clip("g_smoke", 112, tracks=("santa", "head"), loop_at=(16, 40), contact=45, cut=5, ember=[(0, .5), (5, 1), (12, 1), (40, .7), (111, .4)],
-      att={"hand": [(0, "belly", 2), (3, "cigar", 2), (92, "fist", 2), (101, "belly", 2)], "head": [(0, "look", 2), (6, "blow", 1), (92, "look", 2)]})
+      att={"hand": [(0, "belly"), (3, "cigar"), (92, "fist"), (101, "belly")], "head": [(0, "look"), (6, "blow"), (92, "look")]})
 def g_smoke(s):
     """The bong's column: he takes the draw - all of it, chest up round his ears - and rolls the smoke in there himself."""
     f = s.f
@@ -450,7 +466,7 @@ def g_smoke(s):
     s.arm("cigar", -2, 200, (-10, 14), slow=.7)
     s.R("fist_f", s.T((0, 37), (92, 37), (97, 48), (111, 54))); s.R("belly_f", s.T((0, 0), (90, 0), (92, 14), (101, 52), (106, 66), (111, 60)))
     s.R("arm_r", 0, s.T((0, 0), (92, 0), (106, 10), (111, 10)), s.T((0, 0), (92, 0), (106, -14), (111, -14)))
-    s.R("cigar_f", s.T((0, 20), (4, 37), (8, 38), (16, 6), (40, 8), (44, 16), (52, 4), (80, 6), (90, 37), (111, 37)))
+    s.R("cigar_f", s.T((0, 66), (3, 50), (6, 37), (8, 38), (16, 6), (40, 8), (44, 16), (52, 4), (80, 6), (90, 37), (111, 37)))
     s.R("cigar_h", s.T((0, 0), (8, 0), (16, -8), (40, -6), (52, 8), (80, 0), (111, 0)))
     lo = f - 16
     full = s.T((0, 0), (5, -.2), (15, 1.05), (20, 1), (40, 1.08), (44, 1.16), (50, .35), (74, -.6), (92, 0), (111, 0)) + .05 * wave(lo, 24, 3) * hold(f, 14, 18, 38, 42)
@@ -463,12 +479,12 @@ def g_smoke(s):
 
 # =================================================================== coins into his sacks: three ways to throw
 @clip("toss", 46, tracks=("santa", "head"), release=[11], cut=4,
-      att={"hand": [(0, "hold", 3), (11, "flick", 0), (33, "belly", 3)], "head": [(0, "look", 2)]})
+      att={"hand": [(0, "belly"), (3, "hold"), (11, "flick"), (33, "belly")], "head": [(0, "look")]})
 def toss(s):
     """Off the thumb: a dip, the fist driven up, the snap, and his chin goes after it."""
     s.alive(.3)
-    s.R("belly_f", s.T((0, -40), (31, -44), (36, 6), (41, 0), (45, 0)))
-    s.R("fore_r", s.T((0, 44), (3, 26), (6, 17), (9, 3), (11, -5), (14, -9), (18, -5), (26, -3), (32, 40), (37, 58), (45, 58)))
+    s.R("belly_f", s.T((0, 0), (1, 6), (3, -56), (6, -78), (30, -78), (33, -56), (38, 6), (43, 0), (45, 0)))
+    s.R("fore_r", s.T((0, 70), (3, 52), (6, 22), (9, 4), (11, -5), (14, -9), (18, -5), (26, -5), (33, 52), (36, 74), (45, 74)))
     s.R("hand_r", s.T((0, 10), (6, 17), (10, -4), (12, -11), (16, -5), (24, -3), (32, 8), (45, 0)))
     s.R("arm_r", 0, s.T((0, 0), (6, -10), (11, 5), (16, 6), (30, 0), (45, 0)), s.T((0, -6), (6, -30), (9, 26), (11, 62), (13, 78), (17, 70), (24, 48), (32, -8), (38, 0), (45, 0)))
     s.R("shoulder_r", 0, 0, s.T((0, 0), (6, -6), (11, 14), (14, 17), (24, 9), (34, 0), (45, 0)))
@@ -480,12 +496,12 @@ def toss(s):
 
 
 @clip("toss_cool", 54, tracks=("santa", "head"), release=[12], cut=4,
-      att={"hand": [(0, "coin", 3), (12, "open", 1), (38, "belly", 2)], "head": [(0, "front", 2)]})
+      att={"hand": [(0, "belly"), (3, "coin"), (12, "open"), (38, "belly")], "head": [(0, "front")]})
 def toss_cool(s):
     """No look: his eyes on you, the coin goes over the board by itself."""
     s.alive(.3)
-    s.R("belly_f", s.T((0, -40), (36, -46), (43, 6), (49, 0), (53, 0)))
-    r = s.T((0, 46), (4, 22), (8, 27), (11, 4), (12, -7), (15, -19), (20, -11), (30, -12), (36, 10), (41, 56), (53, 56))
+    s.R("belly_f", s.T((0, 0), (1, 6), (3, -56), (6, -78), (35, -78), (38, -56), (43, 7), (49, 0), (53, 0)))
+    r = s.T((0, 88), (3, 64), (6, 26), (8, 27), (11, 4), (12, -7), (15, -19), (20, -11), (31, -14), (38, 59), (41, 84), (53, 84))
     s.R("coin_f", r); s.R("open_f", r)
     w = s.T((0, 0), (8, 24), (12, -12), (15, -22), (22, 6), (30, 2), (40, 14), (53, 0))
     s.R("coin_h", w); s.R("open_h", w)
@@ -496,14 +512,14 @@ def toss_cool(s):
 
 
 @clip("toss_many", 56, tracks=("santa", "head"), release=[21], emit=[(36, "laugh")], cut=4,
-      att={"hand": [(0, "many", 3), (21, "open", 2), (42, "belly", 2)], "head": [(0, "look", 2), (24, "laugh", 2), (46, "look", 2)]})
+      att={"hand": [(0, "belly"), (3, "many"), (21, "open"), (42, "belly")], "head": [(0, "look"), (24, "laugh"), (46, "look")]})
 def toss_many(s):
     """A fistful: weighed twice, wound up from the knees, lobbed underhand."""
     s.alive(.2)
-    s.R("belly_f", s.T((0, -40), (40, -46), (47, 6), (52, 0), (55, 0)))
-    s.R("fore_r", s.T((0, 46), (4, 8), (7, 14), (9, 5), (12, 14), (15, 40), (17, 47), (19, 20), (21, -10), (24, -24), (55, -24)))
+    s.R("belly_f", s.T((0, 0), (1, 6), (3, -56), (6, -78), (39, -78), (42, -56), (47, 7), (52, 0), (55, 0)))
+    s.R("fore_r", s.T((0, 72), (3, 53), (5, 10), (7, 15), (9, 5), (12, 14), (15, 40), (17, 47), (19, 20), (21, -10), (24, -24), (55, -24)))
     s.R("hand_r", s.T((0, 0), (6, 4), (11, 3), (14, 14), (17, 24), (19, 8), (21, -14), (24, -24), (55, -24)))
-    s.R("open_f", s.T((0, 10), (19, 14), (21, -4), (24, -24), (29, -15), (37, -9), (45, 54), (55, 54))); s.R("open_h", s.T((0, 0), (20, 14), (24, -18), (30, 5), (38, 0), (55, 0)))
+    s.R("open_f", s.T((0, 10), (19, 14), (21, -4), (24, -24), (29, -15), (36, -13), (42, 59), (45, 84), (55, 84))); s.R("open_h", s.T((0, 0), (20, 14), (24, -18), (30, 5), (38, 0), (55, 0)))
     s.R("arm_r", 0, s.T((0, 0), (11, 0), (15, -22), (17, -30), (21, 36), (24, 50), (32, 20), (44, 0), (55, 0)),
         s.T((0, -20), (4, 4), (7, -10), (9, 8), (12, -8), (15, -48), (17, -60), (19, -20), (21, 36), (24, 62), (30, 40), (42, -8), (50, 0), (55, 0)))
     s.R("shoulder_r", 0, 0, s.T((0, 0), (17, -10), (23, 17), (32, 6), (46, 0), (55, 0)))
@@ -514,7 +530,7 @@ def toss_many(s):
 
 
 # =================================================================== wins
-@clip("win", 66, tracks=("santa", "head"), att={"hand": hand_att("fist", 0, 44, .8), "head": [(0, "look", 2)]}, cut=5)
+@clip("win", 66, tracks=("santa", "head"), att={"hand": hand_att("fist", 0, 44, .8), "head": [(0, "look")]}, cut=5)
 def win(s):
     """That's right: the fist comes up, closes on it, and he pulls it down into his pocket."""
     s.alive(.4)
@@ -525,11 +541,11 @@ def win(s):
     s.head(s.T((0, 0), (8, 5), (12, 8), (16, -10), (21, -6), (28, -8), (34, -4), (42, -7), (52, 0), (65, 0)), 6 * p, -5 * p)
 
 
-@clip("win2", 76, tracks=("santa", "head"), att={"hand": hand_att("point", 0, 54, .8), "head": [(0, "look", 2), (26, "front", 2), (60, "look", 2)]}, cut=5)
+@clip("win2", 76, tracks=("santa", "head"), att={"hand": hand_att("point", 0, 54, .8), "head": [(0, "look"), (26, "front"), (60, "look")]}, cut=5)
 def win2(s):
     """Told you: a finger at the cluster, his face at you."""
     s.alive(.4)
-    s.arm("point", 0, 54, (6, 30), slow=.8, low=-70)
+    s.arm("point", 0, 54, (6, 30), slow=.8, extra=34)
     j = bump(s.f, 12, 19) + bump(s.f, 34, 41) + bump(s.f, 42, 49)
     s.R("arm_r", 0, 18 * j - 104 * hold(s.f, 2, 9, 54, 62), 3 * j); s.R("point_f", 7 * j + 34); s.R("point_h", -5 * j - 8)
     s.R("chest", s.T((0, 0), (5, 2), (12, -4), (24, -2.6), (32, .6), (54, 1), (66, 0), (75, 0))); s.R("hips", 0, s.T((0, 0), (5, -5), (12, 12), (28, 6), (60, 0), (75, 0)))
@@ -547,49 +563,96 @@ def fig_swap(s, p, t0, t1, stretch=.09, lean=0.0, back=True):
 
 
 def fig_att(p, t0, t1, head="look"):
-    return {"fig": [(0, "main", 1), (t0, p, 1), (t1, "main", 1)], "hand": [(0, "belly", 2)], "arml": [(0, "hang", 1)], "head": [(0, head, 2)]}
+    return {"fig": [(0, "main"), (t0, p, 1), (t1, "main", 1)], "hand": [(0, "belly")], "arml": [(0, "hang")], "head": [(0, head, 2)]}
 
 
-def fig_sm(t0, t1):
-    return {"fig": [(t0 - 1, 0), (t0, 1), (t0 + 1, .8), (t0 + 3, 0), (t1 - 2, 0), (t1 - 1, .8), (t1, 0)]}
-
-
-@clip("big_win", 132, tracks=("santa", "head"), att=fig_att("laugh", 6, 118), sm=fig_sm(6, 118), cut=4, emit=[(20, "laugh"), (52, "laugh"), (84, "laugh")])
+@clip("big_win", 158, tracks=("santa", "head", "brutus"), cut=4, emit=[(20, "laugh"), (50, "laugh"), (78, "laugh")],
+      att={"fig": [(0, "main"), (6, "laugh"), (68, "main")], "hand": [(0, "belly"), (60, "watch"), (107, "belly")], "head": [(0, "look"), (60, "laugh"), (124, "look")],
+           "bhead": [(0, "scowl"), (20, "glance"), (50, "smug"), (74, "bellow"), (106, "smug"), (146, "scowl")]})
 def big_win(s):
-    """BIG: he laughs himself off his heels - three gusts of it, each smaller, both hands holding the gut down."""
+    """BIG: he laughs himself off his heels, twice; then he is done for - bent, wiping his eye with a knuckle - and Brutus, who has
+    been watching him, goes off too. He slaps his gut on it."""
     f = s.f
     s.alive(0)
-    fig_swap(s, "laugh", 6, 118, .08, -5)
-    e = hold(f, 12, 18, 92, 112)
-    gust = track(f, [(0, 0), (9, 0), (15, 1.15), (24, .85), (34, .6), (42, -1.0), (47, -.9), (54, 1.05), (64, .75), (73, -.8), (78, -.7), (85, .8), (95, .5), (106, -.5), (114, 0), (131, 0)])
+    fig_swap(s, "laugh", 6, 68, .08, -5)
+    e = hold(f, 12, 18, 62, 70)
+    gust = track(f, [(0, 0), (9, 0), (15, 1.15), (24, .85), (32, .6), (39, -1.0), (43, -.9), (50, 1.1), (58, .8), (66, -.3), (157, -.3)])
     ho, bl = (math.sin(2 * math.pi * 4.6 * (f - d) / FPS) for d in (0, 2.2))
     a = e * (.55 + .45 * max(0, gust))
     s.R("laugh_hips", 2.2 * gust, -14 * gust, 6 * ho * a - 12 * abs(gust))
     s.R("laugh_chest", 7.5 * gust + 1.6 * ho * a, 0, 5 * ho * a)
     s.R("laugh_belly", 1.6 * bl * a, 0, 11 * bl * a, 1 + .035 * bl * a, 1 - .03 * bl * a)
-    s.R("laugh_head", 12 * track(f - 2, [(0, 0), (15, 1), (34, .6), (42, -1.1), (54, 1), (64, .7), (73, -.9), (85, .8), (95, .5), (106, -.4), (131, 0)]) - 2 + 3.4 * math.sin(2 * math.pi * 4.6 * (f - 1.2) / FPS) * a, 0, 5 * ho * a)
+    s.R("laugh_head", 12 * track(f - 2, [(0, 0), (15, 1), (32, .6), (39, -1.1), (50, 1), (58, .7), (66, -.4), (157, 0)]) - 2 + 3.4 * math.sin(2 * math.pi * 4.6 * (f - 1.2) / FPS) * a, 0, 5 * ho * a)
     s.R("laugh_al_u", 2 * bl * a); s.R("laugh_al_h", 5 * bl * a, 0, 6 * bl * a); s.R("laugh_ar_h", -5 * bl * a, 0, 6 * bl * a)
+    # done for: bowed over it, a knuckle to the corner of his eye - in, out, in - what is left of the laugh shaking his shoulders
+    b = hold(f, 64, 70, 100, 116)
+    c = hold(f, 70, 74, 104, 122)
+    s.arm("watch", 30, 102, (24, 134), extra=-6)
+    w = track(f, [(0, 0), (72, 0), (77, 1), (82, -.7), (87, 1), (92, -.7), (97, .8), (102, 0), (157, 0)])       # in to the eye / away from it
+    s.R("arm_r", 0, -34 * w, -6 * w); s.R("watch_f", -6 + 5 * w); s.R("watch_h", -4 + 9 * w)
+    s.R("chest", -5 * b + 1.5 * ho * c, 0, -10 * b + 6 * ho * c); s.R("hips", 0, 6 * b, -8 * b); s.R("shoulder_l", 0, 0, 13 * b + 8 * ho * c)
+    s.R("belly", 0, 0, 8 * bl * c, 1 + .022 * bl * c, 1); s.R("shoulder_r", 0, 0, 5 * ho * c)
+    s.head(-7 * b + 2.8 * math.sin(2 * math.pi * 4.6 * (f - 1.2) / FPS) * c - 2.5 * w * b, -4 * b, -22 * b + 6 * ho * c)
+    # two great slaps on the gut, his weight in them, and it goes on wobbling after the hand has stopped
+    up, hit = bump(f, 116, 127) + bump(f, 130, 141), bump(f, 125, 132) + bump(f, 139, 146)
+    s.R("belly_f", -40 * up + 7 * hit); s.R("belly_h", 26 * up - 8 * hit); s.R("arm_r", 0, 14 * up, 34 * up - 10 * hit)
+    wob = track(f, [(0, 0), (125, 0), (128, 1), (131, -.8), (134, .5), (137, -.2), (139, 0), (142, 1.2), (145, -.9), (148, .6), (151, -.35), (154, .1), (157, 0)])
+    s.R("belly", 3 * wob, 0, -11 * wob, 1 + .05 * wob, 1 - .045 * wob); s.R("chest", 3 * up - 2.4 * hit); s.R("hips", 0, 0, -6 * hit)
+    s.head(4 * up - 4 * hit)
+
+    # Brutus: a look up at him, a snigger, then he roars with it
+    s.b_breathe(breath(f, 40, 1) * env1(f, s.n), .8)
+    look = hold(f, 18, 25, 44, 52)
+    s.R("b_neck", -6 * look, 0, 5 * look)
+    sn = math.sin(2 * math.pi * 4 * f / FPS)
+    j, big = hold(f, 50, 56, 140, 150), hold(f, 71, 77, 98, 108)
+    s.R("b_body", 0, 0, (4 + 5 * big) * max(0, sn) * j); s.R("b_head", (2.5 + 3 * big) * sn * j - 9 * big, 0, 0, 1 + .02 * big, 1 + .02 * big)
+    s.R("b_neck", -9 * big, -4 * big, 8 * big + 3 * sn * j); s.R("b_rear", -2.5 * big); s.R("b_ear_n", -9 * big); s.R("b_ear_f", -9 * big)
+    t = hold(f, 50, 56, 138, 150)
+    s.R("b_tail1", 20 * shake(f, 4, t)); s.R("b_tail2", 11 * shake(f, 4, t, .2))
 
 
-@clip("mega", 132, tracks=("santa", "head"), att=fig_att("rain", 7, 118), sm=fig_sm(7, 118), cut=4, emit=[(9, "coins"), (12, "coins"), (40, "coins"), (66, "coins"), (50, "laugh")])
+@clip("mega", 166, tracks=("santa", "head", "brutus"), cut=4, emit=[(9, "coins"), (12, "coins"), (42, "coins"), (50, "laugh"), (85, "coinfall"), (108, "bite"), (114, "bite")],
+      att={"fig": [(0, "main"), (7, "rain"), (72, "main")], "hand": [(0, "belly"), (62, "open"), (93, "coin"), (141, "belly")],
+           "head": [(0, "look"), (104, "roar"), (119, "look"), (128, "front"), (152, "look")], "bhead": [(0, "scowl"), (45, "shake"), (60, "glance"), (98, "scowl")]})
 def mega(s):
-    """MEGA: everything he has goes straight up in the air, coat and all; then he stands in it with his arms out."""
+    """MEGA: everything he has goes straight up in the air, coat and all, and once more. One comes down on Brutus. The last one he
+    picks out of the air, bites - twice, he trusts nobody - and shows you: real."""
     f = s.f
     s.alive(0)
-    fig_swap(s, "rain", 7, 118, .13, 0)
+    fig_swap(s, "rain", 7, 72, .13, 0)
     s.R("hips", 0, 0, -26 * hold(f, 0, 5, 7, 10))
-    th = s.T((0, 0), (7, -.6), (10, 1.2), (14, .85), (20, 1), (32, -.7), (36, -.8), (42, 1.2), (47, .9), (58, -.6), (62, -.7), (68, 1.1), (74, .85), (90, .3), (116, 0), (131, 0))   # more! more!
-    s.squash("rain_root", -.075 * max(0, -th) + .03 * max(0, th) * hold(f, 14, 20, 90, 110))
-    sw = math.sin(2 * math.pi * (f - 10) / 46) * hold(f, 18, 30, 96, 116)
+    th = s.T((0, 0), (7, -.6), (10, 1.2), (14, .85), (20, 1), (32, -.7), (36, -.8), (42, 1.2), (47, .9), (60, .6), (70, -.4), (165, 0))   # more! more!
+    s.squash("rain_root", -.075 * max(0, -th) * hold(f, 14, 20, 60, 66) + .03 * max(0, th) * hold(f, 14, 20, 60, 70))
+    sw = math.sin(2 * math.pi * (f - 10) / 46) * hold(f, 18, 30, 60, 72)
+    wv = hold(f, 22, 30, 60, 72)
     s.R("rain_hips", 1.6 * sw, 12 * sw, -7 * abs(sw)); s.R("rain_chest", -3.4 * sw, 0, 10 * th, 1, 1 + .015 * th)
     s.R("rain_al_u", -14 * th + 4 * sw, 0, 8 * th); s.R("rain_ar_u", 14 * th + 4 * sw, 0, 8 * th)
-    s.R("rain_al_f", -12 * th - 7 * math.sin(2 * math.pi * (f - 14) / 23) * hold(f, 22, 30, 96, 112)); s.R("rain_ar_f", 12 * th - 7 * math.sin(2 * math.pi * (f - 17) / 23) * hold(f, 22, 30, 96, 112))
-    s.R("rain_al_h", 10 * math.sin(2 * math.pi * (f - 17) / 23) * hold(f, 22, 30, 96, 112)); s.R("rain_ar_h", 10 * math.sin(2 * math.pi * (f - 20) / 23) * hold(f, 22, 30, 96, 112))
+    s.R("rain_al_f", -12 * th - 7 * math.sin(2 * math.pi * (f - 14) / 23) * wv); s.R("rain_ar_f", 12 * th - 7 * math.sin(2 * math.pi * (f - 17) / 23) * wv)
+    s.R("rain_al_h", 10 * math.sin(2 * math.pi * (f - 17) / 23) * wv); s.R("rain_ar_h", 10 * math.sin(2 * math.pi * (f - 20) / 23) * wv)
     s.R("rain_head", 4 * sw - 5 * bump(f, 7, 26), 0, 7 * th)
-    s.R("rain_cl1", -13 * th - 4 * math.sin(2 * math.pi * (f - 12) / 28) * hold(f, 14, 20, 90, 116)); s.R("rain_cr1", 13 * th - 4 * math.sin(2 * math.pi * (f - 16) / 28) * hold(f, 14, 20, 90, 116))
+    s.R("rain_cl1", -13 * th - 4 * math.sin(2 * math.pi * (f - 12) / 28) * wv); s.R("rain_cr1", 13 * th - 4 * math.sin(2 * math.pi * (f - 16) / 28) * wv)
+    # the coin: his hand up for it, plucked down out of the air, to his teeth, a jerk of the head on each bite, held out
+    s.R("belly_f", s.T((0, 0), (136, -78), (141, -56), (146, 7), (151, 0), (165, 0)))
+    up = s.T((0, 1), (72, .7), (78, 1.1), (83, 1), (91, 1.06), (94, .2), (97, -.1), (165, 0))
+    s.R("arm_r", 0, s.T((0, -20), (91, -20), (96, 12), (104, 26), (117, 26), (123, -30), (134, -30), (143, 0), (165, 0)), 74 * up + s.T((0, 0), (96, 0), (104, -34), (117, -34), (123, 14), (134, 14), (143, 0), (165, 0)))
+    s.R("shoulder_r", 0, 0, 20 * up)
+    s.R("open_f", s.T((0, -4), (72, -10), (80, 3), (91, 0), (93, 12), (165, 12))); s.R("open_h", s.T((0, 0), (80, -8), (90, 4), (165, 4)))
+    s.R("coin_f", s.T((0, 12), (92, 10), (95, 30), (98, 24), (104, 59), (117, 59), (123, 22), (127, 27), (134, 25), (137, 20), (141, 64), (144, 90), (165, 90)))
+    s.R("coin_h", s.T((0, 0), (92, 10), (96, -12), (104, 4), (117, 4), (123, -8), (134, 0), (165, 0)))
+    bite = bump(f, 105, 111) + bump(f, 111, 117)
+    s.head(s.T((0, 0), (72, 6), (78, 17), (91, 18), (97, 3), (104, 1), (117, 1), (124, -4), (134, 2), (140, -3), (146, 0), (165, 0)) + 9 * bite, 16 * hold(f, 100, 105, 114, 120) - 10 * bite, 5 * bite)
+    s.R("chest", s.T((0, 0), (74, 2), (90, 2.6), (95, -3), (102, -1), (117, -1), (126, 1.6), (150, 0), (165, 0)) + 1.6 * bite); s.R("shoulder_l", 0, 0, s.T((0, 0), (90, 9), (96, -3), (110, 4), (128, 9), (146, 0), (165, 0)))
+    s.R("hips", 0, s.T((0, 0), (72, 0), (90, 6), (96, -5), (104, 0), (165, 0)))
+    # Brutus takes one on the head
+    s.b_breathe(breath(f, 40, 1) * env1(f, s.n), .8)
+    d = s.T((0, 0), (42, 0), (45, 1.1), (49, .2), (58, 0), (165, 0))
+    s.R("b_neck", 9 * d, 0, -16 * d); s.R("b_body", 0, 0, -8 * d); s.R("b_head", 14 * shake(f, 5.4, hold(f, 46, 49, 54, 61)))
+    g = hold(f, 60, 67, 88, 98)
+    s.R("b_neck", -7 * g, 0, 6 * g); s.R("b_head", -4 * g)
 
 
-@clip("epic", 166, tracks=("santa", "head", "brutus"), att=dict(fig_att("rodeo", 9, 150), bhead=[(0, "scowl", 2), (3, "bellow", 2), (152, "scowl", 2)]), sm=fig_sm(9, 150), cut=4,
+@clip("epic", 166, tracks=("santa", "head", "brutus"), att=dict(fig_att("rodeo", 9, 150), bhead=[(0, "scowl"), (3, "bellow"), (152, "scowl")]), cut=4,
       emit=[(22, "laugh"), (31, "kick"), (62, "kick"), (93, "kick"), (54, "laugh"), (118, "laugh")])
 def epic(s):
     """EPIC: he is on the reindeer. Three bucks, the hat going round, and nobody is steering."""
@@ -615,7 +678,7 @@ def epic(s):
 
 
 @clip("bonus", 122, tracks=("santa", "head"), att=fig_att("whip", 9, 106), contact=20, cut=4, emit=[(20, "crack"), (62, "crack")],
-      sm={"fig": [(8, 0), (9, 1), (10, .8), (12, 0), (17, 0), (19, .7), (21, .5), (23, 0), (58, 0), (61, .6), (64, 0), (104, 0), (105, .8), (106, 0)]})
+      sm={"fig": [(0, 0), (17, 0), (19, .7), (21, .5), (23, 0), (58, 0), (61, .6), (64, 0)]})
 def bonus(s):
     """The trigger: he takes the chain off his fist and cracks it over the board. Twice. The board had better move."""
     f = s.f
@@ -634,7 +697,7 @@ def bonus(s):
 
 
 @clip("anticipation", 98, tracks=("santa", "head"), loop_at=(58, 98), cut=4,
-      att={"fig": [(0, "main", 1), (6, "lean", 1)], "hand": [(0, "belly", 2)], "arml": [(0, "hang", 1)], "head": [(0, "look", 2), (3, "peer", 1)]}, sm=fig_sm(6, 200))
+      att={"fig": [(0, "main"), (6, "lean")], "hand": [(0, "belly")], "arml": [(0, "hang")], "head": [(0, "look"), (3, "peer")]})
 def anticipation(s):
     """Two scatters down: he goes in over the board, chain wound tight round his fist, and does not breathe out."""
     f = s.f
@@ -649,7 +712,7 @@ def anticipation(s):
     s.R("lean_al_f", 2.4 * wave(lo, 40, 4, .2) * q); s.R("lean_al_u", -3 * c * q); s.R("lean_ar_f", 0, 0, 2 * wave(lo, 40, 2, .2) * q)
 
 
-@clip("antic_out", 26, tracks=("santa", "head"), att={"fig": [(0, "lean", 1), (6, "main", 1)], "hand": [(0, "belly", 1)], "head": [(0, "look", 1)]}, sm={"fig": [(4, 0), (5, .8), (6, 0)]}, cut=3)
+@clip("antic_out", 26, tracks=("santa", "head"), att={"fig": [(0, "lean"), (6, "main")], "hand": [(0, "belly")], "head": [(0, "look")]}, cut=3)
 def antic_out(s):
     s.alive(0)
     s.squash("lean_root", s.T((0, 0), (3, .02), (6, -.12), (25, -.12)))
@@ -657,7 +720,7 @@ def antic_out(s):
     s.R("chest", s.T((0, -6), (6, -5), (12, 2), (18, 0), (25, 0))); s.head(s.T((0, -8), (6, -8), (13, 3), (20, 0), (25, 0)))
 
 
-@clip("lose", 138, tracks=("santa", "head"), att={"hand": hand_att("open", 62, 100), "head": [(0, "look", 2), (24, "front", 2), (120, "look", 2)]}, emit=[(54, "ash"), (92, "wisp")], cut=6)
+@clip("lose", 138, tracks=("santa", "head"), att={"hand": hand_att("open", 62, 100), "head": [(0, "look"), (24, "front"), (120, "look")]}, emit=[(54, "ash"), (92, "wisp")], cut=6)
 def lose(s):
     """The bonus that never came. He looks at the board. He looks at you. The ash falls off his cigar. Well?"""
     s.alive(.5)
@@ -671,9 +734,21 @@ def lose(s):
 
 
 # ------------------------------------------------------------------ the rig as char_rig.py wants it
+FACING = {"away": -1, "front": 0, "scowl": -1, "bellow": -1, "shake": -1, "smug": -1, "glance": 1}
+
+
 def pose(name, f, n):
     s = X(f, n)
-    CLIPS[name]["fn"](s)
+    C = CLIPS[name]
+    C["fn"](s)
+    for slot in ("head", "bhead"):                                  # every change of face, wherever an act makes one
+        K = C["att"].get(slot, [])
+        fig = C["att"].get("fig", [])
+        for (_, was), (k, now) in zip(K, K[1:]):
+            hidden = slot == "head" and any(a[1] != "main" and a[0] <= k and (i + 1 == len(fig) or fig[i + 1][0] > k) for i, a in enumerate(fig))
+            if was != now and not hidden:
+                d = FACING.get(now, 1) - FACING.get(was, 1)
+                s.turn(k, (d > 0) - (d < 0), slot == "bhead")
     return s.P
 
 
