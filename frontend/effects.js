@@ -405,11 +405,6 @@
     }
     remove() { this.back.remove(); this.front.remove(); this.sIn = this.sOut = null; }
   }
-  // one lump of the same smoke for somebody else's hand (Santa's breath, santaplay.js): p 0-1 through its life, about `size` px across, on g at (x, y)
-  FX.smokeAt = (g, p, x, y, size, flip = 1, rot = 0, al = 1) => {
-    const P = FX.sheets.bongpuffs, c = P && P.clips.ring; if (!c) return false;
-    g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = clamp(al); frames(g, P, c, "ring", c.at[0] + (c.at[c.n - 1] - c.at[0]) * clamp(p, 0, .99), 0, size * .12, size / 130, flip, 1); g.restore(); return true;
-  };
   Object.assign(Bong, { LAND, CATCH, PULL, SLAM, BLOW });
   FX.Bong = Bong;
   const TAKES = window.MOBILE ? ["in_a"] : ["in_a", "in_b", "in_c"];     // (phones hold one take, mirrored for a second)
@@ -751,7 +746,7 @@ async function bongShow(group, { stash = false, land = bongLand, targets = ev =>
   const { LAND, PULL, SLAM } = FX.Bong, layer = $("fxLayer"), reels = group.map(e => e.reel);
   await Promise.race([FX.bongReady().catch(() => {}), hold(2200)]);   // (normally long loaded: fetched 3 s after launch)
   const B = $("board"), pace = () => tempo() / (stash ? 1.8 : 1), ok = !!FX.sheets.bong;
-  if (window.SantaPlay && SantaPlay.draw) SantaPlay.draw();               // Santa takes the draw while it falls ...
+  if (window.SantaPlay && SantaPlay.bong) SantaPlay.bong();               // Santa calls it: his finger up while it falls ...
   const top = group.reduce((a, b) => (b.grade === "fulltank" ? 1e9 : b.mult || 0) > (a.grade === "fulltank" ? 1e9 : a.mult || 0) ? b : a), full = top.grade === "fulltank";
   B.classList.add("spotlight");                                          // the other columns dim (the look of a win)
   for (const ev of group) rigPlay(at(ev), "hit");
@@ -790,9 +785,9 @@ async function bongShow(group, { stash = false, land = bongLand, targets = ev =>
     return Math.max(0, burnEnd - performance.now());
   }
   const show = FX.show(t => bongs.forEach((b, i) => b.draw(Math.max(0, t - i * 38))), pace);   // (each a hair after the last: ba-dum)
-  if (window.SantaPlay && SantaPlay.smoke) show.at(215).then(() => {     // ... and blows it at where the belly will stand: it leaves him before the pull and gets there as the belly fills
-    const b = bongs[0], h = layer.getBoundingClientRect(), k = h.width / layer.offsetWidth, w = 362 * b.u;
-    SantaPlay.smoke({ x: h.left + b.cx * k, y: h.top + (b.lip + b.by * b.u) * k, w: w * k, h: w * k });
+  if (window.SantaPlay && SantaPlay.bong) show.at(215).then(() => {      // ... and out at the column as it lands
+    const b = bongs[0], h = layer.getBoundingClientRect(), k = h.width / layer.offsetWidth;
+    SantaPlay.bong({ x: h.left + b.cx * k, y: h.top + (b.lip + b.by * b.u) * k });
   });
   for (let y = 0; y < ROWS; y++) {
     await show.at(LAND * Math.sqrt((y + .55) / ROWS)); row(y);

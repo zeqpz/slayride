@@ -17,7 +17,7 @@ class Rig:
         for p in s.r["parts"]:
             n = p["verts"]; f = lambda k, t, c: np.frombuffer(g, t, c, p[k])
             s.p[p["name"]] = dict(p, rest=f("o_pos", "<i2", n * 2).reshape(-1, 2) / 8, tri=f("o_idx", "<u2", p["tris"] * 3).reshape(-1, 3).astype(int),
-                                  bi=f("o_bi", "u1", n * 4).reshape(-1, 4).astype(int), bw=f("o_bw", "u1", n * 4).reshape(-1, 4) / 255)
+                                  bi=f("o_bi", "<u2", n * 4).reshape(-1, 4).astype(int), bw=f("o_bw", "u1", n * 4).reshape(-1, 4) / 255)
 
     def pose(s, clip, f):
         C = s.r["clips"][clip]; n, W = C["frames"], len(C["b"]) * 6; qa, qt = s.r["clips_q"]

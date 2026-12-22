@@ -306,6 +306,12 @@ def santa():
         lids[k] = lid
         meta["geo"]["lens_" + k] = dict(L, **g)
         print(f"  santa lens {k}: centre {L['c']} r {L['r']} inner {L['r_in']}")
+    # (his beard is a layer of its own, cut_beard.py: none of it stays behind on these)
+    b = json.load(open(os.path.join(OUT, "santa", "parts_act", "parts.json")))["parts"]["hf_away"]["box"]
+    plate = np.zeros((H, W), np.float32)
+    plate[b[1]:b[1] + b[3], b[0]:b[0] + b[2]] = np.asarray(Image.open(os.path.join(OUT, "santa", "parts_act", "hf_away.png")).convert("RGBA"))[..., 3][:H - b[1], :W - b[0]] / 255.
+    for pic in (face, lip):
+        pic[..., 3] = (pic[..., 3] * plate).astype(pic.dtype)
     crop_save(d, "face_s", face, meta)
     crop_save(d, "lip_s", lip, meta)
     for k, lid in lids.items():

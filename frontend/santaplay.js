@@ -1,6 +1,6 @@
 /* Santa runs this game (rework 2026-12-22). What he does, and when: his small acts, where he looks, and the board's features
    that come from his hands. His motion is Blender's (tools/slayride/chars/santa_acts.py), played by charrig.js / yeti.js; this
-   file picks the clips, leans his head, and carries the ember, the cord and the smoke from him to the board.
+   file picks the clips, leans his head, and carries the ember and the cord from him to the board.
 
    window.SantaPlay = {
      react(kind)          the round's moments: win, lose, bonus, anticipation, count (a win screen's figure starts running)
@@ -9,7 +9,7 @@
      cue(ev)              the event after this one: he gets the lighter, the cord or the cigar out for it in good time
      lighter(cell)        -> Promise at the CONTACT: the ember he flicked has landed on the cell; null: he can't, use the old wait
      cracker(cell, gold)  -> Promise at the contact: he has hauled the cord and it lets go; null as above
-     draw(), smoke(col)   the bong: he takes the draw; then rolls the smoke into the column -> Promise as it gets there, or null
+     bong(), bong(point)  the bong: his finger up as it falls, then out at its column as it lands
      column(r), at(el)    his eyes: a column has landed / the cell that pays;  spin() a new round
      home(covered)        a bonus is over: nothing of it is left in him (covered: at once, under the way out)
      seed(n)              his choices from here on (a replay plays the same acts)
@@ -205,31 +205,8 @@
     return me;
   }
 
-  // the smoke he blows: Blender's puffs (smokefx.js), rolling one over the other from his lips down into the column
-  function roll(from, to, ms) {
-    const N = 13, kinds = ["billow_a", "billow_b"], t0 = performance.now(), size = Math.max(46, to.w * .92);
-    run(now => {
-      let on = false;
-      for (let i = 0; i < N; i++) {
-        const u = (now - t0 - i * 34 * pace()) / ms;
-        if (u < 0) { on = true; continue; }
-        if (u >= 1.3) continue;
-        on = true;
-        const v = Math.min(1, u), e = 1 - (1 - v) ** 1.7, side = i % 2 ? 1 : -1;
-        const x = from.x + (to.x - from.x) * e + side * 7 * e * Math.sin(u * 6 + i), y = from.y + (to.y - from.y) * e ** 2.2 - 30 * Math.sin(Math.PI * v) + side * 9 * e;
-        if (window.FX && FX.smokeAt) { FX.smokeAt(g, .10 + .52 * u, x, y, to.w * (.20 + .34 * e) * (.8 + .12 * (i % 4)), side, side * (.2 + .8 * u), u > 1 ? 1 - (u - 1) / .3 : Math.min(1, u * 8)); continue; }   // the bong's own simulated smoke (effects.js): it goes into the glass as what is in it
-        const k = kinds[i % 2], c = window.SmokeFX && SmokeFX.clips[k];
-        if (!c) continue;
-        const z = size * (.34 + .9 * e) * (.85 + .1 * (i % 4)) / (c.info.fh * .62), t = .1 + .46 * u + (u > 1 ? (u - 1) * 1.3 : 0);
-        g.save(); g.translate(x, y); g.rotate(side * (.3 + 1.5 * u)); if (i % 3 === 0) g.scale(-1, 1);
-        SmokeFX.draw(g, k, Math.min(.99, t), -52 * z, 44 * z, z); g.restore();      // (its middle on the path, not its foot)
-      }
-      return on && !state.skip;
-    });
-  }
-
   // ---- the features
-  const KIND = { zippo: "g_light", scratch: "g_rope", gold: "g_rope", pump: "g_smoke" };
+  const KIND = { zippo: "g_light", scratch: "g_rope", gold: "g_rope", pump: "g_bong" };
   const cellOf = ev => (typeof at === "function" ? at(ev) : null);
   // he gets it out in good time, not from the start: as the last columns come down, or once a coin has left his hand
   let due = null, dueT = 0;
@@ -281,12 +258,11 @@
     tight();
     return bounded(wait(ms).then(() => { r.free = performance.now(); if (gold) Yeti.act("b_bark"); }));
   };
-  SP.draw = () => { if (can()) Yeti.ready("g_smoke"); };
-  SP.smoke = col => {
-    const ms = go("g_smoke");
-    if (ms === null) return null;
-    const T = 430 * pace();
-    return bounded(wait(ms).then(() => { const m = Yeti.clientPoint("mouth"); if (m && !state.skip) roll(m, col, T); return wait(T * .8); }));
+  // the bong: his finger is up while it falls, and out at its column as it lands. It fills by itself: he never blows on it (the owner, 2026-12-22)
+  SP.bong = p => {
+    if (!can()) return;
+    if (!p) { Yeti.ready("g_bong"); return; }
+    if (go("g_bong") !== null) lean(p, 1500);
   };
 
   // ---- his clothes: a world's own atlases, drawn over the same meshes. Fetched when a world is coming, put on while the screen

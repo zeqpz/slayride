@@ -27,7 +27,7 @@ ROWS = [
     ("a_point", "eye", 66, 66, R, "palm (closed)", "on top", "strap", "a LEFT hand"),
     ("a_light", "g_light", 24, 24, R, "back", "viewer's left", "watch face", "a LEFT hand"),
     ("a_rope", "g_rope", 24, 24, R, "palm (closed)", "viewer's right", "strap", "a LEFT hand, watch face inside"),
-    ("a_cigar", "g_smoke", 26, 26, R, "back", "viewer's left", "watch face", "a LEFT hand"),
+    ("a_cigar", "cigar", 60, 60, R, "back", "viewer's left", "watch face", "a LEFT hand"),
     ("a_coin", "mega", 128, 131, R, "back", "viewer's left", "watch face", "a LEFT hand"),
     ("a_mug", "mug", 30, 30, R, "back", "viewer's left", "watch face", "a LEFT hand"),
     ("a_list", "list", 60, 60, R, "back, fingers down", "viewer's right", "watch face", "a LEFT hand, its ticks mirrored"),

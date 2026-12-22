@@ -6,7 +6,7 @@
      react(name) -> the clip he plays, or false   "win" "toss" "toss_many" "lose" "big_win" "mega" "epic" "bonus" "anticipation"
                  a smaller reaction never cuts a bigger one short; anticipation holds until the next react() / idle()
      act(name)   a small act of his own: only while nothing else is on
-     ready(name) a feature's act, held at the moment before (g_light, g_rope, g_smoke);  go() -> ms until its contact;  snap(name) both at once, when nothing told him it was coming
+     ready(name) a feature's act, held at the moment before (g_light, g_rope, g_bong);  go() -> ms until its contact;  snap(name) both at once, when nothing told him it was coming
      idle()      back to his quiet base;  rest() the same at once, under a cover;  look(clip), lookAt(pitch, reach): his head
      releaseAt(kind) ms from react(kind) until the coin leaves his hand;  clientPoint(name) window px ("toss" "palm" "flame"
                  "rope" "fist" "mouth" "tip");  mood(m, ms) the scene's light;  fetch(skin), wear(set) his clothes
@@ -14,7 +14,7 @@
    } */
 (function () {
   "use strict";
-  const RANK = { win: 1, win2: 1, toss: 1, lose: 2, toss_many: 2, g_light: 2, g_rope: 2, g_smoke: 2, big_win: 3, mega: 4, epic: 5, bonus: 6 };
+  const RANK = { win: 1, win2: 1, toss: 1, lose: 2, toss_many: 2, g_light: 2, g_rope: 2, g_bong: 2, big_win: 3, mega: 4, epic: 5, bonus: 6 };
   let rig = null, host = null, rank = 0, until = 0, lit = null, held = null, tall = -1, eye = null;
   const Y = (window.Yeti = {});
   const now = () => performance.now();

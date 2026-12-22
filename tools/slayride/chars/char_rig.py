@@ -227,6 +227,8 @@ def build_armature(R):
         if parent:
             eb.parent = arm.edit_bones[parent]
             eb.use_connect = False
+        if name in R.get("stiff", ()):
+            eb.inherit_scale = "NONE"
     bpy.ops.object.mode_set(mode="POSE")
     for pb in ob.pose.bones:
         pb.rotation_mode = "XYZ"
@@ -287,12 +289,12 @@ def fields(char, sub="parts_v3"):
 BEARDS = {}
 
 
-def beard_at(piece, x, y):
-    """0 at the skin .. 1 at the farthest tips of `piece`'s beard, at RIG px (x, y): keyed out by colour (cut_beard.py)"""
+def hair_at(layer, x, y):
+    """What each of its bones has of a beard layer at RIG px (x, y), 0..1 (cut_beard.py; its head has the rest)"""
     if not BEARDS:
         BEARDS.update(np.load(os.path.join(CHARS, "santa", "parts_act", "beard.npz")))
-    a, (bx, by, _, _) = BEARDS[piece], SR.ACT[piece]["box"]
-    h, w = a.shape
+    a, (bx, by, _, _) = BEARDS[layer], SR.ACT[layer]["box"]
+    h, w = a.shape[:2]
     fx, fy = min(w - 1.001, max(0.0, (x - bx) / 2 - .5)), min(h - 1.001, max(0.0, (y - by) / 2 - .5))
     i, j = int(fx), int(fy)
     u, v = fx - i, fy - j
@@ -349,8 +351,6 @@ def field_at(char, spec, x, y):
             return max(field_at(char, s, x, y) for s in spec[1:])
         if k == "inv":
             return 1 - field_at(char, spec[1], x, y)
-        if k == "beard":                        # how far out in his beard, from nothing at the skin (cut_beard.py)
-            return smooth01(beard_at(spec[1], x, y), spec[2], spec[3])
         if k == "lidcol":                       # a lid: how far down its column (from the top edge) over its height
             pts, H = spec[1], spec[2]
             top = float(np.interp(x, [p[0] for p in pts], [p[1] for p in pts]))
@@ -389,12 +389,36 @@ def stack_weights(char, spec, x, y):
 WSTAT = {"dropped": 0.0, "where": None}
 
 
+def face_kin(pose):
+    """the bones his face may hang on (on the reindeer the hat is in his hand, waved)"""
+    return {f"{pose}_{b}" for b in (("head", "cig") if pose == "rodeo" else ("head", "hat", "pom", "cig"))}
+
+
+def cigar_only(ob, R, pose):
+    """His cigar's bone moves the cigar, from his lips to its lit end: the heat had it carry his mouth and half his moustache about with it"""
+    H, C = f"{pose}_head", f"{pose}_cig"
+    (ax, ay), (bx, by) = BONE[C][0], BONE[C][1]
+    L = math.hypot(bx - ax, by - ay); ux, uy = (bx - ax) / L, (by - ay) / L
+    gi = {g.index: g.name for g in ob.vertex_groups}
+    head = ob.vertex_groups.get(H) or ob.vertex_groups.new(name=H); cig = ob.vertex_groups.get(C) or ob.vertex_groups.new(name=C)
+    for v in ob.data.vertices:
+        x, y = v.co.x * 100 + R["art"][0] / 2 - ax, R["art"][1] / 2 - v.co.z * 100 - ay
+        w = {gi[g.group]: g.weight for g in v.groups}
+        t, off = (x * ux + y * uy) / L, abs(x * uy - y * ux)
+        k = smooth01(t, .05, .4) * (1 - smooth01(off, 20, 42)) * (1 - smooth01(t, 1.7, 2.1))
+        both = w.get(C, 0) + w.get(H, 0)
+        if k < .01 and w.get(C, 0) < .001:
+            continue
+        cig.add([v.index], both * k, "REPLACE")
+        head.add([v.index], both * (1 - k), "REPLACE")
+
+
 def heat_weights(arm_ob, ob, R, pose):
     """Bone-heat weights from one drawing's own bones (<pose>_*): every other bone stops deforming meanwhile."""
     was = {}
     for b in arm_ob.data.bones:
         was[b.name] = b.use_deform
-        b.use_deform = b.name.startswith(pose + "_") and b.name[len(pose) + 1:] not in SR.POSE_BEARD   # (the key's, below: near his chest they took his medal too)
+        b.use_deform = b.name.startswith(pose + "_") and not b.name.startswith(pose + "_k")      # (his beard's have their own layer)
     bpy.ops.object.select_all(action="DESELECT")
     ob.select_set(True)
     arm_ob.select_set(True)
@@ -437,55 +461,45 @@ def heat_weights(arm_ob, ob, R, pose):
                     ob.vertex_groups[g].remove([v.index])
                 ob.vertex_groups[f"{pose}_{to}"].add([v.index], w, "ADD")
         print(f"HEAT {pose}: {n} verts given back to {to}", flush=True)
-    # the beard is not the heat's to give: it tied his jaw, his cigar and his chains to it. By the colour key instead - what a vertex had
-    # of it goes back to its other bones, and then the locks take theirs by how far out they are
-    gi, piece = {g.index: g.name for g in ob.vertex_groups}, SR.POSES[pose][0]
-    mine = [f"{pose}_{b}" for b in SR.POSE_BEARD]
-    # (one sheet of mesh: where the beard lies on his chest, his chains and his sleeve, it lies - free tips dragged the medal out of round)
-    kin, body = {f"{pose}_{b}" for b in ("head", "hat", "pom", "cig")}, []
-    at2 = lambda v: (v.co.x * 100 + R["art"][0] / 2, R["art"][1] / 2 - v.co.z * 100)
-    for v in ob.data.vertices:
-        if beard_at(piece, *at2(v)) <= .01 and sum(g.weight for g in v.groups if gi.get(g.group) in kin) < .5:
-            body.append(v)
-    near = kdtree.KDTree(max(1, len(body)))
-    for v in body:
-        near.insert(v.co, v.index)
-    near.balance()
-    vg = {b: ob.vertex_groups.get(b) or ob.vertex_groups.new(name=b) for b in mine + [f"{pose}_head"]}
+    # his face is bone: what of it the heat had tied to his chest or a sleeve stretched it whenever they moved (the head, the hat, the cigar only)
+    D, (px, py) = SR.BD.FIGS[pose], SR.ACT["p_" + pose]["box"][:2]
+    line, gi, held = [(x + px, y + py) for x, y in D["line"]], {g.index: g.name for g in ob.vertex_groups}, 0
+    kin = face_kin(pose)
+    fx0, fy0, fx1, fy1 = D["front"]
     for v in ob.data.vertices:
         x, y = v.co.x * 100 + R["art"][0] / 2, R["art"][1] / 2 - v.co.z * 100
-        ws = {gi.get(g.group, ""): g.weight for g in v.groups}
-        rest = {b: k for b, k in ws.items() if b not in mine and b}
-        tot = sum(rest.values())
-        if tot < .02:
-            rest, tot = {f"{pose}_head": 1.0}, 1.0
-        t = beard_at(piece, x, y)
-        a, b = smooth01(t, *SR.BEARD_MID), smooth01(t, *SR.BEARD_TIP)
-        if a > 0 and body:
-            a *= .3 + .7 * smooth01(near.find(v.co)[2] * 100, 24, 110)
-        if a <= 0 and len(rest) == len(ws):
+        ws = [(g.group, g.weight) for g in v.groups]
+        mine = sum(w for g, w in ws if gi[g] in kin)
+        inside = in_poly(x, y, line) and mine > .3 or (fx0 - 20 <= x - px <= fx1 + 20 and fy0 - 20 <= y - py <= fy1 + 30 and mine > .02)
+        if not inside or mine > .999 * sum(w for _, w in ws):
             continue
-        new = {k: q / tot * (1 - a) for k, q in rest.items()}
-        new[mine[0]], new[mine[1]] = a * (1 - b), a * b
-        for g in [g.group for g in v.groups]:
-            ob.vertex_groups[g].remove([v.index])
-        for k, q in new.items():
-            if q > .004:
-                (vg.get(k) or ob.vertex_groups[k]).add([v.index], q, "REPLACE")
+        held += 1
+        for g, w in ws:
+            if gi[g] in kin:
+                ob.vertex_groups[g].add([v.index], w / mine, "REPLACE")
+            else:
+                ob.vertex_groups[g].remove([v.index])
+    print(f"HEAT {pose}: {held} verts of his face given to his skull alone", flush=True)
+    cigar_only(ob, R, pose)
     print(f"HEAT {pose}: {len(have)} verts, {len(miss)} from neighbours, groups {len(ob.vertex_groups)}", flush=True)
 
 
-def copy_weights(ob, src):
+def copy_weights(ob, src, n=1):
+    """src's weights where each vertex lies on it: its nearest vertex's, or a blend of its n nearest (a layer that has to move with it to the px)"""
     kd = kdtree.KDTree(len(src.data.vertices))
     for v in src.data.vertices:
         kd.insert((v.co.x, 0, v.co.z), v.index)
     kd.balance()
     names = {g.index: g.name for g in src.vertex_groups}
     for v in ob.data.vertices:
-        j = kd.find((v.co.x, 0, v.co.z))[1]
-        for gw in src.data.vertices[j].groups:
-            nm = names[gw.group]
-            (ob.vertex_groups.get(nm) or ob.vertex_groups.new(name=nm)).add([v.index], gw.weight, "REPLACE")
+        near = kd.find_n((v.co.x, 0, v.co.z), n)
+        ks = [1 / (d * d + 1e-6) for _, _, d in near]
+        ws = {}
+        for (_, j, _), k in zip(near, ks):
+            for gw in src.data.vertices[j].groups:
+                ws[names[gw.group]] = ws.get(names[gw.group], 0) + gw.weight * k / sum(ks)
+        for nm, w in ws.items():
+            (ob.vertex_groups.get(nm) or ob.vertex_groups.new(name=nm)).add([v.index], w, "REPLACE")
 
 
 def build_part(R, rig_name, arm_ob, idx, part):
@@ -532,7 +546,16 @@ def build_part(R, rig_name, arm_ob, idx, part):
     if kind == "auto":                          # a whole-body drawing: Blender's bone heat, from that drawing's own bones only
         heat_weights(arm_ob, ob, R, spec)
     if kind == "like":                          # a smear: the weights of the sharp piece's vertex nearest each of its own
-        copy_weights(ob, bpy.data.objects[spec])
+        copy_weights(ob, bpy.data.objects[spec], weights[2] if len(weights) > 2 else 1)
+        if tex.startswith("pm_"):
+            pose, kin = tex[3:], face_kin(tex[3:])      # (a plate of his face: nothing of a rein or a sleeve beside it)
+            for v in me.vertices:
+                far = [(q.group, q.weight) for q in v.groups if ob.vertex_groups[q.group].name not in kin]
+                for q, _ in far:
+                    ob.vertex_groups[q].remove([v.index])
+                if far:
+                    ob.vertex_groups[f"{pose}_head"].add([v.index], sum(w for _, w in far), "ADD")
+            cigar_only(ob, R, pose)
 
     def g(name):
         if name not in groups:
@@ -549,6 +572,16 @@ def build_part(R, rig_name, arm_ob, idx, part):
             if len(top) > 4 and top[4] > WSTAT["dropped"]:
                 WSTAT["dropped"], WSTAT["where"] = top[4], (tex, round(x), round(y))
             for b, wv in ws.items():
+                if wv > .004:
+                    g(b).add([v.index], wv, "REPLACE")
+            continue
+        if kind == "hair":                      # a beard: its layer's own weights; a drawing with three bones for it gives the side locks to the first
+            _, layer, pre, root, bones = weights
+            q = [float(t) for t in hair_at(layer, x, y)]
+            if len(bones) == 3:
+                q = [q[0] + q[3] + q[4], q[1], q[2]]
+            tot = max(1.0, sum(q))
+            for b, wv in [(root, 1 - sum(q) / tot)] + [(pre + b, t / tot) for b, t in zip(bones, q)]:
                 if wv > .004:
                     g(b).add([v.index], wv, "REPLACE")
             continue
@@ -930,7 +963,7 @@ def mesh_record(R, ob, tex, box, names, geo):
     rec["o_idx"] = len(geo); geo.extend(struct.pack(f"<{len(tris)}H", *tris))
     while len(geo) % 4:
         geo.append(0)
-    rec["o_bi"] = len(geo); geo.extend(bytes(bi))
+    rec["o_bi"] = len(geo); geo.extend(struct.pack(f"<{len(bi)}H", *bi))      # (16 bit: a beard for every face took him past 256 bones)
     rec["o_bw"] = len(geo); geo.extend(bytes(bw))
     while len(geo) % 4:
         geo.append(0)
@@ -1048,8 +1081,9 @@ def main():
                 if k == "*" or (k.split(":")[0] in atts and any(q[1] == k.split(":")[1] for q in atts[k.split(":")[0]])):
                     mine.add(b)
         if rig_name == "santa":
-            if "head" in C["tracks"]:                # all his head's bones: the drawing he comes from still moves up to the cut
-                mine |= {b for b in names if SR.track_of(b) == "head"}
+            if "head" in C["tracks"]:                # all his head's bones; of the beards those it shows, or every one where the drawing he comes from still stands up to the cut
+                old_face = atts["head"][0][0] > 0
+                mine |= {b for b in names if SR.track_of(b) == "head" and (old_face or not b.startswith("k_"))}
             mine = {b for b in mine if SR.track_of(b) in C["tracks"]} | ({"chest"} if "santa" in C["tracks"] else set())
         cn = [b for b in names if b in mine]
         frames = key_clip(arm_ob, R, rig_name, clip, n, loop)
@@ -1085,7 +1119,8 @@ def main():
     meta = {"version": 4, "generator": "tools/slayride/chars/char_rig.py (Blender 4.2)", "fps": FPS, "art": [W, H],
             "cx": W / 2, "ground_y": R["ground"], "top_y": R["top"], "rest_height": R["ground"] - R["top"],
             "bones": names, "parts": recs, "slots": R.get("slots", {}), "skips_b": SR.FIG_SKIPS_BRUTUS if rig_name == "santa" else [],
-            "chest": names.index("chest") if "chest" in names else 0, "neck": [540, 440], "headbones": [names.index(b) for b in SR.HEAD_BONES if b in names],
+            "chest": names.index("chest") if "chest" in names else 0, "neck": [540, 440], "headbones": [names.index(b) for b in SR.HEAD_BONES if b in names], "skull": names.index("head") if "head" in names else 0,
+            "beards": [i for i, b in enumerate(names) if b.startswith("k_")],
             "live_fx": list(R["live_fx"]), "fx": [], "fx_px": dict(R["live_fx"]), "points": P, "clips_q": [QA, QT], "clips": clips}
     if R.get("contact"):
         meta["contact"] = {"tint": R["contact"]["tint"], "spots": [dict(sp, bone=names.index(sp["bone"])) if sp.get("bone") else sp for sp in spots]}

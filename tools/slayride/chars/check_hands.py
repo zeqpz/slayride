@@ -2,7 +2,7 @@
 
   <python> tools/slayride/chars/check_hands.py
 A right drawing turned further than a wrist turns reads as a wrong one (owner, 2026-12-22): LIMIT degrees either way. All the
-drawings of a hand have to be one size, or it swells on a cut: SAME. Sizes are the drawings' own, by hands.py's scale, against
+drawings of a hand have to be one size, or it swells on a cut: SAME (a hand that acts is hands.py's ACT bigger than one at rest). Sizes are the drawings' own, by hands.py's scale, against
 the master's face (h_front, art px). Exit code 1 if anything is over."""
 import math, os, sys
 
@@ -41,7 +41,7 @@ def main():
         if a == "arm_l":
             continue
         k = SR.ACT[a]["taper"][6] * CA_SCALE[a] * (HN.fist_k() if a in ("a_hold", "a_flick", "a_many") else 1)      # what the cut pieces really have
-        v = HN.row(a) * k; off = v / HN.FINGER - 1
+        v = HN.row(a) * k; off = v / (HN.FINGER * (1.03 if a in HN.REST else 1.03 * HN.ACT)) - 1
         bad += abs(off) > SAME + .005
         print(f"  {a:9s} {HN.row(a):5.1f} drawn  x {k:.3f} = {v:4.1f}  {off * 100:+5.1f} %{'  OVER' if abs(off) > SAME + .005 else ''}")
     n, w = OPEN_LEN * SR.ACT["a_open"]["taper"][6] * CA_SCALE["a_open"], math.dist(*HN.ROW["a_fist"][:2]) * SR.ACT["a_fist"]["taper"][6] * CA_SCALE["a_fist"]

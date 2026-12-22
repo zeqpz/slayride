@@ -42,7 +42,7 @@ SOUNDS = {
     "mug": [(58, "santa_draw"), (88, "santa_exhale")],
     "g_light": [(1, "santa_lighter"), (40, "santa_ember")],
     "g_rope": [(39, "santa_string")],
-    "g_smoke": [(2, "santa_draw"), (43, "santa_exhale")],
+    "g_bong": [(38, "santa_knuckles")],
     "win": [(14, "santa_knuckles")],
     "big_win": [(12, "santa_laugh"), (46, "santa_laugh"), (54, "brutus_snort"), (69, "brutus_bellow"), (126, "santa_belly")],
     "mega": [(6, "santa_rain"), (45, "brutus_shake"), (92, "santa_coin"), (107, "santa_knuckles")],
@@ -133,9 +133,9 @@ class X:
         s.head(-.05 * bow, .1 * bow, -.8 * bow); s.R("chest", 0, 0, -.2 * bow)
 
     def head(s, r=0.0, x=0.0, y=0.0, sx=1.0, sy=1.0):
-        """A turn shared by the neck and the head."""
+        """A turn shared by the neck and the head. (sx, sy: what an act once squashed his head by; his face keeps its shape now, SR.STIFF)"""
         s.R("neck", .38 * r, .45 * x, .45 * y)
-        s.R("head", .62 * r, .55 * x, .55 * y, sx, sy)
+        s.R("head", .62 * r, .55 * x, .55 * y)
 
     def turn(s, k, d, brutus=False):
         """A change of face on frame k: a lean the other way, a dip into the turn (d: +1 toward the reels, -1 away, 0 the same
@@ -476,25 +476,22 @@ def g_rope(s):
     s.head(s.T((0, 0), (12, -4), (36, -4), (38, -9), (42, 11), (47, 6), (56, 7), (68, -1), (83, 0)), s.T((0, 0), (12, 12), (36, 12), (42, -14), (56, -10), (70, 0), (83, 0)))
 
 
-@clip("g_smoke", 112, tracks=("santa", "head"), loop_at=(16, 40), contact=45, cut=5, ember=[(0, .5), (5, 1), (12, 1), (40, .7), (111, .4)],
-      att={"hand": [(0, "belly"), (3, "fist"), (7, "cigar"), (92, "fist"), (101, "belly")], "head": [(0, "look"), (7, "blow"), (92, "look")]})
-def g_smoke(s):
-    """The bong's column: he takes the draw - all of it, chest up round his ears - and rolls the smoke in there himself."""
+@clip("g_bong", 92, tracks=("santa", "head"), loop_at=(12, 36), contact=40, cut=5,
+      att={"hand": hand_att("point", 0, 72, .8), "head": [(0, "look")]})
+def g_bong(s):
+    """The bong's column: he calls it - the finger cocked while it falls, out at the column as it lands, and he counts it filling up.
+    (He used to blow the smoke in himself; the owner, 2026-12-22: "dont make santa blow on the bong". It fills by itself.)"""
     f = s.f
-    s.alive(.3)
-    s.arm("cigar", -2, 200, (-10, 14), slow=.7)
-    s.R("fist_f", s.T((0, 37), (92, 37), (97, 48), (111, 54))); s.R("belly_f", s.T((0, 0), (90, 0), (92, 14), (101, 52), (106, 66), (111, 60)))
-    s.R("arm_r", 0, s.T((0, 0), (92, 0), (106, 10), (111, 10)), s.T((0, 0), (92, 0), (106, -14), (111, -14)))
-    s.R("cigar_f", s.T((0, 66), (3, 50), (6, 37), (8, 38), (16, 6), (40, 8), (44, 16), (52, 4), (80, 6), (90, 37), (111, 37)))
-    s.R("cigar_h", s.T((0, 0), (8, 0), (16, -8), (40, -6), (52, 8), (80, 0), (111, 0)))
-    s.put("cigar" if 7 <= f < 92 else "fist", (290, 600) if 7 <= f < 92 else (1240, 600), (716, 296), max(hold(f, 0, 4, 8, 15), hold(f, 84, 90, 93, 100)))
-    lo = f - 16
-    full = s.T((0, 0), (5, -.2), (15, 1.05), (20, 1), (40, 1.08), (44, 1.16), (50, .35), (74, -.6), (92, 0), (111, 0)) + .05 * wave(lo, 24, 3) * hold(f, 14, 18, 38, 42)
-    s.R("chest", 3.4 * full + s.T((0, 0), (40, 0), (43, 2), (49, -8.5), (56, -7), (74, -7.4), (92, 0), (111, 0)), 0, 11 * full, 1 + .02 * full, 1 + .05 * full)
-    s.R("shoulder_l", 0, 0, 17 * full); s.R("shoulder_r", 0, 0, 13 * full); s.R("belly", 0, 0, 6 * full, 1 - .035 * full, 1 + .01 * full)
-    s.R("hips", 0, s.T((0, 0), (40, -8), (49, 22), (74, 18), (92, 0), (111, 0)))
-    s.head(s.T((0, 0), (6, 4), (16, 9), (40, 11), (44, 15), (49, -10), (56, -7), (74, -9), (90, -2), (111, 0)), s.T((0, 0), (16, -6), (40, -10), (49, 34), (74, 28), (92, 0), (111, 0)), 7 * full,
-           1 + .035 * max(0, full) * hold(f, 8, 16, 42, 47), 1 + .02 * max(0, full) * hold(f, 8, 16, 42, 47))
+    s.alive(.4)
+    s.arm("point", 0, 72, (6, 30), slow=.8, extra=34)
+    lo, h = f - 12, hold(f, 10, 14, 36, 38)
+    out = s.T((0, 0), (12, -.16), (36, -.2), (38, -.42), (41, 1.1), (45, .92), (66, .95), (76, 0), (91, 0))
+    tick = bump(f, 48, 54) + bump(f, 55, 61) + bump(f, 62, 68)
+    s.R("point_f", 34 - 5 * out + 2.2 * wave(lo, 24, 1) * h - 5 * tick); s.R("point_h", -8 + s.T((0, 0), (12, 9), (36, 10), (41, -7), (46, 0), (91, 0)) + 5 * tick)
+    s.R("arm_r", 0, -80 * hold(f, 2, 9, 70, 78) + 34 * out + 7 * tick, 9 * out + 4 * tick)
+    s.R("chest", s.T((0, 0), (5, 1.4), (12, 1.8), (36, 2), (38, 3), (42, -4.4), (50, -3), (66, -2.6), (78, 0), (91, 0)) - .8 * tick, 0, 2.4 * wave(lo, 24, 1) * h)
+    s.R("hips", 0, s.T((0, 0), (12, -5), (36, -6), (42, 15), (66, 10), (80, 0), (91, 0))); s.R("shoulder_l", 0, 0, 5 * max(0, out))
+    s.head(s.T((0, 0), (5, 2), (12, 4), (36, 5), (38, 7), (42, -8), (48, -4), (66, -3), (78, 0), (91, 0)) - 2.4 * tick, s.T((0, 0), (12, -4), (36, -5), (42, 16), (66, 11), (80, 0), (91, 0)), 5 * hold(f, 6, 14, 36, 41) - 4 * tick)
 
 
 # =================================================================== coins into his sacks: three ways to throw
@@ -833,7 +830,7 @@ def ember(name, f, n):
     return round(.42 + .06 * math.sin(2 * math.pi * f / (n if CLIPS[name]["loop"] else 40)), 3)
 
 
-RIG = dict(art=(1260, 1536), ground=1525, top=4, bones=SR.BONES, face_bones=SR.FACE_BONES,
+RIG = dict(art=(1260, 1536), ground=1525, top=4, bones=SR.BONES, face_bones=SR.FACE_BONES, stiff=SR.STIFF,
            ik={}, parts=SR.parts() if SR.ACT else [], face_pieces=SR.FACE_PIECES,
            springs=SR.SPRINGS, points={}, slots=SR.SLOTS, live_fx={"ember": 46, "halo": 96, "ash": 26, "snowa": 44, "snowb": 44, **{f"coin{i}": 74 for i in range(8)}},
            clips={k: (c["n"], c["loop"]) for k, c in CLIPS.items()}, contact=SR.contact(), smoke=SR.SMOKE)

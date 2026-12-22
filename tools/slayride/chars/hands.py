@@ -36,7 +36,9 @@ ROW = {"a_fist": ((1172, 583), (1333, 640), 4), "a_point": ((1172, 583), (1333, 
        "arm_l": ((18, 975), (118, 925), 4)}
 row = lambda n: math.dist(*ROW[n][:2]) / ROW[n][2]
 FINGER = row("arm_l")
-SIZE = {n: round(FINGER * 1.03 / row(n), 3) for n in ROW if n != "arm_l"}          # art px to a px of the drawing, at the hand
+ACT = 1.25                              # a hand that does something - lights, points, holds, throws - is this much bigger (owner, 2026-12-22)
+REST = ("a_belly", "l_pull")            # ... the one that rests, and the one on the leash, are not
+SIZE = {n: round(FINGER * 1.03 * (1 if n in REST else ACT) / row(n), 3) for n in ROW if n != "arm_l"}          # art px to a px of the drawing, at the hand
 WHIP_CHAIN = (-10, 26)                  # the chain in the whip painting comes down with the fist (sheet px)
 WHIP_LINK = 74                          # a bone of the chain he cracks, art px
 
@@ -311,39 +313,31 @@ def d_light(a, sheet):
     return cut(a, m) if sheet.get("part") == "loose" else stroke(cut(a, 1 - m), [(638, 80), (672, 80)], 4)
 
 
+CIGAR_LIT = (288, 583)                    # the middle of its lit end (sheet px, turned over)
+
+
 def d_cigar(a, sheet):
-    """Turned over; the cigar the other way round: held between the same two fingers, behind the first one, its lit end out
-    past his knuckles at the reels, its short end by the fingertips."""
+    """Turned over, and the cigar the other way round. His fingers stay as they were drawn (owner, 2026-12-22: "his fingers look weird
+    when he is holding the cigar" - a second finger had been made up to stand clear of it): it still lies before the second one and
+    behind the first, the end he smokes from past his fingertips; only its lit end now comes out past his knuckles, at the reels."""
     ax = FLIP["a_cigar"]
-    cig = [(268, 596), (264, 574), (290, 566), (386, 560), (410, 558), (424, 574), (424, 596), (412, 612), (386, 612), (334, 610), (318, 596), (296, 588), (284, 590)]
-    m = poly_mask(a.shape, cig, .5)
-    hand = cut(a, 1 - m)
-    # the second finger went behind it: its missing length, in its own skin
-    gap = [(301, 600), (304, 578), (312, 556), (350, 552), (352, 576), (345, 596), (333, 616), (320, 610)]
-    skin = np.zeros_like(a); skin[..., :3] = (232, 150, 122); skin[..., 3] = 255
-    skin = cut(over(skin, moved(a, [[1, 0, 98], [0, 1, 2]])), poly_mask(a.shape, gap, .8))
-    skin = stroke(skin, curve([(352, 562), (351, 578), (343, 600), (331, 616)]), 6); skin = stroke(skin, curve([(313, 562), (307, 577), (301, 592)]), 6)
-    hand = over(skin, hand)
-    # (the cigar's own shadow and outline are still on the finger where it lay: skin over them, up to the finger's edge)
-    joint = [(308, 562), (326, 566), (347, 566), (345, 582), (339, 596), (330, 608), (318, 606), (306, 598), (305, 580)]
-    hand = over(hand, cut(moved(a, [[1, 0, 98], [0, 1, 4]]), poly_mask(a.shape, joint, 1.4)))
-    hand = stroke(hand, [(250, 606), (254, 610)], 9)
-    hand = flip_x(hand, ax)
-    # the cigar whole: its drawn lit end, the same leaf again behind it, the end he smokes from
+    # its old lit end off, the leaf closed with a round end
+    out = cut(a, 1 - poly_mask(a.shape, [(374, 552), (386, 548), (440, 540), (440, 630), (386, 624), (374, 616)], .4))
+    leaf = moved(cut(a, poly_mask(a.shape, [(350, 550), (384, 550), (384, 626), (350, 626)], .5)), [[1, 0, 10], [0, 1, 0]])
+    cap = [(360, 550), (377, 560), (386, 567), (391, 577), (392, 588), (390, 599), (385, 608), (376, 615), (360, 626)]
+    out = over(out, cut(leaf, poly_mask(a.shape, cap, .5) * poly_mask(a.shape, [(372, 540), (400, 540), (400, 640), (372, 640)], .8)))
+    out = ink_edge(out, poly_mask(a.shape, [(368, 540), (404, 540), (404, 640), (368, 640)], 1), 5)
+    out = stroke(out, curve([(380, 572), (377, 581), (377, 594), (380, 604)]), 2, colour=(74, 38, 18))      # (the band of leaf round that end)
+    out = flip_x(out, ax)
+    # ... and out behind the first finger, on the same line: its drawn lit end, the same leaf again behind it
     lit = cut(a, poly_mask(a.shape, [(340, 567), (384, 562), (424, 552), (428, 618), (340, 618)], .5))
     leaf = cut(a, poly_mask(a.shape, [(343, 567), (384, 562), (384, 618), (343, 618)], 2.2))
     bar = np.zeros_like(a)
-    for i in range(4, 0, -1):
+    for i in range(3, 0, -1):
         bar = over(bar, moved(leaf, [[1, 0, -33 * i], [0, 1, 1.0 * i]]))
-    bar = over(bar, lit)
-    end = 236
-    bar = cut(bar, 1 - poly_mask(a.shape, [(0, 500), (end, 500), (end + 7, 572), (end, 588), (end + 7, 604), (end, 660), (0, 660)], .5))
-    bar = ink_edge(bar, poly_mask(a.shape, [(end - 20, 540), (end + 16, 540), (end + 16, 640), (end - 20, 640)], 1), 6)
-    bar = moved(bar, turn(6, .94, (300, 588), (186, 592)))
-    # over the second finger, under the first
-    first = [(2 * ax - x, y) for x, y in ((186, 700), (180, 620), (206, 560), (250, 524), (300, 508), (322, 528), (312, 552), (282, 572), (262, 590), (252, 616), (238, 640))]
-    out = over(hand, bar)
-    return over(out, cut(hand, poly_mask(a.shape, first, .7)))
+    bar = moved(over(bar, lit), turn(2, .96, (404, 586), CIGAR_LIT))
+    behind = [(2 * ax - x, y) for x, y in ((232, 500), (232, 640), (60, 640), (60, 500))]                     # (nothing of it on the inside of that finger)
+    return over(cut(bar, poly_mask(a.shape, behind, .5)), out)
 
 
 def d_belly(a, sheet):

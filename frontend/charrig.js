@@ -240,7 +240,7 @@
       t.source.style.minFilter = "linear"; t.source.style.mipmapFilter = "linear";
       return t;
     };
-    const parts = man.parts.map(p => ({ p, mesh: null, rest: Float32Array.from(new Int16Array(geoBuf, p.o_pos, p.verts * 2), v => v / 8), bi: new Uint8Array(geoBuf, p.o_bi, p.verts * 4),
+    const parts = man.parts.map(p => ({ p, mesh: null, rest: Float32Array.from(new Int16Array(geoBuf, p.o_pos, p.verts * 2), v => v / 8), bi: new Uint16Array(geoBuf, p.o_bi, p.verts * 4),
       bw: new Uint8Array(geoBuf, p.o_bw, p.verts * 4), fv: p.fv === undefined || !man.face ? -1 : p.fv, a: 0, hidden: false,
       fig: p.slot === "fig", b: p.who === "b" }));
     const meshFor = q => {
@@ -315,10 +315,10 @@
     const MB = M.subarray(0, B * 6);
     for (let i = 0; i < NB; i++) M[6 * i] = M[6 * i + 3] = 1;
     const FR = man.face ? faceRig(man, M) : null, FV = FR ? FR.vis : null;
-    const NAMES = ["santa", "head", "brutus"], HEADB = new Set(man.headbones), CHEST = man.chest * 6;
+    const NAMES = ["santa", "head", "brutus"], HEADB = new Set([...man.headbones, ...(man.beards || [])]), SKULL = (man.skull || 0) * 6, BEARD = (man.beards || []).map(b => b * 6), CHEST = man.chest * 6;
     const trackOf = man.bones.map((b, i) => HEADB.has(i) ? 1 : b.startsWith("b_") ? 2 : 0);
     for (const C of Object.values(man.clips)) { C.k = [[], [], []]; C.b.forEach((b, i) => C.k[trackOf[b]].push([i, b * 6])); C.chestAt = C.b.indexOf(man.chest); }
-    const T = NAMES.map((n, i) => ({ i, clip: null, t0: 0, last: -1, wait: false, held: false, fade: null, cut: 0, snap: new Float32Array(B * 6), live: new Uint8Array(B) }));
+    const T = NAMES.map((n, i) => ({ i, clip: null, t0: 0, last: -1, wait: false, held: false, fade: null, cut: 0, snap: new Float32Array(B * 6), live: new Uint8Array(B), has: new Uint8Array(B) }));
     const BASE = ["idle", "g_look", "b_idle"];
     const slots = {};
     for (const s of Object.keys(man.slots)) slots[s] = { cur: null, kick: 0 };
@@ -355,6 +355,8 @@
       if (t.clip) { (t.i === 1 ? t.snap.set(REL) : t.snap.set(MB)); t.fade = now; t.cut = C.cut || 6; if (FR) FR.hold(t.i); }
       t.live.fill(0);
       if (t.clip) for (const [, j] of man.clips[t.clip].k[t.i]) t.live[j / 6] = 1;
+      // (a clip carries only the beards of the faces it shows: another face's came along with his skull, and is faded from there)
+      if (t.clip && t.i === 1) for (const j of BEARD) if (!t.live[j / 6]) { t.snap.copyWithin(j, SKULL, SKULL + 6); t.live[j / 6] = 1; }
       t.clip = clip; t.t0 = now - from * 1000 / fps; t.last = from - .001; t.wait = !!wait; t.C = C;
     };
     const start = (clip, now, wait, from) => { for (const tr of man.clips[clip].tracks) startOne(T[NAMES.indexOf(tr)], clip, now, wait, from); };
@@ -392,6 +394,7 @@
           if (a && t.live[j / 6]) for (let q = j; q < j + 6; q++) REL[q] += (t.snap[q] - REL[q]) * a;
         }
         for (const [, j] of ks) { mul(L6, 0, REL, j, S, 0); mul(M, CHEST, S, 0, M, j); }
+        if (ks.length < HEADB.size) { t.has.fill(0); for (const [, j] of ks) t.has[j / 6] = 1; for (const j of BEARD) if (!t.has[j / 6]) M.copyWithin(j, SKULL, SKULL + 6); }
       }
     };
     const on = (s, v) => slots[s].cur === v;
