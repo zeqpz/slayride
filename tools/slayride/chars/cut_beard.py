@@ -153,7 +153,8 @@ def main():
                 s = soft(shrink(beard, 1), 1.0)[..., None]; sh = im[..., :3] * .16 + np.array([22, 15, 32]) * .84; u = im.copy(); u[..., :3] = (im[..., :3] * (1 - s) + sh * s).astype(np.uint8)
                 # its shadow lies on him, not on the sky: where a curl hangs out past his body there is nothing behind it
                 sky, him = (cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5) for m in (im[..., 3] < 40, (im[..., 3] >= 40) & ~grow(beard, 3)))
-                out = grow(beard, 3) & ((sky < him + 6) | (him > E.get("shade", 9e9))); u[..., 3] = (im[..., 3] * (1 - soft(out, 1.5)) * ~out).astype(np.uint8); lay["pu_" + n] = u
+                out = grow(beard, 3) & ((sky < him + 6) | (him > E.get("shade", 9e9))); u[..., 3] = (im[..., 3] * (1 - soft(out, 1.5)) * ~out).astype(np.uint8)
+                lab, _ = ndi.label(u[..., 3] > 0); size = np.bincount(lab.ravel()); u[..., 3] *= (size[lab] > 400); lay["pu_" + n] = u      # (no crumb of a curl's outline left in the sky)
             for ln, L in lay.items():
                 if skin:                                                                # the same place on the page as the base's
                     x, y, w, h = parts[ln]["box"]; L = L[y - by:y - by + h, x - bx:x - bx + w]; cx, cy = x - bx, y - by
