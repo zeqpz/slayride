@@ -728,7 +728,7 @@ function bongLand(ev, cell) {
 async function bongShow(group, { stash = false, land = bongLand, targets = ev => ev.cells || [], pass = () => {} } = {}) {
   const { LAND, PULL, SLAM } = FX.Bong, layer = $("fxLayer"), reels = group.map(e => e.reel);
   await Promise.race([FX.bongReady().catch(() => {}), hold(2200)]);   // (normally long loaded: fetched 3 s after launch)
-  const B = $("board"), pace = () => tempo() / (stash ? 1.55 : 1), ok = !!FX.sheets.bong;
+  const B = $("board"), pace = () => tempo() / (stash ? 1.8 : 1), ok = !!FX.sheets.bong;
   if (window.SantaPlay && SantaPlay.draw) SantaPlay.draw();               // Santa takes the draw while it falls ...
   const top = group.reduce((a, b) => (b.grade === "fulltank" ? 1e9 : b.mult || 0) > (a.grade === "fulltank" ? 1e9 : a.mult || 0) ? b : a), full = top.grade === "fulltank";
   B.classList.add("spotlight");                                          // the other columns dim (the look of a win)

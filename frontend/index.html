@@ -7505,10 +7505,9 @@ const handlers = {
     tick(`<b>BONG x${ev.mult}</b> — reel ${r + 1}`);
     let ms = 0;
     await bongShow([Object.assign({}, ev, { grade: ev.mult >= 32 ? "premium" : ev.mult >= 8 ? "plus" : "regular" })], { stash: true, targets: () => ev.boosted || [],
-      pass: () => { ms = performance.now() + Math.min(winClipMs([me], "burn") || 300, 600); rigPlay(me, "burn"); },
+      pass: () => { const d = Math.min(winClipMs([me], "burn") || 300, 600); ms = performance.now() + d; rigPlay(me, "burn"); setTimeout(() => fillSet(r, ev.row - 1, null), d * .96); },   // (its symbol breaks under the glass)
       land: (_, d) => { const [x, y] = rc(d); fillSet(x, y, { name: d.name, value: d.to }, true); fillSplash(x, y, name(d)); sfxGap("multDouble", 60); } });
     await hold(Math.max(0, ms - performance.now()) / tempo());
-    fillSet(r, ev.row - 1, null);
     fillTotal(ev.boardTotal);
     await hold(200);
   },
