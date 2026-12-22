@@ -411,6 +411,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      it, sparks and paint flecks fly and the screen takes the knock (headFx) - every tier harder,
      and the headline itself a size bigger (--lvl and --hs, from headFx) */
   .totalwin .twhead { scale: var(--hs, 1); transform-origin: 50% 70%; transition: scale .35s cubic-bezier(.2, 1.3, .3, 1); }
+  @media (max-aspect-ratio: 1/1) { .totalwin .twhead { scale: 1; } }   /* (upright it already fills the width) */
   .totalwin .twhead.hit { animation: twslam calc(.56s + var(--lvl, 0) * .06s) cubic-bezier(.2, 1.15, .3, 1); }
   /* nothing is announced until the figure earns it, so the headline starts hidden */
   .totalwin .twhead.blank { visibility: hidden; }
@@ -2217,8 +2218,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 
 
   /* a win headline melts away as its screen goes */
-  .totalwin.melt .twin { transition: opacity .34s ease-in, transform .34s ease-in, filter .34s ease-in; opacity: 0; transform: translateY(16px) scale(1.06, .86); filter: blur(4px); }
-  html.mob .totalwin.melt .twin { filter: none; }
+  .totalwin.melt .twin { transition: opacity .3s ease-in, transform .3s cubic-bezier(.5, 0, .9, .5); opacity: 0; transform: translateY(26px) scale(1.08, .8); }
   /* an error says so with one shake */
   .notice.err.on { animation: errShake .36s ease-in-out; }
   @keyframes errShake { 20% { translate: -7px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 2px 0; } }
@@ -2227,7 +2227,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   @media (prefers-reduced-motion: reduce) {
     #fsCard::before, #fsCard::after,
     .notice.err.on { animation: none !important; }
-    .totalwin.melt .twin { transform: none; filter: none; }
+    .totalwin.melt .twin { transform: none; }
   }
 
   /* ---------- the win popup's art and the bonus's handwritten list (2026-12-17) ----------

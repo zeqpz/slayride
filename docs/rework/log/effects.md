@@ -94,3 +94,21 @@ Scatters: FS rocks round to its edge and back, XFS winds, slips a tooth and ratt
 | Bong: his smoke -> the pull | 226 ms late, in the old popcorn smoke | he blows at 215, it arrives as the belly fills, in the bong's own simulated smoke |
 
 `createRadialGradient ... r1 less than 0` in base 28457: Sacks' `star()` was given a frame time a hair before its own start. Guarded.
+
+## 8. What it costs (`tools/slayride/qa/fxcost.py`, `fxperf.py`, `fxcheck.py`; 1200x675, 165 Hz, quiet machine)
+Against polish/2026-12-22-rework (fe6b6e4), three interleaved runs, medians:
+| | Main thread ms/s, before -> now | Frames/s |
+|---|---|---|
+| At rest | 138 -> 137 (16 compositor layers, 13 MB of canvas, both) | 165 -> 165 |
+| Live spins, back to back | 444 -> 394 | 145 -> 163 |
+| Base 68: two bongs, a win, a fire | 536 -> 344 | 146 -> 165 |
+
+Longest frame: base 68 55 ms; win of 60x 36 ms (it froze 0.6 s as BIG landed); the first multiplier 24 ms (0.4-1 s before).
+A bong on a phone at 4x CPU throttle: p95 12 ms, worst 42 ms. Round times within 1 % (base 68 10.36 -> 10.46 s; 1875 26.7 -> 26.2 s).
+Pictures: 2.4 MB to download, 59 MB decoded (38 MB on phones, which hold one smoke take). The old 1.3 MB coin sheet is gone.
+Checked in real rounds (base 68, 1875, 28457, fillup 13) normal, Rapid, Skip, reduced motion and phone: nothing left on the board,
+no errors, and two plays of one book build the very same effects. A picture that fails never stops a round: the event plays on.
+
+## Rejected on the way
+Mantaflow pillar and grains, popcorn smoke in front of the glass, carved-ice numerals and inked glass (owner: simpler), number
+from the camera, nine camp fires, one long pull, gold sunbursts behind the symbols, frost on every exit, brown 40 px coins.

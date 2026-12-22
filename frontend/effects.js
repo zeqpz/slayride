@@ -57,7 +57,7 @@
         s.waits.push([ms, () => { clearTimeout(id); r(); }]);
       }),
       end() { s.live = false; shows.delete(s); for (const w of s.waits.splice(0)) w[1](); } };
-    shows.add(s); draw(0);
+    shows.add(s); try { draw(0); } catch (e) { console.error("effect", e); s.end(); }
     if (!raf) raf = requestAnimationFrame(frame);
     return s;
   };
@@ -633,7 +633,7 @@
     // plate: () => the figure's plate on screen {x, y, w, h}; it is read once a burst
     constructor(wrap, behind, seed) {
       const k = Math.min(1.25, window.devicePixelRatio || 1); this.box = { x: 0, y: 0, w: innerWidth, h: innerHeight }; this.seed = seed; this.R = FX.rng(seed);
-      this.back = FX.layer(wrap, this.box, k, 0, "wincoins"); behind.before(this.back.c); this.front = FX.layer(wrap, this.box, k, 2, "wincoins"); this.bits = []; this.u = Math.min(innerWidth / 1200, innerHeight / 675) || 1; this.rings = [];
+      this.back = FX.layer(wrap, this.box, k, 0, "wincoins"); behind.before(this.back.c); this.front = FX.layer(wrap, this.box, k, 2, "wincoins"); this.bits = []; this.u = innerHeight > innerWidth ? clamp(innerHeight / 1400, .45, 1) : Math.min(innerWidth / 1200, innerHeight / 675) || 1; this.rings = [];   // (upright: by its height, or the coins are crumbs)
     }
     burst(t, lvl, plate, head) {
       const S = STAGE[lvl] || STAGE[0], R = this.R, r = (a, b) => a + (b - a) * R(), u = this.u, G = 1750 * u, half = window.MOBILE ? .5 : 1, H = this.box.h;
@@ -742,13 +742,14 @@ async function bongShow(group, { stash = false, land = bongLand, targets = ev =>
   sfx("swishIn");
   const badge = cell => { const [r, y] = rc(cell), b = cellBox(r, y); return { x: b.x + b.w / 2, y: b.y + b.h * .56, cell }; };
   const pitch = cellBox(1, 0).x - cellBox(0, 0).x, beside = ev => reels.some(r => Math.abs(r - ev.reel) === 1);
-  const bongs = !ok ? [] : group.map((ev, i) => {
+  let bongs = []; if (ok) try { bongs = group.map((ev, i) => {
     const tight = beside(ev), tube = pitch * (tight ? .9 : 1), label = ev.grade === "fulltank" ? "MAX" : "x" + ev.mult;
     return new FX.Bong(layer, cellsBox(Array.from({ length: ROWS }, (_, y) => [ev.reel, y])), {
       label, tube, numW: tight ? pitch * 1.06 : tube * (label.length > 4 ? 1.62 : 1.45), chip: Math.min(pitch * .74, 44 + 22 * label.length),
       seed: (state.evi || 0) * 31 + ev.reel * 7 + (ev.mult || 1), dir: (ev.reel + (state.evi || 0)) % 2 ? 1 : -1,
       k: FX.density(layer), z: tight ? ev.reel % 2 : 0, dy: tight ? (ev.reel % 2 ? 46 : -46) : 0, lift: tight && !(ev.reel % 2) ? 7 : 0 });    // two side by side: one a step behind the other
-  });
+  }); } catch (e) { console.error("bong", e); bongs = []; }
+  // (a picture never stops a round: whatever goes wrong in one, the event plays on without it)
   // what the glass falls through breaks as its belly passes: the burned symbols, and the bong's own symbol
   const breaks = stash ? [] : group.flatMap(ev => [...(ev.burned || []), ev]);
   let burnEnd = 0;
@@ -804,7 +805,7 @@ async function fireShow(cells, contact, what, clear) {
   if (REDUCED_MOTION || !FX.sheets.fire || !cells.length) { await hold(420); for (const [r, y] of what) clear(r, y); await hold(420); return; }
   const L = $("fxLayer"), url = (r, y) => { const s = shownSym[r][y], f = state.fill && state.fill[r][y]; return (SYM[f ? (f.name === "FD" ? fdArt(f.value) : f.name) : s && s.name] || {}).img; };
   const list = cells.map(([r, y]) => { const c = Object.assign(cellBox(r, y), { r, y0: y, at: at([r, y]) }), u = what.some(w => w[0] === r && w[1] === y) && url(r, y); if (u) { const q = FX.pic(u); c.img = q.im; q.p.then(im => c.img = im); } return c; });
-  const fire = new FX.Fire(L, list, { k: FX.density(L), seed: (state.evi || 0) * 13 + contact[0] * 7 + contact[1], before: document.querySelector("#board > canvas.boardgl") });
+  let fire; try { fire = new FX.Fire(L, list, { k: FX.density(L), seed: (state.evi || 0) * 13 + contact[0] * 7 + contact[1], before: document.querySelector("#board > canvas.boardgl") }); } catch (e) { console.error("fire", e); for (const [r, y] of what) clear(r, y); await hold(400); return; }
   const show = FX.show(t => fire.draw(t), tempo);
   for (const c of [...list].sort((a, b) => fire.charAt(a) - fire.charAt(b))) if (what.some(w => w[0] === c.r && w[1] === c.y0)) show.at(fire.charAt(c)).then(() => clear(c.r, c.y0));
   show.at(FX.Fire.END).then(() => { show.end(); fire.remove(); });
@@ -827,7 +828,7 @@ async function crackerShow(ev, gold) {
   }
   const pic = !gold && ev.target && SYM[ev.target] ? FX.pic(SYM[ev.target].img) : null; if (pic) await pic.p;
   B.classList.add("spotlight");
-  const c = new FX.Cracker($("fxLayer"), from, area, { gold, img: pic && pic.im, k: FX.density($("fxLayer")), seed: (state.evi || 0) * 17 + me[0] * 5 + me[1] });
+  let c; try { c = new FX.Cracker($("fxLayer"), from, area, { gold, img: pic && pic.im, k: FX.density($("fxLayer")), seed: (state.evi || 0) * 17 + me[0] * 5 + me[1] }); } catch (e) { console.error("cracker", e); B.classList.remove("spotlight"); said(); for (const q of cells) land(q); await hold(700); return; }
   const show = FX.show(t => c.draw(t), tempo); setCell(...me, { name: "X" });
   // Santa hauls the cord on the second tug (his arm takes about 130 ms): the paper splits, and it snaps as the cord lets go in
   // his fist; if he is late with it the cracker trembles, held, until he has it
@@ -857,14 +858,16 @@ function winAct(positions, { max = false } = {}) {
   const light = c => { const cell = cellEls[c.r][c.y]; cell.classList.remove("unhit"); cell.classList.add("winhit"); rigPlay(cell, "win"); };
   if (REDUCED_MOTION || !window.PIXI) { list.forEach(light); return { last: 0, out() {} }; }
   const L = $("fxLayer"), a = cellBox(0, 0), o = { k: FX.density(L), gap: [cellBox(1, 0).x - a.x - a.w, cellBox(0, 1).y - a.y - a.h], max, green: RED_ONES.has((shownSym[list[0].r][list[0].y] || {}).name), seed: (state.evi || 0) * 7 + n, end: 1e9, before: document.querySelector("#board > canvas.boardgl") };
-  const act = new FX.WinAct(L, list, o), show = FX.show(t => act.draw(t), tempo);
+  let act; try { act = new FX.WinAct(L, list, o); } catch (e) { console.error("win act", e); list.forEach(light); return { last: 0, out() {} }; }
+  const show = FX.show(t => act.draw(t), tempo);
   for (const c of list) c.t < 1 ? light(c) : show.at(c.t).then(() => light(c));
   return { last: span, out() { o.end = show.t; show.at(show.t + 170).then(() => { show.end(); act.remove(); }); } };
 }
 
 /* ---------- the win screens' burst (headFx) ----------
    One show a screen, a burst added at every tier; it ends itself when the last coin has left the picture. */
-function winBurst(wrap, head, lvl) {
+function winBurst(wrap, head, lvl) { try { winCoins(wrap, head, lvl); } catch (e) { console.error("coins", e); } }
+function winCoins(wrap, head, lvl) {
   if (!FX.sheets.coin) return; const box = e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
   let W = wrap._coins;
   if (!W) {
