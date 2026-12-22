@@ -63,6 +63,8 @@ def main(w):
     # ---- the mid atlas
     items = [(f[:-4], load(f'{src}mid/{f}', None)) for f in sorted(os.listdir(src + 'mid'))]
     items += [(n, a) for n, a in flake_cells(20, tone)]
+    if os.path.exists(src + 'stage.json'):                               # his shadow, tracks and the snow over his boots (stage.py)
+        J['stage'] = json.load(open(src + 'stage.json')); items.append(('st_back', load(src + 'stage_back.png', None)))
     if J.get('chimney'): items.append(('smoke', recolour(air()['smoke'], *AIRW['smoke'])))
     if AIRW.get('wisps', 1):
         for i, a in enumerate(air()['wisps']):
@@ -102,8 +104,6 @@ def main(w):
     for i, f in enumerate(AIRW.get('clumps', [])): c = fit(load(KIT + f + '.webp', None), .26); c = np.pad(c, ((10, 10), (34, 34), (0, 0))); items += [(f'clump{i}', c), (f'clump{i}_s', smear(c, 26))]
     if os.path.exists(src + 'stage_front.png'): items += [('st_front', load(src + 'stage_front.png', None))]
     J['nearAtlas'], s2 = shelf(items, 'near', w, 86, 2048 if sum(a.shape[0] * a.shape[1] for _, a in items) > 9e5 else 1024); J['nearSize'] = [s2[1], s2[0]]
-    if os.path.exists(src + 'stage_back.png'):
-        pass
     J['air'] = AIRW['air']; J['res'] = RES; J['fps'] = rig['fps']
     json.dump(J, open(f'{OUT}{w}/scene.json', 'w'), separators=(',', ':'))
     # ---- the plate and the far mask

@@ -294,7 +294,7 @@
   const WHITE = [1, 1, 1];
   function drawSnow(pl, G, b, band, area, land, tone, mask, add) {
     const g = pl.g, o = pl.snow, A = shown.J.air; if (!b.n) return; pl.use(o, b.b); const u = o.u;
-    g.uniform4f(u.area, area[0], area[1], area[2], area[3]); g.uniform4f(u.band, band[0], band[1] * A.fall, band[2], 0); g.uniform4f(u.land, land[0], land[1], land[2], land[3]);
+    g.uniform4f(u.area, area[0], area[1], area[2], area[3]); g.uniform4f(u.band, band[0], band[1] * A.fall, band[2], 0); g.uniform4f(u.land, land[0], land[1], land[2], land[3] * (A.smear || 1));
     g.uniform4f(u.hole, hole[0], hole[1], hole[2], hole[3]); g.uniform1f(u.t, clock); g.uniform1fv(u.D, wind.D); g.uniform1fv(u.V, wind.V); g.uniform4fv(u.cell, G.cell);
     g.uniform1i(u.far, 1); g.uniform4f(u.tone, tone[0], tone[1], tone[2], tone[3]); g.uniform4f(u.fmap, 1 / 1920, 1 / 1080, mask ? 1 : 0, 1 - (add || 0));
     g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, pl.ib); let at = 0;
@@ -401,7 +401,7 @@
   function smoke(P) {
     const pl = mid, g = pl.g, [cx, cy, cw] = P.J.chimney, A = P.J.air, L = (A.smoke && A.smoke[2]) || 235, r = P.J.mid.smoke, t = clock;
     // the wind at the flue leans the foot of the column first and the lean climbs it
-    const w0 = .16 + .1 * noise(t * .2, 7) + .75 * clamp(blow(cx), -.2, 1.2); lean[0] += (w0 - lean[0]) * .3; for (let i = SM - 1; i > 0; i--) lean[i] += (lean[i - 1] - lean[i]) * .62;
+    const w0 = .1 + .1 * noise(t * .2, 7) + Math.min(.55, A.wind / 330) + .6 * clamp(blow(cx), -.2, 1.2); lean[0] += (w0 - lean[0]) * .3; for (let i = SM - 1; i > 0; i--) lean[i] += (lean[i - 1] - lean[i]) * .62;
     let x = cx, y = cy; const seg = L / (SM - 1);
     for (let i = 0; i < SM; i++) {
       const a = i / (SM - 1), k = lean[i] * (.35 + a) + .05 * Math.sin(t * .8 - a * 5) * a, wd = cw * (.62 + .75 * a) * (.94 + .06 * Math.sin(t * 1.1 - a * 9));

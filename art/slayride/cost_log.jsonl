@@ -221,3 +221,10 @@
 {"name": "p7_stash_clean", "file": "art\\slayride\\raw\\p7_stash_clean.png", "size": [5440, 3060], "mode": "RGB", "cost": 0.126159, "model": "google/gemini-nano-banana-3", "secs": 31.8, "t": "2026-12-22 01:54:57"}
 {"name": "p7_nog_clean", "file": "art\\slayride\\raw\\p7_nog_clean.png", "size": [5440, 3060], "mode": "RGB", "cost": 0.1256895, "model": "google/gemini-nano-banana-3", "secs": 28.0, "t": "2026-12-22 01:54:59"}
 {"name": "p7_nog_unlit", "file": "art\\slayride\\raw\\p7_nog_unlit.png", "size": [5440, 3060], "mode": "RGB", "cost": 0.1240665, "model": "google/gemini-nano-banana-3", "secs": 33.9, "t": "2026-12-22 01:55:08"}
+{"name": "p9_stage_stash", "file": "art\\slayride\\raw\\p9_stage_stash.png", "size": [2336, 1752], "mode": "RGB", "cost": 0.0683385, "model": "google/gemini-nano-banana-3", "secs": 29.1, "t": "2026-12-22 02:30:03"}
+{"name": "p9_stage_snowed", "file": "art\\slayride\\raw\\p9_stage_snowed.png", "size": [2336, 1752], "mode": "RGB", "cost": 0.0831105, "model": "google/gemini-nano-banana-3", "secs": 43.0, "t": "2026-12-22 02:30:16"}
+{"name": "p9_stage_naughty", "file": "art\\slayride\\raw\\p9_stage_naughty.png", "size": [2336, 1752], "mode": "RGB", "cost": 0.080742, "model": "google/gemini-nano-banana-3", "secs": 43.6, "t": "2026-12-22 02:30:17"}
+{"name": "p9_stage_nog", "file": "art\\slayride\\raw\\p9_stage_nog.png", "size": [2336, 1752], "mode": "RGB", "cost": 0.083058, "model": "google/gemini-nano-banana-3", "secs": 45.4, "t": "2026-12-22 02:30:19"}
+{"name": "p9_stage_base", "file": "art\\slayride\\raw\\p9_stage_base.png", "size": [2336, 1752], "mode": "RGB", "cost": 0.0865155, "model": "google/gemini-nano-banana-3", "secs": 51.2, "t": "2026-12-22 02:30:25"}
+{"name": "p9_stage_base2_a", "file": "art\\slayride\\raw\\p9_stage_base2_a.png", "size": [2336, 1752], "mode": "RGB", "cost": 0.0968925, "model": "google/gemini-nano-banana-3", "secs": 65.0, "t": "2026-12-22 02:33:55"}
+{"name": "p9_stage_base2_b", "file": "art\\slayride\\raw\\p9_stage_base2_b.png", "size": [2336, 1752], "mode": "RGB", "cost": 0.1088625, "model": "google/gemini-nano-banana-3", "secs": 73.4, "t": "2026-12-22 02:34:03"}
