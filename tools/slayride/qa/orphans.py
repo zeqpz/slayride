@@ -21,7 +21,10 @@ for d, _, fs in os.walk(HERE):
         p = os.path.relpath(os.path.join(d, f), HERE).replace("\\", "/")
         files.append(p)
         if f.endswith((".html", ".js", ".css", ".json")) and "pixi" not in f: text.append((p, open(os.path.join(d, f), encoding="utf-8").read()))
-ALL = "\n".join(re.sub(r"(?m)^\s*(//|\*|/\*).*$", "", t) for _, t in text)
+def said(t):                                            # without comments, and without the loading bar's table of sizes
+    t = re.sub(r"/\*sizes\*/.*?/\*end\*/", "", t, flags=re.S); t = re.sub(r"/\*.*?\*/|<!--.*?-->", "", t, flags=re.S)
+    return re.sub(r"(?m)(^|\s)//.*$", "", t)
+ALL = "\n".join(said(t) for p, t in text if not p.startswith("assets/"))   # (a manifest names its own sheet: that is not a use)
 names = set(re.findall(r"[\w.@-]+\.(?:webp|png|ogg|aac|json|bin|woff2?|gz)", ALL)); paths = set(re.findall(r"assets/[\w./@-]+", ALL))
 words = set(re.findall(r"[\w-]+", ALL))
 words |= {re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", w).lower() for w in words}          # reelStop -> reel_stop (the sounds)

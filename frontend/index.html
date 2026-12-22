@@ -7843,7 +7843,7 @@ runIntro();
 // the simulated smoke clips (smokefx.js): the tile burst now; the cigar and chimney emitters start with their art
 if (window.SmokeFX && !REDUCED_MOTION) Load.later(2, () => SmokeFX.load(["burst"]));
 // the effects: loaded while the player looks at the feature cards, so each one's first show starts on time
-Load.later(1, () => FX.ready());   // (every effect's pictures, then a dress rehearsal nobody sees: effects.js; what a round needs sooner: Warm.round)
+Load.later(1, () => FX.ready().then(async () => { while (state.playing) await new Promise(r => setTimeout(r, 300)); return Warm.rest(); }));   // (every effect's pictures, then a dress rehearsal nobody sees: effects.js; what a round needs sooner: Warm.round)
 if (window.Layers) Layers.start($("bgwall"), $("camfar"));   // the scene: everything that lives in it, behind Santa and in front of him (scenery.js)
 // the bonus's counter plate wanders gently, more gently, on a path of its own (its jumps are on scale)
 setGlacier(document.querySelector("#fsCard .fscount .fslbl"), T("Free spins"));   // the counter's label in the glacier letters
@@ -8255,7 +8255,8 @@ function totalWinScreen(amount, { total = true } = {}) {
       // the numerals a beat behind the splash and the sweep they stand on
       const reach = { x: .8, y: 1.1, r: .8, s: .02, unit: "vh" };
       hoverWin(head, reach, .2);
-      hoverWin(wrap.querySelector(".twamount"), reach, 0);   // the plate and the numerals as one (only --p* is used)
+      hoverWin(wrap.querySelector(".twamount"), reach, 0,   // the plate and the numerals as one
+        v => ({ transform: `translate(${v.x.toFixed(3)}vh, ${v.y.toFixed(3)}vh) rotate(${v.r.toFixed(3)}deg) scale(${(1 + v.s).toFixed(4)})` }));
       countUp().then(() => {
         if (phase !== 1) return;                // dismissed while it was counting
         if (!total) {
@@ -8585,6 +8586,7 @@ function numPlate(el) {
   el._w = w; el._crag = h * ((t + m) / 2 - .3) - fig.offsetTop - fig.offsetHeight / 2;
   if (el.parentNode) el.parentNode.style.setProperty("--crag", el._crag.toFixed(1) + "px");
   if (el._berg !== undefined && el._berg !== i && !REDUCED_MOTION) { el.classList.remove("crack"); restyle(el); el.classList.add("crack"); }   // a longer one breaks out of the last
+  if (el._berg !== i && window.Warm && el.classList.contains("twamount")) Warm.ice(i);
   el._berg = i;
 }
 function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", underBlack = null) {
@@ -8625,7 +8627,8 @@ function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", und
     if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!wrap.isConnected) ro.disconnect(); else fit(); }); ro.observe(stack); const fg = wrap.querySelector(".bfig"); if (fg) ro.observe(fg); }   // (the figure: its ice stays round it as it counts)
     // every piece of the screen drifts slightly on a random path of its own, so the whole thing
     // feels alive rather than printed; each stops with the screen
-    for (const el of wrap.querySelectorAll(".blogo, .byou, .bnum, .bfs, .bhow")) hoverWin(el, { x: .5, y: .7, r: .5, s: 0, unit: "vh", pace: 2.2 }, 0);
+    for (const el of wrap.querySelectorAll(".blogo, .byou, .bnum, .bfs, .bhow")) hoverWin(el, { x: .5, y: .7, r: .5, s: 0, unit: "vh", pace: 2.2 }, 0,
+      v => ({ translate: `${v.x.toFixed(3)}vh ${v.y.toFixed(3)}vh`, rotate: v.r.toFixed(3) + "deg" }));   // (on the compositor: written as variables, every letter of the screen was styled anew in every frame)
     // (the TV-glitch twitch is gone: owner, 2026-11-13 "get rid of the glitch fx")
     const step = (ms, fn) => setTimeout(fn, REDUCED_MOTION ? 0 : ms);
     let phase = 0;   // 0 fading to black, 1 up and waiting, 2 leaving

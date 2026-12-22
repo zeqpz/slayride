@@ -43,7 +43,7 @@ window.__force=[];const F=window.fetch;let open=null,bal=1e12;window.fetch=async
  return F(u,o)};
 window.__go=async(list,secs)=>{const t0=performance.now();for(const x of list.split(',')){const [m,id]=x.split(':');while(state.playing)await new Promise(r=>setTimeout(r,20));__force.push([m,id]);
   if(m!=='base'){state.mode=m}document.getElementById('spinBtn').click();
-  await new Promise(r=>setTimeout(r,150));while(state.playing&&(!secs||performance.now()-t0<secs*1000)){const w=document.querySelector('.bonusintro.up,.totalwin.up');if(w){if(++w.__n>9||(w.__n===undefined&&!(w.__n=1))){w.__n=1;w.click()}}await new Promise(r=>setTimeout(r,300))}}};
+  await new Promise(r=>setTimeout(r,150));while(state.playing&&(!secs||performance.now()-t0<secs*1000)){const w=document.querySelector('.bonusintro.up,.totalwin.up');if(w){w.__n=(w.__n||0)+1;if(w.__n>9){w.__n=0;w.click()}}await new Promise(r=>setTimeout(r,300))}}};
 window.__raf=[];(function f(t){if(window.__rec)__raf.push(t);requestAnimationFrame(f)})(0)})()"""
 
 
