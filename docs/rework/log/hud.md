@@ -70,7 +70,7 @@ The blur, the glass and the 60-times-a-second layout tracking are gone: `HudBar.
 opens and when the bar's size changes. The notice is the slab too; an error adds a red line inside the ink.
 
 ## 7. The figures - "you won / this is your bet"
-- Digits are Fredoka Bold's own, set to one width (`hud_font.py`, 1.7 KB inside hud.css): a count no longer shakes.
+- Digits are Fredoka Bold's own, set to one width (`hud_font.py`, a 1.7 KB file): a count no longer shakes.
 - WIN holding a win: A type alone 6 (no livelier than the balance); B the key's steel behind it 6 (read as a button);
   C white plate 5 (reads as switched on, flashes at every line); D gold figure 6 (the owner took yellow off the bar on
   2026-11-26); **E a quiet light in its slot, white figure, a 1.1 pop - 9, kept**. A landing win strikes the slot in its own
@@ -89,3 +89,30 @@ they run back up; at the end they haul it out. The count stamps down (0.34 s) in
 Twelve tokens a world, `html[data-world]`: ice blue, cold iron with violet, chest green, burnt barrel wood. Full strength 7
 (another bar), the spin key alone 6 (half done), **three quarters over the base steel - 9, kept**. Eased over 0.7 s on the bar
 only (typed custom properties on `.bottom`, so nothing else on the page is restyled); cut on phones, under the transition.
+
+## 10. What it costs now
+`hud_perf.py`, medians of interleaved runs, before (2e27cd3) against after, on the 165 Hz desktop with other jobs running.
+
+| The bar alone on screen (3 runs) | before | after |
+|---|---|---|
+| at rest: style recalcs / frames drawn a second | 165 / 165 | **0 / 0** |
+| at rest: main-thread style + layout + paint | 185 ms/s | **7 ms/s** |
+| arrow turning: paints / rasters a second | 495 / 165 | **0 / 0** |
+| arrow turning: main-thread style + layout + paint | 352 ms/s | **25 ms/s** |
+
+| The whole game | before | after |
+|---|---|---|
+| no throttle, at rest (3 runs): frame p50 / p95 / worst | 6.9 / 19.8 / 42 ms | 6.2 / 8.7 / 22 ms |
+| no throttle, at rest: main thread, style | 668, 151 ms/s | 517, 61 ms/s |
+| no throttle, a spin: p50 / p95 / worst | 24 / 93 / 741 ms | 6.6 / 19 / 81 ms |
+| 4x throttle, at rest (5 runs): p50 / p95, style | 36.7 / 74 ms, 151 ms/s | 38.1 / 75 ms, 46 ms/s |
+| 4x throttle, a spin: p50 / p95 / worst | 106 / 362 / 782 ms | 56 / 420 / 644 ms |
+
+The bar's own numbers are firm. The whole-game spin rows swing a lot from run to run (3-5 runs beside other workers' jobs),
+and at 4x the rest of the game fills the main thread, so the bar cannot show there: read them as "no worse".
+
+## Checked
+1600x900, 1200x675, 1024x768, 800x450, 400x225, 390x844 and 844x390 (phone); $10,000,000,000.00 and 10,000,000,000.00 GC with
+a 26.7M win and the top bet; a press, Space, a second press during a round, auto play started, stopped on the spin key; Rapid;
+both pop-ups, a dragged slider, Escape and focus back on the speaker; a win screen and the bar's return; a finger on the phone
+sizes; reduced motion; a replay of base 28457. Console clean in all of them.

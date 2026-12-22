@@ -10156,7 +10156,8 @@ function hudBack() {
   // .back carries pointer-events: none: the whole bar would stop taking a touch after the first win screen)
   if (window.MOBILE) return;
   bar.classList.add("back");
-  bar.addEventListener("animationend", () => bar.classList.remove("back"), { once: true });
+  const done = e => { if (e.target === bar) { bar.classList.remove("back"); bar.removeEventListener("animationend", done); } };   // (its own: a figure's pop inside it ends too)
+  bar.addEventListener("animationend", done);
 }
 function totalWinScreen(amount, { total = true } = {}) {
   return new Promise(resolve => {

@@ -6,8 +6,8 @@
 // tabs hugging it - their inner edges run parallel to the faces they sit against, G units clear, each pair a chevron
 // pointing outward. Design units (the hexagon is 128 high); the frame takes its size from them (--hud-fw / --hud-fh, x
 // --hs in hud.css) and every piece is placed in % of the frame. Rebuilt when a phone turns, since the bar runs shorter
-// upright. Every piece is a stack of the same few paths, bottom to top: .shade (its shadow on the snow), .side (the
-// slab's lower edge), .face, .lit (the keyline, bright where the light falls), .ink (the outline). Nothing in it is
+// upright. Every piece is a stack of the same few paths, bottom to top: .hb-shade (its shadow on the snow), .hb-side (the
+// slab's lower edge), .hb-face, .hb-lit (the keyline, bright where the light falls), .hb-ink (the outline). Nothing in it is
 // repainted at rest; what moves is transform and opacity.
 "use strict";
 const HudBar = (() => {
@@ -44,22 +44,22 @@ const HudBar = (() => {
       return [ax + adx * t, ay + ady * t];
     });
   };
-  const SIDE = 4, INK = 6.4;   // how much of the slab's lower edge shows; the outline's width (.ink in hud.css)
+  const SIDE = 4, INK = 6.4;   // how much of the slab's lower edge shows; the outline's width (.hb-ink in hud.css)
   const topOf = (pts, side = SIDE) => inset(pts, (nx, ny) => side * Math.max(0, ny));   // the face: the shape less its lower edge
   const slab = (pts, rad, g = "", side = SIDE) => {
     const d = round(pts, rad), top = topOf(pts, side), f = round(top, rad), l = round(inset(top, () => INK / 2 + 1.1), Array.isArray(rad) ? rad.map(r => r - 2) : rad - 2);
-    return `<path class="side" d="${d}"/><path class="face${g}" d="${f}"/><path class="lit${g}" d="${l}"/><path class="hi" d="${f}"/>`;
+    return `<path class="hb-side" d="${d}"/><path class="hb-face${g}" d="${f}"/><path class="hb-lit${g}" d="${l}"/><path class="hb-hi" d="${f}"/>`;
   };
-  const inked = (pts, rad) => `<path class="ink" d="${round(pts, rad)}"/>`;
+  const inked = (pts, rad) => `<path class="hb-ink" d="${round(pts, rad)}"/>`;
 
   // the glyphs, on one 24-unit box, one weight
   const GLYPH = {
-    menuBtn: `<g class="gl a"><path d="M4.5 6.6h15M4.5 12h15M4.5 17.4h15"/></g>`,
-    audioBtn: `<path class="solid" d="M3.2 9.2h3.4L11.4 5v14l-4.8-4.2H3.2z"/><g class="gl a"><path d="M15.2 8.8a4.6 4.6 0 0 1 0 6.4M18.4 5.6a9 9 0 0 1 0 12.8"/></g><g class="gl b"><path d="M15.6 9.4l5.2 5.2M20.8 9.4l-5.2 5.2"/></g>`,
-    rapidBtn: `<path class="solid" d="M13.4 3.4 5.8 13.4h5.4L10 20.6l8.2-10.4h-5.6z"/>`,
+    menuBtn: `<g class="hb-gl a"><path d="M4.5 6.6h15M4.5 12h15M4.5 17.4h15"/></g>`,
+    audioBtn: `<path class="hb-solid" d="M3.2 9.2h3.4L11.4 5v14l-4.8-4.2H3.2z"/><g class="hb-gl a"><path d="M15.2 8.8a4.6 4.6 0 0 1 0 6.4M18.4 5.6a9 9 0 0 1 0 12.8"/></g><g class="hb-gl b"><path d="M15.6 9.4l5.2 5.2M20.8 9.4l-5.2 5.2"/></g>`,
+    rapidBtn: `<path class="hb-solid" d="M13.4 3.4 5.8 13.4h5.4L10 20.6l8.2-10.4h-5.6z"/>`,
     betUp: `<path d="M12 5.6v12.8M5.6 12h12.8"/>`,
     betDown: `<path d="M5.6 12h12.8"/>`,
-    autoBtn: `<g class="gl a"><path class="solid" d="M7.6 4.6v14.8L20 12z"/></g><g class="gl b"><path class="solid" d="M7.4 7.4h9.2v9.2H7.4z"/></g>`,
+    autoBtn: `<g class="hb-gl a"><path class="hb-solid" d="M7.6 4.6v14.8L20 12z"/></g><g class="hb-gl b"><path class="hb-solid" d="M7.4 7.4h9.2v9.2H7.4z"/></g>`,
   };
   // a small key drawn into its button: the outline and its dark bed stay put, the key goes down between them
   const key = (btn, pts, rad, k) => {
@@ -72,8 +72,8 @@ const HudBar = (() => {
     }
     svg.setAttribute("viewBox", `${n2(x)} ${n2(y)} ${n2(w)} ${n2(h)}`);
     const d = round(pts, rad);
-    svg.innerHTML = `<path class="shade" d="${d}"/><path class="bed" d="${d}"/><g class="key">${slab(pts, rad, " k")}<path class="onface" d="${round(topOf(pts), rad)}"/>` +
-      `<g class="glyph" transform="translate(${n2(x + w / 2 - 12 * k)} ${n2(y + (h - SIDE) / 2 - 12 * k)}) scale(${k})">${GLYPH[btn.id]}</g></g><path class="ink" d="${d}"/>`;
+    svg.innerHTML = `<path class="hb-shade" d="${d}"/><path class="hb-bed" d="${d}"/><g class="hb-key">${slab(pts, rad, " k")}<path class="hb-onface" d="${round(topOf(pts), rad)}"/>` +
+      `<g class="hb-glyph" transform="translate(${n2(x + w / 2 - 12 * k)} ${n2(y + (h - SIDE) / 2 - 12 * k)}) scale(${k})">${GLYPH[btn.id]}</g></g><path class="hb-ink" d="${d}"/>`;
   };
   const ARROW = `<path d="M19.3 12.7A7.4 7.4 0 1 1 17.1 6.7"/><path d="M17.9 2.9v4.5h-4.5"/>`;
   const DEFS = (y0, y1) => {
@@ -125,8 +125,8 @@ const HudBar = (() => {
     const barX = X0 + run + 2, barW = LEN - run - 16, IN = 11;
     const wt = BT + IN, wb = BB - IN - SIDE + 1, wl = y => X0 + IN * 1.15 + Math.abs(CY - y) / T60, wr = y => X0 + LEN - 8 + Math.abs(CY - y) / T60;
     const wellD = round([[wl(CY), CY], [wl(wt), wt], [wr(wt), wt], [wr(CY), CY], [wr(wb), wb], [wl(wb), wb]], [10, 8, 8, 12, 8, 8]);
-    shape.innerHTML = DEFS(BT, BB) + `<path class="shade" d="${round(body, RAD)}"/>` + slab(body, RAD) +
-      `<path class="well" d="${wellD}"/><path class="wellrim" d="${wellD}"/><path class="cut"/><path class="cutlit"/>` + inked(body, RAD);
+    shape.innerHTML = DEFS(BT, BB) + `<path class="hb-shade" d="${round(body, RAD)}"/>` + slab(body, RAD) +
+      `<path class="hb-well" d="${wellD}"/><path class="hb-wellrim" d="${wellD}"/><path class="hb-cut"/><path class="hb-cutlit"/>` + inked(body, RAD);
     for (const [id, pts] of Object.entries(tabs)) {
       const btn = byId(id);
       if (!btn) continue;
@@ -150,12 +150,12 @@ const HudBar = (() => {
         // the arrow twice: sharp, and smeared back along its turn (a 180-degree shutter at its fastest), cross-faded by
         // its speed - a picture of the blur, never a live filter
         const smear = [2, 5, 8, 11, 14].map((g, i) => `<g transform="rotate(${-g} 12 12)" opacity="${[.5, .4, .3, .2, .1][i]}">${ARROW}</g>`).join("");
-        face.innerHTML = `<svg class="sock"></svg><i class="cap"><svg class="capsvg"></svg><i class="arrow"><svg class="smear" viewBox="0 0 24 24">${smear}</svg><svg class="sharp" viewBox="0 0 24 24">${ARROW}</svg></i><i class="stopsq"></i></i>`;
+        face.innerHTML = `<svg class="hb-sock"></svg><i class="hb-cap"><svg class="hb-capsvg"></svg><i class="hb-arrow"><svg class="hb-smear" viewBox="0 0 24 24">${smear}</svg><svg class="hb-sharp" viewBox="0 0 24 24">${ARROW}</svg></i><i class="hb-stopsq"></i></i>`;
         wrap.append(face);
       }
-      const vb = `${n2(HX - S)} ${TOP} ${2 * S} ${H}`, sv = face.querySelector(".sock"), cv = face.querySelector(".capsvg");
+      const vb = `${n2(HX - S)} ${TOP} ${2 * S} ${H}`, sv = face.querySelector(".hb-sock"), cv = face.querySelector(".hb-capsvg");
       sv.setAttribute("viewBox", vb); cv.setAttribute("viewBox", vb);
-      sv.innerHTML = `<path class="socket" d="${round(sock, 11)}"/>`;
+      sv.innerHTML = `<path class="hb-socket" d="${round(sock, 11)}"/>`;
       cv.innerHTML = slab(key, 10, " k", 7) + inked(key, 10);
     }
     rule();
@@ -167,8 +167,8 @@ const HudBar = (() => {
     const f = document.querySelector(".hudframe").getBoundingClientRect(), r = win.getBoundingClientRect(), k = f.width / shape.viewBox.baseVal.width;
     if (!(k > 0) || !r.width) return;
     const a = (r.left - f.left) / k, b = (r.right - f.left) / k, d = x => `M${n2(x)} 44V88`;
-    shape.querySelector(".cut").setAttribute("d", d(a) + d(b));
-    shape.querySelector(".cutlit").setAttribute("d", d(a + 1.6) + d(b + 1.6));
+    shape.querySelector(".hb-cut").setAttribute("d", d(a) + d(b));
+    shape.querySelector(".hb-cutlit").setAttribute("d", d(a + 1.6) + d(b + 1.6));
   }
 
   /* ---------- the arrow ---------- */
@@ -177,7 +177,7 @@ const HudBar = (() => {
   // [ms, degrees, speed in, speed out], speeds in degrees per ms.
   const CRUISE = 360 / 1500;
   let anim = null, segs = [], base = 0, blurs = [];
-  const arrow = () => document.querySelector(".spinkey .arrow");
+  const arrow = () => document.querySelector(".spinkey .hb-arrow");
   const where = () => {   // the angle and the speed now, worked out from the segments (no style is read)
     if (!anim) return [0, 0];
     let t = Math.max(0, +anim.currentTime || 0), a = base;
@@ -208,7 +208,7 @@ const HudBar = (() => {
     for (const [ms, , , v1] of list) { bt += ms; if (bt < 5000) pts.push([bt, fast(v1)]); }
     if (pts.some(p => p[1] > 0)) {
       const end = pts[pts.length - 1][0], track = (sel, val) => el.querySelector(sel).animate(pts.map(([at, q]) => ({ opacity: val(q), offset: at / end })), { duration: end });
-      blurs = [track(".smear", q => q), track(".sharp", q => 1 - q * .62)];
+      blurs = [track(".hb-smear", q => q), track(".hb-sharp", q => 1 - q * .62)];
     }
     if (done) { const me = anim; me.finished.then(() => { if (anim === me) { me.cancel(); anim = null; } }, () => {}); }
   };
