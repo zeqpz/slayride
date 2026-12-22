@@ -27,7 +27,7 @@ word with a letter it does not have (accents, Cyrillic, Japanese) is set whole i
 |---|---|---|
 | A one long column on the page, scrolled | (paper) | a web page in a book; the brief wants page breaks |
 | B a fixed size, chapters running on behind one another | 7 | half-empty and split pages |
-| **C six chapters, each opening on a left page and evened out over the two; the largest type that keeps a chapter to one opening** | **9** | kept: 6 openings at 1600x900, 15 single pages on a phone, 30 in the 400x225 pop-out |
+| **C six chapters, each opening on a left page and evened out over the two; the largest type that keeps a chapter to one opening** | **9** | kept: 6 openings at 1600x900, about 15 single pages on a phone, 32 in the 400x225 pop-out |
 
 The copy is word for word (checked by script against the old page, normal and social wording: only the old mode table's column heads
 and the internal symbol codes went; the four sacks gained their prize under each picture). The paytable is one ruled table, a
