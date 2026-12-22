@@ -8,7 +8,7 @@ contact sheet, so a still can never hide a stiff, popping or missing animation. 
 SCENE
   load            the loading ident and the feature cards
   idle[:secs]     the base game at rest                          spin[:n]       n live base spins, back to back
-  menu            the Bonus Buy opening, a card armed, closing   rules          Game Information, scrolled in steps
+  menu            the Bonus Buy opening, a card armed, closing   rules          Game Information, its pages turned one by one
   pops            autoplay and volume pop-ups                     replay:MODE:ID a real book (Start Replay pressed)
   scene:NAME      zombie (SNOWED IN) | midnight | nitro | stash   intro:KIND     bonusIntro: premium | midnight | fillup
   win:X           the win screen at X times the bet               react:NAME     Santa's clip (win, big_win, lose, ...)
@@ -135,7 +135,7 @@ def main():
             else:
                 if not up: b.open(cdp.game_url(extra=EXTRA), 1); enter(b); up = True
                 J = {"idle": "", "still": "", "menu": "openBonus();setTimeout(()=>{const g=document.querySelectorAll('#bonusWrap button');const t=[...g].find(x=>/get|buy|activate/i.test(x.textContent));t&&t.click()},1500);setTimeout(()=>closeBonus(),3400)",
-                     "rules": "document.getElementById('menuBtn').click();const P=()=>document.querySelector('#infoWrap .infopanel');for(let i=1;i<14;i++)setTimeout(()=>{const p=P();if(p){const s=[p,...p.querySelectorAll('*')].find(e=>e.scrollHeight>e.clientHeight+40&&/auto|scroll/.test(getComputedStyle(e).overflowY))||p;s.scrollTop=(s.scrollHeight-s.clientHeight)*(i/12)}},900+i*350)",
+                     "rules": "document.getElementById('menuBtn').click();for(let i=1;i<9;i++)setTimeout(()=>Panels.Book.go(i%Panels.Book.state.views),900+i*550);setTimeout(()=>document.getElementById('infoClose').click(),5600)",
                      "pops": "document.getElementById('autoBtn').click();setTimeout(()=>document.getElementById('audioBtn').click(),1200)",
                      "scene": f"Scene.to('{arg}');state.bonus={{zombie:'premium',midnight:'midnight',stash:'fillup'}}['{arg}']||null",
                      "intro": f"window.__bi=bonusIntro(10,{str(arg=='midnight').lower()},'{arg or 'premium'}')",
