@@ -759,39 +759,42 @@ def att_at(keys, f):
 
 
 SMEAR_AT = (26, 95)              # art px a frame: a smear begins to show, and shows whole
+# Round a swap of drawings: a hard cut on one frame, never two drawings at once - the old one smears into it, the new one
+# comes out of it smeared (frames from the cut: amount). A head turns slowly: only a touch, over a drawing that stays solid.
+CUT = {"hand": {-1: .9, 0: 1, 1: .7}, "arml": {-1: .9, 0: 1, 1: .7}, "fig": {-1: 1, 0: 1, 1: .8}, "head": {0: .42}, "bhead": {0: .42}}
 
 
 def smear_track(R, clip, atts, boxes, names, vals, bone_of, extra):
-    """How much of each slot's smear shows on every frame, from how fast the drawing really moves: its middle's speed
-    along the smear's own axis (the axis turned with the drawing), {slot: {axis: [[frame, amount]]}}."""
+    """How much of each slot's smear shows on every frame: from how fast the drawing really moves (its middle's speed along the
+    smear's own axis, which turns with the drawing), and round every cut. {slot: {axis: [[frame, amount]]}}."""
+    n, idx = len(vals), {b: i for i, b in enumerate(names)}
     out = {}
-    n = len(vals)
-    idx = {b: i for i, b in enumerate(names)}
     for slot, keys in atts.items():
-        for ax in ("h", "v"):
-            amt = np.zeros(n)
-            for f in range(n if slot != "fig" else 0):      # (a whole figure smears only where the act says so: his feet are planted)
-                a = att_at(keys, f)
-                key = (slot, a, ax)
-                if a is None or key not in boxes:
-                    continue
-                b, (cx, cy) = bone_of[key], boxes[key]
-                if b not in idx:
-                    continue
-                P = [vals[g, idx[b]] for g in (max(0, f - 1), min(n - 1, f + 1))]
-                q = [(m[0] * cx + m[2] * cy + m[4], m[1] * cx + m[3] * cy + m[5]) for m in P]
-                v = np.array(q[1]) - np.array(q[0])
-                v /= max(1, min(n - 1, f + 1) - max(0, f - 1))
-                m = vals[f, idx[b]]
+        amt = {"h": np.zeros(n), "v": np.zeros(n)}
+        cuts = [k[0] for j, k in enumerate(keys) if j and k[1] != keys[j - 1][1]]
+        ex = [track(f, [tuple(k) for k in extra[slot]]) for f in range(n)] if slot in extra else None
+        for f in range(n):
+            a = att_at(keys, f)
+            has = [ax for ax in ("h", "v") if (slot, a, ax) in boxes and bone_of[(slot, a, ax)] in idx]
+            if a is None or not has:
+                continue
+            sp = {}
+            for ax in has:
+                (cx, cy), i = boxes[(slot, a, ax)], idx[bone_of[(slot, a, ax)]]
+                g0, g1 = max(0, f - 1), min(n - 1, f + 1)
+                q = [np.array((m[0] * cx + m[2] * cy + m[4], m[1] * cx + m[3] * cy + m[5])) for m in (vals[g0, i], vals[g1, i])]
+                v, m = (q[1] - q[0]) / max(1, g1 - g0), vals[f, i]
                 u = np.array((m[0], m[1]) if ax == "h" else (m[2], m[3]))
-                u = u / (np.hypot(*u) or 1)
-                along = abs(float(v @ u))
-                if along > .62 * np.hypot(*v):
-                    amt[f] = .86 * ease((along - SMEAR_AT[0]) / (SMEAR_AT[1] - SMEAR_AT[0]))
-            if slot in extra and any(k[0] == slot and k[2] == ax for k in boxes):
-                amt = np.maximum(amt, [track(f, [tuple(k) for k in extra[slot]]) for f in range(n)])
-            if amt.max() > .06:
-                out.setdefault(slot, {})[ax] = simplify([round(float(v), 3) for v in amt], .03)
+                sp[ax] = (abs(float(v @ u)) / (np.hypot(*u) or 1), float(np.hypot(*v)))
+            ax = max(has, key=lambda x: sp[x][0])
+            along, all_ = sp[ax]
+            if slot != "fig" and along > .62 * all_:              # (a whole figure smears only on its cuts: his feet are planted)
+                amt[ax][f] = .86 * ease((along - SMEAR_AT[0]) / (SMEAR_AT[1] - SMEAR_AT[0]))
+            near = max([CUT[slot].get(f - c, 0) for c in cuts], default=0)
+            amt[ax][f] = max(amt[ax][f], near, ex[f] if ex else 0)
+        for ax, v in amt.items():
+            if v.max() > .06:
+                out.setdefault(slot, {})[ax] = [[i, round(float(x), 3)] for i, x in enumerate(v) if x > 0 or (i and v[i - 1] > 0) or (i < n - 1 and v[i + 1] > 0)]
     return out
 
 
@@ -945,12 +948,14 @@ def main():
                 if k == "*" or (k.split(":")[0] in atts and any(q[1] == k.split(":")[1] for q in atts[k.split(":")[0]])):
                     mine.add(b)
         if rig_name == "santa":
+            if "head" in C["tracks"]:                # all his head's bones: the drawing he comes from still moves up to the cut
+                mine |= {b for b in names if SR.track_of(b) == "head"}
             mine = {b for b in mine if SR.track_of(b) in C["tracks"]} | ({"chest"} if "santa" in C["tracks"] else set())
         cn = [b for b in names if b in mine]
         frames = key_clip(arm_ob, R, rig_name, clip, n, loop)
         simulate_springs(arm_ob, R, frames, loop, clip, set(cn))
         err, vals = export_clip(arm_ob, R, frames, dst, clip, cn)
-        c = {"frames": frames, "loop": loop, "tracks": list(C["tracks"]), "b": [names.index(b) for b in cn], "att": atts, "cut": C["cut"]}
+        c = {"frames": frames, "loop": loop, "tracks": list(C["tracks"]), "b": [names.index(b) for b in cn], "att": {k: [q[:2] for q in v] for k, v in atts.items()}, "cut": C["cut"]}
         if C["emit"]:
             c["emit"] = [list(e) for e in C["emit"]]
         for k in ("loop_at", "contact", "release"):
