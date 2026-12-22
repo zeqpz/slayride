@@ -157,7 +157,7 @@ AIR = {
     'snowed': dict(tone=((.1, .17, .34), (.94, .98, 1.0)), smoke=((.1, .14, .24), (.84, .9, .98)), clumps=['near_snowed_08', 'near_snowed_09'],
                    air=dict(gust=[1.6, 4, .75, 1.3], wind=260, push=430, flakes=[900, 420, 64], fall=2.2, smear=1.7, flake='snow', drift=2, calm=1.7, swing=.5, draught=.5,
                             size=[[3.4, 6], [6, 12], [18, 32]], smoke=[.92, 1, 170], farTone=[.8, .88, 1, .95])),
-    'naughty': dict(tone=((.14, .09, .25), (.76, .71, .9)), smoke=((.1, .07, .18), (.5, .42, .66)), elf=1,
+    'naughty': dict(tone=((.14, .09, .25), (.74, .72, .86)), smoke=((.1, .07, .18), (.5, .42, .66)), elf=1,
                     air=dict(gust=[4.5, 10, .5, 1], wind=10, flakes=[110, 34, 6], fall=.7, flake='snow', drift=1.6, smoke=[.85, 1], calm=.8, extra=['moon'], ink=[.05, .03, .1])),
     'stash': dict(tone=((.55, .32, .08), (1.0, .9, .56)), wisps=0, near=[('coin0', 'near_stash_09', .2, (1, 1, 1)), ('coin1', 'near_stash_10', .2, (1, 1, 1)), ('coin2', 'near_stash_11', .2, (1, 1, 1))],
                   air=dict(gust=[6, 13, .1, .3], wind=5, push=60, flakes=[0, 70, 8], fall=.16, flake='dust', drift=0, calm=.35, draught=.55, swing=.34, add=.75, size=[[2, 4], [3, 7], [9, 16]],

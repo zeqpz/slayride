@@ -4,8 +4,8 @@
 
 Prints one JSON line per run and the medians: main-thread ms per second (task / script / style+layout+paint), CPU ms per
 second of the page's process and of the GPU process, rAF ticks a second, and what the scenery holds: every canvas and
-picture inside #camfar (decoded MB) and the bytes fetched for it. --off blocks the scenery's scripts, so the difference of
-the two is the scenery's own cost. Compare two builds on two ports, run by run in turn (the machine is shared and noisy)."""
+picture inside #camfar (decoded MB) and the bytes fetched for it. --off blocks the scenery's scripts and --ab runs each
+build with and without them in turn (the row "8914-" is without): the difference is the scenery's own cost. Compare two builds on two ports, run by run in turn (the machine is shared and noisy)."""
 import json, os, statistics, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 A = sys.argv[1:]
@@ -13,7 +13,7 @@ def opt(k, d=None, flag=False):
     if k not in A: return False if flag else d
     i = A.index(k); A.pop(i); return True if flag else A.pop(i)
 PORTS = opt("--port", "8914").split(","); SIZE = opt("--size", "1600x900"); SECS = float(opt("--secs", "8")); RUNS = int(opt("--runs", "3"))
-SCENE = opt("--scene"); OFF = opt("--off", flag=True); DPR = float(opt("--dpr", "1")); EXTRA = opt("--extra", "")
+SCENE = opt("--scene"); OFF = opt("--off", flag=True); DPR = float(opt("--dpr", "1")); EXTRA = opt("--extra", ""); AB = opt("--ab", flag=True)
 import cdp
 W, H = (int(v) for v in SIZE.split("x"))
 HOLDS = r"""(async()=>{const out={canvas:[],pics:[]};const far=document.getElementById('camfar'),seen=new Set();
@@ -27,6 +27,9 @@ HOLDS = r"""(async()=>{const out={canvas:[],pics:[]};const far=document.getEleme
  const bytes=performance.getEntriesByType('resource').filter(r=>/assets\/(scene|bonus_wall|smoke)|scenery\.js|skyfx|scenefx|layers\.js|smokefx/.test(r.name));
  return {canvasMB:sum(out.canvas),picsMB:sum(out.pics),canvas:out.canvas,pics:out.pics,fetchedKB:Math.round(bytes.reduce((s,r)=>s+(r.encodedBodySize||0),0)/1024)}})()"""
 def one(port):
+    global OFF
+    if port.endswith('-'): OFF = True; port = port[:-1]
+    else: OFF = OFF0
     cdp.MOCK = f"http://localhost:{port}"
     b = cdp.Browser(W, H)
     try:
@@ -55,6 +58,8 @@ def one(port):
         h = b.js(HOLDS); r.update({k: h[k] for k in ("canvasMB", "picsMB", "fetchedKB")}); r["_h"] = h
         return r
     finally: b.close()
+OFF0 = OFF
+if AB: PORTS = [x for p in PORTS for x in (p, p + "-")]        # each build with and without its scenery, in turn
 rows = {p: [] for p in PORTS}
 for i in range(RUNS):
     for p in PORTS:

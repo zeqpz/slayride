@@ -97,7 +97,10 @@ def main(w, soft):
     g = np.linspace(P.get('dim', (.05, .16))[0], P.get('dim', (.05, .16))[1], H, dtype=np.float32)[:, None, None]
     grade = lambda a, y0=0, k=K: a * (1 - g[int(y0 * K):int(y0 * K) + a.shape[0]]) + np.float32([7, 11, 24]) / 255 * g[int(y0 * K):int(y0 * K) + a.shape[0]]
     save(grade(base), out + 'plate.png'); cv2.imwrite(out + 'far.png', (far * 255).astype(np.uint8))
-    lit_g, un_g = grade(lit), grade(unlit)
+    # a fire that sinks goes to embers, not to cold glass (yellow over navy reads as olive): where the light itself is drawn,
+    # its unlit look is its own drawing burnt down to a deep amber
+    hot = (smooth(lit[..., 0], .62, .8) * smooth(lit[..., 1], .42, .6) * smooth(lit[..., 0] - lit[..., 2], .25, .45))[..., None] * (1 if P.get('embers', 1) else 0)
+    lit_g, un_g = grade(lit), grade(unlit * (1 - hot) + lit * np.float32([.5, .27, .14]) * hot)
     # ---- clouds: cut off the sky; the end hidden behind the pines stays put, the other ripples (the shader's job)
     J['clouds'] = []
     for i, (r, free) in enumerate(P.get('clouds', [])):

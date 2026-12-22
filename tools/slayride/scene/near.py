@@ -27,10 +27,11 @@ def place(it, group, s=1.0, size=(1920, 1080)):
     return a, M
 
 
-def compose(world, size=(1920, 1080), s=1.0, only=None):
+def compose(world, size=(1920, 1080), s=1.0, narrow=False):
     out = np.zeros((size[1], size[0], 4), np.float32)
     for g in 'LR':
         for it in NEAR[world][g]:
+            if narrow and (abs(it[2]) > 300 or it[3] > 160): continue           # (an upright phone: only each corner's own bush)
             a, M = place(it, g, s, size)
             if it[0] in NEAR[world].get('snow', ()): a = recolour(a, *AIR[world]['tone'])
             q = a.copy(); q[..., :3] *= q[..., 3:] * np.array(NEAR[world].get('tone', (1, 1, 1)), np.float32)

@@ -45,6 +45,7 @@
   const noise = (x, s) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash(i + s * 57.3) * (1 - u) + hash(i + 1 + s * 57.3) * u; };
 
   let host = null, front = null, now = "base", shown = null, W = 0, H = 0, clock = 0, stand = null, hole = [0, 0, 0, 0];
+  const covers = ["infoWrap", "bonusWrap"];                 // full-screen panels: nothing is drawn under them
   const holds = new Set(), worlds = new Map();       // world -> { J, ready, mid, near }
 
   // ---------------------------------------------------------------- the graphics card
@@ -150,7 +151,7 @@
       g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, this.ib); g.drawElements(g.TRIANGLES, this.n * 6, g.UNSIGNED_SHORT, 0); this.n = 0;
     }
   }
-  let mid = null, near = null;
+  let mid = null, near = null, thin = null;
 
   // ---------------------------------------------------------------- the wind
   const wind = { gusts: [], next: 2.2, D: new Float32Array(17), V: new Float32Array(17), span: 1920, cfg: null };
@@ -177,7 +178,7 @@
     if (window.createImageBitmap) try { return await createImageBitmap(b, { premultiplyAlpha: "premultiply", colorSpaceConversion: "none" }); } catch (e) { /* an old WebKit: the picture itself */ }
     const im = new Image(); im.src = URL.createObjectURL(b); await im.decode(); URL.revokeObjectURL(im.src); return im;
   };
-  const plateOf = w => `${BASE}${w}/plate${window.matchMedia("(max-width: 900px) and (max-height: 1000px), (max-height: 500px)").matches || MOB ? "_m" : ""}.webp`;
+  const plateOf = w => { const u = `${BASE}${w}/plate.webp`; return typeof plateUrl === "function" ? plateUrl(u) : u; };   // (index.html: the size this screen draws)
   function load(w) {
     let P = worlds.get(w); if (P) return P.ready;
     P = { w, J: null, live: false, gone: false }; worlds.set(w, P);
@@ -300,8 +301,8 @@
   const OWNER = { pool: "lamp", post: "lamp", lampR: "lamp", lampL: "lamp2" };     // a spill of light -> the hanging lamp it comes from
   const inHole = (x, y, w, h) => x > hole[0] && x + w < hole[2] && y > hole[1] && y + h < hole[3];
   const WHITE = [1, 1, 1];
-  function drawSnow(pl, G, b, band, area, land, tone, mask, add) {
-    const g = pl.g, o = pl.snow, A = shown.J.air; if (!b.n) return; pl.use(o, b.b); const u = o.u;
+  function drawSnow(pl, G, b, band, area, land, tone, mask, add, A = shown.J.air) {
+    const g = pl.g, o = pl.snow; if (!b.n) return; pl.use(o, b.b); const u = o.u;
     g.uniform4f(u.area, area[0], area[1], area[2], area[3]); g.uniform4f(u.band, band[0], band[1] * A.fall, band[2], 0); g.uniform4f(u.land, land[0], land[1], land[2], land[3] * (A.smear || 1));
     g.uniform4f(u.hole, hole[0], hole[1], hole[2], hole[3]); g.uniform1f(u.t, clock); g.uniform1fv(u.D, wind.D); g.uniform1fv(u.V, wind.V); g.uniform4fv(u.cell, G.cell);
     g.uniform1i(u.far, 1); g.uniform4f(u.tone, tone[0], tone[1], tone[2], tone[3]); g.uniform4f(u.fmap, 1 / 1920, 1 / 1080, mask ? 1 : 0, 1 - (add || 0));
@@ -466,7 +467,6 @@
 
   // ---------------------------------------------------------------- the clock
   let timer = 0, raf = 0, last = 0;
-  const covers = ["infoWrap", "bonusWrap"];      // full-screen panels: nothing is drawn under them
   const idle = () => document.hidden || holds.size || !shown || !shown.live || document.body.classList.contains("features-up") && !document.documentElement.classList.contains("biwall") || covers.some(i => { const e = document.getElementById(i); return e && !e.hidden; });
   function tick(ts) {
     raf = 0; if (idle()) { last = 0; timer = setTimeout(next, 250); return; }
@@ -476,6 +476,25 @@
   }
   const next = () => { timer = 0; if (!raf) raf = requestAnimationFrame(tick); };
   function kick() { if (!mid || RM) { if (mid && shown && shown.live) { drawMid(shown, 0); drawNear(shown, 0); } return; } if (!timer && !raf) next(); }
+
+  // ---------------------------------------------------------------- a phone: one light layer of snow over the flat picture
+  // [flakes, fall, wind, size, colour, light]: dust in the cellar, embers over the still
+  const THIN = { base: [34, 46, 10, [5, 11], [1, 1, 1, .9], 0], snowed: [90, 120, 150, [5, 13], [1, 1, 1, .95], 0], naughty: [18, 32, 8, [5, 10], [.82, .76, 1, .85], 0], stash: [16, 7, 4, [3, 6], [1, .84, .5, .7], .8], nog: [22, -40, 22, [3, 7], [1, .62, .2, 1], .8] };
+  async function thinSnow() {
+    const im = await bitmap(BASE + "flakes.webp"), pl = new Plane("scthin"), far = document.createElement("canvas"); far.width = far.height = 1;
+    pl.cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none"; (front || host).appendChild(pl.cv);
+    const G = { tex: pl.texture(im), far: pl.texture(far, 1), cell: new Float32Array(72) }, bands = {}; pl.inv = [1 / 360, 1 / 240]; thin = { world: now };
+    for (let i = 0; i < 18; i++) G.cell.set([(i % 3) * 120 / 360, Math.floor(i / 3) * 40 / 240, 120 / 360, 40 / 240], i * 4);
+    let t = 0, last = 0;
+    const draw = ts => {
+      setTimeout(() => requestAnimationFrame(draw), 34);
+      if (document.hidden || pl.lost || document.body.classList.contains("features-up") || covers.some(i => { const e = document.getElementById(i); return e && !e.hidden; })) { last = 0; return; }
+      const dt = last ? Math.min(.1, (ts - last) / 1000) : .033; last = ts; t += dt; const c = THIN[thin.world] || THIN.base, w = innerWidth, h = innerHeight; pl.size(w, h); pl.view = [2 / w, -2 / h, -1, 1];
+      for (let i = 0; i < 17; i++) { wind.V[i] = c[2] * (1 + .6 * Math.sin(t * .23)); wind.D[i] += wind.V[i] * dt; }
+      const b = bands[thin.world] || (bands[thin.world] = flakes(pl, c[0], c[3], [.6, 1])); clock = t; hole = [0, 0, 0, 0]; pl.begin(G.tex, G.far); drawSnow(pl, G, b, [1, c[1], 12], [-20, 0, w + 40, 0], [h, h + 30, 1, 1], c[4], false, c[5], { fall: 1 });
+    };
+    requestAnimationFrame(draw);
+  }
 
   // ---------------------------------------------------------------- layout
   function layout() {
@@ -506,6 +525,7 @@
   // ---------------------------------------------------------------- the doors
   async function show(w) {
     now = w; const P = await load(w); if (now !== w || P.gone) return P;
+    if (MOB && thin) thin.world = w;
     if (!MOB && P.live) { shown = P; wind.cfg = P.J.air; wind.gusts.length = 0; wisps.length = falls.length = puffs.length = 0; elf = null; nextElf = clock + rand(6, 14); wind.next = clock + rand(1, 2.5); nextClump = clock + 3; if (at0) standAt(at0); mid.cv.style.visibility = near.cv.style.visibility = "visible"; kick(); }
     clearTimeout(show.t); show.t = setTimeout(() => { for (const k of [...worlds.keys()]) if (k !== now && k !== coming) release(k); }, 1500);   // the world left is let go
     return P;
@@ -519,6 +539,7 @@
       document.head.appendChild(st); mid = new Plane("scmid"); near = new Plane("scnear"); host.appendChild(mid.cv); (front || host).appendChild(near.cv);
       new ResizeObserver(layout).observe(host); addEventListener("resize", layout); document.addEventListener("visibilitychange", () => { last = 0; kick(); }); layout();
     } catch (e) { console.warn("scenery: flat picture only -", e.message); mid = near = null; }
+    if (MOB && !RM) try { thinSnow(); } catch (e) { /* no snow on this phone */ }
     started = (mid || MOB ? show(now) : Promise.resolve(null)).then(P => { layout(); return P && P.J || {}; });
     // the other worlds' files into the browser's cache once the game is in (not decoded, not held)
     setTimeout(async () => { for (const w of ["snowed", "naughty", "stash", "nog"]) for (const f of MOB ? [] : ["scene.json", "mid.webp", "near.webp", "far.webp"]) try { await (await fetch(`${BASE}${w}/${f}`, { priority: "low" })).blob(); } catch (e) { return; } }, 12000);
@@ -533,7 +554,7 @@
   const MOODS = { base: { body: "#cfcbe0", ground: "#c1c7cd", shade: "#b9c4ee", snow: "#f2f0fe", flakes: 7 }, snowed: { body: "#c3d0e2", ground: "#c6c7cd", shade: "#cce2f9", snow: "#f4faff", flakes: 20 },
                   naughty: { body: "#b7a9d4", ground: "#9bb1cd", shade: "#b0a2e6", snow: "#d9cffd", flakes: 5 }, nog: { body: "#e8c9b4", ground: "#c1c5cd", shade: "#e2a88a", snow: "#ffe3cc", flakes: 0 }, stash: { body: "#e6d2b4", ground: "#c4cbc2", shade: "#a08058", snow: "#ffe9b0", flakes: 0 } };
   window.Scenery = { start, show, load, release, layout, gust: a => gust(a === undefined ? 1 : a), surge, hold: (why, on) => { if (on) holds.add(why); else holds.delete(why); kick(); }, stand: standAt, EXTRA,
-                     get world() { return now; }, get ready() { return started; }, set clock(v) { clock = v; }, get clock() { return clock; }, _: { worlds, wind, S, wisps, falls, puffs },
+                     get world() { return now; }, get ready() { return started; }, set clock(v) { clock = v; }, get clock() { return clock; }, _: { worlds, wind, S, wisps, falls, puffs, step: dt => { clock += dt; moveWind(dt); drawMid(shown, dt); drawNear(shown, dt); } },   // (QA: tools/slayride/qa)
                      debugPics: () => [...worlds.keys()].flatMap(w => ["mid.webp", "near.webp", "far.webp"].map(f => BASE + w + "/" + f)) };
   window.Layers = { start, layout, scene: n => show(OF[n] || "base"), mood: n => MOODS[OF[n] || "base"], stand: standAt, get config() { return shown && shown.J; }, get ready() { return started; } };
   window.SceneFX = { start() {}, layout() {}, surge };
