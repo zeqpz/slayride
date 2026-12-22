@@ -27,7 +27,7 @@ QUALITY = {"wide": 86, "sq": 82}
 SQ_W = 1400          # (a phone's board is at most ~1100 device px wide)
 
 
-def key(a):
+def key(a, small=.002):
     """Alpha from the distance to the picture's own key colour, read off its border; the key taken back out of the edges."""
     f = a.astype(np.float32)
     e = np.concatenate([f[:8].reshape(-1, 3), f[-8:].reshape(-1, 3), f[:, :8].reshape(-1, 3), f[:, -8:].reshape(-1, 3)])
@@ -51,7 +51,7 @@ def key(a):
     # specks
     n, lab, st, _ = cv2.connectedComponentsWithStats((al > .4).astype(np.uint8), 8)
     big = st[1:, 4].max()
-    keep = np.isin(lab, [i for i in range(1, n) if st[i, 4] > big * .002])
+    keep = np.isin(lab, [i for i in range(1, n) if st[i, 4] > big * small])
     al = np.where(cv2.dilate(keep.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0, al, 0)
     al[al < .02] = 0
     return np.clip(fg, 0, 255), al

@@ -102,7 +102,8 @@
     const pc = v => (v * 100).toFixed(3) + "%";
     Object.assign(cv.style, set.id === "base" ? { left: "", top: "", width: "", height: "", transformOrigin: "" } :
       { left: pc(l), top: pc(t), width: pc(r - l), height: pc(b - t), transformOrigin: pc((.5 - l) / (r - l)) + " " + pc((.5 - t) / (b - t)) });
-    ready = true; lastSize = 0; kick();
+    ready = true; lastSize = 0; lastDraw = 0;
+    unschedule(); frame(performance.now());   // (drawn at once: the last frame of the old lights must not be seen on the new frame)
   }
   const glowMap = new Map();
   const glowOf = c => { const k = c.join(); if (!glowMap.has(k)) glowMap.set(k, glowSprite(c, false)); return glowMap.get(k); };

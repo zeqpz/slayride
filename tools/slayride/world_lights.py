@@ -125,6 +125,16 @@ def run(w, k, dbg):
         sw, sh = max(2, (x1 - x0 + 1) // 2), max(2, (y1 - y0 + 1) // 2)
         lits.append(cv2.resize(spr, (sw, sh), interpolation=cv2.INTER_AREA)); o["_lit"] = [x0, y0, x1 - x0, y1 - y0]
         meta.append(o)
+    if w == "base":      # the base bulbs' unlit atlas, redrawn in place: each sprite the bulb's own shape (its corners were filled in: dark boxes)
+        im = np.zeros((*np.asarray(Image.open(stem + "_bulbs.webp")).shape[:2], 4), np.uint8)
+        for b in base["bulbs"]:
+            x0, y0 = int(round(b[0] * W)), int(round(b[1] * H)); sx, sy, sw, sh = b[5:9]
+            yy, xx = np.mgrid[0:sh, 0:sw].astype(np.float32); v = (yy + .5 - sh / 2) / (sh / 2 - 3); u = np.abs(xx + .5 - (b[9] * W - x0)) / (sw / 2 - 3)
+            half = np.where(v < 0, np.sqrt(np.clip(1 - np.abs(v) ** 2.2, 0, 1)), np.clip(1 - np.clip(v, 0, 1) ** 1.9, 0, 1) ** .72)
+            m = np.clip((half - u) * sw / 2 / 1.6 + .5, 0, 1) * (np.abs(v) < 1)
+            p = rgb[y0:y0 + sh, x0:x0 + sw]; p = np.pad(p, ((0, sh - p.shape[0]), (0, sw - p.shape[1]), (0, 0)), "edge"); lum = p.mean(-1, keepdims=True)
+            im[sy:sy + sh, sx:sx + sw] = np.dstack([np.clip((p * .75 + lum * .25) * .27, 0, 255), m * 255]).astype(np.uint8)
+        Image.fromarray(im, "RGBA").save(stem + "_bulbs.webp", "WEBP", quality=82, method=6)
     F = lambda b: [round(fx(b[0]), 5), round(fy(b[1]), 5), round(b[2] / s / BW, 5), round(b[3] / s / BH, 5)]
     J = json.load(open(stem + ".json"))
     if offs:

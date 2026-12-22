@@ -3826,47 +3826,8 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   /* ---------- Slay Ride transitions (contracts/screens.json; owner 2026-12-09: "add transitions for everything
      including going into a bonus leaving a bonus opening the page closing the page opening the bonus hud closing the
      bonus hud"). One fixed layer each, on transform/opacity, removed when done (Trans in the script). ---------- */
-  /* (owner, 2026-12-10, on the drawn ones: "the transitions are very poorly animated we don't want a zoom in of a
-     generated image as a transition we want real rendered and well animated transitions like snow covering the
-     screen, a simple swipe left / right with some slight blur animations etc we want it a mix of css and generated
-     art") Drawn art (art/slayride/jobs/b10_trans2_bong.json -> assets/trans/) moved for real - nothing zooms:
-       the BLIZZARD (.blizz, Trans.snow): a canvas drawn every frame - drawn clouds of driven powder carry a front of
-         drawn snow across until the screen is buried, hundreds of drawn flakes streaking with it; the wind then
-         blows it all off the far side
-       the SWIPE (.swipe, Trans.swipe): a drawn panel in three slanted bands, each led and trailed by a drawn
-         candy-cane pole, swiped across in turn - blurred while fast, a little overshoot as it lands - and on off
-         the far side; snow kicked off the poles (.tfx)
-       NOG BOMB (.tfx, Trans.crack): drawn cracks race out from the impact and the glass falls out in shards */
-  .blizz, .tfx { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 90; pointer-events: none; }
-  .snowveil { position: fixed; inset: 0; z-index: 90; pointer-events: none; background: #E8E5F6 url("assets/trans/snow.webp") center / cover no-repeat; }
-  .swipe { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
-  /* (2026-12-16) the NAUGHTY LIST's scroll and the STASH's present (Trans.list, Trans.wrap): drawn pieces moved for real;
-     the torn halves are canvases cut once (Trans.tearPieces); the flash along the tear is light (CSS) */
-  .ltrans { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
-  .ltrans .ldim { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 48%, rgba(20, 6, 26, .45), rgba(8, 2, 12, .86) 75%); opacity: 0; }
-  .ltrans .lscroll { position: absolute; will-change: transform; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .6)); }
-  .ltrans .lsc { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .ltrans .lsc.zb { opacity: 0; }
-  .ltrans .tear, .ltrans .tp { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-  .ltrans .tp { will-change: transform, opacity; }
-  .ltrans .tp.mb { opacity: 0; }
-  .ltrans .tflash { position: absolute; left: 30%; width: 40%; top: -10%; height: 120%; opacity: 0;
-    background: radial-gradient(ellipse 30% 60% at 50% 50%, rgba(255, 250, 230, .95), rgba(255, 200, 120, .35) 45%, transparent 75%); mix-blend-mode: screen; }
-  .ltrans .wsheet { position: absolute; inset: 0; background: url("assets/trans/wrap.webp") center / cover no-repeat; will-change: transform; }
-  .ltrans .wsheet.mb { background-image: url("assets/trans/wrap_mbv.webp"); opacity: 0; }
-  .swipe .swb { position: absolute; will-change: transform; }
-  .swipe .swc { position: absolute; inset: 0; overflow: hidden; }
-  .swipe .swf { position: absolute; top: 0; bottom: 0; background-repeat: no-repeat; }
-  /* its motion blur: the same panel smeared sideways (drawn so by tools/slayride/cut_b10.py), faded in over it while
-     it moves fast - opacity only (an animated CSS blur filter stalled 200-400 ms the first time, QA 2026-12-10) */
-  .swipe .swf.mb { opacity: 0; }
-  .swipe.wrap .swf { background-image: url("assets/trans/wrap.webp"); }   /* SANTA'S STASH: gift wrap */
-  .swipe.wrap .swf.mb { background-image: url("assets/trans/wrap_mb.webp"); }
-  .swipe.list .swf { background-image: url("assets/trans/list.webp"); }   /* NAUGHTY LIST: the list */
-  .swipe.list .swf.mb { background-image: url("assets/trans/list_mb.webp"); }
-  .swipe .swe { position: absolute; top: -4%; height: 108%; aspect-ratio: 156 / 748; z-index: 1;   /* (its shadow drawn in) */
-    background: url("assets/trans/cane.webp") center / 100% 100% no-repeat; }
-  .swipe .swe.l { left: 0; translate: -50% 0; } .swipe .swe.r { right: 0; translate: 50% 0; }
+  /* (the snow, the iron gate, the crate's lid and the nog: worldtrans.js and world.css) */
+  .tfx { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 90; pointer-events: none; }   /* the NITRO splash's falling glass */
   /* the bonus screen is put up at once under its transition (and comes into view as it goes) */
   .bonusintro.cut, .bonusintro.cut .wall { transition: none !important; }
   /* closing / reopening the page */
@@ -4149,6 +4110,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 <script src="world.js"></script>
 <script src="framelights.js"></script>
 <script src="worldlook.js"></script>
+<script src="worldtrans.js"></script>
 <script src="boardgl.js"></script>
 <script src="hudfit.js"></script>
 <script>if (!window.MOBILE) document.write('<script src="charrig.js"><\/script><script src="yeti.js"><\/script>');</script>
@@ -4366,6 +4328,7 @@ function tileStamp(kind, w, h, k, r, y) {   // (r, y: each cell has its own wear
 }
 function drawTiles() {
   tileRaf = 0;
+  if (window.WorldLook && WorldLook.flipping) return;   // (the cells are turning over: worldtrans.js draws them, then asks again)
   const cv = $("tileLayer"), board = $("board"), c0 = cellEls[0] && cellEls[0][0];
   if (!cv || !c0) return;
   // where the tiles sit is read from the layout only when it may have moved (paintTiles(true): a re-fit, new
@@ -7601,7 +7564,7 @@ const Scene = (() => {
       going = name;
       await ready;
       if (going !== name) return;   // (called off, or on to another scene, while its pictures were decoding)
-      await new Promise(r => Trans.snow(r, { ms: 1700 }).then(() => World.did()));
+      await new Promise(r => WorldTrans.cover(world === "base" ? World.now : world, r, { leave: world === "base" }).then(() => World.did()));
       if (going !== name) return;
     }
     const a = el();
@@ -7645,26 +7608,9 @@ const Trans = (() => {
   const anim = (el, kf, o) => (el.animate ? el.animate(kf, o) : { finished: Promise.resolve() });
   const pace = () => Math.max(.6, tempo());
   const later = (ms, fn) => setTimeout(() => { try { fn(); } catch (e) { /* a screen already gone */ } }, ms);
-  // Each transition's pictures are decoded before it starts (QA 2026-12-10: a picture first drawn by a layer that only
-  // moves on the compositor could come up a beat late, or - on a starved machine - not for the whole transition).
-  // Desktops decode them all once the game is up and keep them; phones decode a transition's own just before it.
-  // (owner, 2026-12-10, on the drawn transitions that replaced the scripted ones: "the transitions are very poorly
-  // animated we don't want a zoom in of a generated image as a transition we want real rendered and well animated
-  // transitions like snow covering the screen, a simple swipe left / right with some slight blur animations etc we
-  // want it a mix of css and generated art") Nothing zooms now. Three kinds, each drawn art really moved:
-  //   snow    the BLIZZARD - a canvas drawn every frame: a front of drawn powder-snow clouds blows across and buries
-  //           the screen in drawn driven snow, hundreds of drawn flakes streaking with it (each stretched along its
-  //           flight: its motion blur); the change happens under the snow, then the wind blows it off the far side
-  //   swipe   a drawn panel (gift wrap, the naughty list) in three slanted bands, each led and trailed by a drawn
-  //           candy-cane pole, swiped across one after another, blurred while they are fast, settling with a little
-  //           overshoot; the change happens behind them and they carry on off the far side, kicking snow off the poles
-  //   crack   NOG BOMB: drawn cracks race out from the impact, and the screen's glass falls out in shards
-  // The pieces: art/slayride/jobs/b10_trans2_bong.json, cut by tools/slayride/cut_b10.py into assets/trans/.
-  const PUFFS = [[6, 98, 394, 264], [400, 174, 400, 175], [800, 99, 400, 258], [4, 532, 396, 182], [400, 455, 400, 271], [800, 466, 400, 252]];   // puffs.webp: six clouds of driven powder, their lobes on the left, their tails blown off to the right
-  const FLAKES = [[14, 3, 114, 125], [142, 6, 108, 120], [260, 3, 116, 125], [389, 4, 114, 123], [11, 132, 111, 118], [140, 135, 106, 112], [261, 133, 114, 116], [391, 135, 111, 112],
-    [10, 259, 115, 107], [133, 266, 115, 93], [258, 259, 119, 100], [385, 268, 121, 94], [18, 396, 94, 80], [135, 403, 109, 71], [267, 391, 96, 90], [394, 396, 103, 83]];   // flakes.webp: 0-3 crystals, 4-7 fluffy flakes, 8-11 clumps, 12-15 chunks
-  const PICS = { snow: ["snow", "puffs", "flakes"], fillup: ["wrap", "cane", "flakes"], midnight: ["list", "cane", "flakes", "scroll", "scroll_zb"], crack: ["crack"] };
-  PICS.premium = PICS.leave = PICS.snow;
+  // Going from one world to another, opening the page and leaving a bonus are worldtrans.js (WorldTrans): what stays here is
+  // the crack of the NITRO splash, the base game's drop in, and the names the rest of the script calls.
+  const PICS = { crack: ["crack"] };
   const warm = {}, pic = {};
   function prime(key, wait = 0) {
     const all = Promise.all((PICS[key] || []).map(n => warm[n] || (warm[n] = new Promise(res => {
@@ -7676,7 +7622,7 @@ const Trans = (() => {
     return wait ? Promise.race([all, new Promise(r => setTimeout(r, wait))]) : all;
   }
   const MOB = !!window.MOBILE, rnd = (a, b) => a + Math.random() * (b - a);
-  // a canvas over the whole screen (phones: at 1 px per CSS px - this is snow, soft enough)
+  // a canvas over the whole screen (phones: at 1 px per CSS px)
   function stage(cls) {
     const cv = document.createElement("canvas"), W = innerWidth, H = innerHeight, dpr = MOB ? 1 : Math.min(1.5, devicePixelRatio || 1);
     cv.className = cls; cv.setAttribute("aria-hidden", "true");
@@ -7684,540 +7630,7 @@ const Trans = (() => {
     document.body.appendChild(cv);
     return { cv, g: cv.getContext("2d"), W, H, dpr };
   }
-  // a drawn flake, turned to its flight and stretched along it: the faster it goes, the longer its streak. (Drawn
-  // from a lightened copy of the sheet: at a few pixels, streaked, the drawn lilac shading read as grey smears.)
-  const lit = new WeakMap();
-  const bright = F => {
-    let c = lit.get(F);
-    if (!c) {
-      c = document.createElement("canvas"); c.width = F.width; c.height = F.height;
-      const x = c.getContext("2d", { willReadFrequently: true });   // (drawn on the CPU, once: no new GPU shader for its blend)
-      x.drawImage(F, 0, 0);
-      x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(255,255,255,.42)"; x.fillRect(0, 0, c.width, c.height);
-      lit.set(F, c);
-    }
-    return c;
-  };
-  function drawFlake(g, F, p) {
-    const r = FLAKES[p.k], v = Math.hypot(p.vx, p.vy), st = Math.min(2.4, 1 + v * .008 / p.s), h = p.s * r[3] / r[2];
-    F = bright(F);
-    g.save();
-    g.translate(p.x, p.y); g.rotate(Math.atan2(p.vy, p.vx)); g.scale(st, 1); g.rotate(p.r);
-    g.globalAlpha = p.a;
-    g.drawImage(F, r[0], r[1], r[2], r[3], -p.s / 2, -h / 2, p.s, h);
-    g.restore();
-  }
-  const once = fn => { let did = false; return () => { if (did) return; did = true; try { fn && fn(); } catch (e) { /* a screen already gone */ } }; };
-
-  // ---- the BLIZZARD: snow blown across the screen until it is buried, then blown off the far side
-  function snow(under, opts) {
-    return prime("snow", 350).then(() => snowNow(under, opts));
-  }
-  function snowNow(under, { dir = 1, ms = 1500, sound = true } = {}) {
-    return new Promise(done => {
-      const fire = once(under);
-      if (REDUCED_MOTION) {   // the drawn snow, faded up and away
-        const v = layer("snowveil");
-        later(200, fire);
-        anim(v, [{ opacity: 0 }, { opacity: 1, offset: .42 }, { opacity: 1, offset: .58 }, { opacity: 0 }], { duration: 460, fill: "both" })
-          .finished.catch(() => {}).then(() => { v.remove(); done(); });
-        return;
-      }
-      const S = pic.snow, PF = pic.puffs, FL = pic.flakes;
-      const { cv, g, W, H, dpr } = stage("blizz");
-      const T = ms * pace(), C = T * .4, R0 = T * .5;   // the snow comes in until C, covers everything until R0, then blows off
-      // the snow's edge: leaning with the wind (it runs ahead up high) and rippling
-      const edge = (X, y, t) => X + (.5 - y / H) * .2 * W + W * (.03 * Math.sin(y / H * 6.5 + t * .0045) + .018 * Math.sin(y / H * 15 - t * .008));
-      const front = t => { const u = Math.min(1, t / C); return W * (-.45 + 1.78 * u * u * (3 - 2 * u)); };
-      const tail = t => { const v = Math.max(0, Math.min(1, (t - R0) / (T - R0))); return W * (-.45 + 1.84 * Math.pow(v, 1.45)); };
-      // the clouds of powder riding that edge: a back row of big ones, a front row of smaller ones running ahead
-      const nP = MOB ? 8 : 12;
-      const puffs = [0, 1].flatMap(row => Array.from({ length: nP }, (_, i) => {
-        const k = (Math.random() * 6) | 0, r = PUFFS[k], ph = H * (row ? rnd(.2, .3) : rnd(.3, .42)) * (MOB ? 1.1 : 1);
-        return { k, row, y: ((i + rnd(-.35, .35)) / (nP - 1)) * H * 1.08 - H * .04, ph, pw: ph * r[2] / r[3],
-          lead: row ? rnd(.45, .62) : rnd(.28, .42), w0: rnd(0, 6.3), sp: rnd(.7, 1.4) };
-      }));
-      const flakes = [], MAXF = MOB ? 130 : 320;
-      const spawn = X => {
-        if (flakes.length >= MAXF) return;
-        const z = Math.pow(Math.random(), 1.7), near = z > .82;   // mostly far and small; a few close, big and fast
-        const v = W * (.75 + z * 1.5) * rnd(.85, 1.15), a = rnd(.04, .3);
-        const s = (near ? rnd(22, 40) : 5 + z * 20) * (MOB ? .85 : 1);
-        const x = Math.random() < .5 ? -s * 2 : Math.max(-s, Math.min(W, X + rnd(-.05, .5) * W));   // blown in, or already in the air ahead of the snow
-        flakes.push({ x, y: rnd(-.08, 1) * H, vx: v * Math.cos(a), vy: v * Math.sin(a), s, a: near ? .95 : .72 + .28 * z,
-          k: near ? 8 + ((Math.random() * 8) | 0) : (Math.random() * 8) | 0, r: rnd(0, 6.3), vr: rnd(-5, 5), w0: rnd(0, 6.3) });
-      };
-      // the buried screen: the drawn white-out, drifting downwind the whole time (bigger than the screen, never scaled up)
-      const fill = t => {
-        if (!S) { g.fillStyle = "#E9E6F7"; g.fillRect(0, 0, W, H); return; }
-        const k = Math.max(W * 1.2 / S.width, H * 1.06 / S.height), dw = S.width * k, dh = S.height * k;
-        g.drawImage(S, -(dw - W) * (.85 - .65 * t / T), -(dh - H) / 2, dw, dh);
-      };
-      if (sound) sfx("snowWhoosh");
-      later(C + 16, fire);
-      later(R0, () => { if (sound) sfx("swishOut", .9); });
-      let t0 = 0, last = 0, over = false;
-      const finish = () => { if (over) return; over = true; fire(); cv.remove(); done(); };
-      later(T + 150, finish);   // (a hidden page draws no frames: the change and the end still come)
-      const frame = now => {
-        if (over) return;
-        if (!t0) t0 = last = now;
-        const t = now - t0, dt = Math.min(.05, (now - last) / 1000);
-        last = now;
-        if (t >= T) { finish(); return; }
-        g.setTransform(dir * dpr, 0, 0, dpr, dir < 0 ? cv.width : 0, 0);   // (right to left: the same blizzard, mirrored)
-        g.clearRect(0, 0, W, H);
-        const covering = t < R0, X = covering ? front(t) : tail(t);
-        g.save(); g.beginPath();
-        const side = covering ? -20 : W + 20;
-        g.moveTo(side, -20);
-        for (let y = -20; y <= H + 20; y += 18) g.lineTo(edge(X, y, t), y);
-        g.lineTo(side, H + 20); g.closePath(); g.clip();
-        fill(t);
-        g.restore();
-        if (PF) for (const p of puffs) {
-          const e = edge(X, p.y, t), x = covering ? e - (1 - p.lead) * p.pw : e - p.pw * (p.row ? .22 : .34);
-          if (x > W || x + p.pw < 0) continue;
-          const r = PUFFS[p.k], wob = Math.sin(t * .0032 * p.sp + p.w0);
-          g.drawImage(PF, r[0], r[1], r[2], r[3], x + wob * p.pw * .03, p.y - p.ph / 2 + wob * p.ph * .05, p.pw, p.ph);
-        }
-        // the flakes: thicker as the snow comes, thinning out as it blows off
-        const rate = (MOB ? 150 : 340) * (covering ? .45 + Math.min(1, t / C) : Math.max(0, 1.4 - (t - R0) / (T - R0) * 1.7));
-        for (let n = rate * dt + Math.random(); n >= 1; n--) spawn(X);
-        for (let i = flakes.length - 1; i >= 0; i--) {
-          const p = flakes[i];
-          p.vy += Math.sin(t * .005 + p.w0) * 260 * dt;   // the gusts toss them
-          p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
-          if (p.x > W + 80 || p.y > H + 80 || p.y < -120) { flakes.splice(i, 1); continue; }
-          if (FL) drawFlake(g, FL, p);
-        }
-        requestAnimationFrame(frame);
-      };
-      requestAnimationFrame(frame);
-    });
-  }
-
-  // ---- the SWIPE: a drawn panel swiped across in slanted bands
-  function swipe(under, opts = {}) {
-    return prime(opts.face === "list" ? "midnight" : "fillup", 300).then(() => swipeNow(under, opts));
-  }
-  function swipeNow(under, { face = "wrap", dir = 1, n = 3, ms = 540, holdMs = 190, outMs = 500, sound = true } = {}) {
-    return new Promise(done => {
-      const fire = once(under), w = layer("swipe " + face), W = innerWidth, H = innerHeight, P = pace();
-      const IW = 1440, IH = 810;
-      if (REDUCED_MOTION) {
-        const k = Math.max(W / IW, H / IH);
-        w.innerHTML = `<div class="swb" style="inset:0"><div class="swc"><i class="swf" style="left:0;right:0;background-size:${IW * k}px ${IH * k}px;background-position:50% 50%"></i></div></div>`;
-        later(200, fire);
-        anim(w, [{ opacity: 0 }, { opacity: 1, offset: .42 }, { opacity: 1, offset: .58 }, { opacity: 0 }], { duration: 460, fill: "both" })
-          .finished.catch(() => {}).then(() => { w.remove(); done(); });
-        return;
-      }
-      // each band reaches just past the screen's sides - its slant and its pole off screen when it is home - and the
-      // panel is one picture across all of them (fitted to cover the bands' width and the screen's height), each band
-      // showing its own slice of it
-      const bh = H / n, sk = 9 * dir, m = bh * (.08 + .135) + 10, L = -m, BW = W + 2 * m, pad = bh * .2 + 24, off = W + 2.4 * m, st = 60 * P;
-      const k = Math.max((BW + 2 * pad) / IW, H / IH), fw = IW * k, fh = IH * k, fx = (BW + 2 * pad - fw) / 2, fy = (H - fh) / 2;
-      const tf = x => `translateX(${x.toFixed(1)}px) skewX(${-sk}deg)`;
-      const bands = [];
-      for (let i = 0; i < n; i++) {
-        const top = Math.floor(i * H / n) - (i ? 1 : 0), bot = Math.ceil((i + 1) * H / n) + (i < n - 1 ? 1 : 0);
-        const b = document.createElement("div");
-        b.className = "swb";
-        b.style.cssText = `left:${L}px;top:${top}px;width:${BW}px;height:${bot - top}px;transform:${tf(-dir * off)}`;
-        // (the face is skewed back the other way about the same centre: upright, and lined up with the other bands)
-        const face = `style="left:${-pad}px;right:${-pad}px;background-size:${fw}px ${fh}px;background-position:${fx}px ${fy - top}px;transform:skewX(${sk}deg)"`;
-        b.innerHTML = `<div class="swc"><i class="swf" ${face}></i><i class="swf mb" ${face}></i></div><i class="swe l"></i><i class="swe r"></i>`;
-        w.appendChild(b);
-        bands.push(b);
-      }
-      if (sound) sfx("swishIn");
-      const mb = b => b.querySelector(".swf.mb");
-      bands.forEach((b, i) => {
-        const o = { duration: ms * P, delay: i * st, fill: "both" };
-        anim(b, [
-          { transform: tf(-dir * off), easing: "cubic-bezier(.2,.72,.3,1)" },
-          { transform: tf(dir * W * .014), offset: .78, easing: "cubic-bezier(.45,0,.55,1)" },
-          { transform: tf(0) }], o);
-        anim(mb(b), [{ opacity: 1 }, { opacity: 1, offset: .22 }, { opacity: 0, offset: .55 }, { opacity: 0 }], o);   // smeared while fast, sharp as it slows
-      });
-      const inEnd = ms * P + (n - 1) * st, outEnd = inEnd + holdMs * P + outMs * P + (n - 1) * st;
-      later(inEnd * .8, () => sfx("landSnow", 1, { vol: .8 }));
-      later(inEnd + 20, fire);
-      later(inEnd + holdMs * P, () => {
-        if (sound) sfx("swishOut");
-        bands.forEach((b, i) => {
-          const o = { duration: outMs * P, delay: i * st, fill: "both" };
-          anim(b, [{ transform: tf(0), easing: "cubic-bezier(.55,0,.8,.3)" }, { transform: tf(dir * off) }], o);
-          anim(mb(b), [{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1, offset: .62 }, { opacity: 1 }], o);
-        });
-      });
-      later(outEnd + 40, () => { fire(); w.remove(); done(); });
-      kickSnow(bands, dir, outEnd);
-    });
-  }
-  // the snow the poles kick up as they go: thrown along with them, slowing, falling and melting away
-  function kickSnow(bands, dir, ms) {
-    const FL = pic.flakes;
-    if (!FL) return;
-    const { cv, g, W, H, dpr } = stage("tfx"), ps = [], prev = bands.map(() => null), cap = MOB ? 70 : 170;
-    let t0 = 0, last = 0, over = false;
-    later(ms + 900, () => { over = true; cv.remove(); });
-    const frame = now => {
-      if (over) return;
-      if (!t0) t0 = last = now;
-      const dt = Math.min(.05, (now - last) / 1000);
-      last = now;
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.clearRect(0, 0, W, H);
-      bands.forEach((b, i) => {
-        const e = b.querySelector(dir > 0 ? ".swe.r" : ".swe.l");
-        if (!e) return;
-        const r = e.getBoundingClientRect(), x = r.left + r.width / 2, v = prev[i] == null || !dt ? 0 : (x - prev[i]) / dt;
-        prev[i] = x;
-        if (x < -60 || x > W + 60) return;
-        for (let k = Math.min(7, Math.abs(v) * dt * .045) + Math.random() * .5; k >= 1 && ps.length < cap; k--)
-          ps.push({ x: x + rnd(-8, 8), y: r.top + Math.random() * r.height, vx: v * rnd(.2, .55), vy: rnd(-200, 60), s: rnd(6, 17) * (MOB ? .85 : 1),
-            k: (Math.random() * 12) | 0, r: rnd(0, 6.3), vr: rnd(-8, 8), a: rnd(.75, 1), life: rnd(.45, .85), age: 0 });
-      });
-      for (let i = ps.length - 1; i >= 0; i--) {
-        const p = ps[i];
-        p.age += dt; p.vx *= Math.pow(.12, dt); p.vy += 560 * dt;
-        p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
-        if (p.age > p.life || p.y > H + 40) { ps.splice(i, 1); continue; }
-        const a = p.a;
-        p.a = a * Math.min(1, (1 - p.age / p.life) * 2.5);
-        drawFlake(g, FL, p);
-        p.a = a;
-      }
-      requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
-  }
-  // ---- the PILE (owner, 2026-12-16: "more script made / dynamic ... more like each flake of snow is piling up one at
-  // a time instead of just a screen overlaying it"): drawn flakes and clumps fall with the wind and LAND - each one
-  // stamped where it lands and the drawn snow filled in under it - so the screen is buried from the bottom up, a
-  // flake at a time, faster and faster; big flakes right in front of the camera streak past out of focus (their
-  // blurred copies made once). The change happens under the snow, then a gust tears the pile off the far side in drawn
-  // powder clouds and flying clumps. The pile is its own canvas: each piece drawn onto it once, never redrawn.
-  const blurred = new Map();   // a flake's out-of-focus copy (drawn once, on first use)
-  function nearFlake(F, k) {
-    let c = blurred.get(k);
-    if (!c) {
-      const r = FLAKES[k], pad = 14;
-      c = document.createElement("canvas"); c.width = r[2] + 2 * pad; c.height = r[3] + 2 * pad;
-      const x = c.getContext("2d");
-      x.filter = "blur(5px)";
-      x.drawImage(bright(F), r[0], r[1], r[2], r[3], pad, pad, r[2], r[3]);
-      blurred.set(k, c);
-    }
-    return c;
-  }
-  function pile(under, opts) {
-    return prime("snow", 350).then(() => pileNow(under, opts));
-  }
-  function pileNow(under, { dir = 1, ms = 1900, sound = true } = {}) {
-    const S = pic.snow, PF = pic.puffs, FL = pic.flakes;
-    if (REDUCED_MOTION || !FL) return snowNow(under, { dir, ms, sound });
-    return new Promise(done => {
-      const fire = once(under);
-      const { cv, g, W, H, dpr } = stage("blizz");
-      const T = ms * pace(), C = T * .62, R0 = T * .67;   // it piles up until C, lies until R0, then the gust takes it
-      const pc = document.createElement("canvas"); pc.width = cv.width; pc.height = cv.height;
-      const pg = pc.getContext("2d");
-      pg.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // the snow inside the pile: the drawn white-out, fitted to cover the screen and never moving
-      let fill = "#E9E6F7";
-      if (S) {
-        const pat = pg.createPattern(S, "no-repeat"), k = Math.max(W / S.width, H / S.height);
-        if (pat && pat.setTransform) { pat.setTransform(new DOMMatrix([k, 0, 0, k, (W - S.width * k) / 2, (H - S.height * k) / 2])); fill = pat; }
-      }
-      pg.fillStyle = fill;
-      // The pile's surface: a height per column (css px up from the bottom). Drawn snowflakes fall and LAND: each one
-      // is stamped where it comes down with the snow filled in under it, so the surface is the flakes themselves, a
-      // lacy heap rising a flake at a time. Enough of them are sent - aimed at the lowest spots - to keep its schedule.
-      const CW = 6, NC = Math.ceil(W / CW) + 2, TOP = H + 40, U = Math.max(.7, Math.min(1.6, Math.sqrt(W * H) / 900)) * (MOB ? .9 : 1);
-      const h = new Float32Array(NC);
-      const plan = t => TOP * Math.pow(Math.min(1, t / C), 1.3);
-      const col = x => Math.max(0, Math.min(NC - 1, Math.round(x / CW)));
-      const lowAt = (x0, x1) => { let m = 1e9; for (let c = col(x0); c <= col(x1); c++) m = Math.min(m, h[c]); return m; };
-      const AREA = s => s * s * .42, SLOPE = .5;   // (a mound's sides: px across per px down)
-      let mean = 0, aimed = 0;
-      const fl = [], MAXF = MOB ? 220 : 520;
-      const make = (x, y, s, o) => Object.assign({ x, y, s, vx: 0, vy: 0, near: false, land: true, a: .97, fa: 1, k: (Math.random() * 8) | 0,
-        r: rnd(0, 6.3), vr: rnd(-2.5, 2.5), w0: rnd(0, 6.3) }, o);
-      // a flake sent to land on the lowest of a few spots: it may already be in the air (faded in), the sky is full of them
-      const sendAimed = () => {
-        let best = 1e9, xl = 0;
-        const s = rnd(26, 58) * U;
-        for (let i = 0; i < 4; i++) { const x = rnd(-.02, 1.02) * W, m = lowAt(x - s * .3, x + s * .3); if (m < best) { best = m; xl = x; } }
-        const ly = H - best, vy = H * rnd(.95, 1.35), vx = vy * rnd(.12, .24), y = Math.max(-s, ly - H * rnd(.18, .6)), tf = (ly - y) / vy;
-        fl.push(make(xl - vx * tf, y, s, { vx, vy, aim: true, fa: y > 0 ? 0 : 1 }));
-        aimed += AREA(s);
-      };
-      const sendLoose = () => {
-        const z = Math.random(), near = z > .955, s = (near ? rnd(70, 120) : rnd(10, 34)) * U, vy = H * (near ? rnd(1.6, 2.2) : rnd(.8, 1.3));
-        fl.push(make(rnd(-.25, 1.02) * W, -s, s, { vx: vy * rnd(.12, .26), vy, near, land: !near, a: near ? .45 : .9 }));
-      };
-      // a flake comes to rest: the snow under it filled down to the foot of the screen, then the flake on top
-      const land = p => {
-        const s = p.s, yc = H - lowAt(p.x - s * .25, p.x + s * .25) - s * .08, F = bright(FL), r = FLAKES[p.k], hh = s * r[3] / r[2];
-        // (under it a mound, not a column: its sides slope away at the snow's own angle, so the heap has no straight walls)
-        const y0 = yc + s * .06, half = s * .3, run = (H - y0) * SLOPE;
-        pg.beginPath(); pg.moveTo(p.x - half, y0); pg.lineTo(p.x + half, y0); pg.lineTo(p.x + half + run, H + 2); pg.lineTo(p.x - half - run, H + 2); pg.closePath(); pg.fill();
-        pg.save(); pg.translate(p.x, yc); pg.rotate(p.r);
-        pg.drawImage(F, r[0], r[1], r[2], r[3], -s / 2, -hh / 2, s, hh);
-        pg.restore();
-        const top = H - yc + s * .3, ym = H - y0;
-        for (let c = col(p.x - half - run); c <= col(p.x + half + run); c++) {
-          const dx = Math.abs(c * CW - p.x), v = dx < s * .46 ? top - s * .3 * (dx / (s * .46)) ** 2 : ym - Math.max(0, dx - half) / SLOPE;
-          if (v > h[c]) h[c] = v;
-        }
-        if (p.aim) aimed -= AREA(s);
-      };
-      if (sound) sfx("snowWhoosh");
-      later(C + 16, fire);
-      later(R0, () => { if (sound) sfx("swishOut", .9); });
-      // the soft thump of the snow settling, higher as it piles up
-      if (sound) for (let i = 1; i <= 4; i++) later(C * (.2 + i * .18), () => sfx("landSnow", .85 + i * .1, { vol: .3 + i * .06 }));
-      // the gust: its edge leaning with the wind and rippling, powder clouds riding it, lumps torn off it
-      const edge = (X, y, t) => X + (.5 - y / H) * .2 * W + W * (.03 * Math.sin(y / H * 6.5 + t * .0045) + .018 * Math.sin(y / H * 15 - t * .008));
-      const tail = t => { const v = Math.max(0, Math.min(1, (t - R0) / (T - R0))); return W * (-.45 + 1.84 * Math.pow(v, 1.45)); };
-      const nP = MOB ? 8 : 12;
-      const puffs = Array.from({ length: nP }, (_, i) => {
-        const k = (Math.random() * 6) | 0, r = PUFFS[k], ph = H * rnd(.24, .38);
-        return { k, y: ((i + rnd(-.35, .35)) / (nP - 1)) * H * 1.08 - H * .04, ph, pw: ph * r[2] / r[3], w0: rnd(0, 6.3), sp: rnd(.7, 1.4) };
-      });
-      const torn = [];
-      let t0 = 0, last = 0, over = false, buried = false;
-      const finish = () => { if (over) return; over = true; fire(); cv.remove(); done(); };
-      later(T + 150, finish);
-      const frame = now => {
-        if (over) return;
-        if (!t0) t0 = last = now;
-        const t = now - t0, dt = Math.min(.05, (now - last) / 1000);
-        last = now;
-        if (t >= T) { finish(); return; }
-        const piling = t < R0;
-        // ---- the snow in the air: aimed flakes to keep the schedule (what the next quarter second needs), loose ones
-        // everywhere (fewer once the gust comes)
-        if (piling && !buried) { const want = Math.max(0, plan(t + 260) - mean) * W; while (aimed < want && fl.length < MAXF) sendAimed(); }
-        const loose = (MOB ? 70 : 150) * (piling ? 1 : Math.max(0, 1 - (t - R0) / (T - R0) * 1.6));
-        for (let n = loose * dt + Math.random(); n >= 1 && fl.length < MAXF + 60; n--) sendLoose();
-        for (let i = fl.length - 1; i >= 0; i--) {
-          const p = fl[i];
-          p.vx += Math.sin(t * .004 + p.w0) * 50 * dt;
-          p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.fa = Math.min(1, p.fa + dt * 12);
-          if (p.land && piling && !buried && p.x > -p.s && p.x < W + p.s && p.y >= H - h[col(p.x)] - p.s * .12) { land(p); fl.splice(i, 1); continue; }
-          if (p.x > W + 140 || p.y > H + 140) { if (p.aim) aimed -= AREA(p.s); fl.splice(i, 1); }
-        }
-        if (piling && !buried) {
-          let sum = 0;
-          // the last of it: whatever is still low is filled (the screen is all but buried by then, under flying snow)
-          const floor = t > C * .9 ? plan(t) - H * .06 : -1;
-          for (let c = 0; c < NC; c++) { if (h[c] < floor) { pg.fillRect(c * CW - 1, H - floor, CW + 2, floor + 2); h[c] = floor; } sum += h[c]; }
-          mean = sum / NC;
-          if (t >= C) { buried = true; pg.fillRect(0, 0, W, H); }
-        }
-        // ---- the frame
-        g.setTransform(dir * dpr, 0, 0, dpr, dir < 0 ? cv.width : 0, 0);   // (right to left: the same snow, mirrored)
-        g.clearRect(0, 0, W, H);
-        if (piling) g.drawImage(pc, 0, 0, W, H);
-        else {
-          const X = tail(t);
-          g.save(); g.beginPath();
-          g.moveTo(W + 20, -20);
-          for (let y = -20; y <= H + 20; y += 18) g.lineTo(edge(X, y, t), y);
-          g.lineTo(W + 20, H + 20); g.closePath(); g.clip();
-          g.drawImage(pc, 0, 0, W, H);
-          g.restore();
-          if (PF) for (const p of puffs) {
-            const e = edge(X, p.y, t), x = e - p.pw * .3;
-            if (x > W || x + p.pw < 0) continue;
-            const r = PUFFS[p.k], wob = Math.sin(t * .0032 * p.sp + p.w0);
-            g.drawImage(PF, r[0], r[1], r[2], r[3], x + wob * p.pw * .03, p.y - p.ph / 2 + wob * p.ph * .05, p.pw, p.ph);
-          }
-          for (let n = (MOB ? 50 : 130) * dt + Math.random(); n >= 1 && X > -W * .1 && X < W * 1.1; n--) {
-            const y = Math.random() * H, v = W * rnd(1.1, 2);
-            torn.push({ x: edge(X, y, t), y, vx: v, vy: rnd(-200, 120), s: rnd(16, 40) * U, k: Math.random() < .5 ? 12 + ((Math.random() * 4) | 0) : (Math.random() * 8) | 0,
-              r: rnd(0, 6.3), vr: rnd(-6, 6), a: .95 });
-          }
-          for (let i = torn.length - 1; i >= 0; i--) {
-            const p = torn[i];
-            p.vy += 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
-            if (p.x > W + 80 || p.y > H + 80) { torn.splice(i, 1); continue; }
-            drawFlake(g, FL, p);
-          }
-        }
-        for (const p of fl) {
-          if (p.near) {   // out of focus, right in front of the camera: its blurred copy, a little stretched along its flight
-            const B = nearFlake(FL, p.k), w = p.s, hh = w * B.height / B.width;
-            g.save(); g.translate(p.x, p.y); g.rotate(Math.atan2(p.vy, p.vx)); g.scale(1.35, 1); g.rotate(p.r);
-            g.globalAlpha = p.a; g.drawImage(B, -w / 2, -hh / 2, w, hh); g.restore();
-            continue;
-          }
-          // a flake you can read as a flake: barely streaked, turning as it falls
-          const a0 = p.a; p.a = a0 * p.fa;
-          const r = FLAKES[p.k], hh = p.s * r[3] / r[2], F = bright(FL);
-          g.save(); g.translate(p.x, p.y); g.rotate(Math.atan2(p.vy, p.vx)); g.scale(1.12, .97); g.rotate(p.r - Math.atan2(p.vy, p.vx));
-          g.globalAlpha = p.a; g.drawImage(F, r[0], r[1], r[2], r[3], -p.s / 2, -hh / 2, p.s, hh); g.restore();
-          p.a = a0;
-        }
-        requestAnimationFrame(frame);
-      };
-      requestAnimationFrame(frame);
-    });
-  }
-
-  // ---- a sheet of paper TORN apart (the naughty list, the gift wrap): the screen-sized sheet is cut along a jagged tear
-  // down its middle into two pieces (each cut and edged once), shown exactly where the sheet was, then flung off either
-  // side - each crossfading into a copy of itself smeared along its flight as it picks up speed - while the screen
-  // under them kicks in.
-  function tearPieces(im, W, H) {
-    const dpr = MOB ? 1 : Math.min(1.25, devicePixelRatio || 1), cw = Math.round(W * dpr), ch = Math.round(H * dpr);
-    const k = Math.max(W / im.width, H / im.height), ox = (W - im.width * k) / 2, oy = (H - im.height * k) / 2;
-    const pts = [];
-    let x = W * rnd(.5, .56);
-    for (let y = -12; y < H + 30; y += rnd(12, 28)) { pts.push([x, y]); x += rnd(-.022, .016) * W; x = Math.max(W * .38, Math.min(W * .62, x)); }
-    const make = (side, smear) => {
-      const c = document.createElement("canvas"); c.width = smear ? Math.round(W / 2) : cw; c.height = smear ? Math.round(H / 2) : ch;
-      c.setAttribute("aria-hidden", "true");
-      const g = c.getContext("2d"), s = c.width / W;
-      g.setTransform(s, 0, 0, s, 0, 0);
-      const cut = () => {
-        g.beginPath(); g.moveTo(side < 0 ? -40 : W + 40, -40);
-        for (const [px, py] of pts) g.lineTo(px, py);
-        g.lineTo(side < 0 ? -40 : W + 40, H + 40); g.closePath();
-      };
-      const draw = dx => {
-        g.save(); g.translate(dx, 0); cut(); g.clip(); g.drawImage(im, ox, oy, im.width * k, im.height * k);
-        // the torn edge: the paper's pale fibres along the cut, and the shadow of the curl just inside them
-        g.lineJoin = "round"; g.beginPath(); pts.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py)));
-        g.strokeStyle = "rgba(60,30,10,.35)"; g.lineWidth = 16; g.stroke();
-        g.strokeStyle = "rgba(255,248,230,.97)"; g.lineWidth = 7; g.stroke();
-        g.restore();
-      };
-      if (!smear) draw(0);
-      else { const n = 9; for (let i = 0; i < n; i++) { g.globalAlpha = 1 / (i + 1); draw(-side * i * W * .022); } }   // an even average of the piece trailing back along its flight
-      return c;
-    };
-    return { L: make(-1, false), R: make(1, false), Ls: MOB ? null : make(-1, true), Rs: MOB ? null : make(1, true) };
-  }
-  function tearOpen(w, im, { P, dir = 1, sound = true, flash = true } = {}) {
-    const W = innerWidth, H = innerHeight, pc = tearPieces(im, W, H);
-    const box = document.createElement("div"); box.className = "tear";
-    const put = (c, cls) => { if (!c) return null; c.className = cls; box.appendChild(c); return c; };
-    const L = put(pc.L, "tp"), R = put(pc.R, "tp"), Ls = put(pc.Ls, "tp mb"), Rs = put(pc.Rs, "tp mb");
-    w.appendChild(box);
-    return {
-      fling() {
-        const ms = 620 * P, o = { duration: ms, fill: "both" };
-        if (sound) { sfx("scratch", 1.15, { vol: .9 }); sfx("introHit", 1, { vol: .7 }); }
-        const go = (el, side) => el && anim(el, [
-          { transform: "translate(0,0) rotate(0deg)", easing: "cubic-bezier(.5,0,.85,.35)" },
-          { transform: `translate(${side * W * .012}px, ${-H * .008}px) rotate(${side * dir * .6}deg)`, offset: .12, easing: "cubic-bezier(.45,0,.9,.5)" },
-          { transform: `translate(${side * W * 1.05}px, ${H * .12}px) rotate(${side * dir * 16}deg)` }], o);
-        go(L, -1); go(R, 1); go(Ls, -1); go(Rs, 1);
-        for (const el of [Ls, Rs]) if (el) anim(el, [{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: .8, offset: .6 }, { opacity: .8 }], o);
-        for (const el of [L, R]) if (el && Ls) anim(el, [{ opacity: 1 }, { opacity: 1, offset: .42 }, { opacity: 0, offset: .72 }, { opacity: 0 }], o);
-        if (flash) {
-          const f = document.createElement("i"); f.className = "tflash"; w.appendChild(f);
-          anim(f, [{ opacity: 0 }, { opacity: .95, offset: .12 }, { opacity: 0 }], { duration: 380 * P, fill: "both" });
-        }
-        // the screen under it kicks in as the paper goes: pushed out at us, then settling (the camera's own scale)
-        const app = $("app");
-        if (app) anim(app, [{ scale: 1.16, easing: "cubic-bezier(.2,.9,.25,1.1)" }, { scale: .985, offset: .62, easing: "cubic-bezier(.45,0,.55,1)" }, { scale: 1 }], { duration: 760 * P });
-        if (typeof Cam !== "undefined" && Cam.quake) later(60, () => Cam.quake(.35));
-        return new Promise(r => later(ms + 30, r));
-      },
-    };
-  }
-
-  // ---- the NAUGHTY LIST (owner, 2026-12-16: "the naughty list pops up on screen not taking up the whole screen but a
-  // realistic size then the camera zooms into it with blur very quickly then pops out into the bonus screen with a
-  // aesthetic dramatic animation"): the drawn scroll pops up over the darkened game, the size of a real scroll, and
-  // hangs there swaying; the camera RUSHES into it (the scroll's zoom-smeared copy faded in while it is fast, the game
-  // behind pushed in with it); the screen is the list's paper - the change happens behind it - and the paper tears
-  // apart down the middle, its halves flung off either side as the new screen kicks in.
-  function list(under, opts) {
-    return prime("midnight", 400).then(() => listNow(under, opts));
-  }
-  function listNow(under, { dir = 1, sound = true } = {}) {
-    return new Promise(done => {
-      const fire = once(under), P = pace(), W = innerWidth, H = innerHeight;
-      const paper = pic.list, sc = pic.scroll, zb = pic.scroll_zb;
-      if (REDUCED_MOTION || !paper || !sc) { swipeNow(under, { face: "list", dir, sound }).then(done); return; }
-      const w = layer("ltrans");
-      const dim = document.createElement("i"); dim.className = "ldim"; w.appendChild(dim);
-      const box = document.createElement("div"); box.className = "lscroll"; w.appendChild(box);
-      const a = sc.cloneNode(); a.className = "lsc"; a.alt = ""; box.appendChild(a);
-      const b = zb ? zb.cloneNode() : null; if (b) { b.className = "lsc zb"; b.alt = ""; box.appendChild(b); }
-      // the size of a real scroll held up in front of you: two thirds of the screen's height
-      const ar = sc.naturalHeight / sc.naturalWidth, sh = Math.min(H * .68, W * .78 * ar), sw = sh / ar;
-      const FX = .5, FY = .3;   // where the camera dives in (tools/slayride/trans_v3.py FOCUS)
-      Object.assign(box.style, { width: sw + "px", height: sh + "px", left: (W - sw) / 2 + "px", top: (H - sh) / 2 + H * .015 + "px", transformOrigin: `${FX * 100}% ${FY * 100}%` });
-      const tIn = 460 * P, hold = 430 * P, rush = 330 * P;
-      let push = null;
-      if (sound) { sfx("swishIn"); later(tIn * .55, () => sfx("landCloth", 1, { vol: .8 })); }
-      anim(dim, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 * P, fill: "both" });
-      anim(box, [
-        { transform: `translateY(${H * .62}px) rotate(${-18 * dir}deg) scale(.3)`, opacity: 0, easing: "cubic-bezier(.18,.9,.32,1.18)" },
-        { transform: `translateY(${-H * .025}px) rotate(${3.5 * dir}deg) scale(1.07)`, opacity: 1, offset: .6, easing: "cubic-bezier(.4,0,.5,1)" },
-        { transform: `translateY(${H * .006}px) rotate(${-1.6 * dir}deg) scale(.99)`, opacity: 1, offset: .82, easing: "cubic-bezier(.4,0,.5,1)" },
-        { transform: `translateY(0) rotate(${-.6 * dir}deg) scale(1)`, opacity: 1 }], { duration: tIn, fill: "both" });
-      later(tIn, () => anim(box, [{ transform: `rotate(${-.6 * dir}deg) scale(1)` }, { transform: `rotate(${.9 * dir}deg) scale(1.025)` }], { duration: hold, easing: "cubic-bezier(.45,0,.55,1)", fill: "both" }));
-      // the rush: the paper under the focus fills the screen many times over
-      later(tIn + hold, () => {
-        if (sound) sfx("introWhoosh", 1.15, { vol: .9 });
-        const k = Math.max(W / sw, H / sh) * 4.2;
-        anim(box, [{ transform: `rotate(${.9 * dir}deg) scale(1.025)`, easing: "cubic-bezier(.7,0,.95,.55)" }, { transform: `rotate(0deg) scale(${k})` }], { duration: rush, fill: "both" });
-        if (b) anim(b, [{ opacity: 0 }, { opacity: .9, offset: .3 }, { opacity: 1 }], { duration: rush, fill: "both" });
-        const app = $("app");
-        if (app) push = anim(app, [{ scale: 1, easing: "cubic-bezier(.7,0,.95,.55)" }, { scale: 1.3 }], { duration: rush, fill: "both" });
-      });
-      // at the bottom of the dive: the list's paper, sharp; the new screen behind it; then it tears apart
-      later(tIn + hold + rush, () => {
-        const t = tearOpen(w, paper, { P, dir, sound });
-        const pieces = w.querySelector(".tear");
-        anim(pieces, [{ opacity: 0 }, { opacity: 1 }], { duration: 90 * P, fill: "both" }).finished.catch(() => {}).then(() => {
-          box.remove(); dim.remove();
-          if (push && push.cancel) push.cancel();   // (behind the paper: the game back to its own size)
-          fire();
-          later(170 * P, () => t.fling().then(() => { w.remove(); done(); }));
-        });
-      });
-    });
-  }
-
-  // ---- SANTA'S STASH: the gift wrap DROPS onto the screen from above (smeared down its fall while it is fast), lands
-  // with a thump and a squash, and is ripped open down the middle - the bonus unwrapped under it
-  function wrap(under, opts) {
-    return prime("fillup", 400).then(() => wrapNow(under, opts));
-  }
-  function wrapNow(under, { dir = 1, sound = true } = {}) {
-    return new Promise(done => {
-      const fire = once(under), P = pace(), W = innerWidth, H = innerHeight, paper = pic.wrap;
-      if (REDUCED_MOTION || !paper) { swipeNow(under, { face: "wrap", dir, sound }).then(done); return; }
-      const w = layer("ltrans");
-      const sheet = document.createElement("i"); sheet.className = "wsheet"; sheet.style.transformOrigin = "50% 100%"; w.appendChild(sheet);
-      const smear = document.createElement("i"); smear.className = "wsheet mb"; sheet.appendChild(smear);
-      const fall = 430 * P, settle = 300 * P;
-      if (sound) sfx("swishIn", .9);
-      anim(sheet, [
-        { transform: "translateY(-104%) scale(1, 1.06)", easing: "cubic-bezier(.5,0,.9,.4)" },
-        { transform: "translateY(0) scale(1.03, .955)", offset: .74, easing: "cubic-bezier(.2,.7,.4,1)" },
-        { transform: "translateY(-1.6%) scale(.99, 1.015)", offset: .88, easing: "cubic-bezier(.5,0,.6,1)" },
-        { transform: "translateY(0) scale(1)" }], { duration: fall + settle * .6, fill: "both" });
-      anim(smear, [{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0, offset: .76 }, { opacity: 0 }], { duration: fall + settle * .6, fill: "both" });
-      later((fall + settle * .6) * .74, () => { if (sound) sfx("landCloth", .9, { vol: 1 }); if (typeof Cam !== "undefined" && Cam.quake) Cam.quake(.5); });
-      later(fall + settle, () => {
-        const t = tearOpen(w, paper, { P, dir, sound });
-        sheet.remove();
-        fire();
-        later(120 * P, () => t.fling().then(() => { w.remove(); done(); }));
-      });
-    });
-  }
+  const snow = (under, o) => WorldTrans.snow(under, o);
 
   // The base game arriving: the board drops in - Santa's sacks riding in the sleigh on its top - and lands with a thud,
   // the HUD slides up, and the characters slide in from their side.
@@ -8230,18 +7643,10 @@ const Trans = (() => {
     if (window.MOBILE) return;   // (phones: the board only)
     if (chars && !chars.hidden) anim(chars, [{ translate: "60vw 0" }, { translate: "0 0" }], { duration: 700, delay: 300, easing: "cubic-bezier(.2,1.1,.4,1)", fill: "backwards" });
   }
-  // A bonus's way in to its screen and out of it again (under: what changes behind it - its screen put up, or taken
-  // down and the bonus's board shown). (2026-12-16) SANTA'S STASH is a present dropped on the screen and ripped open,
-  // the NAUGHTY LIST pops up and the camera dives into it, SNOWED IN is buried a flake at a time. Out goes the same way.
-  const BONUS_WAY = {
-    fillup: (under, dir) => wrap(under, { dir }),
-    midnight: (under, dir) => list(under, { dir: -dir }),
-    premium: (under, dir) => pile(under, { dir, ms: 2100 }),
-  };
-  const bonusIn = (kind, under) => (BONUS_WAY[kind] || BONUS_WAY.premium)(under, 1);
-  const bonusOut = (kind, under) => (BONUS_WAY[kind] || BONUS_WAY.premium)(under, -1);
-  // Leaving a bonus: a blizzard blows in from the other side and the base game is there when it has gone
-  const leave = under => pile(under, { dir: -1, ms: 2000 });
+  // A bonus's way in to its title screen, from there to its board (show: the title down, the game back), and back out of it
+  const bonusIn = (kind, under) => WorldTrans.cover(World.of(kind), under);
+  const bonusOut = (kind, wrap, show) => WorldTrans.arrive(World.of(kind), wrap, show);
+  const leave = under => WorldTrans.leave(World.now, under);
 
   // ---- NOG BOMB: the screen's glass cracks from the impact and falls out
   function crack() {
@@ -8366,7 +7771,7 @@ const Trans = (() => {
   })();
   // desktops: every transition's pictures decoded and kept once the game is up (phones: just before each)
   if (!window.MOBILE) { prime("snow"); setTimeout(() => { for (const k of Object.keys(PICS)) prime(k); }, 6000); }
-  return { snow: pile, blizzard: snow, swipe, list, wrap, baseIn, bonusIn, bonusOut, leave, crack, later, prime };
+  return { snow, baseIn, bonusIn, bonusOut, leave, crack, later, prime };
 })();
 
 
@@ -9189,7 +8594,7 @@ const handlers = {
 
   async enterBonus(ev) {
     const kind = BONUS_KINDS[ev.reason] ? ev.reason : "premium";
-    Trans.prime(kind);   // (its transition's pictures, decoded while the trigger plays)
+    WorldTrans.prime(World.of(kind));   // (its transition's pictures, decoded while the trigger plays)
     World.will(World.of(kind));
     state.bonusHit = true;
     if (kind === "fillup" && (ev.positions || []).length) {   // FILL UP has no freeSpinTrigger: its tokens light up here
@@ -9487,7 +8892,7 @@ const handlers = {
     state.fsWinEnd = cents(ev.amount);
     paintFsWin();
     musicTo("total", .8);
-    Trans.prime("leave");   // (decoded while the total shows)
+    WorldTrans.prime(World.now);   // (decoded while the total shows)
     World.will(state.mode === "nitro" ? "nog" : "base");
     await totalWinScreen(cents(ev.amount), { total: true });
     await Trans.leave(() => bonusOver(true));
@@ -10611,7 +10016,8 @@ function assetUrls() {
   for (const n of "YOUWNFRESPI") urls.add("assets/glacier/" + n + ".webp");   // YOU WON, FREE SPINS
   for (const n of "ABCDGHJKLMQTVXZ") urls.add("assets/glacier/" + n + ".webp");   // the rest (LATER_PIC): STASH TOTAL, LAST CHANCE...
   urls.add("assets/last_chance.webp");
-  for (const n of ["puffs", "flakes", "snow", "cane", "list", "wrap", "crack", "scroll", "scroll_zb"]) urls.add("assets/trans/" + n + ".webp");   // (drawn on canvases or set by the script: not in the stylesheet)
+  urls.add("assets/trans/crack.webp");   // (set by the script: not in the stylesheet)
+  for (const u of WorldTrans.first()) urls.add(u);   // the avalanche that opens the game
   // the win screen's lettering, named rather than read off WIN_TIERS: that list is declared
   // further down the file than this screen runs
   for (const n of ["total_win", "big_win", "mega_win", "xtreme_win"]) urls.add("assets/" + n + ".webp");
@@ -10626,8 +10032,9 @@ function assetUrls() {
 // What the loading screen and the first board do not show waits until the game is up (perf, 2026-11-10: the
 // load bar carried ~16 MB of pictures, a third of them the buy menu, the win screens and the bonus scenes);
 // it comes down right after, long before any of it can be asked for, and is held the same way.
-const LATER_PIC = /assets\/(trans\/(?!puffs|flakes|snow)|glacier\/[ABCDGHJKLMQTVXZ]\.|last_chance|menu\/|fillup\/|scene\/plate_|scene\/clouds_|(big|mega|xtreme|total)_win|win\/|list\/|bonus_panel|info_panel|banner_box)/;
+const LATER_PIC = /assets\/(trans\/|glacier\/[ABCDGHJKLMQTVXZ]\.|last_chance|menu\/|fillup\/|scene\/plate_|scene\/clouds_|(big|mega|xtreme|total)_win|win\/|list\/|bonus_panel|info_panel|banner_box)/;
 function preloadLater() {
+  WorldLook.fetchAll();   // (the four worlds' own pictures, into the browser's cache one at a time)
   // (phones: brought into the browser's cache one at a time and not held - a held picture keeps its decoded pixels
   // once it has been on screen, and these are the win screens, the buy menu and every bonus scene)
   if (window.MOBILE) { assetUrls().filter(u => LATER_PIC.test(u)).reduce((p, u) => p.then(() => fetch(u).then(r => r.blob()).catch(() => {})), Promise.resolve()); return; }
@@ -11667,7 +11074,7 @@ function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", und
       };
       const gameBack = () => document.documentElement.classList.remove("biwall");   // the game steps back in front of the scene
       if (REDUCED_MOTION) { counterOn(); wrap.remove(); gameBack(); World.did(); resolve(); return; }
-      Trans.bonusOut(kind, () => { counterOn(); wrap.remove(); gameBack(); }).then(() => { World.did(); resolve(); });
+      Trans.bonusOut(kind, wrap, () => { counterOn(); gameBack(); }).then(() => { World.did(); resolve(); });
     };
     wrap.addEventListener("click", go);
     document.addEventListener("keydown", onKey, true);
@@ -11676,6 +11083,8 @@ function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", und
     const enter = () => {
       wrap.classList.add("up");
       phase = 1;
+      // (the board painted ahead, all but invisible under the title: world.css)
+      if (!REDUCED_MOTION && !window.MOBILE) setTimeout(() => { if (phase === 1) document.documentElement.classList.add("biwarm"); }, 1500);
       if (autoplaying()) holdTimer = setTimeout(go, Math.max(2200, 4500 * tempo()));   // quicker in Rapid, never too quick to read
       // The entrance (owner, 2026-10-27): the lettering slams in and catches like neon (the
       // stylesheet), throwing sparks as it lands; then the spins count up to what was won,
@@ -11704,7 +11113,8 @@ function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", und
       }, 1000);
     };
     // the bonus's live scene behind the intro, set while the transition (or the fade) covers the screen
-    const liveScene = () => { Scene.to(BONUS_SCENE[kind] || "zombie", true); document.documentElement.classList.add("biwall"); };
+    // (staged: the board keeps its wooden frame until it is back on screen, and turns there: WorldTrans.turn)
+    const liveScene = () => { WorldLook.staged = !REDUCED_MOTION && !window.MOBILE; Scene.to(BONUS_SCENE[kind] || "zombie", true); document.documentElement.classList.add("biwall"); };
     if (REDUCED_MOTION) { restyle(wrap); wrap.classList.add("black"); liveScene(); step(560, enter); }
     else Trans.bonusIn(kind, () => {
       liveScene();

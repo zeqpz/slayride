@@ -61,9 +61,9 @@ def key_alpha(a):
 
 def fill_holes(m):
     h, w = m.shape
-    ff = m.astype(np.uint8).copy()
-    cv2.floodFill(ff, np.zeros((h + 2, w + 2), np.uint8), (0, 0), 1)
-    return m | (ff == 0)
+    ff = np.pad(m.astype(np.uint8), 1)          # (a clear edge all round: a tight box's corners are outside too, not holes)
+    cv2.floodFill(ff, np.zeros((h + 4, w + 4), np.uint8), (0, 0), 1)
+    return m | (ff[1:-1, 1:-1] == 0)
 
 
 def find_bulbs(a, solid):

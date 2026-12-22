@@ -32,7 +32,7 @@
     p = { w, k };
     packs.set(id, p);
     p.ready = (async () => {
-      const tiles = soft(pic(dir(w) + "tiles_" + k + ".webp"));
+      const tiles = soft(pic(dir(w) + "tiles_" + k + ".webp")), tag = soft(pic(dir(w) + "tag.webp"));
       if (w !== "base") {
         const j = await fetch(dir(w) + "frame_" + k + ".json").then(r => r.ok ? r.json() : Promise.reject(new Error("no frame for " + w)));
         const fire = j.lights.some(q => q.k === "flame" || q.k === "spark");
@@ -41,7 +41,7 @@
         if (fl) flames = fl;
         Object.assign(p, { json: j, frame, off, lit });
       }
-      p.tiles = await tiles;
+      p.tiles = await tiles; p.tag = await tag;
       return p;
     })().catch(e => { packs.delete(id); console.warn("world:", w, e && e.message); return null; });
     return p.ready;
@@ -51,7 +51,7 @@
   function drop(keep) {
     for (const [id, p] of packs) {
       if (p.w === "base" || p.w === keep || p.w === shown || p.w === cells) continue;
-      for (const f of ["frame", "off", "lit", "tiles"]) if (p[f]) { p[f].src = ""; p[f] = null; }
+      for (const f of ["frame", "off", "lit", "tiles", "tag"]) if (p[f]) { p[f].src = ""; p[f] = null; }
       packs.delete(id);
     }
     if (keep === "base" && flames && shown === "base") flames = null;
@@ -94,7 +94,7 @@
   // ---- the reels' cells: a drawn cell of this world for each (drawTiles asks), six wears laid out so no two alike touch
   const wear = (r, y) => (r * 2 + y * 3 + (r * y) % 2) % 6;
   function stamp(g, w, h, r, y, from) {
-    const p = have(from || cells), im = p && p.tiles;
+    const p = have(from || cells), im = (p && p.tiles) || (have("base") || {}).tiles;   // (not in yet: the wooden cell stands in)
     if (!im || !im.naturalWidth) return false;
     const n = wear(r, y), cw = im.naturalWidth / 3, ch = im.naturalHeight / 2;
     g.drawImage(im, n % 3 * cw, (n / 3 | 0) * ch, cw, ch, 0, 0, w, h);
@@ -136,7 +136,21 @@
     if (w !== "base") load(w).then(() => { if (World.now === w) { frame(w); cells = ""; setCells(w); } drop(w); });
   });
 
+  // everything a bonus will ask for, fetched into the browser's cache once the game is up (never decoded here)
+  let fetched = false;
+  function fetchAll() {
+    if (fetched) return; fetched = true;
+    const k = side(), u = [];
+    for (const w of ["snowed", "naughty", "stash", "nog"]) for (const f of ["frame_" + k + ".json", "frame_" + k + ".webp", "tiles_" + k + ".webp", "tag.webp", "frame_" + k + "_off.webp"].concat(PHONE ? [] : ["frame_" + k + "_lit.webp"]))
+      if (!(w === "naughty" && /_off/.test(f))) u.push(dir(w) + f);
+    if (!PHONE) for (const w of ["naughty", "stash"]) u.push(dir(w) + "frame_" + k + "_mbx.webp", dir(w) + "frame_" + k + "_mby.webp");
+    if (!PHONE) u.push(dir("base") + "frame_" + k + "_mby.webp");
+    if (window.WorldTrans) u.push(...WorldTrans.all());
+    u.reduce((p, x) => p.then(() => fetch(x, { priority: "low" }).then(r => r.blob()).catch(() => {})), Promise.resolve());
+  }
+
   window.WorldLook = {
+    fetchAll,
     get shown() { return shown; }, get cells() { return cells; },
     get staged() { return staged; }, set staged(v) { staged = !!v; },
     load, have, frame, setCells, stamp, place, opening, aspect,

@@ -48,8 +48,8 @@ def smear(a, n, axis):
     return np.dstack([p[..., :3] / np.maximum(p[..., 3:] / 255, 1e-3), p[..., 3]]) if four else p
 
 
-def keyed(n):
-    fg, al = key(raw(n))
+def keyed(n, small=.002):
+    fg, al = key(raw(n), small)
     return np.dstack([fg, al * 255])
 
 
@@ -208,6 +208,81 @@ def chain():
     save(smear(c, 70, "y"), os.path.join(A, "x", "chain_mb.webp"), 82)
 
 
+FLAKES = [(14, 3, 114, 125), (142, 6, 108, 120), (260, 3, 116, 125), (389, 4, 114, 123), (11, 132, 111, 118), (140, 135, 106, 112), (261, 133, 114, 116), (391, 135, 111, 112),
+          (10, 259, 115, 107), (133, 266, 115, 93), (258, 259, 119, 100), (385, 268, 121, 94), (18, 396, 94, 80), (135, 403, 109, 71), (267, 391, 96, 90), (394, 396, 103, 83)]   # flakes.webp
+
+
+def scatter(W, H, sprites, n, size, seed, axis, streak):
+    """A sheet of small drawn things already in flight: each turned at random, smeared along the way it flies (a sharp head,
+    a long tail), no two alike, wrapped so the sheet repeats along the flight."""
+    rng = np.random.default_rng(seed); out = np.zeros((H, W, 4), np.float32)
+    for i in range(n):
+        spr = sprites[rng.integers(len(sprites))]
+        s = size[0] + (size[1] - size[0]) * rng.random() ** 1.8
+        h, w = spr.shape[:2]; k = s / max(h, w)
+        q = np.dstack([spr[..., :3] * spr[..., 3:] / 255, spr[..., 3]]).astype(np.float32)
+        L = int(s * streak * (.7 + .6 * rng.random())) + 1; R = int(s * 1.5) // 2 * 2 + 2 * L + 4
+        M = cv2.getRotationMatrix2D((w / 2, h / 2), rng.random() * 360, k); M[:, 2] += R / 2 - np.array([w / 2, h / 2])
+        c = cv2.warpAffine(q, M, (R, R), flags=cv2.INTER_AREA)
+        ker = np.ones((1, L) if axis == "x" else (L, 1), np.float32) / L
+        c = np.maximum(c * .0, cv2.filter2D(c, -1, ker)) * .75 + c * .55
+        c = np.clip(c, 0, 255); c[..., 3] = np.maximum(c[..., 3], c[..., :3].max(-1))
+        x, y = int(rng.integers(0, W)), int(rng.integers(0, H))
+        if axis == "x": xs, ys = (np.arange(R) + x) % W, np.arange(R) + y - R // 2
+        else: xs, ys = np.arange(R) + x - R // 2, (np.arange(R) + y) % H
+        ok = (ys >= 0) & (ys < H) if axis == "x" else (xs >= 0) & (xs < W)
+        if axis == "x": ys = ys[ok]; c = c[ok]
+        else: xs = xs[ok]; c = c[:, ok]
+        g = np.ix_(ys, xs); a = c[..., 3:] / 255
+        out[g] = c + out[g] * (1 - a)
+    return np.dstack([out[..., :3] / np.maximum(out[..., 3:] / 255, 1e-3), out[..., 3]])
+
+
+def fields():
+    F = np.asarray(Image.open(os.path.join(ROOT, "art", "slayride", "flakes.webp")).convert("RGBA")).astype(np.float32)
+    F[..., :3] = F[..., :3] * .55 + 255 * .45
+    sp = [F[y:y + h, x:x + w] for x, y, w, h in FLAKES]
+    save(scatter(1400, 1000, sp, 150, (9, 34), 5, "x", 2.2), os.path.join(A, "x", "snow_field.webp"), 74)
+    n = scatter(1400, 1000, sp[8:], 13, (60, 130), 9, "x", 1.6); n = np.dstack([n[..., :3], n[..., 3] * .8])
+    q = np.dstack([n[..., :3] * n[..., 3:] / 255, n[..., 3]]).astype(np.float32); q = cv2.GaussianBlur(q, (0, 0), 4)   # (out of focus: right in front of the camera)
+    save(shrink(np.dstack([q[..., :3] / np.maximum(q[..., 3:] / 255, 1e-3), q[..., 3]]), 700, 500), os.path.join(A, "x", "snow_near.webp"), 70)
+    # inside the avalanche: whole clouds of powder tearing past (they give the white its speed while it covers the screen)
+    Pf = np.asarray(Image.open(os.path.join(ROOT, "art", "slayride", "puffs.webp")).convert("RGBA")).astype(np.float32)
+    rng = np.random.default_rng(12); Wp, Hp = 1500, 1000; out = np.zeros((Hp, Wp, 4), np.float32)
+    boxes = [(6, 98, 394, 264), (400, 174, 400, 175), (800, 99, 400, 258), (4, 532, 396, 182), (400, 455, 400, 271), (800, 466, 400, 252)]
+    for i in range(15):
+        x, y, w, h = boxes[i % 6]; c = Pf[y:y + h, x:x + w]; k = rng.uniform(.5, 1.05)
+        c = shrink(c, int(w * k), int(h * k)); c = np.dstack([c[..., :3], np.clip((c[..., 3] - 46) * 255 / 209, 0, 255)])     # (without the haze that fills its box)
+        fe = np.minimum(np.arange(c.shape[1]), np.arange(c.shape[1])[::-1]) / 40; fv = np.minimum(np.arange(c.shape[0]), np.arange(c.shape[0])[::-1]) / 12
+        c[..., 3] *= np.clip(fe, 0, 1)[None] * np.clip(fv, 0, 1)[:, None]
+        c = np.pad(c, ((0, 0), (70, 70), (0, 0))); c = smear(c, 64, "x") * .6 + c * .4
+        q = np.dstack([c[..., :3] * c[..., 3:] / 255, c[..., 3]]) * .9
+        X, Y = int(i * Wp / 15 + rng.uniform(-40, 40)), int(rng.uniform(-60, Hp - 90)); hh, ww = q.shape[:2]
+        ys = np.arange(hh) + Y; ok = (ys >= 0) & (ys < Hp); g = np.ix_(ys[ok], (np.arange(ww) + X) % Wp); q = q[ok]
+        out[g] = q + out[g] * (1 - q[..., 3:] / 255)
+    save(np.dstack([out[..., :3] / np.maximum(out[..., 3:] / 255, 1e-3), out[..., 3]]), os.path.join(A, "x", "snow_wisps.webp"), 70)
+    # the nog: drops and nutmeg, cut from its own drawing's top edge
+    a = keyed("wx_nog_b", 0); top = a[:int(a.shape[0] * .24)]
+    k, lab, st, _ = cv2.connectedComponentsWithStats((top[..., 3] > 90).astype(np.uint8), 8)
+    dr = [top[st[i, 1]:st[i, 1] + st[i, 3], st[i, 0]:st[i, 0] + st[i, 2]].copy() for i in range(1, k) if 120 < st[i, 4] < 9000]
+    print("nog drops:", len(dr))
+    speck = np.zeros((40, 40, 4), np.float32); cv2.ellipse(speck, (20, 20), (13, 9), 20, 0, 360, (96, 52, 22, 255), -1, cv2.LINE_AA)
+    save(scatter(1200, 1000, dr, 34, (12, 46), 4, "y", 1.6), os.path.join(A, "x", "nog_field.webp"), 74)
+    save(scatter(1200, 1000, [speck], 210, (5, 15), 6, "y", 2.4), os.path.join(A, "x", "nog_specks.webp"), 60)
+
+
+def pieces():
+    """The frames in flight: each frame smeared sideways (its posts slam in from the sides) and up and down (its beams, and
+    the whole board dropping in), a quarter of the size - nobody sees detail in a streak."""
+    src = [("base", os.path.join(ROOT, "frontend", "assets"))] + [(w, os.path.join(A, w)) for w in ("naughty", "stash")]
+    for w, d in src:
+        for k in ("wide", "sq"):
+            a = np.asarray(Image.open(os.path.join(d, f"frame_{k}.webp")).convert("RGBA")).astype(np.float32)
+            a = shrink(a, a.shape[1] // 3, a.shape[0] // 3)
+            for ax in (("y",) if w == "base" else ("x", "y")):
+                save(smear(a, 34, ax), os.path.join(A, w, f"frame_{k}_mb{ax}.webp"), 66)
+
+
 if __name__ == "__main__":
-    only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else ["tiles", "flames", "snow", "nog", "gate", "lid", "chain"]
+    only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else ["tiles", "flames", "snow", "nog", "gate", "lid", "chain", "fields", "pieces"]
     for n in only: globals()[n]()

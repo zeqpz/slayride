@@ -38,3 +38,34 @@
 /* two sacks stand close together each side of the sign: the outer one a little behind */
 .sk.mini, .sk.max { z-index: 0; }
 .sk.mini.out, .sk.max.out { z-index: 5; } .sk.mini.lit, .sk.mini.won, .sk.max.lit, .sk.max.won { z-index: 2; }
+
+/* ---- the transitions (worldtrans.js): one fixed layer over the page, everything in it moved on transform / opacity */
+.wt { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; contain: layout style; }
+.wt img, .wturn img { position: absolute; display: block; max-width: none; user-select: none; }
+.wt .wts, .wt .wtf, .wt .wtd { position: absolute; will-change: transform; }
+.wt .wts { left: 0; top: 0; }
+.wt .wtb { position: absolute; overflow: hidden; }
+.wt .wtd { top: 0; height: 100%; overflow: hidden; backface-visibility: hidden; background: #0c0b0e; }
+.wt.gate, .wt.lid { inset: -14px; }
+.wt.lid .wtd { background: #1b2f1f; }
+.wt .wtshade { position: absolute; inset: 0; background: #050308; }
+.wtspark { position: absolute; background: url("assets/world/flames.webp") 0 100% / 600% 200% no-repeat; z-index: 6; }
+.wt .wtchain { position: absolute; }
+.wt .wthalf { position: absolute; top: 0; height: 100%; }
+.wt .wtlink { position: absolute; inset: 0; }
+.wtcoin { position: absolute; z-index: 5; } .wtcoinp { position: absolute; inset: 0; background: url("assets/sacks/coin.webp") 0 0 / 800% 100% no-repeat; }
+
+/* the board turning into another world's: the old frame's and the new one's pieces, over the board, under the effects */
+.wturn { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.wturn .wpiece { position: absolute; overflow: hidden; will-change: transform; }
+.wturn.prep { opacity: .004; }
+.wturn.done .wpiece { visibility: hidden; }
+.board.wturning #paintframe, .board.wturning:not(.keeplogo) #framelogo { visibility: hidden; }
+.wghost { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+/* the page may be re-fitted while things are still flying: what is only passing must not count as the page's height
+   (fitToScreen reads it with this class on, inside one frame) */
+html.rimmeasure .hud, html.rimmeasure .board { translate: none !important; }
+html.rimmeasure .wturn { overflow: hidden !important; }
+/* the board and its scenery are painted, all but invisible, while the bonus's title is still up, so nothing has to be when it goes */
+html.biwarm #app, html.biwarm #yetiBox { visibility: visible !important; opacity: .004; pointer-events: none; }
+html.biwarm #camnear { visibility: hidden !important; }
