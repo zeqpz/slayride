@@ -37,3 +37,21 @@ snowed 10 (every drawing edited; under 1 px off the base's linework), stash 9 (n
 chest under the loose heads: cut back to the base's outline), naughty 9 (recolour in code: oxblood, violet glass, lit eyes).
 
 ## 4. Measurements
+Isolated bench (his rig alone in the game's own player, 1200x675, CPU slowed 4x, five interleaved pairs on a busy machine; ms of
+work a second, median): idle 461 before, 313 after; big win 395 / 383; bonus 446 / 298. The spread is wide (a pair can swing 2x),
+so read it as "no more than before, less at rest". What does not depend on the machine: vertices skinned at rest 6,680 -> 3,123,
+in a whole-body act 1,270-2,100; his canvas is 26 % smaller; at rest he draws every other frame; nothing runs while he is hidden,
+under a bonus intro or in a hidden tab. Phones still never load him.
+
+Contacts (measured in the page, his act already out): lighter 311-340 ms (the wait it replaces: 312), cracker 135-138 (213), smoke in
+the column 574-695 (inside the bong's 820). Not warned in time: 348 / 173. Under Rapid, Skip, reduced motion or off screen every hook
+answers null and the old waits run.
+
+Download at 1200x675: 0.2 MB of atlas with him, then 0.9 MB (his other hands and heads, the whole-body drawings) a moment after;
+motion and meshes 1.9 MB (were 0.9). An outfit 1.1-1.3 MB, fetched when its world is announced.
+
+## 5. Notes for the other streams
+- Hooks (frontend/santaplay.js): `lighter(cell)`, `cracker(cell, gold)`, `draw()` then `smoke({x, y, w, h})` (window px), `cue(nextEvent)`,
+  `at(cell)`, `column(r)`, `spin()`, `tier(0..2)`, `react(kind)`. A promise resolves at the contact; null means "use your own wait".
+- His part ends at the contact: the fire, the torn cracker and the bong's own smoke are the board's.
+- Two servers must not share a port on Windows: a second one binds silently and answers some of the first one's requests.

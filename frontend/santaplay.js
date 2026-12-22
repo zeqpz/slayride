@@ -246,15 +246,15 @@
   };
   const go = clip => {
     if (!can()) return null;
-    if (Yeti.held() !== clip && !Yeti.ready(clip)) return null;
-    const ms = Yeti.go();
+    const ms = Yeti.held() === clip ? Yeti.go() : Yeti.snap(clip);
+    if (ms === null) return null;
     setTimeout(() => Yeti.lookAt(0, 0), 900);
     return ms;
   };
   SP.lighter = cell => {
     const ms = go("g_light");
     if (ms === null) return null;
-    return bounded(wait(ms).then(() => { const f = Yeti.clientPoint("flame"); if (f && !state.skip) return throwEmber(f, centre(cell), 175 * pace()); }));
+    return bounded(wait(ms).then(() => { const f = Yeti.clientPoint("flame"); if (f && !state.skip) return throwEmber(f, centre(cell), 160 * pace()); }));
   };
   SP.cracker = (cell, gold) => {
     if (!can()) return null;

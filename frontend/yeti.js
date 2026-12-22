@@ -6,7 +6,7 @@
      react(name) -> the clip he plays, or false   "win" "toss" "toss_many" "lose" "big_win" "mega" "epic" "bonus" "anticipation"
                  a smaller reaction never cuts a bigger one short; anticipation holds until the next react() / idle()
      act(name)   a small act of his own: only while nothing else is on
-     ready(name) a feature's act, held at the moment before (g_light, g_rope, g_smoke);  go() -> ms until its contact, or null
+     ready(name) a feature's act, held at the moment before (g_light, g_rope, g_smoke);  go() -> ms until its contact;  snap(name) both at once, when nothing told him it was coming
      idle()      back to his quiet base;  look(clip), lookAt(pitch, reach): his head
      releaseAt(kind) ms from react(kind) until the coin leaves his hand;  clientPoint(name) window px ("toss" "palm" "flame"
                  "rope" "fist" "mouth" "tip");  mood(m, ms) the scene's light;  fetch(skin), wear(set) his clothes
@@ -59,6 +59,15 @@
   Y.act = name => { if (!rig || Y.busy() || (rig.man.clips[name] && rig.man.clips[name].tracks.includes("brutus") && rig.busy("brutus"))) return false; const own = rig.man.clips[name].tracks.length === 1 && name.startsWith("b_"); return own ? rig.play(name) && name : begin(name, 0); };
   Y.ready = name => { if (!rig || (now() < until && RANK[name] < rank)) return false; return held === name ? name : begin(name, RANK[name], true); };
   Y.go = () => { if (!rig || !held) return null; const c = held, ms = rig.go(); held = null; rank = RANK[c] || 0; until = now() + ms + 700; return ms; };
+  // the same act with no time to get ready: straight in on the wind-up (its drawing dissolves in under the move)
+  Y.snap = name => {
+    const C = rig && rig.man.clips[name];
+    if (!C || !C.contact || (now() < until && RANK[name] < rank)) return null;
+    if (!rig.play(name, { from: C.loop_at[1] - 1 })) return null;
+    const ms = (C.contact - C.loop_at[1] + 1) * 1000 / rig.man.fps;
+    held = null; rank = RANK[name]; until = now() + ms + 700;
+    return ms;
+  };
   Y.held = () => held;
   // his quiet base again: out of the lean he straightens up; anything else eases over
   Y.idle = () => {

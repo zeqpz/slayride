@@ -635,7 +635,7 @@
     const tick = () => {
       const now = performance.now();
       // nothing at all while he is not on the screen
-      if (host.hidden || !host.clientHeight) { gone = true; return; }
+      if (host.hidden || !host.clientHeight || document.documentElement.classList.contains("biwall")) { gone = true; return; }      // (biwall: under a bonus intro)
       if (gone) { gone = false; fit(); }
       // his quiet base moves a couple of pixels a second: half the frames are enough until something happens
       const busy = T.some(t => !t.C.loop && !(t.i === 1 && t.wait) || t.fade !== null) || particles.some(p => !p.sim) || light.to !== null || look.vr * look.vr + look.vx * look.vx > 4;
