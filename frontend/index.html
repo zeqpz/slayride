@@ -171,48 +171,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   button { font-family: inherit; cursor: pointer; }
   button:disabled { opacity: .45; cursor: default; }
   :focus-visible { outline: 2px solid var(--fs-green); outline-offset: 2px; }
-  .bottom :focus-visible { outline-color: #4F9BFF; }   /* the HUD keeps its own focus ring */
 
-  /* The header is gone. Balance and Win are chips on the bottom bar now, but they are still
-     .stat/.val elements because cashFx() drives .up/.down/.bump on them. */
-  .chip {
-    display: inline-flex; align-items: center; gap: 9px;
-    background: rgba(14, 12, 18, .88); border-radius: 11px; padding: 7px 13px;
-    box-shadow: 0 2px 10px rgba(0,0,0,.35);
-  }
-  .chip[hidden] { display: none; }   /* a display rule outranks the hidden attribute */
-  .chip .lbl { font-family: var(--mono); font-size: 10.5px; letter-spacing: .2em; color: #9C94A8; text-transform: uppercase; }
-  #balanceLbl { font-family: var(--label); }   /* size and tracking come from .hudstat .lbl, as Bet's does */
-  /* the graffiti face sets numerals tight enough that they read as one blob — tracking
-     them apart is what makes the figures legible at this size */
-  .stat .val {
-    font-family: var(--mono); font-size: 16px; font-weight: 700;
-    letter-spacing: .13em; font-variant-numeric: tabular-nums;
-  }
-  /* the balance figure is set in Timegoing, which does not need the graffiti face's tracking */
-  #balance { font-family: var(--num); font-size: 19px; letter-spacing: .04em; font-weight: 400; }
-  /* the win only exists while there is one, and it announces itself when it arrives */
-/* the popup over the icons is the only win text now */
-  @keyframes winchip {
-    0%   { transform: scale(.35); opacity: 0; }
-    58%  { transform: scale(1.14); opacity: 1; }
-    78%  { transform: scale(.97); }
-    100% { transform: scale(1); }
-  }
-  .chip.juris .val { font-size: 11px; letter-spacing: .08em; color: #9C94A8; font-weight: 400; }   /* the HUD keeps its own paint */
-
-  .stat .val.up { color: var(--green); } .stat .val.down { color: #FF7A1A; }   /* the HUD keeps its own paint */
-  /* the figure shakes itself as it rolls; anchored right so the number's edge stays put */
-  .stat .val.bump { animation: cashbump .5s cubic-bezier(.25,.8,.35,1); transform-origin: 100% 50%; }
-  @keyframes cashbump {
-    0%   { transform: none; }
-    15%  { transform: translate(-3px, -3px) scale(1.10) rotate(-1.6deg); }
-    32%  { transform: translate(3px, 1px) scale(1.04) rotate(1.3deg); }
-    50%  { transform: translate(-2px, -1px) scale(1.02) rotate(-.8deg); }
-    68%  { transform: translate(1.2px, 0) rotate(.45deg); }
-    84%  { transform: translate(-.5px, 0) rotate(-.2deg); }
-    100% { transform: none; }
-  }
 
   /* Whole UI scales to the window so a round is always visible without scrolling — see
      fitToScreen(): #app is laid out at window-size / fit and scaled back down, so the header
@@ -900,91 +859,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     font-family: var(--mono); font-size: 13px; font-weight: 700;
   }
   .info:hover, .info.open { background: var(--orange); color: #16130f; }
-  /* small panels that pop up over a bottom-bar button instead of covering the screen */
-  .popover {
-    position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%);
-    z-index: 30; min-width: 250px; background: var(--panel); border: 2px solid var(--orange);
-    padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.55); font-family: var(--legible);
-  }
-  .popover::after {   /* the little arrow pointing at its button */
-    content: ""; position: absolute; top: 100%; left: 50%; margin-left: -7px;
-    border: 7px solid transparent; border-top-color: var(--orange);
-  }
-  .popover { --px: -50%; transform-origin: 50% 100%; animation: popin .38s cubic-bezier(.2,.9,.3,1.35); }
-  .popover.right { left: auto; right: -4px; --px: 0%; transform: none; transform-origin: calc(100% - 17px) 100%; }
-  @keyframes popin {   /* display toggles restart it, so every open pops */
-    0%   { transform: translateX(var(--px)) scale(.55); opacity: 0; }
-    55%  { transform: translateX(var(--px)) scale(1.06); opacity: 1; }
-    75%  { transform: translateX(var(--px)) scale(.98); }
-    100% { transform: translateX(var(--px)) scale(1); }
-  }
-  .popover.right::after { left: auto; right: 10px; margin-left: 0; }
-  .popover[hidden] { display: none; }
-  /* The auto play picker (HUD v3, 2026-11-03): plain UI in the HUD's own paint - 0.5 black, the
-     greyish-purple outline (.hudpop, with the bar's rules) - rising out of the bar over the Auto
-     tab (placePop), its pointer on the tab: a title, the rules line, the counts as a plain row of
-     choices (.autoopts) and Start. */
-  #autoPop { width: 300px; min-width: 0; padding: 14px 16px 16px; text-align: center; }
-  #autoPop .poptitle {
-    margin: 0 0 6px; font-family: var(--hud-font); font-weight: 600; font-size: 14px; line-height: 1.2;
-    letter-spacing: .16em; text-transform: uppercase; color: var(--hud-soft);
-  }
-  #autoPop .popsub { margin: 0 0 12px; font-family: var(--hud-font); font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--hud-ink); }
-  #autoPop .popsub b { color: #fff; font-weight: 700; }
-  .poptitle { font-family: var(--disp); font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--orange); margin-bottom: 6px; }
-  .popsub { font-size: 11.5px; color: #9C94A8; margin-bottom: 8px; line-height: 1.5; }
-  .popover .infoclose { font-size: 13px; padding: 10px 20px 9px; }
-  .popover .infoclose.ghost { background: transparent; color: #9C94A8; border-color: #3A3444; }
-  /* --- sound, music and information: sprayed boxes, each audio one opening a drag bar --- */
-  /* this box is sprayed without a drip, so unlike the bet stepper its painted panel really
-     is centred and the glyph can sit dead middle */
-  /* greyed while a round runs, the same as the bet stepper: the paint and the glyph both dull */
-/* that bus is at zero */
-
-  /* The volume panel (HUD v3, 2026-11-03): one panel over the speaker tab with a plain slider per
-     bus - Sound and Music - each with its name and its level, in the HUD's paint (.hudpop). Placed
-     from JS (placePop) like the auto play picker. Zero on a slider is that bus's mute; the speaker
-     tab shows the muted speaker only when both are at zero. */
-  .vpop[hidden] { display: none; }   /* a display rule outranks the hidden attribute */
-  /* small, rising out of the bar between it and the board (owner, 2026-11-03: not out to the side) */
-  #volPop { width: 220px; padding: 7px 13px 6px; display: grid; gap: 0; }
-  #volPop[hidden] { display: none; }
-  #volPop.leaving[hidden] { display: grid; }
-  .vrow { display: grid; grid-template-columns: 50px minmax(0, 1fr) 26px; align-items: center; gap: 9px; }
-  .vpop .vlbl {
-    margin: 0; text-align: left; white-space: nowrap; text-shadow: none;
-    font-family: var(--hud-font); font-weight: 600; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--hud-soft);
-  }
-  .vnum { font-family: var(--hud-font); font-weight: 700; font-size: 13px; color: #fff; text-align: right; font-variant-numeric: tabular-nums; }
-  /* the slider's box is the hit area and the box the drag measures; the track runs its full width */
-  .vbar { position: relative; height: 28px; cursor: pointer; touch-action: none; }
-  .vbar:focus-visible { outline: none; }
-  .vwell {
-    position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px;
-    border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, .16);
-  }
-  .vfill {
-    position: absolute; left: 0; top: 0; bottom: 0; width: var(--v, 0%);
-    background: var(--hud-on); border-radius: inherit; pointer-events: none; transition: width .14s ease-out;
-  }
-  .vknob {
-    position: absolute; top: 50%; left: var(--v, 0%); width: 16px; height: 16px; margin: -8px 0 0 -8px;
-    border-radius: 50%; background: #fff; border: 2px solid var(--hud-line); box-shadow: 0 2px 6px rgba(0, 0, 0, .45);
-    pointer-events: none; transition: left .14s ease-out, transform .12s ease;
-  }
-  .vbar.dragging .vfill, .vbar.dragging .vknob { transition: transform .12s ease; }
-  .vbar:hover .vknob, .vbar.dragging .vknob { transform: scale(1.12); }
-  .vbar:focus-visible .vknob { box-shadow: 0 0 0 3px rgba(255, 255, 255, .55), 0 2px 6px rgba(0, 0, 0, .45); }
-  @media (prefers-reduced-motion: reduce) { .vfill, .vknob { transition: none; } }
-  @media (max-width: 620px) {
-    .bottom { gap: 10px; padding: 12px 12px; }
-    .sidebtn { width: 36px; height: 36px; }
-    #betVal { min-width: 104px; font-size: 14px; }
-    .stat .val { font-size: 14px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .vpop { animation: none !important; }
-  }
   /* Required disclosure — has to be reachable from inside the game, not just the lobby. */
   .infowrap {
     position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
@@ -994,7 +868,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   /* a menu on its way out (showMenu): closed already, but still drawn - and out of reach of the
      pointer - for the fifth of a second it takes to shrink away */
   .infowrap.leaving[hidden] { display: flex; }
-  .popover.leaving[hidden], .vpop.leaving[hidden] { display: block; }
   .leaving { pointer-events: none; }
   /* The panel stands on the sprayed plate: its thin violet band is the art's own, held at its
      proportions by the border-image while the charcoal ground stretches to whatever height the
@@ -1163,26 +1036,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   html .infopanel::-webkit-scrollbar { width: 10px; }
   html .infopanel::-webkit-scrollbar-thumb { background: rgba(196, 188, 210, .32); border-radius: 99px; border: 3px solid transparent; background-clip: padding-box; }
   @media (max-width: 640px) { html .infopanel .paytable, html .infopanel .kvgrid { grid-template-columns: 1fr; } }
-  /* auto play counts (HUD v3, 2026-11-03): a plain row of choices, the chosen one outlined in lime */
-  .autoopts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
-  .autoopts button {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    height: 54px; padding: 0; cursor: pointer; color: var(--hud-ink); text-shadow: none;
-    background: rgba(255, 255, 255, .05); border: 2px solid var(--hud-line); border-radius: 12px;
-    transition: background-color .15s, border-color .15s, transform .12s;
-  }
-  .autoopts button b { font-family: var(--hud-font); font-weight: 700; font-size: 20px; line-height: 1; }
-  .autoopts button small {
-    font-family: var(--hud-font); font-weight: 600; font-size: 9.5px; line-height: 1; letter-spacing: .14em;
-    text-transform: uppercase; color: var(--hud-soft);
-  }
-  .autoopts button:hover:not(:disabled) { background: rgba(255, 255, 255, .1); border-color: var(--hud-hi); }
-  .autoopts button.on, .autoopts button.on:hover:not(:disabled) { border-color: var(--hud-on); background: rgba(255, 213, 74, .14); color: #fff; }
-  .autoopts button.on small { color: var(--hud-on); }
-  .autoopts button:active:not(:disabled) { transform: scale(.95); }
-  .autoopts button:disabled { opacity: .4; cursor: default; }
-  #autoPop .autoopts button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) { .autoopts button { transition: none !important; } }
   /* autoplay: the twin-arrow icon button; while running it shows the rounds left and turns */
   .info.auto { width: auto; min-width: 34px; height: 34px; padding: 0 8px; display: inline-flex; align-items: center; gap: 6px; }
   .info.auto svg { width: 18px; height: 18px; fill: currentColor; stroke: currentColor; stroke-width: 2.6; stroke-linecap: butt; }
@@ -1249,9 +1102,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .infoclose.ghost { background: transparent; color: var(--ink-soft); border-color: var(--line); margin-left: 10px; }
   .infopanel .cost { font-family: var(--mono); font-size: 22px; font-weight: 700; letter-spacing: .12em; color: var(--gold); margin: 0 0 16px; }
   .info.off { opacity: .65; }
-  /* a ten-figure balance (ARS, IDR...) must never push the header off the popout */
-  .stat .val.long { font-size: 17px; letter-spacing: .1em; }
-  .stat .val.vlong { font-size: 13px; letter-spacing: .06em; }
   table.hist { width: 100%; border-collapse: collapse; font-family: var(--legible); font-size: 12px; margin-bottom: 6px; }
   table.hist td, table.hist th { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
   table.hist th { color: var(--ink-soft); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
@@ -1862,30 +1712,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 480px;
   }
   .ticker b { color: var(--ink); }
-  /* What the player has to see - not enough balance, no connection, an RGS error, a round
-     being resumed. The ticker above stays hidden (the board face is clean), so these float
-     over the foot of the board for a few seconds. They sit outside #app, so they never shrink
-     with the fit-to-screen scale and stay readable on the smallest popout. */
-  /* (2026-11-23, owner: "make the alerts hud for power on / power off and everything else match the color /
-     transparency / font and scheme of our hud and make it thinner and longer and sits underneath the board") One thin
-     long strip in the HUD's own fill, outline, face and caps, laid along the foot of the board (notice() places it
-     from the frame's rect: as wide as the board, just under its bottom log). An error keeps the HUD's look with a red
-     outline and may run to two lines. */
-  .notice {
-    position: fixed; left: 50%; bottom: max(15vh, 84px); z-index: 45; box-sizing: border-box;
-    width: min(92vw, 560px); max-width: 96vw; padding: 3px 20px 3px; border-radius: 999px;
-    background: var(--hud-fill, rgba(16, 22, 48, .88)); border: 2px solid var(--hud-line, #000); box-shadow: none;
-    font-family: var(--hud-font, "Fredoka", sans-serif); font-weight: 600; font-size: clamp(9.5px, 1.75vh, 14px); line-height: 1.3;
-    letter-spacing: .14em; text-transform: uppercase; color: var(--hud-soft, #c9d4ee);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    text-align: center; pointer-events: none;
-    opacity: 0; transform: translate(-50%, -6px);
-    transition: opacity .2s ease, transform .25s cubic-bezier(.2, .9, .3, 1.2);
-  }
-  .notice.on { opacity: 1; transform: translate(-50%, 0); }
-  .notice b { color: var(--hud-ink, #fbf8ee); font-weight: 700; }
-  .notice.err { border-color: #ff5a5a; white-space: normal; border-radius: 14px; }
-  .notice.err b { color: #ffb3b3; }
   /* nothing can be played without a session: the connection error sits over everything,
      the opening screens included */
   #errorWrap { z-index: 70; }
@@ -1971,10 +1797,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      are on scale, so the two never fight. */
   #fsCard { display: none; --acc: #FF7A1A; --glow: 255, 42, 61; text-align: center; }
   #fsCard.x { --acc: #5B8CFF; --glow: 91, 140, 255; }
-  #fsCard.on { display: block; transform-origin: 50% 0; animation: fsIn .8s cubic-bezier(.3, .9, .4, 1) .35s both; }
-  #fsCard.leaving { animation: fsOut .42s cubic-bezier(.5, 0, .9, .5) forwards; }
-  @keyframes fsIn { 0% { translate: 0 -150px; rotate: -4deg; opacity: 0; } 12% { opacity: 1; } 58% { translate: 0 8px; rotate: 2.2deg; } 76% { translate: 0 -3px; rotate: -1deg; } 90% { rotate: .4deg; } 100% { translate: 0 0; rotate: 0deg; opacity: 1; } }
-  @keyframes fsOut { 0% { translate: 0 0; rotate: 0deg; opacity: 1; } 25% { translate: 0 6px; rotate: -1.5deg; } 100% { translate: 0 -160px; rotate: 3deg; opacity: 0; } }
   .fsplate {
     /* 86px tall (it was 74): the rim bands are drawn to the plate's height, and at 74 the BONUS WIN
        figures sat on the bottom one (2026-11-03 QA) */
@@ -1996,10 +1818,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   #fsNow .cur { display: inline-block; font-size: 34px; line-height: 1; }
   #fsNow .of { font-size: 22px; color: var(--acc); -webkit-text-stroke-width: 4px; }
   #fsNow .tot { font-size: 24px; }
-  #fsNow .cur.tick { animation: fsTick .5s cubic-bezier(.2, 1.4, .3, 1); }
-  @keyframes fsTick { 0% { scale: 1.75; color: var(--acc); } 100% { scale: 1; color: #fff; } }
-  .fsplate.retrig { animation: fsRetrig .6s cubic-bezier(.2, 1.4, .3, 1); }
-  @keyframes fsRetrig { 0% { scale: 1; } 25% { scale: 1.16; } 100% { scale: 1; } }
   .fsplus {
     position: absolute; left: 50%; top: 0; z-index: 3; pointer-events: none; white-space: nowrap;
     font-family: "Fredoka", var(--num); font-weight: 700; font-size: 30px; color: var(--acc);
@@ -2038,125 +1856,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     .fsplus { font-size: 60px; -webkit-text-stroke-width: 9px; }
   }
   .muted { color: var(--ink-soft); font-size: 12px; }
-
-  /* bottom bar */
-  .bottom {
-    position: relative;   /* every pop-up anchors to the whole bar, not to its own button */
-    display: flex; align-items: flex-end; justify-content: space-between; gap: 18px;
-    flex-wrap: wrap; padding: 14px 20px;   /* transparent — the wall shows straight through */
-  }
-  /* taken out of the flow so it is centred on the bar itself - the clusters either side are
-     never the same width, so a flex middle would sit off-centre */
-  /* While a win is up the bar gets out of its way: a little hop, then it drops off the bottom
-     of the screen (--hud-drop = far enough to clear it, measured by hudAway), and when the win
-     goes it springs back up past its place and settles. On `translate`, so nothing it carries
-     on transform is touched; the bar can't be used while it is away or on its way back. */
-  .bottom.away { animation: hudDrop .55s forwards; pointer-events: none; }
-  .bottom.back { animation: hudPop .7s both; pointer-events: none; }
-  @keyframes hudDrop {
-    0%   { translate: 0 0; rotate: 0deg; animation-timing-function: cubic-bezier(.2,.8,.4,1); }
-    22%  { translate: 0 -12px; rotate: 0deg; animation-timing-function: cubic-bezier(.55,0,.9,.35); }
-    100% { translate: 0 var(--hud-drop, 160px); rotate: -1.2deg; }
-  }
-  @keyframes hudPop {
-    0%   { translate: 0 var(--hud-drop, 160px); rotate: 1deg; animation-timing-function: cubic-bezier(.15,.65,.3,1); }
-    58%  { translate: 0 -16px; rotate: -.4deg; animation-timing-function: ease-in-out; }
-    78%  { translate: 0 6px; rotate: .15deg; animation-timing-function: ease-in-out; }
-    90%  { translate: 0 -2px; rotate: 0deg; animation-timing-function: ease-in-out; }
-    100% { translate: 0 0; rotate: 0deg; }
-  }
-  @media (prefers-reduced-motion: reduce) { .bottom.away, .bottom.back { animation: none; } }
-
-  /* the two square controls stack down the left of the spin plate, as in the reference */
-  .sidebtn {
-    position: relative; width: 42px; height: 42px; padding: 0; border: 0; font-size: 0;
-    background: none center / 100% 100% no-repeat;
-    transition: transform .12s cubic-bezier(.3,.8,.4,1), filter .12s linear;
-  }
-  .sidebtn::before {
-    content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    background: center / contain no-repeat;
-    filter: drop-shadow(0 1.5px 0 rgba(0,0,0,.6)) drop-shadow(0 0 3px rgba(0,0,0,.45));
-  }
-  .sidebtn.auto::before  { width: 58%; height: 58%; background-image: none; }
-  .sidebtn.rapid::before { width: 34%; height: 64%; background-image: none; }
-  .sidebtn:hover:not(:disabled) { transform: scale(1.07); filter: brightness(1.12); }
-  .sidebtn:active:not(:disabled) { transform: scale(.93); }
-  /* armed: the box brightens and the glyph lights up in its own paint */
-  .sidebtn.on { filter: brightness(1.22) saturate(1.12); }
-  .sidebtn.on::before { filter: drop-shadow(0 0 8px rgba(255, 122, 26, .95)) drop-shadow(0 1.5px 0 rgba(0,0,0,.6)); }
-  /* greyed while a round runs, armed or not: the choice is kept, only the press is off */
-  .sidebtn:disabled, .sidebtn.on:disabled { filter: grayscale(.95) brightness(.7); opacity: .6; cursor: default; }
-  .sidebtn:disabled::before, .sidebtn.on:disabled::before { filter: grayscale(1) drop-shadow(0 1.5px 0 rgba(0,0,0,.6)); }
-  /* the rounds left: a gold bubble that reads at a glance - the solid money face (the hollow
-     one vanished at this size), black-ringed against the plate, with a glow to catch the eye */
-  .sidebtn #autoN {
-    position: absolute; right: -3px; top: -3px; z-index: 2;
-    display: flex; align-items: center; justify-content: center;
-    min-width: calc(22px * var(--hs, 1)); height: calc(22px * var(--hs, 1)); padding: 0 calc(5px * var(--hs, 1));
-    font-family: var(--num); font-size: calc(15px * var(--hs, 1)); font-weight: 400; line-height: 1;
-    color: #16130f; background: var(--gold);
-    border: 2px solid #000; border-radius: 999px;
-    box-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 10px rgba(255, 166, 64, .8);
-  }
-  .sidebtn #autoN[hidden] { display: none; }
-
-  /* sound, music and information live behind the three-line button */
-  @keyframes menupopin {
-    0%   { transform: translateX(-50%) scale(.4); opacity: 0; }
-    60%  { transform: translateX(-50%) scale(1.07); opacity: 1; }
-    100% { transform: translateX(-50%) scale(1); }
-  }
-  /* three sprayed bars, drawn rather than painted — there is no art for this one */
-
-  .betbox #betVal, #betVal { font-family: var(--num) !important; letter-spacing: .06em; text-indent: 0; font-weight: 400; font-size: 19px; }
-  /* The stepper is hand-sprayed art, not type: the cyan-on-magenta box is the button and
-     the glyph is painted inside it. font-size:0 drops the - and + characters the markup
-     still carries for anything that reads the DOM without the stylesheet; the buttons keep
-     their aria-labels, so nothing is lost. */
-  /* The buttons still carry their - and + characters for anything reading the DOM without
-     the stylesheet. Laying the glyph out in flow made that hidden text a second grid row,
-     which pinned the art to the top half of the box and resolved its percentage height
-     against a half-height row; positioning it against the button fixes both.
-     The sprayed box has a drip hanging off its bottom edge, so the painted panel's own
-     centre sits a touch above the middle of the image - the glyph follows the panel, not
-     the image. Measured off the magenta: centre at 47.7% down, 50.4% across. */
-  /* the bar and the cross are nothing like the same shape, so each gets its own box and
-     `contain` letterboxes the art inside it - the bar reads heavy at matching size, so it
-     runs smaller than the cross */
-  #betDown::before { width: 43%; height: 24%; background-image: none; }
-  #betUp::before   { width: 37%; height: 37%; background-image: none; }
-  /* the can presses into the wall and bounces back */
-  /* same treatment as the header figures: the graffiti face sets numerals tight enough to
-     read as one blob, so tracking them apart is what makes the amount legible. The trailing
-     letter-space would pull centred text left, so half of it comes back as an indent. */
-  #betVal {
-    font-family: var(--mono); font-size: 16px; font-weight: 700;
-    min-width: 132px; text-align: center;
-    /* .34em here is the same ~5.5px gap the 25px header figures get from .22em — matched in
-       pixels rather than ems, or the smaller type reads tighter than the numbers above it */
-    letter-spacing: .34em; text-indent: .17em; font-variant-numeric: tabular-nums;
-  }
-  .spin {
-    font-family: var(--disp); font-size: 20px; text-transform: uppercase; letter-spacing: .04em;
-    background: var(--spray); color: #fff; border: 2px solid var(--spray);
-    padding: 12px 42px;
-  }
-  /* kicks on every press — full strength, this one is the player's own input, not ambient */
-  .spin.punch { animation: spinpunch .34s cubic-bezier(.25,.8,.35,1); }
-  @keyframes spinpunch {
-    0%   { transform: none; }
-    18%  { transform: scale(.93) rotate(-1.6deg); }
-    40%  { transform: scale(1.09) rotate(1.4deg); }
-    60%  { transform: scale(.985) rotate(-.9deg); }
-    78%  { transform: scale(1.02) rotate(.5deg); }
-    100% { transform: none; }
-  }
-  .spin:hover:not(:disabled) { background: var(--spray-deep); }
-  .buy {
-    font-family: var(--mono); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
-    background: var(--panel2); color: var(--gold); border: 2px solid var(--gold); padding: 10px 14px;
-  }
 
   /* Bonus chooser — a card in the middle of the screen that drifts very slightly, so it
      reads as floating over the game rather than pinned to it. The pop-in lives on the
@@ -2256,68 +1955,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 /* the glyph is in the art */
   #bonusBetUp   { background-image: none; }
   #bonusBetDown { background-image: none; }
-  /* The lettered buttons - the Bonus panel's PLAY, the auto play picker's START: the word itself,
-     lettered like BONUS in white with black ink and drips (art/letters/, tools/letter_art/make.py
-     play start), on a dark card like the FS and XFS cards. The sprayed yellow plate they sat on
-     shouted over the panels around them. */
-  .wordbtn {
-    position: relative; display: block; margin: 0 auto; aspect-ratio: 2.805;
-    background: rgba(12, 10, 16, .74); border: 2px solid rgba(0, 0, 0, .5); border-radius: 13px;
-    padding: 0 8%; cursor: pointer;
-    /* words shown instead of the art (Play's "Not enough balance"), in its colours: white, black line */
-    font-family: var(--label); font-size: 17px; line-height: 1.15; letter-spacing: .08em;
-    text-transform: uppercase; color: #fff;
-    -webkit-text-stroke: 3px #000; paint-order: stroke fill; text-shadow: 0 3px 0 #000;
-    transition: transform .14s cubic-bezier(.3,.8,.4,1), border-color .18s, box-shadow .18s;
-  }
-  /* the word is the art (--word); it stays in the markup at font-size 0 for screen readers */
-  .wordbtn.art { font-size: 0; color: transparent; -webkit-text-stroke: 0; text-shadow: none; }
-  .wordbtn.art::after {
-    content: ""; position: absolute; inset: 9% 14% 3%;
-    background: var(--word) center / contain no-repeat;
-    filter: drop-shadow(0 3px 5px rgba(0,0,0,.45));
-    transition: scale .18s cubic-bezier(.3,.9,.4,1.3);
-  }
-  .wordbtn:hover:not(:disabled) {
-    transform: scale(1.04); border-color: rgba(255, 255, 255, .6);
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, .14), 0 0 20px rgba(255, 255, 255, .22);
-  }
-  .wordbtn.art:hover:not(:disabled)::after { scale: 1.06; }
-  .wordbtn:active:not(:disabled) { transform: scale(.96); }
-  .wordbtn:disabled { opacity: .6; cursor: default; }
-  #autoPop #autoYes { --b1: #E4FC84; --b2: #9CE424; --b3: #4a840a; --glow: 108, 252, 84; }   /* the HUD keeps its own paint */
-  /* PLAY (owner, 2026-10-27): a real button - a fat sticker slab in the chosen card's paint, lime
-     for the Bonus and violet for the Extreme Bonus (paintBonus switches .purple), lit from the
-     upper left with a lower lip to press, glowing, a band of light sweeping across it now and
-     then. Out of reach ("Not enough balance") it stays the dark slab it was. The auto play
-     picker's START is the same button in lime, a size down (--go-h, --go-r, --go-ink). */
-  .bonusgo:not(:disabled), #autoPop #autoYes:not(:disabled) {
-    aspect-ratio: auto; height: var(--go-h, clamp(58px, 9.5vh, 78px)); overflow: hidden;
-    background: linear-gradient(180deg, var(--b1) 0%, var(--b2) 44%, var(--b3) 100%);
-    border: 3px solid #0b0a0d; border-radius: var(--go-r, 20px);
-    box-shadow: inset 0 3px 0 rgba(255, 255, 255, .6), inset 0 -6px 0 rgba(0, 0, 0, .28), 0 6px 0 #0b0a0d, 0 0 26px rgba(var(--glow), .55);
-    color: #fff; -webkit-text-stroke: var(--go-ink, 7px) #0b0a0d; paint-order: stroke fill; text-shadow: 0 4px 0 #0b0a0d;
-  }
-  .bonusgo:not(:disabled)::before, #autoPop #autoYes:not(:disabled)::before {
-    content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 34%; pointer-events: none;
-    background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .5) 50%, rgba(255, 255, 255, 0));
-    transform: translateX(-160%) skewX(-14deg); animation: playSheen 3.6s cubic-bezier(.45, 0, .55, 1) infinite;
-  }
-  @keyframes playSheen { 0%, 52% { transform: translateX(-160%) skewX(-14deg); } 100% { transform: translateX(420%) skewX(-14deg); } }
-  .bonusgo:hover:not(:disabled), #autoPop #autoYes:hover:not(:disabled) {
-    transform: scale(1.04); border-color: #0b0a0d;
-    box-shadow: inset 0 3px 0 rgba(255, 255, 255, .6), inset 0 -6px 0 rgba(0, 0, 0, .28), 0 6px 0 #0b0a0d, 0 0 40px rgba(var(--glow), .85);
-  }
-  .bonusgo:active:not(:disabled), #autoPop #autoYes:active:not(:disabled) {
-    transform: translateY(4px) scale(.98);
-    box-shadow: inset 0 3px 0 rgba(255, 255, 255, .5), inset 0 -3px 0 rgba(0, 0, 0, .28), 0 2px 0 #0b0a0d, 0 0 20px rgba(var(--glow), .5);
-  }
-  /* keyboard focus on either: a white ring outside the button's own black line */
-  .bonusgo:focus-visible, #autoPop #autoYes:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-  #autoPop #autoYes { width: 100%; --go-h: 54px; --go-r: 16px; --go-ink: 5.5px; }
-  /* PLAY and START are set in type now, in LLambozy (the "Not enough balance" state keeps its own face) */
-  .bonusgo:not(:disabled), #autoPop #autoYes { font-family: "LLambozy", var(--label); font-size: 46px; letter-spacing: .06em; line-height: 1; padding: 0; justify-content: center; }
-  #autoPop #autoYes { font-size: 34px; }
   /* a phone keeps the two cards side by side, each a size down, so the whole buy fits one screen
      (upright only: a narrow window lying on its side, like the 400x225 popout, takes the sideways
      layout below instead) */
@@ -2344,311 +1981,8 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      design width here and fitBonus scales it to the window, width and height both. */
 
   @media (prefers-reduced-motion: reduce) {
-    .bonuspop, .bonuspanel, .bonuscard .nhalo, .bonuscard .ntube, .bonusgo::before, #autoPop #autoYes::before { animation: none !important; }
+    .bonuspop, .bonuspanel, .bonuscard .nhalo, .bonuscard .ntube { animation: none !important; }
   }
-  /* --- 2026-09-17 art buttons: spin plate+arrows, skip overlay, bonus plate+text --- */
-  .spinwrap { position: relative; display: inline-flex; }
-  .spinbtn {
-    /* the plate is a wide sprayed parallelogram, 560x273 - keep that ratio or it shears
-       on top of the shear the art already has */
-    position: relative; width: 192px; height: 94px;
-    background: none !important; border: none !important; padding: 0 !important;
-    overflow: visible; color: transparent; font-size: 0; cursor: pointer;
-  }
-  .spinbtn::before {
-    content: ""; position: absolute; inset: 0;
-    background: none center/contain no-repeat;
-    transition: scale .18s ease;
-  }
-  .spinbtn::after {
-    content: ""; position: absolute; inset: 20% 35%;
-    background: none center/contain no-repeat;
-    filter: drop-shadow(0 3px 5px rgba(0,0,0,.45));
-    animation: btnFloat 3.8s ease-in-out infinite;
-    transition: scale .18s cubic-bezier(.3,.9,.4,1.3);
-  }
-  .spinbtn:hover:not(:disabled)::after { scale: 1.13; }
-  /* the plate lifts under the pointer whichever button is showing on it, spin or skip */
-  .spinwrap:hover .spinbtn::before { scale: 1.04; }
-
-
-  /* BUY BONUS, built in CSS (owner, 2026-11-17: "make this look more proffecional"): the game's orange in a clean
-     gradient with a dark rim and a light inner edge, a soft gloss on its upper half, real lettering - a small navy BUY
-     over a bold outlined white BONUS - and a slow sheen that sweeps across it now and then. No wobble, no sparkle. */
-  .bonusbtn {
-    position: relative; width: calc(156px * var(--hs, 1)); height: calc(74px * var(--hs, 1));
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
-    padding: 0 !important; overflow: hidden; cursor: pointer; isolation: isolate;
-    border: calc(3px * var(--hs, 1)) solid #0C0C12 !important; border-radius: calc(16px * var(--hs, 1));
-    background: linear-gradient(180deg, #FFB25E 0%, #FF8A2A 40%, #F0640F 72%, #C9480A 100%) !important;
-    box-shadow: inset 0 0 0 calc(2px * var(--hs, 1)) rgba(255, 226, 180, .55), inset 0 calc(-4px * var(--hs, 1)) 0 rgba(120, 30, 0, .35),
-                0 calc(6px * var(--hs, 1)) calc(14px * var(--hs, 1)) rgba(0, 0, 0, .55), 0 0 calc(16px * var(--hs, 1)) rgba(255, 122, 26, .45);
-    font-family: "Fredoka", var(--num); text-transform: uppercase; color: #fff; line-height: 1;
-    transition: scale .18s ease, box-shadow .18s ease, filter .18s ease;
-  }
-  .bonusbtn::before {   /* the gloss on the upper half */
-    content: ""; position: absolute; inset: 0 0 52% 0; z-index: -1; pointer-events: none;
-    background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .04));
-    border-radius: inherit;
-  }
-  .bonusbtn::after {    /* the sheen, crossing every few seconds */
-    content: ""; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 38%; z-index: 2; pointer-events: none;
-    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .38), transparent);
-    transform: skewX(-18deg); animation: bonusSheen 5.5s ease-in-out infinite;
-  }
-  @keyframes bonusSheen { 0%, 62% { left: -60%; } 100% { left: 125%; } }
-  .bonusbtn .bb1 {
-    font-size: calc(14px * var(--hs, 1)); font-weight: 700; letter-spacing: .24em; padding-left: .24em;
-    color: #1a1240; text-shadow: 0 1px 0 rgba(255, 220, 170, .55);
-  }
-  .bonusbtn .bb2 {
-    font-size: calc(27px * var(--hs, 1)); font-weight: 700; letter-spacing: .05em; margin-top: calc(1px * var(--hs, 1));
-    color: #fff; -webkit-text-stroke: calc(1.4px * var(--hs, 1)) #0C0C12; paint-order: stroke fill;
-    text-shadow: 0 calc(3px * var(--hs, 1)) 0 #0C0C12;
-  }
-  .bonusbtn:hover:not(:disabled) { scale: 1.04; filter: brightness(1.08); }
-  .bonusbtn:active:not(:disabled) { scale: .97; }
-  /* the base game's neon overlay for its old button plate is retired: the Falcos BUY BONUS plate carries
-     its own red neon, so the glow layer stays empty (kept so its animation hooks still find it) */
-  .bonusbtn .bglow, .bonuspanel h3 .bglow {
-    position: absolute; inset: -14% -14%; z-index: 0; pointer-events: none; display: none;
-    mix-blend-mode: screen; transition: scale .18s ease;
-    animation: neonSign 13s infinite;   /* one short stutter a cycle (it was two every 4.3 s: owner, 2026-10-30) */
-  }
-  @keyframes neonSign {   /* a slow breath through the tube, and once a cycle a short stutter as the gas catches */
-    0%, 100% { opacity: .75; filter: brightness(1); }
-    35%   { opacity: .9; filter: brightness(1.12); }
-    68%   { opacity: .8; filter: brightness(1); }
-    70%   { opacity: 1; filter: brightness(1.3); }
-    71%   { opacity: .4; filter: brightness(.85); }
-    72.5% { opacity: 1; filter: brightness(1.25); }
-    76%   { opacity: .85; filter: brightness(1.05); }
-  }
-  .bonusbtn:disabled .bglow { animation: none; opacity: .3; }
-  @media (prefers-reduced-motion: reduce) { .bonusbtn .bglow, .bonuspanel h3 .bglow { animation: none; opacity: .85; } }
-  /* the press's bounce rides on the drift (same first name, so the drift carries on unbroken) */
-  .bonusbtn.clicked { animation: btnBounce2 .34s cubic-bezier(.3,.7,.4,1.4); }
-  .bonusbtn:disabled { opacity: 1; }   /* nothing greys during a round: the panel itself gates what is affordable */
-
-  @keyframes btnFloat {
-    0% { translate: 0 0; rotate: 0deg; } 25% { translate: 2px -3px; rotate: .8deg; }
-    50% { translate: -1px 2px; rotate: -.6deg; } 75% { translate: -3px -1px; rotate: .4deg; }
-    100% { translate: 0 0; rotate: 0deg; }
-  }
-  @keyframes spin360 { from { rotate: 0deg; } to { rotate: 360deg; } }
-  @keyframes btnBounce2 { 0% { scale: 1; } 30% { scale: .9; } 65% { scale: 1.07; } 100% { scale: 1; } }
-  @media (prefers-reduced-motion: reduce) {
-    .spinbtn::after, .bonusbtn::after, .bonusbtn { animation: none !important; }
-    .bonusbtn::after { display: none; }
-  }
-  /* ---------- the bar (HUD v3, 2026-11-03) ----------
-     The owner's reference, made simple: one long bar with a pointed left end and the spin hexagon
-     over its right end - ONE vector silhouette (.hudshape; buildHud() in the controls script writes
-     its path) - with two tabs hugging each end, menu and sound on the left, Rapid and Auto on the
-     right, each its own vector shape (.tabshape) a few units clear of it, so the gaps follow the
-     silhouette. All of it 0.5 black with a thin greyish-purple outline; the icons and figures white,
-     lime for what is on; the numbers and the BALANCE / BET labels in Fredoka. The geometry is in
-     design units: buildHud() sets the frame's size (--hud-fw / --hud-fh, one unit = 1px x --hs) and
-     every piece's box in % of the frame, so the whole HUD scales as one and stays crisp. The pop-ups
-     it opens (.hudpop: auto play, volume) and the rules panel rise out of it in the same paint. */
-  :root {
-    --hud-fill: rgba(38, 37, 41, .5);   /* a slightly greyish black, half see-through (owner, 2026-11-03) */
-    --hud-line: #000;           /* the outline: black */
-    --hud-hi: #fff;             /* the outline under the pointer, or with its pop-up open: white (owner, 2026-11-03) */
-    --hud-on: #FFD54A;          /* Rapid / Auto on, the chosen option (the spin's pressed ring is white) */
-    --hud-ink: #f4f1f8;
-    --hud-soft: #c4bcd2;
-    --hud-font: "Fredoka", "Segoe UI", Roboto, Arial, sans-serif;
-    /* the glyphs, drawn as masks so they take the button's colour */
-    --i-menu: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round'><path d='M4 6.5h16M4 12h16M4 17.5h16'/></svg>");
-    --i-sound: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'><path d='M3.5 9.2h3.6L12 5v14l-4.9-4.2H3.5z' stroke-width='1.6'/><path d='M15.6 8.8a4.6 4.6 0 0 1 0 6.4M18.4 6a8.6 8.6 0 0 1 0 12' fill='none' stroke-width='2.2'/></svg>");
-    --i-mute: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'><path d='M3.5 9.2h3.6L12 5v14l-4.9-4.2H3.5z' stroke-width='1.6'/><path d='M15.5 9.5l5 5M20.5 9.5l-5 5' fill='none' stroke-width='2.4'/></svg>");
-    --i-bolt: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='1.4' stroke-linejoin='round'><path d='M13.6 2.5 5 13.7h6.3L10.2 21.5l8.8-11.4h-6.4z'/></svg>");
-    --i-play: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'><path d='M7.5 4.8v14.4L19.6 12z'/></svg>");
-    --i-stop: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='6' y='6' width='12' height='12' rx='2.6'/></svg>");
-    --i-plus: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg>");
-    --i-minus: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round'><path d='M5 12h14'/></svg>");
-    --i-spin: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M19.5 12.6A7.6 7.6 0 1 1 17.4 6.6'/><path d='M18.4 2.6v4.6h-4.6'/></svg>");
-    /* the spin hexagon's inner ring, and the same lit while a round plays */
-    --spin-hex: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 148 128'><path d='M39 4h70l35 60-35 60H39L4 64z' fill='%23fff' fill-opacity='.05' stroke='%23fff' stroke-opacity='.2' stroke-width='3' stroke-linejoin='round'/></svg>");
-    --spin-hex-on: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 148 128'><path d='M39 4h70l35 60-35 60H39L4 64z' fill='%23fff' fill-opacity='.08' stroke='%23fff' stroke-opacity='.95' stroke-width='3.5' stroke-linejoin='round'/></svg>");   /* pressed: a white outline, glowing (owner, 2026-11-03) */
-  }
-  .bottom { justify-content: center; padding: 10px 16px 16px; }
-  .hud { display: flex; justify-content: center; width: 100%; }
-  /* the Bonus button sits in the corner, out of the row, so the HUD itself is what is centred */
-  .hud .bonusbtn { position: absolute; left: 16px; bottom: 14px; margin: 0; }
-  .hudframe {
-    position: relative; flex: none;
-    width: calc(var(--hud-fw, 790) * var(--hs, 1) * 1px);
-    aspect-ratio: var(--hud-fw, 790) / var(--hud-fh, 136);
-  }
-  .hudframe > * { position: absolute; }   /* every piece is placed by buildHud(), in % of the frame */
-  .hudshape, .tabshape { inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-  .tabshape { position: absolute; }
-  .hudshape path, .tabshape path {
-    fill: var(--hud-fill); stroke: var(--hud-line); stroke-width: 4; stroke-linejoin: round;
-    transition: fill .15s ease, stroke .15s ease;
-  }
-  /* the four tabs: the shape, and the glyph in the middle of it */
-  .hudframe .hudbtn, .hudframe .sidebtn {
-    z-index: 2; padding: 0; border: 0; background: none; font-size: 0; color: var(--hud-ink);
-    cursor: pointer; filter: none; opacity: 1;
-    transition: transform .12s cubic-bezier(.3, .8, .4, 1);
-  }
-  .hudframe .hudbtn::before, .hudframe .sidebtn::before {
-    content: ""; position: absolute; left: 50%; top: 50%; z-index: 1;
-    width: calc(30px * var(--hs, 1)); height: calc(30px * var(--hs, 1)); transform: translate(-50%, -50%);
-    background: currentColor; filter: none;
-    -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
-    transition: background-color .15s ease, opacity .15s ease;
-  }
-  .hudframe .hudbtn.menu   { --icon: var(--i-menu); }
-  .hudframe .hudbtn.audio  { --icon: var(--i-sound); }
-  .hudframe .hudbtn.audio.off { --icon: var(--i-mute); }   /* sound and music both at zero */
-  .hudframe .hudbtn.audio.off::before { opacity: .55; }
-  .hudframe .sidebtn.rapid { --icon: var(--i-bolt); }
-  .hudframe .sidebtn.auto  { --icon: var(--i-play); }
-  .hudframe .sidebtn.auto.on { --icon: var(--i-stop); }      /* running: the press stops it */
-  .hudframe :is(.hudbtn, .sidebtn):hover:not(:disabled) .tabshape path,
-  .hudframe .hudbtn.open .tabshape path { fill: rgba(30, 26, 40, .62); stroke: var(--hud-hi); }
-  .hudframe :is(.hudbtn, .sidebtn):active:not(:disabled) { transform: scale(.93); }
-  /* Rapid armed, Auto running: the glyph and the outline in lime */
-  .hudframe .sidebtn.on, .hudframe .sidebtn.on:disabled { color: var(--hud-on); }
-  .hudframe .sidebtn.on .tabshape path { stroke: var(--hud-on); }
-  .hudframe .sidebtn.on::before { filter: drop-shadow(0 0 5px rgba(255, 213, 74, .75)); }
-  /* nothing greys during a round: a button that cannot act simply does not act */
-  .hudframe button:disabled, .hudframe .sidebtn:disabled, .hudframe .sidebtn.on:disabled, .hudframe .hudbtn:disabled { opacity: 1; cursor: default; filter: none; }
-  .hudframe .sidebtn:disabled::before { filter: none; }
-  .hudframe .sidebtn.on:disabled::before { filter: drop-shadow(0 0 5px rgba(255, 213, 74, .75)); }
-  .hud button:focus { outline: none; }
-  .hud button:focus-visible { outline: none; }
-  .hudframe :is(.hudbtn, .sidebtn):focus-visible .tabshape path { stroke: #fff; }
-  /* the rounds left: a lime bubble on the Auto tab's corner */
-  .hudframe .sidebtn #autoN {
-    position: absolute; right: 4%; top: -16%; z-index: 3;
-    display: flex; align-items: center; justify-content: center;
-    min-width: calc(26px * var(--hs, 1)); height: calc(26px * var(--hs, 1)); padding: 0 calc(7px * var(--hs, 1));
-    font-family: var(--hud-font); font-weight: 700; font-size: calc(15px * var(--hs, 1)); line-height: 1;
-    color: #15131a; background: var(--hud-on); border: calc(2px * var(--hs, 1)) solid rgba(0, 0, 0, .55); border-radius: 999px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, .4);
-  }
-  .hudframe .sidebtn #autoN[hidden] { display: none; }
-  /* inside the bar: BALANCE on the left; BET and its stepper on the right */
-  .hudbar {
-    z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: calc(12px * var(--hs, 1));
-    padding: 0 0 0 calc(8px * var(--hs, 1)); border: 0; filter: none;
-  }
-  .hudstat { display: flex; flex-direction: column; justify-content: center; gap: calc(4px * var(--hs, 1)); line-height: 1; min-width: 0; }
-  .hudstat .lbl, #balanceLbl {
-    font-family: var(--hud-font); font-weight: 600; font-size: calc(14px * var(--hs, 1)); letter-spacing: .16em; text-transform: uppercase;
-    color: var(--hud-soft); text-shadow: none; white-space: nowrap;
-  }
-  .hudstat .lbl .cur { margin-left: .5em; opacity: .7; }
-  .hudstat .val, #balance, #betVal {
-    font-family: var(--hud-font) !important; font-weight: 700; font-size: calc(34px * var(--hs, 1)); line-height: 1;
-    letter-spacing: .01em; text-indent: 0; min-width: 0; text-align: left; white-space: nowrap;
-    color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .3); font-variant-numeric: tabular-nums;
-  }
-  /* long figures step down so a seven-figure balance never crowds the bet */
-  #balance.long, #betVal.long { font-size: calc(28px * var(--hs, 1)); }
-  #balance.vlong, #betVal.vlong { font-size: calc(22px * var(--hs, 1)); }
-  .hudstat.bet { align-items: flex-end; }
-  .hudstat.bet .val, #betVal { text-align: right; }
-  /* the balance flashes green on the way up and red on the way down */
-  #balance.up   { color: var(--fs-green); text-shadow: 0 0 10px rgba(255, 213, 74, .55); }
-  #balance.down { color: #ff4d4d;         text-shadow: 0 0 10px rgba(255, 59, 59, .55); }
-  .hudbar .chip.juris { background: rgba(255, 255, 255, .06); border: 1px solid var(--hud-line); box-shadow: none; padding: 4px 9px; }
-  .hudbet { display: flex; align-items: center; gap: calc(12px * var(--hs, 1)); }
-  .betstep { display: flex; flex-direction: column; gap: calc(6px * var(--hs, 1)); }
-  .betstep button {
-    position: relative; width: calc(40px * var(--hs, 1)); height: calc(40px * var(--hs, 1)); padding: 0; font-size: 0; color: var(--hud-ink);
-    border: calc(2px * var(--hs, 1)) solid var(--hud-line); border-radius: calc(10px * var(--hs, 1));
-    background: rgba(255, 255, 255, .05); filter: none; cursor: pointer;
-    transition: transform .12s cubic-bezier(.3, .8, .4, 1), background-color .15s ease, border-color .15s ease;
-  }
-  #betUp::before, #betDown::before {
-    content: ""; position: absolute; left: 22%; top: 22%; width: 56%; height: 56%; transform: none;
-    background: currentColor; filter: none;
-    -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
-  }
-  #betUp   { --icon: var(--i-plus); background-image: none; }
-  #betDown { --icon: var(--i-minus); background-image: none; }
-  .betstep button:hover:not(:disabled) { background: rgba(255, 255, 255, .12); border-color: var(--hud-hi); transform: none; filter: none; }
-  .betstep button:active:not(:disabled) { transform: scale(.9); }
-  .betstep button:disabled { cursor: default; opacity: 1; }   /* the page-wide disabled dimming does not apply here */
-  .betstep button:focus-visible { border-color: #fff; }
-  /* The spin hexagon: the silhouette's own right end, an inner ring and the circular arrow in it.
-     The arrow turns once on every press (spun) and keeps turning slowly while a round plays out
-     (spinArrows drives --arrows); while the reels are in the air the press is a skip, and the ring
-     and the arrow light up lime (armed). The button kicks on every press (.spin.punch). */
-  .spinwrap { z-index: 3; display: block; margin: 0; filter: none; pointer-events: none; }
-  .spinwrap .spinbtn { pointer-events: auto; }
-  .spinwrap .spinbtn {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);   /* the corners are the tabs' */
-    color: #fff;
-  }
-  .spinbtn::before {
-    inset: 8%; background: var(--spin-hex) center / 100% 100% no-repeat; filter: none;
-    transition: scale .18s ease, filter .2s ease;
-  }
-  .spinbtn::after {
-    inset: 25% 28%; background: currentColor; filter: none;
-    -webkit-mask: var(--i-spin) center / contain no-repeat; mask: var(--i-spin) center / contain no-repeat;
-    rotate: var(--arrows, 0deg);
-    animation: none;
-    transition: scale .18s cubic-bezier(.3, .9, .4, 1.3), background-color .2s ease;
-  }
-  .spinbtn:hover:not(:disabled)::after { scale: 1.1; }
-  .spinbtn:hover:not(:disabled)::before { background-image: var(--spin-hex-on); }   /* hover: the white outline */
-  .spinbtn.armed { color: #fff; }
-  .spinbtn.armed::before { background-image: var(--spin-hex-on); filter: drop-shadow(0 0 7px rgba(255, 255, 255, .7)); }
-  .spinbtn.spun::after { animation: spin360 .8s cubic-bezier(.55, .05, .15, 1); }
-  .spinbtn:focus-visible::before { filter: drop-shadow(0 0 5px rgba(255, 255, 255, .9)); }
-  /* the viewer has no spin button and no stake */
-  body.replay .betstep, body.replay .spinwrap { display: none; }
-  /* The pop-ups the bar opens (auto play, volume) rise out of it in its own paint, with a pointer
-     on the tab that opened them; placePop() puts them over their tab (left/bottom, --ax). On a
-     phone or a short window, where the page is shrunk to fit (--fit), they grow back at least to
-     the bar's own scale. */
-  .hudpop {
-    position: absolute; z-index: 30; left: 50%; bottom: calc(100% + 14px); min-width: 0;
-    /* centred on `left` by the translate property, not by transform: translate is applied outside
-       the scale, so a pop grown for a phone stays centred where placePop put it */
-    transform: none; translate: -50% 0; transform-origin: 50% 100%;
-    scale: clamp(var(--hs, 1), calc(.86 / var(--fit, 1)), 2.6);
-    background: var(--hud-fill); border: 2px solid var(--hud-line); border-radius: 18px;
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, .4); filter: none;
-    color: var(--hud-ink); font-family: var(--hud-font);
-    animation: hudpopin .26s cubic-bezier(.2, .9, .3, 1.2);
-  }
-  .hudpop::after {
-    content: ""; position: absolute; top: auto; bottom: -8px; left: var(--ax, 50%); margin: 0;
-    width: 14px; height: 14px; background: var(--hud-fill);
-    border: 0; border-right: 2px solid var(--hud-line); border-bottom: 2px solid var(--hud-line);
-    clip-path: polygon(100% 0, 100% 100%, 0 100%);   /* only the half below the panel */
-    transform: translateX(-50%) rotate(45deg);
-  }
-  /* beside the HUD (placePop, data-side): the pointer on the right edge, level with its tab */
-  .hudpop.side::after { left: auto; right: -8px; bottom: auto; top: var(--ay, 50%); transform: translateY(-50%) rotate(-45deg); }
-  @keyframes hudpopin {
-    0%   { opacity: 0; transform: translateY(10px) scale(.94); }
-    100% { opacity: 1; transform: none; }
-  }
-  @media (prefers-reduced-motion: reduce) { .hudpop { animation: none !important; } }
-  /* START in the auto play picker: a plain lime button */
-  #autoPop #autoYes, #autoPop #autoYes:not(:disabled) {
-    display: block; width: 100%; height: 48px; aspect-ratio: auto; margin: 0; padding: 0; overflow: visible;
-    background: var(--hud-on); border: 2px solid rgba(0, 0, 0, .35); border-radius: 12px; box-shadow: none;
-    font-family: var(--hud-font); font-weight: 700; font-size: 17px; line-height: 1; letter-spacing: .16em; text-transform: uppercase;
-    color: #15131a; -webkit-text-stroke: 0; text-shadow: none;
-    transition: transform .12s ease, filter .15s ease, box-shadow .15s ease;
-  }
-  #autoPop #autoYes:not(:disabled)::before { content: none; animation: none; }
-  #autoPop #autoYes:hover:not(:disabled) { transform: none; filter: brightness(1.08); border-color: rgba(0, 0, 0, .35); box-shadow: 0 0 0 3px rgba(255, 213, 74, .25); }
-  #autoPop #autoYes:active:not(:disabled) { transform: scale(.97); box-shadow: none; }
-  #autoPop #autoYes:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   /* The rules panel rises out of the bar too, standing just over the HUD's top edge (--hud-top,
      set when it opens). No dim behind it (owner, 2026-11-03: just the HUD and the panel): the
      wrap stays a clear layer over the page, so a press anywhere outside the panel closes it. */
@@ -2693,61 +2027,10 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   @media (max-width: 1100px) and (orientation: portrait) {
     :root { --wall-x: 6%; }   /* an upright phone sees the summit hut and the trail sign beside the board */
     .main { justify-content: flex-end; }
-    .bottom { padding-bottom: calc(12vh / max(var(--fit, 1), .2)); }   /* bounded: a tiny scale must never blow it up */
-    /* The Bonus button stands in the band between the bar and the foot of the screen, a little
-       above its middle, rather than on the very edge (owner, 2026-10-30: cut off on a 425x812
-       phone). viewport-fit=cover lays the page under a phone's home bar and rounded corners, so
-       the band starts above the home bar, and the button sits in from the corner far enough that
-       its glow stays on screen. In screen px over --fit, like the bar's lift above; 37px * --hs is
-       half the button's own height. */
-    .hud .bonusbtn {
-      bottom: calc((7vh + env(safe-area-inset-bottom, 0px) * .4) / max(var(--fit, 1), .2) - 37px * var(--hs, 1));
-      left: calc((14px + env(safe-area-inset-left, 0px)) / max(var(--fit, 1), .2));
-    }
   }
-  /* an upright tablet (or a tall narrow window): its board is big, so the band under the bar is
-     halved to give the pair more room over the board, the Bonus button riding in it the same way */
-  @media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
-    .bottom { padding-bottom: calc(6vh / max(var(--fit, 1), .2)); }
-    .hud .bonusbtn { bottom: calc(3.5vh / max(var(--fit, 1), .2) - 37px * var(--hs, 1)); }
-  }
-  /* an ACTIVATE mode that is on (paintActive): a pill over the middle of the bar - its name, what a spin costs, x */
-  .actpill { position: absolute; left: 50%; bottom: calc(100% + 4px); translate: -50% 0; z-index: 5; display: flex; align-items: center; gap: 10px;
-    padding: 6px 12px 6px 16px; border-radius: 999px; border: 2px solid var(--acc, #5B8CFF); cursor: pointer; white-space: nowrap;
-    background: rgba(14, 12, 24, .9); color: #fff; font: 600 14px/1 "Fredoka", var(--read); letter-spacing: .04em;
-    box-shadow: 0 0 14px color-mix(in srgb, var(--acc, #5B8CFF) 55%, transparent); scale: var(--hs, 1); transform-origin: 50% 100%; }
-  .actpill[hidden] { display: none; }
-  .actpill b { color: var(--acc, #5B8CFF); font-weight: 700; letter-spacing: .08em; }
-  .actpill span { opacity: .85; }
-  .actpill i { font-style: normal; opacity: .7; padding-left: 2px; }
-  .actpill:hover i { opacity: 1; }
   #bonusWrap .bc.on { box-shadow: 0 0 0 2px var(--acc), 0 0 30px color-mix(in srgb, var(--acc) 50%, transparent); }
-  /* ---------- from Tipsy Harvest (owner, 2026-11-05) ----------
-     WIN in the bar: between BALANCE and BET, between thin dividers. A cluster's figure, done
-     counting on the board, is pulled down into it (flyWinToHud), and it pops and counts up as it
-     lands. The bar runs longer to make room for it (buildHud). */
-  .hudbar { display: grid; grid-template-columns: 1fr auto 1fr; }
-  .hudbar > .hudstat:first-child { justify-self: start; }
-  .hudbar > .hudbet { justify-self: end; }
-  .hudstat.win {
-    align-items: center; justify-self: center; padding: 0 calc(26px * var(--hs, 1));
-    border-left: calc(2px * var(--hs, 1)) solid rgba(255, 255, 255, .14); border-right: calc(2px * var(--hs, 1)) solid rgba(255, 255, 255, .14);
-    min-width: calc(190px * var(--hs, 1));
-  }
-  .hudstat.win .lbl { color: var(--hud-on); }
-  .hudstat.win .val, #roundWin {
-    color: #fff; text-align: center;
-    text-shadow: 0 2px 0 rgba(0, 0, 0, .35), 0 0 14px rgba(255, 213, 74, .4);
-    transition: opacity .3s ease;
-  }
-  .hudstat.win.zero .val { opacity: .4; text-shadow: none; }
-  .hudstat.win .val.pop { animation: winSlotPop .5s cubic-bezier(.2, .9, .3, 1.35); }
-  @keyframes winSlotPop { 0% { scale: 1; } 30% { scale: 1.28; filter: brightness(1.5); } 100% { scale: 1; filter: none; } }
   /* the figure on its way down from the board to the bar */
   .winpop.winfly { position: fixed; z-index: 60; animation: none; will-change: transform, opacity; }
-  @media (max-width: 1100px) and (orientation: portrait) {
-    .hudstat.win { padding: 0 calc(14px * var(--hs, 1)); min-width: calc(150px * var(--hs, 1)); }
-  }
 
   /* The bonus screens in the HUD's paint (Tipsy Harvest): no painted plates or rims - the free-spin
      counter and the bonus's how-it-works box are the HUD's own slab, half see-through with a thin
@@ -2900,8 +2183,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   /* ACTIVATE / ON: Fredoka's pair kerning pulls VA and AT in and leaves CT open - set without it,
      evenly tracked (the trailing track balanced by the left pad) */
 
-  /* the HUD's bet while Bonus Boost is on: what a spin really costs, labelled BOOST */
-  .hudstat.bet.boost .lbl, .hudstat.bet.boost .val { color: var(--hud-on); }
   /* upright screens: the cards side by side, a size down (three wrap to two rows) */
 
   /* ---------- Falcos playback (2026-11-10) ---------- */
@@ -3333,7 +2614,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
        the falcos sign with the board") - the room left for the sign went back to the board, which grows with it */
     .main { padding-top: 12px; gap: 8px; }
     .stage { padding-bottom: 4px; }
-    .bottom { padding-top: 0; }
   }
   /* ...and in a bonus it keeps that size (owner, 2026-11-10: "go bigger"): on a wide screen the free-spin
      counter and SANTA’S STASH's spin gauge stand beside the board, at the right of its glass's foot, not under
@@ -3418,58 +2698,8 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .skcoin b { position: absolute; left: -100%; top: 0; width: 300%; height: 100%; opacity: 0; background: url("assets/sacks/coin_mb.webp") center / 100% 100% no-repeat; }
   .sktrail { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   @media (prefers-reduced-motion: reduce) { .sk .skart, .sk .skpick, .skburst { animation: none !important; } .sk { transition: none; } }
-  /* ---------- the HUD: Power Outage's, unchanged (owner, 2026-11-19: "copy ... the hud and dont change these") ----------
-     zeqpz/poweroutage's last word on the bar's paint (its :root, after the bar section above) and its owner-pass-4
-     layout: hudfit.js keeps the bonus emblem off the bar (.up / .sm) and shrinks a long figure to its fixed column */
-  :root { --hud-on: #FFD54A; --hud-fill: rgba(16, 22, 48, .88); --hud-soft: #c9d4ee; --hud-ink: #fbf8ee; }
-  #balance.up { color: #FFD54A; }   /* (Power Outage's --fs-green, which is its gold; ours is a red) */
   /* the pop-ups' info panel keeps its own dark paint, so its text stays easy to read */
   html .infopanel { background: rgba(8, 8, 10, .9) !important; border-color: rgba(255, 255, 255, .6) !important; }
-  .hud .bonusbtn.up { bottom: calc(100% + 2px); }
-  .hud .bonusbtn.sm { width: calc(118px * var(--hs, 1)); height: calc(118px * var(--hs, 1)); }
-  .hud .bonusbtn.xs { width: calc(84px * var(--hs, 1)); height: calc(84px * var(--hs, 1)); }   /* (Slay Ride: see hudfit.js) */
-  /* on an upright phone or tablet it sat on the bar's own buttons (their dark shapes boxed it in): it rides in the
-     band under the bar, lowered by half its new height (it was half the old 74 px button's), never off the screen */
-  @media (max-width: 1100px) and (orientation: portrait) {
-    .hud .bonusbtn { width: calc(150px * var(--hs, 1)); height: calc(150px * var(--hs, 1));
-      bottom: max(calc(4px / max(var(--fit, 1), .2)), calc((6vh + env(safe-area-inset-bottom, 0px) * .4) / max(var(--fit, 1), .2) - 75px * var(--hs, 1))); }
-  }
-  /* the bar's figures: three fixed columns - BALANCE | WIN | BET - so nothing grows or shifts with the numbers; each
-     figure is shrunk to its slot by hudfit.js when it is long */
-  .hudbar { grid-template-columns: minmax(0, 1fr) calc(218px * var(--hs, 1)) minmax(0, 1fr); column-gap: calc(10px * var(--hs, 1)); }
-  .hudbar > .hudstat:first-child { justify-self: stretch; overflow: hidden; }
-  .hudstat.win { justify-self: stretch; min-width: 0; box-sizing: border-box; padding: 0 calc(12px * var(--hs, 1)); overflow: hidden; }
-  .hudbar > .hudbet { justify-self: stretch; justify-content: flex-end; min-width: 0; }
-  .hudbet .hudstat.bet { flex: 1 1 0; min-width: 0; overflow: hidden; }
-  .hudstat .val { max-width: 100%; }
-  #balance.long, #balance.vlong, #betVal.long, #betVal.vlong { font-size: calc(34px * var(--hs, 1)); }
-  @keyframes winSlotPop { 0% { scale: 1; } 30% { scale: 1.1; filter: brightness(1.5); } 100% { scale: 1; filter: none; } }
-  @media (max-width: 1100px) and (orientation: portrait) {
-    .hudbar { grid-template-columns: minmax(0, 1fr) calc(150px * var(--hs, 1)) minmax(0, 1fr); column-gap: calc(6px * var(--hs, 1)); }
-    .hudstat.win { padding: 0 calc(8px * var(--hs, 1)); min-width: 0; }
-  }
-
-  /* ---------- Slay Ride Buy Bonus: the treasure chest of buds (art/highpeaks/raw/bonus_btn.png), in Power Outage's
-     emblem slot: the same size, bob and hover, only its picture (hudfit.js moves it off the bar on a narrow window) ---------- */
-  .bonusbtn, .bonusbtn:hover, .bonusbtn:active, .bonusbtn:focus, .bonusbtn:focus-visible, .bonusbtn:disabled {
-    background: none !important; background-color: transparent !important; border: 0 !important; outline: 0 !important;
-    box-shadow: none !important; -webkit-tap-highlight-color: transparent; appearance: none; -webkit-appearance: none; }
-  .bonusbtn::before { content: none !important; }
-  .bonusbtn { width: calc(176px * var(--hs, 1)); height: calc(176px * var(--hs, 1)); overflow: visible !important;
-    display: block; border-radius: 0; isolation: auto; animation: bonusFloat 9s ease-in-out infinite; transition: scale .2s ease; }
-  .bonusbtn::after { content: ""; position: absolute; inset: 0; top: 0; bottom: 0; left: 0; width: auto; z-index: 1; transform: none;
-    background: url("assets/bonus_btn.webp") center / contain no-repeat; filter: none;
-    animation: bonusIconBob 2.6s ease-in-out infinite; }
-  .bonusbtn .bb1, .bonusbtn .bb2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  @keyframes bonusFloat {
-    0%, 100% { translate: 0 0; rotate: 0deg; } 25% { translate: 1px -1.5px; rotate: .25deg; }
-    50% { translate: -.5px 1px; rotate: -.2deg; } 75% { translate: -1.5px -.5px; rotate: .15deg; }
-  }
-  @keyframes bonusIconBob { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: 0 -3%; scale: 1.04; } }
-  .bonusbtn:hover:not(:disabled) { scale: 1.04; filter: none; }
-  .bonusbtn:hover:not(:disabled)::after { filter: brightness(1.14); }
-  @media (prefers-reduced-motion: reduce) { .bonusbtn, .bonusbtn::after { animation: none !important; } }
-
   /* ---------- Slay Ride board: dark night-blue planks behind the reels (art/highpeaks/raw/board_bg.png) ---------- */
   .boardplate { background: linear-gradient(rgba(4, 8, 24, .35), rgba(4, 8, 24, .55)), url("assets/board_bg.webp") center / cover, #0a0c18 !important;
     /* (owner, 2026-11-18: "make sure the boarder outline and the background matches the size and doesnt leave any gaps")
@@ -3530,16 +2760,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   }
   @media (prefers-reduced-motion: reduce) { .reel.antic::after { animation: none; opacity: .5; } }
 
-  /* The bar's figures never leave their slots (owner, 2026-11-19: "make sure the balance number doesn't fall off or get
-     cut off, make sure the win amount doesnt overlap the balance amount"). Each column clips its figure (PO's fixed
-     columns), and the balance's old shake on every change - 10% bigger, tipped, pushed 3 px about its RIGHT edge - ran
-     a long balance out of its column, so its ends were cut off while it counted. Now the balance and the bet take a
-     small straight pop that grows away from the column's edge (the balance from its left, the bet from its right),
-     and hudfit.js keeps room for it, as it does for the WIN's. */
-  .hudbar .val.bump { animation: hudbump .5s cubic-bezier(.25, .8, .35, 1); }
-  #balance.bump { transform-origin: 0 50%; }
-  #betVal.bump { transform-origin: 100% 50%; }
-  @keyframes hudbump { 0% { transform: none; } 25% { transform: scale(1.05); filter: brightness(1.2); } 100% { transform: none; filter: none; } }
 
   /* The yeti's box (placeYeti, yeti.js): right of the board in the room beside it (--side, from fitToScreen), his feet
      on the frame's bottom log, as tall as about 60% of the frame - under the bonus counter, which stands at the top of
@@ -3668,19 +2888,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     #bonusWrap .bssnow { display: none; }
     #bonusWrap .bc .bcart { animation: none; will-change: auto; }
   }
-  /* ---------- Slay Ride, 2026-11-26: the HUD is black and white (owner: "make the hud simple black and white like
-     the bonus hud") - the Bonus Buy sheet's scheme on the bar, its pop-ups and the alert strip: a black sheet at half
-     opacity, a white keyline, white type; what is ON (Rapid, Auto, the chosen option) is solid white with black on
-     it rather than yellow. No colour but the game's art. ---------- */
-  :root { --hud-fill: rgba(0, 0, 0, .52); --hud-line: rgba(255, 255, 255, .88); --hud-hi: #fff; --hud-on: #fff; --hud-ink: #fff; --hud-soft: rgba(255, 255, 255, .64); }
-  .hudframe .tabshape path, .hudframe .barshape path { stroke-width: 2.5; }
-  .hudframe .hudbtn.open .tabshape path { fill: rgba(255, 255, 255, .16); stroke: #fff; }
-  .hudframe .sidebtn.on .tabshape path { fill: #fff; stroke: #fff; }
-  .hudframe .sidebtn.on, .hudframe .sidebtn.on:disabled { color: #000; }
-  .autoopts button.on, .autoopts button.on:hover:not(:disabled) { border-color: #fff; background: #fff; color: #000; }
-  .autoopts button.on small { color: rgba(0, 0, 0, .7); }
-  .hudstat.win .lbl, .hudstat.bet.boost .lbl, .hudstat.bet.boost .val { color: #fff; }
-  .notice b { color: #fff; }
   /* ---------- Slay Ride, 2026-11-27: the win figures are blocky GLACIER ice (owner, with a reference: "this win font
      is boring ... we want a blocky glacier font like this", for the total win and the bonus's count of rounds too).
      The numerals are pictures (assets/num/*.webp, cut from art/highpeaks/raw/num_glacier_a.png: chunky block digits of
@@ -3750,7 +2957,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   html.mob .bonuspop, html.mob .bonuspop.fit { animation: none !important; }
   /* with no blur behind them the panel and the bar's pop-ups were half-black over a sharp, busy game: a near-black
      of their own instead, and they cut in (the fade was a layer the size of the screen) */
-  html.mob #bonusWrap .bshop, html.mob .hudpop { background: rgba(10, 10, 14, .93); }
+  html.mob #bonusWrap .bshop { background: rgba(10, 10, 14, .93); }
   html.mob #bonusWrap, html.mob #infoWrap, html.mob #infoWrap .infopanel, html.mob .hudpop { animation: none !important; }
   html.mob #bonusWrap .bssnow { display: none !important; }
   html.mob #bonusWrap .bc .bcart { animation: none !important; transition: none !important; will-change: auto !important; }
@@ -3838,14 +3045,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   @keyframes banShake { 20% { rotate: -4deg; } 40% { rotate: 3.5deg; } 60% { rotate: -2deg; } 80% { rotate: 1deg; } }
   #bonusWrap .bc.armed .bcprice b { animation: priceFlash .45s ease-out 2; }
   @keyframes priceFlash { 40% { filter: brightness(2) drop-shadow(0 0 8px #FFD27A); } }
-  /* the in-bonus counter drops in on two chains and is hauled back up (fsIn / fsOut above, restyled) */
-  #fsCard { position: relative; }
-  #fsCard::before, #fsCard::after { content: ""; position: absolute; bottom: 100%; width: 13px; height: 90px; opacity: 0; pointer-events: none;
-    background: url("assets/trans/chain.webp") center bottom / 100% auto no-repeat; filter: drop-shadow(0 2px 2px #000); }   /* (drawn gold chain, as the board frame's) */
-  #fsCard::before { left: 24%; } #fsCard::after { right: 24%; }
-  #fsCard.on::before, #fsCard.on::after { animation: chainHaul 1.25s .35s ease-in both; }
-  #fsCard.leaving::before, #fsCard.leaving::after { animation: none; opacity: 1; }
-  @keyframes chainHaul { 0%, 62% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 -60px; } }
   /* a win headline melts away as its screen goes */
   .totalwin.melt .twin { transition: opacity .34s ease-in, transform .34s ease-in, filter .34s ease-in; opacity: 0; transform: translateY(16px) scale(1.06, .86); filter: blur(4px); }
   html.mob .totalwin.melt .twin { filter: none; }
@@ -3918,6 +3117,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .bonusintro .bhow.sq { --paper: url("assets/list/paper_square.webp"); --par: 0.9298; --wl: 2.27%; --wr: 2.45%; --wt: 2.54%; --wb: 3.97%; --hfw: 10.44%; --hfh: 18.14%; }
   /* WINART-END */
 </style>
+<link rel="stylesheet" href="hud.css">
 </head>
 <body>
 <div id="camfar" class="camlayer"><div id="bgwall" role="img" aria-label="Santa’s after-hours lounge at the North Pole"></div></div>
@@ -3943,15 +3143,14 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 </div>
 
 <div class="bottom">
-  <!-- The HUD (v3, 2026-11-03), as the owner's reference: one silhouette - the bar with its
-       pointed left end and the spin hexagon over its right end - with menu and sound stacked on
-       the left and Rapid and Auto stacked on the right. The shapes are vector, drawn by
-       buildHud(); the Bonus button sits apart in the corner. -->
+  <!-- The HUD: one silhouette - the bar with its pointed left end and the spin hexagon over its right end - with menu
+       and sound stacked on the left and Rapid and Auto on the right. hud.js draws the shapes, hud.css paints them;
+       the Bonus button sits apart in the corner. -->
   <div class="hud">
     <button type="button" class="actpill" id="activePill" hidden><b></b><span></span><i aria-hidden="true">✕</i></button>
     <button class="buy bonusbtn" id="bonusBtn" aria-label="Buy bonus"><i class="bglow" aria-hidden="true"></i><span class="bb1">Buy</span><span class="bb2">Bonus</span></button>
     <div class="hudframe">
-      <svg class="hudshape" aria-hidden="true" focusable="false"><path/></svg>
+      <svg class="hudshape" aria-hidden="true" focusable="false"></svg>
       <button class="hudbtn menu" id="menuBtn" aria-label="Game information">Info</button>
       <button class="hudbtn audio" id="audioBtn" aria-label="Sound and music volume" aria-expanded="false">Audio</button>
       <div class="hudbar">
@@ -3983,7 +3182,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
       <button type="button" data-n="50" aria-pressed="false"><b>50</b><small>rounds</small></button>
       <button type="button" data-n="100" aria-pressed="false"><b>100</b><small>rounds</small></button>
     </div>
-    <button class="wordbtn" id="autoYes">Start</button>
+    <button id="autoYes">Start</button>
   </div>
   <div class="vpop hudpop" id="volPop" hidden role="group" aria-label="Volume">
     <div class="vrow">
@@ -4094,7 +3293,9 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 <script src="scenery.js"></script>
 <script src="framelights.js"></script>
 <script src="boardgl.js"></script>
+<script src="hud.js"></script>
 <script src="hudfit.js"></script>
+<script src="soundworld.js"></script>
 <script>if (!window.MOBILE) document.write('<script src="charrig.js"><\/script><script src="yeti.js"><\/script>');</script>
 <script>
 "use strict";
@@ -5484,7 +4685,7 @@ function boardThud(r) {
     { offset: .7, transform: `translateY(${(-.8 * k).toFixed(2)}px)`, easing: ease },
     { transform: "none" },
   ], { duration: 240 });
-  if (!state.skip) sfx("bet", 0.5 + r * 0.04);
+  if (!state.skip) sfx("bet", 0.5 + r * 0.04, { vol: .5 });   // (half: the hoof is the low end of a landing)
 }
 
 /* ---------- the camera ---------- */
@@ -6004,7 +5205,7 @@ function countTo(el, from, to, ms, f = fmt) {
     if (p >= 1) { finish(); return; }
     // ease-out, snapped to whole cents: only the landed figure may carry sub-cent digits
     const v = from + (to - from) * (1 - Math.pow(1 - p, 3));
-    el.textContent = f(Math.round(v / 10000) * 10000);
+    HudBar.roll(el, f(Math.round(v / 10000) * 10000));
     t.raf = requestAnimationFrame(step);
   };
   tweens.set(el, { token, raf: requestAnimationFrame(step), land: setTimeout(finish, ms + 150) });
@@ -6196,23 +5397,22 @@ function flyWinToHud(chip) {
   const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
   const k = Math.max(.2, Math.min(1.2, b.height / Math.max(1, a.height)));
   sfxGap("floatAway", 300);
-  const anim = ghost.animate([
-    { transform: "translate(0, 0) scale(1)", opacity: 1, easing: "cubic-bezier(.3, .6, .5, 1)" },
-    { offset: .2, transform: `translate(${(dx * .03).toFixed(1)}px, -16px) scale(1.06)`, opacity: 1, easing: "cubic-bezier(.6, 0, .9, .45)" },
-    { offset: .9, transform: `translate(${(dx * .97).toFixed(1)}px, ${(dy * .97).toFixed(1)}px) scale(${(k * 1.05).toFixed(3)})`, opacity: 1 },
+  // its motion blur: three copies on the same path a few ms behind, faint, showing only while it is fast
+  const ms = 640 * tempo(), path = fade => [
+    { transform: "translate(0, 0) scale(1)", opacity: fade ? 0 : 1, easing: "cubic-bezier(.3, .6, .5, 1)" },
+    { offset: .2, transform: `translate(${(dx * .03).toFixed(1)}px, -16px) scale(1.06)`, opacity: fade ? 0 : 1, easing: "cubic-bezier(.6, 0, .9, .45)" },
+    { offset: .9, transform: `translate(${(dx * .97).toFixed(1)}px, ${(dy * .97).toFixed(1)}px) scale(${(k * 1.05).toFixed(3)})`, opacity: fade || 1 },
     { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${k.toFixed(3)})`, opacity: 0 },
-  ], { duration: 640 * tempo(), fill: "forwards" });
-  // as it lands, the bar's figure flashes in this line's own colour (its green-to-purple count hue,
-  // with the same glow) and eases back to the bar's white (owner, 2026-11-05)
-  const col = chip.style.color || getComputedStyle(chip).color;
-  return anim.finished.catch(() => {}).then(() => {
-    ghost.remove();
-    dst.animate([
-      { color: col, textShadow: `0 0 6px ${col}, 0 0 18px ${col}, 0 2px 0 rgba(0, 0, 0, .35)` },
-      { offset: .35, color: col, textShadow: `0 0 6px ${col}, 0 0 18px ${col}, 0 2px 0 rgba(0, 0, 0, .35)` },
-      { color: "#fff", textShadow: "0 2px 0 rgba(0, 0, 0, .35), 0 0 14px rgba(255, 213, 74, .4)" },
-    ], { duration: 900 * tempo(), easing: "ease-out" });
+  ];
+  const trail = window.MOBILE ? [] : [.34, .22, .12].map((fade, i) => {
+    const g = ghost.cloneNode(true); document.body.insertBefore(g, ghost);
+    g.animate(path(fade), { duration: ms, delay: 9 * (i + 1), fill: "both" });
+    return g;
   });
+  const anim = ghost.animate(path(0), { duration: ms, fill: "forwards" });
+  // as it lands, the bar's WIN takes the light in this line's own colour and settles (HudBar.hit)
+  const col = chip.style.color || getComputedStyle(chip).color;
+  return anim.finished.catch(() => {}).then(() => { ghost.remove(); trail.forEach(g => g.remove()); HudBar.hit(col); });
 }
 // figures still on their way down: the bar's WIN counts once they have landed
 let winGates = [];
@@ -6287,17 +5487,17 @@ const SFX_SETS = {
   glowPulse: ["sfx_glow_pulse", 2, .26],        // a winning symbol lighting up: a soft swell
   shine: ["sfx_shine", 2, .3],                  // a shine sweeping across a symbol, two glints at its end
   sparkle: ["sfx_sparkle", 3, .28],             // a run of glitter twinkles
-  glint: ["sfx_glint", 4, .24],                 // one bright ting (one per lit symbol; rate it for a scale)
+  glint: ["sfx_glint", 3, .24],                 // one bright ting (one per lit symbol; rate it for a scale)
   countTick: ["sfx_count_tick", 3, .26],        // the win figure counting: one tick
   countEnd: ["sfx_count_end", 1, .5],           // the figure lands: register ka-chunk and bell
   multSlam: ["sfx_mult_slam", 3, .62],          // the x<N> slamming onto the figure
   countWhoosh: ["sfx_count_whoosh", 2, .4],     // the figure counting up again after the slam: a rising whoosh
   floatAway: ["sfx_float_away", 2, .36],        // the figure floating away
   // board foley: what each symbol is made of, as it lands (landFoley)
-  landSoft: ["sfx_land_soft", 3, .26], landCan: ["sfx_land_can", 3, .26],
-  landChain: ["sfx_land_chain", 3, .24], landCoin: ["sfx_land_coin", 2, .24], landBaggie: ["sfx_land_baggie", 3, .24],
+  landSoft: ["sfx_land_soft", 3, .32], landCan: ["sfx_land_can", 3, .32],
+  landChain: ["sfx_land_chain", 3, .3], landCoin: ["sfx_land_coin", 2, .3],
   landBrick: ["sfx_land_brick", 3, .34],
-  landMetal: ["sfx_land_metal", 3, .24], landCard: ["sfx_land_card", 2, .24],
+  landMetal: ["sfx_land_metal", 3, .24], landCard: ["sfx_land_card", 2, .3],
   cascade: ["sfx_cascade", 2, .3],              // a tumble's refill starting to fall
   reelStop: ["sfx_reel_stop", 3, .3],           // a column's last tile down
   // the HUD
@@ -6320,14 +5520,14 @@ const SFX_SETS = {
   scratchReveal: ["sfx_scratch_reveal", 3, .45, FALCOS_WOBBLE],// ... and its reveal
   goldScratch: ["sfx_gold_scratch", 3, .5, FALCOS_WOBBLE],     // a Gold Scratch Ticket
   pumpRoll: ["sfx_pump_roll", 3, .45, FALCOS_WOBBLE],          // a Gas Pump rolling its grade
-  pumpRegular: ["sfx_pump_regular", 3, .5, FALCOS_WOBBLE], pumpPlus: ["sfx_pump_plus", 3, .5, FALCOS_WOBBLE],
+  pumpRegular: ["sfx_pump_regular", 2, .5, FALCOS_WOBBLE], pumpPlus: ["sfx_pump_plus", 2, .5, FALCOS_WOBBLE],
   pumpPremium: ["sfx_pump_premium", 3, .52, FALCOS_WOBBLE], pumpFullTank: ["sfx_pump_fulltank", 3, .55, FALCOS_WOBBLE],
   multDouble: ["sfx_mult_double", 3, .3, FALCOS_WOBBLE],       // a cell multiplier doubling (many overlap: mixed low)
   burnClear: ["sfx_burn_clear", 3, .4, FALCOS_WOBBLE],         // symbols burning away
   dropLand: ["sfx_drop_land", 3, .4, FALCOS_WOBBLE],           // a Fuel Drop landing
   dropCollect: ["sfx_drop_collect", 3, .45, FALCOS_WOBBLE],    // Fuel Drops collected
-  gaugeRefill: ["sfx_gauge_refill", 3, .45, FALCOS_WOBBLE],    // the fuel gauge back to 3 bars
-  gaugeTick: ["sfx_gauge_tick", 3, .4, FALCOS_WOBBLE],         // the fuel gauge losing a bar
+  gaugeRefill: ["sfx_gauge_refill", 2, .45, FALCOS_WOBBLE],    // the fuel gauge back to 3 bars
+  gaugeTick: ["sfx_gauge_tick", 2, .4, FALCOS_WOBBLE],         // the fuel gauge losing a bar
   tokenLand: ["sfx_token_land", 3, .5, FALCOS_WOBBLE],         // a FALCOS Token lands
   midnightLand: ["sfx_midnight_land", 3, .52, FALCOS_WOBBLE],  // a Midnight Token lands
   bonusTrigger: ["sfx_bonus_trigger", 3, .55, FALCOS_WOBBLE],  // a bonus triggered: a short fanfare in D
@@ -6336,8 +5536,8 @@ const SFX_SETS = {
   // redo, docs/sfx_redo.md): baubles and ice, snow, wood and glass - the
   // exit clip's shatter (six takes), a multiplier's frosty ding (pitched by its value), what each symbol is made of
   // as it lands, and the tumble's whoosh of powder
-  iceBreak: ["sfx_ice_break", 6, .6, .05], iceMult: ["sfx_ice_mult", 4, .34, .008],
-  landSnow: ["sfx_land_snow", 4, .32], landWood: ["sfx_land_wood", 3, .28], landGlass: ["sfx_land_glass", 3, .25], landCloth: ["sfx_land_cloth", 3, .3],
+  iceBreak: ["sfx_ice_break", 6, .6, .05], iceMult: ["sfx_ice_mult", 3, .34, .008],
+  landSnow: ["sfx_land_snow", 4, .36], landWood: ["sfx_land_wood", 3, .35], landGlass: ["sfx_land_glass", 3, .32], landCloth: ["sfx_land_cloth", 3, .36],
   snowWhoosh: ["sfx_snow_whoosh", 3, .36],
   // the ice bong being hit - water bubbling under the draw - and the hit let go; NOG BOMB's thunder (skyfx.js)
   bongRip: ["sfx_bong_rip", 3, .6, .04], bongOut: ["sfx_bong_out", 2, .5, .04], thunder: ["sfx_thunder", 3, .42, .06],
@@ -6444,8 +5644,10 @@ const fetchMusic = name => musicRaw[name] || (musicRaw[name] =
 // came as a cue was being decoded. A phone only brings the cue files into the browser's cache, one after another;
 // nothing of them is held. ?musicstream=0 decodes the music as before (QA).
 const MUSIC_STREAM = !!window.MOBILE && !/[?&]musicstream=0\b/.test(location.search);
-if (MUSIC_STREAM) audioLater.then(() => Object.values(MUSIC).reduce((p, m) => p.then(() => fetch(OPUS_OK ? m.ogg : m.aac).then(r => r.blob()).catch(() => {})), Promise.resolve()));
-else audioLater.then(() => fetchMusic("base")).then(() => Object.keys(MUSIC).forEach(name => fetchMusic(name)));
+// (2026-12-22: only the base game's loop and the intro, which has to hit the moment a bonus lands. The menu's comes as the pointer
+// nears its button, the total while a bonus plays, a world's own when that world is coming: soundworld.js)
+if (MUSIC_STREAM) audioLater.then(() => [MUSIC.base, MUSIC.intro].reduce((p, m) => p.then(() => fetch(OPUS_OK ? m.ogg : m.aac).then(r => r.blob()).catch(() => {})), Promise.resolve()));
+else audioLater.then(() => fetchMusic("base")).then(() => fetchMusic("intro"));
 // Decoded sound on a phone: every decoded sample is a 32-bit float at the context's rate, and Slay Ride has 222
 // effects - 64 MB of them as 48 kHz stereo. A phone's context runs at 32 kHz (the sister games' rate) and each effect
 // is kept in mono (monoOf: a plain copy, no second context), a third of that: 21 MB. At most two decode at once.
@@ -6471,7 +5673,8 @@ const musicTrack = {};   // name -> Promise<{ buf, at } | null>; at: where the c
 function loadTrack(name) {
   if (musicTrack[name]) return musicTrack[name];
   const m = MUSIC[name];
-  const fromOgg = () => fetchMusic(name).then(b => decodeSnd(b)).then(buf => ({ buf, at: 0 }));
+  // (the bytes go with the decode, which empties them: a second decode of the same ones failed over to the AAC copy)
+  const fromOgg = () => fetchMusic(name).then(b => { delete musicRaw[name]; return decodeSnd(b); }).then(buf => ({ buf, at: 0 }));
   const fromAac = () => (OPUS_OK ? fetch(m.aac).then(r => r.arrayBuffer()) : fetchMusic(name)).then(b => decodeSnd(b))
     .then(buf => ({ buf, at: Math.max(0, (m.aacStart - Math.max(0, m.aacFrames - buf.duration * MUSIC_RATE)) / MUSIC_RATE) }));
   musicTrack[name] = (OPUS_OK ? fromOgg().catch(fromAac) : fromAac()).catch(() => null);   // silence, never a broken round
@@ -6490,6 +5693,7 @@ const MUSIC_KEEP = window.MOBILE ? ["base"] : ["base", "intro"], MUSIC_NEXT = { 
 // from its top, hit first; a cue on the beat of the one it takes over from (the free spins after
 // their intro) drops in on that one's next beat.
 function musicTo(name, fade = 1.6) {
+  if (window.SoundWorld) name = SoundWorld.musicFor(name);   // ("bonus" in SNOWED IN is SNOWED IN's own)
   music.want = name;
   if (!music.on || !actx) return;
   if (stream.el) { streamTo(name, fade); return; }   // (phones: streamed, never decoded)
@@ -6534,7 +5738,7 @@ function musicTo(name, fade = 1.6) {
       zero = when - from;
     }
     music.playing[name] = { srcs, g, zero, len };
-    if (MUSIC_NEXT[name]) loadTrack(MUSIC_NEXT[name]);
+    if (MUSIC_NEXT[name]) loadTrack(window.SoundWorld ? SoundWorld.musicFor(MUSIC_NEXT[name]) : MUSIC_NEXT[name]);
   });
 }
 // Fade a cue out over `fade` seconds from `when` (now, or the beat a new cue drops in on).
@@ -6551,7 +5755,7 @@ function musicFadeOut(name, fade, when) {
   p.srcs[0].onended = () => {
     if (music.playing[name] === p) delete music.playing[name];
     p.g.disconnect();
-    if (!MUSIC_KEEP.includes(name) && music.want !== name && !music.playing[name]) delete musicTrack[name];   // the bytes stay
+    if (!MUSIC_KEEP.includes(name) && music.want !== name && !music.playing[name]) delete musicTrack[name];   // (the browser's cache keeps the file)
   };
   for (const src of p.srcs) src.stop(gone + .05);
 }
@@ -6722,6 +5926,7 @@ function audio() {
     // single gain each rather than a change to every source
     sfxBus = actx.createGain(); sfxBus.connect(actx.destination);
     musicBus = actx.createGain(); musicBus.connect(actx.destination);
+    if (window.SoundWorld) SoundWorld.wire(actx, sfxBus, musicBus);   // the groups, the ducking, the worlds (soundworld.js)
     applyVolumes();
     const names = Object.keys(SFX);
     if (!window.MOBILE) for (const name of names) sfxDecodeOne(name);
@@ -6776,14 +5981,16 @@ function sfx(name, rate = 1, o) {
   src.buffer = sfxBuf[name];
   src.playbackRate.value = rate;           // resampled, so the pitch shifts with it
   const g = ctx.createGain();
-  g.gain.value = (SFX_VOL[name] ?? .4) * (o && o.vol != null ? Math.max(0, Math.min(1.8, o.vol)) : 1);
+  g.gain.value = (SFX_VOL[name] ?? .4) * (o && o.vol != null ? Math.max(0, Math.min(1.8, o.vol)) : 1) * (window.SoundWorld ? SoundWorld.vary() : 1);
+  const to = (window.SoundWorld && SoundWorld.out(name)) || sfxBus;   // its group in the mix
   if (o && o.pan && ctx.createStereoPanner) {
     const pn = ctx.createStereoPanner();
     pn.pan.value = Math.max(-1, Math.min(1, o.pan));
-    src.connect(g).connect(pn).connect(sfxBus);
-  } else src.connect(g).connect(sfxBus);
+    src.connect(g).connect(pn).connect(to);
+  } else src.connect(g).connect(to);
   src.start();
   src._gain = g;   // so sfxFade can take it out softly
+  if (window.SoundWorld) SoundWorld.playing(name, src);   // counted (never a pile of one sound), and the music ducks under the big ones
   return src;   // the caller can stop it: some of these clips run for ten seconds
 }
 
@@ -9075,8 +8282,7 @@ const handlers = {
     state.skip = false;
     state.multiCount = 0;
     sfx("spin", sndFast());
-    turnSpinArrows();
-    $("spinBtn").classList.add("armed");
+    HudBar.arrows.kick();
     paintFsCount(ev.amount, ev.total);   // amount is the spin about to play, 1-based
     state.fsTotal = ev.total;
     if (ev.amount <= 1) { state.fsFrom = state.roundTotal || 0; state.fsWinEnd = null; }
@@ -9596,8 +8802,7 @@ for (const k of Object.keys(RGS_MESSAGE)) RGS_MESSAGE[k] = T(RGS_MESSAGE[k]);
 /** Animate a round's event stream, then settle it. Shared by play, resume and replay —
  *  a replay is watched, not played, so it never touches the wallet (settle: false). */
 async function presentRound(round, { settle = true } = {}) {
-  $("spinBtn").classList.add("armed");   // lime for as long as the round is playing out
-  spinArrows.start();                    // and slowly turning
+  HudBar.arrows.start();   // turning for as long as the round is playing out (a press has it turning already)
   state.totalWin = 0;
   state.roundTotal = 0; state.spinWin = 0; state.fsFrom = 0; state.fsWinShown = -1; state.fsWinEnd = null;   // the bonus win readout
   state.tallied = false;
@@ -9644,8 +8849,7 @@ async function presentRound(round, { settle = true } = {}) {
 
   const win = state.roundPayout;
   state.skip = false;
-  $("spinBtn").classList.remove("armed");   // the reels are done: back to black
-  spinArrows.stop();                        // and the arrows come to rest upright
+  HudBar.arrows.stop();   // the reels are done: it comes to rest upright, and the key comes up
   setRoundWin(win);
 
   // Settle before celebrating: end-round is what actually pays, and its response
@@ -9954,56 +9158,13 @@ function setAutoBtn() {
   n.textContent = on ? String(state.auto) : "";
   b.setAttribute("aria-label", on ? T("Stop auto play") : T("Auto play"));
   b.title = b.getAttribute("aria-label");
+  HudBar.auto(state.auto, state.playing);
 }
 let autoStopped = false;   // the press already played the stop; runAuto's exit must not repeat it
 // a round autoplay started is playing (state.auto is already counted down for it, so on the last round it reads
 // 0): the bonus intro and the bonus's TOTAL WIN move on by themselves then, unless the player pressed stop
 let autoRound = false;
 const autoplaying = () => autoRound && !autoStopped;
-// The arrows turn once at the top of a spin. A press does it in the button's own handler; a
-// spin nobody pressed - an autoplay round - asks for it here. While a round is being played
-// out they turn slowly and steadily instead (spinArrows), so a free spin inside a bonus,
-// where they are already turning, gets no extra flick.
-function turnSpinArrows() {
-  const b = $("spinBtn");
-  if (!b || REDUCED_MOTION || b.classList.contains("armed")) return;
-  b.classList.remove("spun"); restyle(b); b.classList.add("spun");
-}
-// The slow turn: a full revolution every three seconds for as long as the round plays, on
-// --arrows (the arrows' `rotate`, so the press's own quick turn still rides on top of it).
-// It waits out that quick turn before it starts, so the two never fight, and when the round
-// ends it eases on to the next full turn rather than snapping back, so the arrows always come
-// to rest upright.
-const spinArrows = (() => {
-  const TURN = 3000;   // ms per revolution
-  let raf = 0, t0 = 0, angle = 0, winding = null;
-  const put = () => { const b = $("spinBtn"); if (b) b.style.setProperty("--arrows", angle.toFixed(2) + "deg"); };
-  const tick = now => {
-    if (winding) {
-      const p = Math.min(1, (now - winding.t0) / winding.ms);
-      angle = winding.from + (winding.to - winding.from) * (1 - Math.pow(1 - p, 3));
-      put();
-      if (p >= 1) { winding = null; angle = 0; put(); raf = 0; return; }
-    } else {
-      angle = Math.max(0, now - t0) / TURN * 360;
-      put();
-    }
-    raf = requestAnimationFrame(tick);
-  };
-  return {
-    start() {
-      if (REDUCED_MOTION || (raf && !winding)) return;   // already turning
-      winding = null;
-      t0 = performance.now() + 800;                       // after the press's quick turn
-      if (!raf) raf = requestAnimationFrame(tick);
-    },
-    stop() {
-      if (!raf || winding) return;
-      const to = Math.ceil(angle / 360) * 360;            // on to the next upright
-      winding = { from: angle, to, t0: performance.now(), ms: Math.max(250, (to - angle) / 360 * TURN * .6) };
-    },
-  };
-})();
 async function runAuto(n) {
   state.auto = n; autoStopped = false; setAutoBtn();
   sfx("autoStart");
@@ -10013,7 +9174,7 @@ async function runAuto(n) {
                                                           // round and this would spin the page frozen)
     if ((MODE_COST[spinMode()] || 1) * bet() > state.balance) { notice(T("<b>Auto play stopped</b> — not enough balance for the next round."), true); break; }
     state.auto--; setAutoBtn();
-    turnSpinArrows();   // the round is starting; nobody pressed the button for it
+    HudBar.arrows.start();   // the round is starting; nobody pressed the button for it
     autoRound = true;
     let played;
     try { played = await playRound(spinMode()); } finally { autoRound = false; }
@@ -10032,87 +9193,6 @@ $("autoBtn").addEventListener("click", async () => {
 });
 
 /* ---------- controls ---------- */
-// The HUD's shape (HUD v3, 2026-11-03): the bar with its pointed left end and the spin hexagon over
-// its right end, as one vector silhouette, and the four tabs hugging it - their inner edges run
-// parallel to the faces they sit against, G units clear, and each pair stacks into a chevron
-// pointing outward. Design units (the hexagon is 128 high); the frame takes its size from them
-// (--hud-fw / --hud-fh, x --hs in the stylesheet) and every piece is placed in % of the frame.
-// Rebuilt when a phone turns, since the bar runs shorter upright.
-function buildHud() {
-  const frame = document.querySelector(".hudframe");
-  if (!frame) return;
-  const upright = matchMedia("(max-width: 1100px) and (orientation: portrait)").matches;
-  const T60 = Math.sqrt(3), S60 = Math.sqrt(3) / 2;
-  const M = 4, H = 128, TOP = M, BOT = M + H, CY = M + H / 2;   // M: room for the outline
-  const S = 74;                                    // the hexagon's half-width
-  const BH = 100, BT = CY - BH / 2, BB = CY + BH / 2;   // the bar, its top and bottom
-  const LEN = upright ? 520 : 720;                 // the bar's straight run (longer for the WIN readout, 2026-11-05)
-  const G = 6, GX = G / S60, TW = 72, TG = 6;      // tab gap (square to the face), its run across, tab width, gap within a pair
-  const run = (BH / 2) / T60;                      // the pointed end's reach
-  const Y1 = CY - TG / 2, Y2 = CY + TG / 2;
-  const X0 = M + TW + GX - (CY - Y1) / T60;        // the bar's point: the left tabs' outer corner lands on M
-  const XI = X0 + run + LEN;                       // where the bar's edges meet the hexagon's faces
-  const HX = XI - run + S;                         // the hexagon's centre
-  const li = y => X0 + Math.abs(CY - y) / T60 - GX;      // the left tabs' inner edge
-  const ri = y => HX + S - Math.abs(y - CY) / T60 + GX;  // the right tabs' inner edge
-  const FW = ri(Y1) + TW + M, FH = BOT + M;
-  const tabs = {
-    menuBtn:  [[li(TOP) - TW, TOP], [li(TOP), TOP], [li(Y1), Y1], [li(Y1) - TW, Y1]],
-    audioBtn: [[li(Y2) - TW, Y2], [li(Y2), Y2], [li(BOT), BOT], [li(BOT) - TW, BOT]],
-    rapidBtn: [[ri(TOP), TOP], [ri(TOP) + TW, TOP], [ri(Y1) + TW, Y1], [ri(Y1), Y1]],
-    autoBtn:  [[ri(Y2), Y2], [ri(Y2) + TW, Y2], [ri(BOT) + TW, BOT], [ri(BOT), BOT]],
-  };
-  const body = [[X0, CY], [X0 + run, BT], [XI, BT], [HX - S / 2, TOP], [HX + S / 2, TOP], [HX + S, CY],
-                [HX + S / 2, BOT], [HX - S / 2, BOT], [XI, BB], [X0 + run, BB]];
-  const n2 = v => +v.toFixed(2);
-  // a polygon with its corners rounded (radius per corner, or one for all)
-  const round = (pts, rad) => {
-    let d = "";
-    pts.forEach(([vx, vy], i) => {
-      const [px, py] = pts[(i + pts.length - 1) % pts.length], [nx, ny] = pts[(i + 1) % pts.length];
-      const ax = px - vx, ay = py - vy, bx = nx - vx, by = ny - vy;
-      const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
-      const ang = Math.acos(Math.max(-1, Math.min(1, (ax * bx + ay * by) / (la * lb))));
-      const r = Array.isArray(rad) ? rad[i] : rad;
-      const t = Math.min(r / Math.tan(ang / 2), la / 2, lb / 2), rr = t * Math.tan(ang / 2);
-      const sweep = ax * by - ay * bx < 0 ? 1 : 0;
-      d += `${i ? "L" : "M"}${n2(vx + ax / la * t)} ${n2(vy + ay / la * t)}A${n2(rr)} ${n2(rr)} 0 0 ${sweep} ${n2(vx + bx / lb * t)} ${n2(vy + by / lb * t)}`;
-    });
-    return d + "Z";
-  };
-  const pct = (v, of) => (v / of * 100).toFixed(4) + "%";
-  const put = (el, x, y, w, h) => {
-    if (!el) return;
-    el.style.left = pct(x, FW); el.style.top = pct(y, FH); el.style.width = pct(w, FW); el.style.height = pct(h, FH);
-  };
-  frame.style.setProperty("--hud-fw", n2(FW));
-  frame.style.setProperty("--hud-fh", n2(FH));
-  const shape = frame.querySelector(".hudshape");
-  shape.setAttribute("viewBox", `0 0 ${n2(FW)} ${n2(FH)}`);
-  shape.querySelector("path").setAttribute("d", round(body, [16, 10, 10, 12, 12, 14, 12, 12, 10, 10]));
-  const NS = "http://www.w3.org/2000/svg";
-  for (const [id, pts] of Object.entries(tabs)) {
-    const btn = $(id);
-    if (!btn) continue;
-    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-    const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
-    put(btn, x, y, w, h);
-    let svg = btn.querySelector(":scope > svg.tabshape");
-    if (!svg) {
-      svg = document.createElementNS(NS, "svg");
-      svg.setAttribute("class", "tabshape"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("focusable", "false");
-      svg.appendChild(document.createElementNS(NS, "path"));
-      btn.prepend(svg);
-    }
-    svg.setAttribute("viewBox", `${n2(x)} ${n2(y)} ${n2(w)} ${n2(h)}`);
-    svg.firstChild.setAttribute("d", round(pts, 10));
-  }
-  // the readouts between the point and the hexagon (whose left corner reaches `run` into the bar)
-  put(frame.querySelector(".hudbar"), X0 + run + 2, BT, LEN - run - 16, BH);
-  put(frame.querySelector(".spinwrap"), HX - S, TOP, 2 * S, H);
-}
-buildHud();
-matchMedia("(max-width: 1100px) and (orientation: portrait)").addEventListener?.("change", buildHud);
 
 function setButtons(on) {
   // off with no round running (not connected yet, a replay waiting for Play) is just Spin, greyed
@@ -10125,6 +9205,7 @@ function setButtons(on) {
   // a bonus: only the stake and what it buys lock while a round is being played out.
   $("rapidBtn").disabled = false;
   $("menuBtn").disabled = false;
+  if (on) HudBar.arrows.stop();   // a round that never ran leaves nothing turning
 }
 // (No bet is remembered: every launch and every refresh opens on the server's defaultBetLevel - Engine rejected
 // games for a remembered bet, 2026-11-16 and 2026-11-17 - and only a round left open sets it instead.)
@@ -10376,16 +9457,15 @@ $("spinBtn").addEventListener("click", e => {
   // with autoplay on, Spin is its stop (during a round or in the breath between two): it never adds a round of its own
   if (state.auto > 0) { e.stopImmediatePropagation(); state.auto = 0; autoStopped = true; setAutoBtn(); sfx("autoStop"); return; }
   if (state.playing) { e.stopImmediatePropagation(); return; }
-  const b = e.currentTarget;
-  b.classList.remove("punch"); restyle(b); b.classList.add("punch");   // restart on every press
+  HudBar.arrows.start();   // at once, before the server has answered
   sfx("spin", sndFast());
   playRound(spinMode());
 });
 // clicking the board fast-forwards too — same cancel note, but only if a round is running
 $("board").addEventListener("click", () => { if (state.playing && !state.skip && !state.noSkip) { sfx("skip"); state.skip = true; } });
 // same toggle click either way, pitched up for more and down for less
-$("betUp").addEventListener("click", () => { state.betIdx = Math.min(state.betIdx + 1, state.bets.length - 1); sfx("bet", 1.22); refreshBet(); });
-$("betDown").addEventListener("click", () => { state.betIdx = Math.max(state.betIdx - 1, 0); sfx("bet", 0.8); refreshBet(); });
+$("betUp").addEventListener("click", () => { state.betIdx = Math.min(state.betIdx + 1, state.bets.length - 1); sfx("bet", 1.22); HudBar.tick(1, refreshBet); });
+$("betDown").addEventListener("click", () => { state.betIdx = Math.max(state.betIdx - 1, 0); sfx("bet", 0.8); HudBar.tick(-1, refreshBet); });
 document.addEventListener("keydown", e => {
   if (e.code !== "Space" || e.repeat || REPLAY) return;
   if (RGS.jurisdiction().disabledSpacebar) return;
@@ -10927,7 +10007,8 @@ function hudBack() {
   // .back carries pointer-events: none: the whole bar would stop taking a touch after the first win screen)
   if (window.MOBILE) return;
   bar.classList.add("back");
-  bar.addEventListener("animationend", () => bar.classList.remove("back"), { once: true });
+  const done = e => { if (e.target === bar) { bar.classList.remove("back"); bar.removeEventListener("animationend", done); } };   // (its own: a figure's pop inside it ends too)
+  bar.addEventListener("animationend", done);
 }
 function totalWinScreen(amount, { total = true } = {}) {
   return new Promise(resolve => {
@@ -11548,6 +10629,7 @@ function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", und
 // Opening it again mid-exit cuts the exit short and pops it in afresh.
 function showMenu(el, on) {
   if (!el) return;
+  if (el.classList.contains("hudpop")) { el.hidden = !on; return; }   // the bar's own pop-ups open and close in hud.css
   if (on) {
     if (el._leave) { stopLeaving(el); restyle(el); }   // flushed out of sight first, so its pop-in plays afresh
     el.hidden = false;
@@ -11584,14 +10666,6 @@ function showMenu(el, on) {
     const part = el.firstElementChild || el;
     anims.push(el.animate([{ opacity: 1 }, { offset: .55, opacity: .75 }, { opacity: 0 }], { duration: ms, easing: "ease-in", fill: "forwards" }));
     anims.push(part.animate(exit("", "scale(1.035)", "scale(.74)", "scale(.42)"), { duration: ms, fill: "forwards" }));
-  } else {
-    // a pop-up shrinks back into the button it grew out of (its transform-origin); a sound bar
-    // folds down into its button the way it rose out of it
-    // (the HUD's own pop-ups are centred by their `translate`, so their exit needs no lead)
-    const lead = !el.classList.contains("hudpop") && (el.classList.contains("vpop") || (el.classList.contains("popover") && !el.classList.contains("right"))) ? "translateX(-50%) " : "";
-    const bar = el.classList.contains("vpop") && !el.classList.contains("hudpop");   // the volume panel shrinks away like any pop-up
-    anims.push(el.animate(bar ? exit(lead, "scale(1.04, 1.06)", "scale(.9, .55)", "scale(.75, .12)")
-                             : exit(lead, "scale(1.05)", "scale(.68)", "scale(.3)"), { duration: ms, fill: "forwards" }));
   }
   el._leave = anims;
   Promise.all(anims.map(a => a.finished)).then(() => { if (el._leave === anims) stopLeaving(el); }, () => {});
@@ -11610,10 +10684,7 @@ function openPop(id) {
     const on = pid === id;
     showMenu($(pid), on);
     $(bid).classList.toggle("open", on);
-    if (on) {   // it rises out of the bar over its tab, and follows the bar while it is up
-      placePop($(pid), $(bid));
-      if (!barTrack) barTrack = requestAnimationFrame(trackBars);
-    }
+    if (on) HudBar.place($(pid), $(bid));   // it rises out of the bar over its tab
   }
 }
 function closePops() { openPop(null); }
@@ -11660,101 +10731,9 @@ function setVol(key, v) {
   applyVolumes();
   saveVol();
 }
-// The pop hangs off .bottom rather than off its own button, because the bar wraps on a
-// phone and a pop anchored to a wrapped button opens straight through the row above it.
-// It sits 10px clear of its button, or of whatever is stacked over the button - only the
-// controls it would actually land on, so on one row it still hugs the icon.
-// Every measurement is a rect divided back out by the page's fit-to-screen scale, since
-// `left` and `bottom` are layout lengths and rects are not.
-function placePop(pop, btn, dx = 0) {   // dx: a layout-px nudge sideways, for two pops over one button
-  const row = document.querySelector(".bottom");
-  if (!row || !pop || !btn) return;
-  const rr = row.getBoundingClientRect(), br = btn.getBoundingClientRect();
-  const k = rr.width / Math.max(1, row.offsetWidth);
-  const pr = pop.getBoundingClientRect(), half = pr.width / 2;
-  // A pop marked data-side="left" (the volume panel: the speaker tab sits under the menu tab,
-  // so from above its pointer could only land on the menu) stands beside the HUD instead, level
-  // with its tab, the pointer on the tab's outer side - wherever there is room for it there,
-  // which also keeps it off the board. Without the room it rises over the tab as usual.
-  const frame = btn.closest(".hudframe");
-  if (pop.dataset.side === "left" && frame) {
-    const fr = frame.getBoundingClientRect(), s0 = pr.width / Math.max(1, pop.offsetWidth);
-    const gap = 16 * k * s0;
-    if (fr.left - rr.left - 10 * k >= pr.width + gap) {
-      pop.classList.add("side");
-      const by = br.top + br.height / 2;
-      const foot = Math.min(by + pr.height / 2, fr.bottom);         // level with the tab, never below the HUD
-      const left = ((fr.left - gap - half - rr.left) / k) + "px";   // its centre (the pop is centred on `left`)
-      const bottom = ((rr.bottom - foot) / k) + "px";
-      const ay = Math.max(18, Math.min(pop.offsetHeight - 18, (by - (foot - pr.height)) / Math.max(.01, s0))).toFixed(1) + "px";
-      if (pop.style.left !== left) pop.style.left = left;
-      if (pop.style.bottom !== bottom) pop.style.bottom = bottom;
-      if (pop.style.getPropertyValue("--ay") !== ay) pop.style.setProperty("--ay", ay);
-      return;
-    }
-  }
-  pop.classList.remove("side");
-  // Centre on the button, then pull back inside the bar. The three-line button sits at the
-  // very left edge and its pop-up is three buttons wide, so centred alone puts the first one
-  // off the side of the screen.
-  const margin = 10 * k;
-  const lo = rr.left + half + margin, hi = rr.right - half - margin;
-  let cx = br.left + br.width / 2 + dx * k;
-  if (lo <= hi) cx = Math.max(lo, Math.min(hi, cx));
-  const left = ((cx - rr.left) / k) + "px";
-  // Rise clear of the button, and of anything stacked over it that the pop would land on.
-  // A button inside an already-open pop-up sits above the whole bar, so this resolves to
-  // "10px over the button" for it and to "10px over the tallest thing in the way" otherwise.
-  //
-  // Only things in the bar's own flow count. The pop-ups hang off the bar as children of it,
-  // so measuring them here makes each one clear the other: open one, and the next frame
-  // lifts it past the first, and the frame after that lifts it again. That is a runaway -
-  // it put both of them a hundred thousand pixels off the top of the screen.
-  let top = br.top;
-  for (const el of row.children) {
-    const r = el.getBoundingClientRect();
-    if (!r.width && !r.height) continue;   // a hidden child is a 0x0 box at the page origin
-    const pos = getComputedStyle(el).position;
-    if (pos === "absolute" || pos === "fixed") continue;   // an overlay, not part of the bar
-    if (r.right > cx - half && r.left < cx + half) top = Math.min(top, r.top);
-  }
-  const bottom = ((rr.bottom - top) / k + 14) + "px";   // clear of the bar by its pointer's length
-  if (pop.style.left !== left) pop.style.left = left;        // only write on a real move, so
-  if (pop.style.bottom !== bottom) pop.style.bottom = bottom;  // the tracker costs reads only
-  // the pointer on the pop's foot sits over the button even where the pop was pulled aside
-  // (--ax, in the pop's own px: its rect carries its scale)
-  const s = pr.width / Math.max(1, pop.offsetWidth), w = pop.offsetWidth;
-  const ax = Math.max(24, Math.min(w - 24, (br.left + br.width / 2 - (cx - half)) / Math.max(.01, s))).toFixed(1) + "px";
-  if (pop.style.getPropertyValue("--ax") !== ax) pop.style.setProperty("--ax", ax);
-}
-const placeBar = b => placePop($(b.pop), $(b.btn), b.dx || 0);
-
-// The row reflows for reasons no resize event reports: the bet figure gets wider, the
-// autoplay counter appears, the spin button swaps for skip. Any of those slides the cluster
-// sideways under an already-open pop-up. Re-measure every frame while one is up - it costs a
-// few rect reads and stops on its own the moment the last one closes.
-let barTrack = 0;
-function trackBars() {
-  barTrack = 0;
-  let any = false;
-  for (const b of BUSES) {
-    if ($(b.pop).hidden) continue;
-    placeBar(b);
-    any = true;
-  }
-  for (const [pid, bid] of Object.entries(POPS)) {   // the auto play picker rides the bar the same way
-    if ($(pid).hidden) continue;
-    placePop($(pid), $(bid));
-    any = true;
-  }
-  if (any) barTrack = requestAnimationFrame(trackBars);
-}
 function showBar(b, on) {
   showMenu($(b.pop), on);
-  if (on) {
-    placeBar(b);   // placed in the same task as the unhide, so it never paints adrift
-    if (!barTrack) barTrack = requestAnimationFrame(trackBars);
-  }
+  if (on) HudBar.place($(b.pop), $(b.btn));   // in the same task as the unhide, so it never paints adrift
   $(b.btn).classList.toggle("open", on);
   $(b.btn).setAttribute("aria-expanded", on ? "true" : "false");
 }
@@ -12173,27 +11152,6 @@ async function boot() {
   }
 }
 boot();
-</script>
-<script>
-/* 2026-09-17 art-button behaviour — additive; wraps setButtons for the skip overlay */
-(function(){
-  var spin = document.getElementById("spinBtn"),
-      bonus = document.getElementById("bonusBtn");
-  if (spin) {
-    spin.addEventListener("click", function(){ if (state.playing) return; spin.classList.remove("spun"); restyle(spin); spin.classList.add("spun"); });
-    spin.addEventListener("animationend", function(e){ if (e.animationName === "spin360") spin.classList.remove("spun"); });
-  }
-  if (bonus) {
-    bonus.addEventListener("click", function(){ bonus.classList.remove("clicked"); restyle(bonus); bonus.classList.add("clicked"); });
-    bonus.addEventListener("animationend", function(e){ if (e.animationName === "btnBounce2") bonus.classList.remove("clicked"); });
-  }
-  try {
-    if (typeof setButtons === "function") {
-      var _orig = setButtons;
-      setButtons = function(on){ _orig(on); if (on && spin) { spin.classList.remove("armed"); spinArrows.stop(); } };   // a round that never ran leaves them black
-    }
-  } catch(_){}
-})();
 </script>
 </body>
 </html>

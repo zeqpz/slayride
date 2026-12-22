@@ -103,3 +103,22 @@ The old makers (`dynamics.py`, `jackpot.py`, `make_break.py`, `make_lighter.py`)
 
 Raw takes, cleaned takes and builds live in `art/slayride/sfx_raw/`, which git ignores. They can be rebuilt with the
 scripts above, and `gen.py` only pays for missing takes.
+
+## The rework (2026-12-22)
+
+What was tried and kept: [docs/rework/log/sound.md](../../../docs/rework/log/sound.md); every new cue by name:
+[docs/rework/sound_cues.md](../../../docs/rework/sound_cues.md). Python: `%USERPROFILE%\.slayride\venv`, ffmpeg from the PATH.
+
+```
+set SLOT_ART_KEY_FILE=...        # for that command only
+SFX_TAKES=3 SFX_BUDGET=5 python gen.py <names>     # spec.py's "the rework" block; name them, or it pays for the whole old list again
+python analyze.py <names>        # clean and score
+python rework.py                 # the landings, the hoof, the bong -> build/   then   python deliver_rework.py
+python worldair.py --takes       # the five ambience beds, every variant (KEEP says which one ships)
+python packs.py --ship           # transition kits, Santa, Brutus, yard, menus -> frontend/assets/sound/*.ogg/.aac, the cue table in
+                                 # frontend/soundworld.js (between its CUES markers) and docs/rework/sound_cues.md
+python trim_bits.py --write      # after deliver.py: the older effects at the lowest rate that leaves them alone
+python audit.py [OUT.md]         # every cue measured, its nearest twin, where it is called
+python cmp.py STEM STEM ...      # how alike sets are
+python ../qa/soundtap.py OUT SCENE   # the real mix recorded out of the running game
+```

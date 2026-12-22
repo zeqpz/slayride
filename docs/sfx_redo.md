@@ -1,5 +1,7 @@
 # Slay Ride sound effects: the redo (2026-12-11)
 
+(2026-12-22: the landings, the hoof and the bong were remade, `landBaggie` is gone, and six sets lost a near-twin take: docs/rework/log/sound.md. The new cues are in docs/rework/sound_cues.md.)
+
 Every sound effect the game plays, remade for Slay Ride under the same file names, take counts and formats (`frontend/assets/<stem>[_<n>].ogg` Opus 96 kb/s + `.aac` AAC-LC 128 kb/s, 48 kHz stereo), each mastered to the loudness of the file it replaced. Made by `tools/slayride/sfx` (README there); this page is written by `tools/slayride/sfx/sfx_list.py`.
 
 Before: the sounds came from the two games Slay Ride was forked from - Falcos (a night gas station: cash register, pump, car keys, neon hum, scratch tickets) and High Peaks (a ski mountain: ice, wood, snow). Now: a grungy adult Christmas - sleigh bells, jingles, church bells, a crackling fire, snow - played dirty, with Santa's vices and his yard as the foley, a fuzz guitar for the big hits and a beat-up bar piano for the runs.
