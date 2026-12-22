@@ -10,7 +10,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cutlib import *
 from worlds import NEAR, AIR
 import near as N
-OUT, ART = 'frontend/assets/scene/', 'art/slayride/scene/'
+OUT, ART = 'frontend/assets/scene/', os.environ.get('SCENE_ART', 'art/slayride/scene/')     # (SCENE_ART: a build kept elsewhere)
+ONLY_M = '--only-m' in sys.argv
 # the window of the plate an upright phone sees over its board (its left edge, plate units), and the ground it stands on
 UP = {'base': 40, 'snowed': 30, 'naughty': 894, 'stash': 0, 'nog': 20}
 
@@ -28,6 +29,14 @@ def lived(w):
 
 
 def put(a, n): return over(a, n, 0, 0)
+
+
+def raised(n, up, foot=78):
+    """The near plane lifted `up` px: the lowest `foot` px of its snowbanks are drawn out to reach the frame again, so their
+    outlines go on curving down the way they were drawn (it used to be the last row repeated: stripes)"""
+    H, W = n.shape[:2]; o = np.zeros_like(n); o[:H - up - foot] = n[up:H - foot]
+    q = n[H - foot:].copy(); q[..., :3] *= q[..., 3:]; q = cv2.resize(q, (W, up + foot), interpolation=cv2.INTER_CUBIC).clip(0, 1); q[..., :3] = np.where(q[..., 3:] > .004, q[..., :3] / np.maximum(q[..., 3:], .004), 0).clip(0, 1)
+    o[H - up - foot:] = q; return o
 
 
 smooth = lambda t: t * t * (3 - 2 * t)
@@ -60,9 +69,10 @@ def upright(w, a):
     return out
 
 
-for w in sys.argv[1:]:
-    Image.open(f'{ART}{w}/plate.png').convert('RGB').resize((1600, 900), Image.LANCZOS).save(f'{OUT}{w}/plate_s.webp', quality=84, method=4)
-    a = lived(w); m = cv2.resize(a, (1920, 1080), interpolation=cv2.INTER_AREA); n = N.compose(w); n = np.roll(n, -92, 0); n[-92:] = n[-93:-92]; put(m, n)
+for w in [v for v in sys.argv[1:] if v[0] != '-']:
+    if not ONLY_M: Image.open(f'{ART}{w}/plate.png').convert('RGB').resize((1600, 900), Image.LANCZOS).save(f'{OUT}{w}/plate_s.webp', quality=84, method=4)
+    a = lived(w); m = cv2.resize(a, (1920, 1080), interpolation=cv2.INTER_AREA); n = N.compose(w); n = n if w == 'stash' else raised(n, 92); put(m, n)        # (coins cannot be drawn out: they stay at the foot)
     save(cv2.resize(m, (1600, 900), interpolation=cv2.INTER_AREA), f'{OUT}{w}/plate_m.webp', quality=80, method=4)
+    if ONLY_M: continue
     p = upright(w, a); n = N.compose(w, size=(1080, 2340), s=1.18, narrow=True); put(p, n); save(p, f'{OUT}{w}/plate_p.webp', quality=78, method=4); save(cv2.resize(p, (540, 1170), interpolation=cv2.INTER_AREA), f'qa/shots/scenes/up_{w}.png')
     print(w, {f: f'{os.path.getsize(f"{OUT}{w}/{f}") / 1024:.0f} KB' for f in ('plate_s.webp', 'plate_m.webp', 'plate_p.webp')}, flush=True)
