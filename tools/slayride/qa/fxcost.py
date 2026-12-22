@@ -27,6 +27,6 @@ def one(port):
     return r
 R = {p: [] for p in P}
 for i in range(N):
-    for p in (P if i % 2 == 0 else P[::-1]): R[p].append(one(p))
+    for p in (P if i % 2 == 0 else P[::-1]): R[p].append(one(p)); print(i, p, {k: round(v["task"]) for k, v in R[p][-1].items()}, flush=True)
 for k in ("rest", "spins", "book 68"):
     for p in P: print(f"{k:8} :{p}", {q: round(st.median(r[k][q] for r in R[p]), 1) for q in R[p][0][k]})
