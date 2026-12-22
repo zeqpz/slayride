@@ -78,6 +78,67 @@ def base(k):
     return j, al
 
 
+def nog_tops(a):
+    """NOG BOMB, wide: the gauges and the fuses stood on the barrels' tops, above what a window shows (the board is fitted to
+    the base frame's height). Repainted by hand: each gauge now sits on its barrel's face, each fuse comes out of the
+    cinnamon bundle, and the nog behind them is closed over. (Places: px of the 1981-wide installed picture.)"""
+    H, W = a.shape[:2]
+    assert W == 1981, W
+    src = a.copy().astype(np.float32); out = src.copy()
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    top = [(60, 122), (100, 95), (140, 80), (175, 69), (215, 72), (255, 86), (290, 106), (312, 128), (322, 152)]
+    for side in (0, 1):
+        X = (lambda x: x) if not side else (lambda x: 1970 - x)
+        gx, gy = (241, 68) if not side else (1707, 68)
+        disc = (xx - gx) ** 2 + (yy - gy) ** 2 < 73 ** 2
+        stem = (np.abs(xx - (gx + (3 if not side else -3))) < 38) & (yy > 118) & (yy < 168)
+        fx0, fx1 = sorted((X(44), X(164)))
+        tx, ty = zip(*sorted((X(x), y) for x, y in top))
+        fuse = (xx > fx0) & (xx < fx1) & (yy < np.minimum(np.interp(xx, tx, ty) - 3, 90))       # (the rope above the nog; the nog under it is left alone)
+        # the pieces, lifted off
+        g = src[0:140, gx - 70:gx + 70].copy(); g[..., 3] *= np.clip(68.5 - np.hypot(*(np.mgrid[0:140, 0:140].astype(np.float32) - np.array([gy, 70])[:, None, None])), 0, 1)
+        f = src[0:90, fx0:fx1].copy()
+        # (the fuse alone: what of the dome's outline came along at its root goes)
+        dome_y = np.interp(np.arange(fx0, fx1), *zip(*sorted((X(x), y) for x, y in top)))
+        f[..., 3] *= np.clip(dome_y[None] - 12 - np.arange(90)[:, None], 0, 1)
+        er = disc | stem | fuse
+        # the nog closed over them
+        poly = np.array([(X(x), y) for x, y in top] + [(X(322), 240), (X(60), 240)], np.float32)
+        dome = np.zeros((H, W), np.uint8); cv2.fillPoly(dome, [np.round(poly * 8).astype(np.int32)], 1, cv2.LINE_8, 3)
+        need = (er & (dome > 0)).astype(np.uint8)
+        rgb = cv2.inpaint(np.clip(src[..., :3], 0, 255).astype(np.uint8)[:300], cv2.dilate(need, np.ones((5, 5), np.uint8))[:300], 6, cv2.INPAINT_TELEA).astype(np.float32)
+        cream = np.array([246, 222, 170], np.float32); shade = np.clip((yy[:300] - 95) / 90, 0, 1)[..., None]
+        rgb = np.where(rgb.mean(-1, keepdims=True) < 170, cream * (1 - .16 * shade), rgb * .45 + cream * (1 - .12 * shade) * .55)     # (no ink dragged into it)
+        n = need[:300, :, None] > 0
+        out[:300, :, :3] = np.where(n, rgb, out[:300, :, :3])
+        out[..., 3] = np.where(er, np.where(dome > 0, 255, 0), out[..., 3])
+        rng = np.random.default_rng(5 + side)
+        for _ in range(34):                                       # nutmeg
+            x, y = gx + rng.uniform(-62, 62), rng.uniform(84, 160)
+            if need[int(y), int(x)]: cv2.ellipse(out, (int(x), int(y)), (int(rng.integers(2, 6)), int(rng.integers(2, 4))), float(rng.uniform(0, 180)), 0, 360, (128, 66, 30, 255), -1, cv2.LINE_AA)
+        line = np.zeros((H, W), np.float32); cv2.polylines(line, [np.round(poly[:len(top)] * 8).astype(np.int32)], False, 1.0, 7, cv2.LINE_AA, 3)
+        near = cv2.dilate(er.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+        line = line * near * (np.abs(xx - gx) < 76)
+        if side: cv2.polylines(line, [np.array([(1723, 172), (1725, 152), (1733, 136), (1750, 124)], np.int32)], False, 1.0, 5, cv2.LINE_AA)
+        line = line[..., None]
+        al = np.maximum(out[..., 3:], line * 255)
+        out[..., :3] = out[..., :3] * (1 - line) + np.array([20, 12, 8]) * line; out[..., 3:] = al
+        def put(spr, cx, cy, sc):
+            h, w = round(spr.shape[0] * sc), round(spr.shape[1] * sc)
+            q = np.dstack([spr[..., :3] * spr[..., 3:] / 255, spr[..., 3]]); q = cv2.resize(q, (w, h), interpolation=cv2.INTER_AREA)
+            x0, y0 = int(round(cx)), int(round(cy)); d = out[y0:y0 + h, x0:x0 + w]; qa = q[..., 3:] / 255
+            dp = d[..., :3] * d[..., 3:] / 255 * (1 - qa) + q[..., :3]; da = d[..., 3:] * (1 - qa) + q[..., 3:]
+            out[y0:y0 + h, x0:x0 + w] = np.dstack([dp / np.maximum(da / 255, 1e-3), da])
+        # the gauge on the barrel's face, a soft ink shadow under it; the fuse out of the bundle's top
+        cx, cy = (112, 226) if not side else (1854, 232)
+        sh = np.clip(1 - (np.hypot(xx - cx - 5, yy - cy - 8) - 52) / 14, 0, 1)[..., None] * .55 * (out[..., 3:] / 255)
+        out[..., :3] *= 1 - sh
+        rx = (X(135) - fx0) * .9; put(f, (232 if not side else 1738) - rx, 186 - 84 * .9, .9)
+        put(g, cx - 70 * .84, cy - 68 * .84, .84)
+    # the sticks' own tops go back over the fuses' roots
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
 def install(w, k, dbg):
     j, bal = base(k)
     BH, BW = bal.shape
@@ -97,6 +158,7 @@ def install(w, k, dbg):
     pm = cv2.resize(pm, (Wo, Ho), interpolation=cv2.INTER_AREA) if f < 1 else pm
     q = np.clip(pm[..., 3:] / 255, 0, 1)
     out = np.dstack([np.clip(pm[..., :3] / np.maximum(q, 1e-3), 0, 255), pm[..., 3]]).astype(np.uint8)
+    if (w, k) == ("nog", "wide"): out = nog_tops(out)
     box = [float(v) for v in ((x0 - ox) / s / BW, (y0 - oy) / s / BH, (x1 - ox) / s / BW, (y1 - oy) / s / BH)]
     os.makedirs(os.path.join(A, "world", w), exist_ok=True)
     p = os.path.join(A, "world", w, f"frame_{k}")

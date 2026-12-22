@@ -69,3 +69,7 @@ html.rimmeasure .wturn { overflow: hidden !important; }
 /* the board and its scenery are painted, all but invisible, while the bonus's title is still up, so nothing has to be when it goes */
 html.biwarm #app, html.biwarm #yetiBox { visibility: visible !important; opacity: .004; pointer-events: none; }
 html.biwarm #camnear { visibility: hidden !important; }
+/* while a win is lit everything else steps back; on pale parchment a faded symbol only turned paler, so there the paper itself
+   goes into the dark with it (the winning cells keep their own light, #tileGlows) */
+.tilelayer { transition: opacity .3s cubic-bezier(.3, .7, .4, 1); }
+.board.spotlight[data-cells="naughty"] .tilelayer { opacity: .4; }

@@ -31,7 +31,7 @@ MARK = {
     ("naughty", "sq"): (1567, [("flame", 132, 193, 34), ("flame", 190, 136, 44), ("flame", 256, 177, 36), ("flame", 1300, 177, 36), ("flame", 1374, 136, 44), ("flame", 1435, 200, 32),
                                ("flame", 162, 1293, 40), ("flame", 219, 1354, 32), ("flame", 1346, 1354, 32), ("flame", 1389, 1276, 40), ("flame", 1435, 1336, 32),
                                ("eye", 150, 380, 46), ("eye", 1419, 380, 46)]),
-    ("nog", "wide"): (1981, [("spark", 55, 24, 40), ("spark", 1890, 24, 40)]),
+    ("nog", "wide"): (1981, [("spark", 160, 132, 40), ("spark", 1811, 128, 40)]),
     ("nog", "sq"): (1440, [("spark", 12, 226, 36), ("spark", 1430, 226, 36)]),
 }
 # the baubles' middles on the crate's garland, as fractions of the picture's width (both ways); baubles() finds each one's true circle
@@ -112,6 +112,8 @@ def run(w, k, dbg):
         yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
         d = np.sqrt((xx - q["px"]) ** 2 + (yy - ly) ** 2) / R
         f = np.clip(1 - d, 0, 1) ** 1.7 * al[y0:y1, x0:x1]
+        if q["k"] in ("bulb", "bauble"):                      # (not on its own glass: laid over it, it could only dull it)
+            f *= np.clip((np.sqrt(((xx - q["px"]) / (q["pw"] * .5)) ** 2 + ((yy - q["py"]) / (q["ph"] * .5)) ** 2) - .85) / .3, 0, 1)
         p = rgb[y0:y1, x0:x1] / 255
         lum = p.mean(-1, keepdims=True)
         c = np.array(q["c"], np.float32) / 255

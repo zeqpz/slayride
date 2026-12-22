@@ -249,11 +249,13 @@
       if (v < .06 || PHONE && q.k !== "bulb") continue;
       const bw = q.w * kx, cx = X(q.x), cy = Y(q.y) - (q.k === "flame" ? bw * .8 * v : 0);
       const s = bw * (q.k === "flame" ? 4.2 * Math.min(1.25, v) : q.k === "spark" ? 4.6 * v : q.k === "bauble" ? 1.9 : 2.3 + .9 * Math.max(0, v - 1));
-      ctx.globalAlpha = Math.min(1, v) * (q.k === "bauble" ? .2 : q.k === "eye" ? .3 : q.k === "flame" ? .34 : litAtlas ? .38 : .5);
+      ctx.globalAlpha = Math.min(1, v) * (q.k === "bauble" ? .2 : q.k === "eye" ? .3 : q.k === "flame" ? .34 : J.id === "nog" ? .24 : litAtlas ? .38 : .5);
       ctx.drawImage(q.glow, cx - s / 2, cy - s / 2, s, s);
-      if (v > 1.02 && q.k !== "flame" && q.k !== "spark") {
+      // white-hot past full; the amber lamps burn at their middle the whole time, the frozen ones a little
+      const hot = (q.k === "bulb" ? J.id === "nog" ? .5 * v : J.id === "snowed" ? .22 * v : 0 : 0) + Math.max(0, v - 1) * 1.4;
+      if (hot > .02 && q.k !== "flame" && q.k !== "spark") {
         const c = bw * 1.15;
-        ctx.globalAlpha = Math.min(1, (v - 1) * 1.4);
+        ctx.globalAlpha = Math.min(1, hot);
         ctx.drawImage(core, cx - c / 2, cy - c / 2, c, c);
       }
     }

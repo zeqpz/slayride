@@ -8376,7 +8376,8 @@ async function presentRound(round, { settle = true } = {}) {
   // a new round: every cell back at x1 (NITRO's preload and a bonus's grid arrive as events)
   state.grid = emptyGrid(); state.max = new Set(); paintGrid();
   if ((round.mode || state.mode) === "nitro") {   // NITRO SPIN: the street race, and its logo on the first spin
-    Scene.to("nitro");
+    // (not there yet - a replay, a resumed round: the nog runs down the screen before the reels move, never over a result)
+    await Promise.race([Scene.to("nitro"), hold(3200)]);
     // the NITRO SPIN splash only on the first spin after it is switched on (owner, 2026-11-17: "where it says nitro
     // spin only do that on the first one"); setActive clears nitroShown when NITRO goes off
     if (!state.nitroShown) { state.nitroShown = true; await modeSplash("assets/menu/logo_nitro.webp"); }
