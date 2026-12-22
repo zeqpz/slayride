@@ -99,7 +99,9 @@
       this.boot();
     }
     boot() {
-      const g = this.g = this.cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power" });
+      // (kept between frames: when the win screen hands the page back, Chrome builds the layers anew and shows a canvas that
+      // has not drawn since as empty - the bushes and lamps blinked out for a frame or more)
+      const g = this.g = this.cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: !MOB, powerPreference: "low-power" });
       if (!g) throw new Error("no WebGL");
       const prog = (vs, fs, at, un) => {
         const p = g.createProgram();

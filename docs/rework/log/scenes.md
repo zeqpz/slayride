@@ -90,15 +90,15 @@ The other worlds kept their first take.
 
 The barrels are from take a, cut along their outline; the sleigh is one cut that fits all three snow worlds.
 
-## 10. Cost, before and after (`tools/slayride/qa/scene_perf.py`: headless Chrome, 1600 x 900, the game at rest; 5 runs in turn)
-The machine was shared with other workers, so single runs swing by a third; medians. "Its own share" is the same build with and
+## 10. Cost, before and after (`tools/slayride/qa/scene_perf.py`: headless Chrome, 1600 x 900, the game at rest; 5 runs before, 4 after, in turn)
+The machine was shared with other workers, so single runs swing by a third and one pair on each side came out negative; medians. "Its own share" is the same build with and
 without its scenery scripts, run by run.
 | | Before | After |
 |---|---|---|
 | Whole page, main thread | 726 ms a second | 321 (the HUD's rework, merged in, is part of this) |
 | **The scenery's own share, main thread** | **about 270-340 ms a second** | **about 60** (its script: 20) |
-| The scenery's own share, page process / GPU process | about 550 / 620 ms a second | about 80 / 155 |
-| SNOWED IN, whole page, main thread | 536 | 297, with three times the flakes |
+| The scenery's own share, page process / GPU process | about 540 / 650 ms a second | about 80 / 155 |
+| SNOWED IN, whole page, main thread (1-2 runs only) | 536 | 297, on 1,800 flakes |
 | Canvases for scenery | 7, 23.2 MB | 2, 13.4 MB |
 | Pictures held for the base scene | 84.5 MB | 29.8 MB |
 | Fetched for the base scene | 5.9-7.5 MB (4K plate twice) | 1.1 MB (2.3 MB with Santa's smoke clips) |
@@ -107,6 +107,8 @@ without its scenery scripts, run by run.
 A world is fetched and on the card in 80-150 ms from the cache (`world:will`), swapped on `world:cover`, and its textures are
 deleted on `world:did`. One 30 fps clock sleeps between ticks; nothing is drawn behind the reels, under Game Information or the
 Bonus menu, or in a hidden tab. A lost graphics context comes back by itself.
+The canvases keep their last frame: when the win screen hands the page back Chrome rebuilds the layers, and one that had not drawn
+since showed empty for a frame (Santa's own canvas in charrig.js still blinks out there, before and after this pass).
 
 ## 11. Checked
 1600x900, 1200x675, 1024x768, 1920x800, 800x450, 400x225; phones 390x844 and 844x390; replays premium 5, midnight 0, fillup 0,
