@@ -210,7 +210,7 @@
     place();
     const app = new PIXI.Application();
     try {
-      await app.init({ backgroundAlpha: 0, antialias: true, autoDensity: true, resolution: res, resizeTo: stageEl, preference: "webgl", preserveDrawingBuffer: true, hello: false });   // (kept between frames: he blinked out for a moment as the win screen handed the page back)
+      await app.init({ backgroundAlpha: 0, antialias: true, autoDensity: true, resolution: res, resizeTo: stageEl, preference: "webgl", hello: false });
     } catch (e) { stageEl.remove(); return null; }
     app.ticker.maxFPS = maxFps;
     app.canvas.style.display = "block";

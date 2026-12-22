@@ -8003,18 +8003,20 @@ function placeYeti() {
   const far = $("camfar"), fr = $("paintframe");
   if (far && box.parentElement !== far) far.appendChild(box);
   if (room && fr) {
-    // (2026-12-10) a fit that lands while the board is still moving - sliding in after the intro, a camera move - read
-    // the frame in mid-air, and he was sized and stood to that (at 1920 x 1080 twice his height, his feet up at the
-    // frame's middle) until the next resize. He is placed as it is now and again once those moves have finished.
-    if (!placeAgain && document.getAnimations) {
-      const moving = document.getAnimations().filter(a => a.playState === "running" && a.effect && a.effect.target && a.effect.target.contains
-        && a.effect.target.contains(fr) && isFinite(a.effect.getComputedTiming().endTime));
-      if (moving.length) placeAgain = Promise.all(moving.map(a => a.finished.catch(() => {})))
-        .then(() => new Promise(r => requestAnimationFrame(r))).then(() => { placeAgain = null; placeYeti(); });
-    }
+    // He is seated once for a window and its fit, to the board AT REST: read while it slides in after the intro, or while the
+    // camera moves or holds it away, he was sized and stood to a frame in mid-air (2026-12-10: at 1920 x 1080 twice his height;
+    // 2026-12-22: he shrank and blinked, his canvas resized eight times, as a win screen handed the page back). At rest = drawn
+    // at the size it is laid out in, and nothing carrying it is moving. A first time in a window he is put there as it is now,
+    // so that he is never missing, and again at rest.
     const f = fr.getBoundingClientRect(), cs = getComputedStyle(document.documentElement);
     const fit = parseFloat(cs.getPropertyValue("--fit")) || 1, side = (parseFloat(cs.getPropertyValue("--side")) || 400) * fit;
-    if (f.width > 0) {
+    const win = innerWidth + "x" + innerHeight, seat = [win, fit.toFixed(3), Math.round(side)].join(" ");
+    const moving = seat !== seatedAt && document.getAnimations ? document.getAnimations().filter(a => a.playState === "running" && a.effect && a.effect.target && a.effect.target.contains
+      && a.effect.target.contains(fr) && isFinite(a.effect.getComputedTiming().endTime)) : [];
+    const rest = !moving.length && Math.abs(f.width / (fr.offsetWidth * fit || 1) - 1) < .004;
+    if (seat !== seatedAt && !rest && !placeAgain) placeAgain = setTimeout(() => { placeAgain = null; placeYeti(); }, 250);
+    if (f.width > 0 && seat !== seatedAt && (rest || !seatedAt.startsWith(win + " "))) {
+      seatedAt = rest ? seat : win + " in the air";
       const yh = Math.min(f.height * .74, side * CHAR_SPILL / CHAR_ASPECT);
       // centred in the room beside the frame, but never past the window's right edge (his far arm and chain hang there)
       const yw = yh * CHAR_ASPECT, yl = Math.min(f.right + 6 * fit + (side - yw) / 2, innerWidth - yw * 1.04);
@@ -8024,7 +8026,7 @@ function placeYeti() {
       document.documentElement.style.setProperty("--hat", ((f.bottom - yh * .965 - box.ownerDocument.querySelector(".main").getBoundingClientRect().top) / fit).toFixed(1) + "px");
     }
   }
-  if (!room && window.Layers && Layers.stand) Layers.stand(null);
+  if (!room) { seatedAt = ""; if (window.Layers && Layers.stand) Layers.stand(null); }
   if (room && !yetiOn) yetiOn = mountYeti(box);
   // a window grown a lot since he was loaded: load him again at the size he is shown now (never mid-reaction)
   else if (room && Yeti.stale() && !state.playing) yetiOn = mountYeti(box);
@@ -8049,7 +8051,7 @@ function mountYeti(box) {
       return ok;
     });
 }
-let yetiTries = 0, placeAgain = null;
+let yetiTries = 0, placeAgain = null, seatedAt = "";
 let charReact = kind => { if (window.FrameLights) FrameLights.mood(kind === "epic" || kind === "count" ? "big_win" : kind); if (window.SantaPlay) SantaPlay.react(kind); }, charEnter = () => {}, charExit = () => {};
 const charsLoaded = Promise.resolve([]);
 
@@ -8090,7 +8092,10 @@ function fitToScreen() {
       app.style.width = (W / fitW) + "px";
       // the live rims' canvases hang past their elements: they must not count as page height
       document.documentElement.classList.add("rimmeasure");
-      const sh = app.scrollHeight;
+      // (nor does a slide: the bar coming back up after a win screen hung below its place, the page read as taller, and the
+      // whole board shrank and grew with it. What is laid out counts, not where it is drawn on its way there)
+      const laid = [...app.children].reduce((h, c) => /absolute|fixed/.test(getComputedStyle(c).position) ? h : Math.max(h, c.offsetTop + c.offsetHeight), 0) + (parseFloat(getComputedStyle(app).paddingBottom) || 0);
+      const sh = laid > 0 ? Math.min(app.scrollHeight, laid + 1) : app.scrollHeight;
       document.documentElement.classList.remove("rimmeasure");
       return Math.max(.05, Math.min(fitW, H / sh));   // reading it flushes layout; never 0
     };
