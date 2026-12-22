@@ -36,7 +36,7 @@
     send("will", from, to, instant, p => { if (p && p.then) waits.push(p.catch(() => {})); });
     return ready();
   }
-  const ready = () => waits.length ? Promise.race([Promise.all(waits), new Promise(r => setTimeout(r, WAIT))]) : Promise.resolve();
+  const ready = (ms = WAIT) => waits.length ? Promise.race([Promise.all(waits), new Promise(r => setTimeout(r, ms))]) : Promise.resolve();
   function cover(to, instant) {
     if (next === null && now === to) return;
     if (next !== to) will(to, instant);

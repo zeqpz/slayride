@@ -1,0 +1,44 @@
+{
+ "common": {
+  "model": "google/gemini-nano-banana-3",
+  "aspect_ratio": "4:3",
+  "resolution": "2K"
+ },
+ "jobs": [
+  {
+   "name": "p9_stage_base",
+   "refs": [
+    "qa/shots/scenes/stage_base.png"
+   ],
+   "prompt": "This man and his deer were pasted onto the picture: they stand ON TOP of the snow like stickers. Redraw the ground round their feet so that they really stand IN it. 1) Both his boots are sunk to the ankles in the snow: a drift of the same snow lies over the toes and the red soles, with an uneven inked rim where the snow has been pushed up and a few crumbled lumps. All four of the deer's hooves are sunk in the same way, and the lowest loop of the chain is half buried. 2) A solid, flat, hard-edged shadow of the two of them lies on the snow just behind and to the right of their feet, dark blue-violet, breaking up into short ink hatching at its edge. 3) Four or five deep boot prints lead up to him from the left edge. The man, his coat, the deer and the chain above the snow stay EXACTLY as they are, not one line moves, same size, same place; the rest of the snow stays as it is and the new snow continues into it without any edge. Same hand-inked underground-comix drawing, same colours of snow, same framing to the pixel. No text."
+  },
+  {
+   "name": "p9_stage_snowed",
+   "refs": [
+    "qa/shots/scenes/stage_snowed.png"
+   ],
+   "prompt": "This man and his deer were pasted onto the picture: they stand ON TOP of the snow like stickers. Redraw the ground round their feet so that they really stand IN it. 1) Both his boots are sunk to the ankles in the snow: a drift of the same snow lies over the toes and the red soles, with an uneven inked rim where the snow has been pushed up and a few crumbled lumps. All four of the deer's hooves are sunk in the same way, and the lowest loop of the chain is half buried. 2) A solid, flat, hard-edged shadow of the two of them lies on the snow just behind and to the right of their feet, dark steel blue, breaking up into short ink hatching at its edge. 3) Four or five deep boot prints lead up to him from the left edge. The man, his coat, the deer and the chain above the snow stay EXACTLY as they are, not one line moves, same size, same place; the rest of the snow stays as it is and the new snow continues into it without any edge. Same hand-inked underground-comix drawing, same colours of snow, same framing to the pixel. No text."
+  },
+  {
+   "name": "p9_stage_naughty",
+   "refs": [
+    "qa/shots/scenes/stage_naughty.png"
+   ],
+   "prompt": "This man and his deer were pasted onto the picture: they stand ON TOP of the snow like stickers. Redraw the ground round their feet so that they really stand IN it. 1) Both his boots are sunk to the ankles in the snow: a drift of the same snow lies over the toes and the red soles, with an uneven inked rim where the snow has been pushed up and a few crumbled lumps. All four of the deer's hooves are sunk in the same way, and the lowest loop of the chain is half buried. 2) A solid, flat, hard-edged shadow of the two of them lies on the snow just behind and to the right of their feet, dark black-violet, breaking up into short ink hatching at its edge. 3) Four or five deep boot prints lead up to him from the left edge. The man, his coat, the deer and the chain above the snow stay EXACTLY as they are, not one line moves, same size, same place; the rest of the snow stays as it is and the new snow continues into it without any edge. Same hand-inked underground-comix drawing, same colours of snow, same framing to the pixel. No text."
+  },
+  {
+   "name": "p9_stage_nog",
+   "refs": [
+    "qa/shots/scenes/stage_nog.png"
+   ],
+   "prompt": "This man and his deer were pasted onto the picture: they stand ON TOP of the snow like stickers. Redraw the ground round their feet so that they really stand IN it. 1) Both his boots are sunk to the ankles in the snow: a drift of the same snow lies over the toes and the red soles, with an uneven inked rim where the snow has been pushed up and a few crumbled lumps. All four of the deer's hooves are sunk in the same way, and the lowest loop of the chain is half buried. 2) A solid, flat, hard-edged shadow of the two of them lies on the snow just behind and to the right of their feet, dark plum-brown, breaking up into short ink hatching at its edge. 3) Four or five deep boot prints lead up to him from the left edge. The man, his coat, the deer and the chain above the snow stay EXACTLY as they are, not one line moves, same size, same place; the rest of the snow stays as it is and the new snow continues into it without any edge. Same hand-inked underground-comix drawing, same colours of snow, same framing to the pixel. No text."
+  },
+  {
+   "name": "p9_stage_stash",
+   "refs": [
+    "qa/shots/scenes/stage_stash.png"
+   ],
+   "prompt": "This man and his deer were pasted onto the picture: they stand on top of the floor like stickers. Redraw the ground round their feet so that they really stand THERE. 1) A low spill of gold coins lies heaped over the toes and red soles of both his boots and round the deer's four hooves, up to the ankles, with a few coins and wisps of straw scattered further out; the lowest loop of the chain is half buried in the coins. 2) A solid, flat, hard-edged shadow of the two of them lies on the flagstones just behind and to the right of their feet, dark brown, breaking up into short ink hatching at its edge. The man, his coat, the deer and the chain above the coins stay EXACTLY as they are, not one line moves, same size, same place; the rest of the floor stays as it is. Same hand-inked underground-comix drawing, same amber lantern light, same framing to the pixel. No text."
+  }
+ ]
+}

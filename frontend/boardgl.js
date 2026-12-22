@@ -22,14 +22,14 @@
   const TOP_CLIP = { spinning: 0, tumbling: 24 }, SIDE_CLIP = 60;
   const FIT = typeof SYM_FIT === "number" ? SYM_FIT : .92;   // a symbol's share of its tile (index.html SYM_FIT)   // the reels' clip-paths (.reel.spinning / .reel.tumbling)
 
-  let app = null, board = null, root = null, tried = null;
+  let app = null, board = null, root = null, tried = null, MM = null;   // MM: a cell's place while it is being set (one for all of them)
   let dirty = true, geoDirty = true, res = 1, W = 0, H = 0;
   // A safety net (owner, 2026-11-17: "the symbols can be invisable sometimes ... it just happened to me like 5 times"):
   // a cell is only re-read while it animates or when its class changes, so a missed animation event could leave it
   // drawn from a stale opacity or place - a column of icons gone. Every SWEEP_MS each resting cell is read again in
   // full, and the board redrawn only if something it shows actually changed.
   const SWEEP_MS = 250;
-  let lastSweep = 0;
+  let lastSweep = 0, part4 = 0;   // (a quarter of the board at a time)
   const seen = c => `${c.op}|${c.ico}|${c.z}|${c.smop}|${c.m ? [c.m.a, c.m.b, c.m.c, c.m.d, c.m.e, c.m.f].join() : ""}`;
   const C = [];          // C[r][y]: per cell { cell, box, cont, spr, sm, cls, m, op, z, act, reread, at }
   const R = [];          // per reel { el, x, y, w, h, clip, cont, mask }
@@ -51,6 +51,7 @@
         app = new PIXI.Application();
         await app.init({ backgroundAlpha: 0, antialias: false, autoDensity: true, resolution: resolution(), width: 4, height: 4, preference: "webgl" });
       } catch (e) { console.warn("board canvas unavailable:", e.message); app = null; return false; }
+      MM = new PIXI.Matrix();
       app.ticker.remove(app.render, app);
       app.ticker.stop();   // the board runs its own frame loop (below): nothing of ours rides Pixi's ticker
       app.canvas.addEventListener("webglcontextlost", onLost, false);
@@ -67,7 +68,7 @@
       // which part of the cell moves: the cell (its transform, opacity), its icon box (the spotlight's fade)
       // or its motion blur - only that part is read while it does (the Multi's value and the rest draw themselves)
       const part = (c, t) => t === c.cell ? "aCell" : t === c.cell.ico ? "aIco" : t === c.cell.smear ? "aSm" : null;
-      const on = e => { const c = cellOf(e.target), k = c && part(c, e.target); if (k) { c[k]++; c.act++; c.at = performance.now(); dirty = true; } };
+      const on = e => { const c = cellOf(e.target), k = c && part(c, e.target); if (k) { c[k]++; c.act++; c.at = performance.now(); c.reread = true; dirty = true; } };
       const off = e => { const c = cellOf(e.target), k = c && part(c, e.target); if (k) { c[k] = Math.max(0, c[k] - 1); c.act = Math.max(0, c.act - 1); c.reread = true; dirty = true; } };
       for (const t of ["animationstart", "transitionrun"]) board.addEventListener(t, on, true);
       for (const t of ["animationend", "animationcancel", "transitionend", "transitioncancel"]) board.addEventListener(t, off, true);
@@ -75,21 +76,17 @@
       if (typeof ResizeObserver === "function") new ResizeObserver(() => { geoDirty = true; }).observe(board);
       // Its own frame loop, not Pixi's ticker (bug, 2026-11-17): with maxFPS set, the ticker could stall from the
       // start and never call tick - no layout, no cells, a board of empty tiles ("the symbols dont load correctly",
-      // "the symbols can be invisable sometimes"). One requestAnimationFrame callback a frame, at most ~63 a second
-      // (perf, 2026-11-10: a 120 Hz phone redrew twice as often for no visible gain), and an error in one frame
-      // never stops the next.
-      let lastRun = 0;
-      const loop = now => {
+      // "the symbols can be invisable sometimes"). One requestAnimationFrame callback a frame (frameloop.js: about sixty a
+      // second on any screen), and an error in one frame never stops the next.
+      const loop = () => {
         requestAnimationFrame(loop);
-        if (now - lastRun < 15) return;
-        lastRun = now;
         try { tick(); } catch (e) { console.warn("board canvas frame:", e); }
       };
       requestAnimationFrame(loop);
       document.addEventListener("visibilitychange", () => { dirty = true; geoDirty = true; });
       BoardGL.on = true;
       return true;
-    })();
+    })().then(ok => { BoardGL.on = ok; smear(); return ok; });
     return tried;
   }
 
@@ -116,7 +113,7 @@
     try {
       const m = SYMF.man.symbols[id], sh = m.sheets[SYMF.density][clip], n = m.clips[clip].frames;
       const cols = sh.cols, rows = Math.ceil(n / cols);
-      const blob = await fetch(url).then(r => r.ok ? r.blob() : Promise.reject(new Error(url + " -> HTTP " + r.status)));
+      const blob = await Load.blob(url);
       const sheet = await createImageBitmap(blob);
       const fw = k < 1 ? Math.max(1, Math.round(sh.w * k)) : sh.w, fh = k < 1 ? Math.max(1, Math.round(sh.h * k)) : sh.h;
       let bmp = sheet;
@@ -259,6 +256,18 @@
     }
     return t;
   }
+  // (index.html makeSmears) a streak just made and decoded: onto the graphics card now, one at a time while nothing falls - eleven
+  // of them used to be opened and sent there in the middle of the first drop
+  const smears = [];
+  function smear(url, im) {
+    if (url) smears.push([url, im]);
+    if (!app || !BoardGL.on || !smears.length) return;
+    const [u, pic] = smears.shift(), t = PIXI.Texture.from(pic);
+    t.source.autoGarbageCollect = false;
+    try { app.renderer.texture.initSource(t.source); } catch (e) { /* on its first draw */ }
+    smearTex.set(u, t); dirty = true;
+    if (smears.length) setTimeout(smear, 40);
+  }
 
   // ---------------------------------------------------------------- layout
   // where each cell and reel sits inside the board (offsets walked up to it, like cellCentre: #app is
@@ -346,20 +355,97 @@
     const M = matrixOf(cs);
     return { a: M.a, b: M.b, c: M.c, d: M.d, e: M.e, f: M.f };
   }
-  function read(c, all) {
-    if (all || c.aCell) {
-      const cs = getComputedStyle(c.cell);
-      c.m = mat(cs);
-      c.op = parseFloat(cs.opacity);
-      c.z = parseInt(cs.zIndex, 10) || 0;
+  // While a cell moves only what its keyframes move is asked for (its transform and opacity, about its last known origin): a
+  // computed style is live, so one object per element does, and every property left out is one look-up less for each tile in
+  // each frame (perf, 2026-12-22: this reading was the dearest single thing in a spin).
+  function matMoving(cs, o) {                       // mat() for a transform alone, about an origin read before; null = none, undefined = ask mat()
+    const tf = cs.transform;
+    if (tf === "none") return null;
+    if (!tf.startsWith("matrix(")) return undefined;
+    const v = tf.slice(7, -1).split(","), a = +v[0], b = +v[1], c = +v[2], d = +v[3];
+    return { a, b, c, d, e: +v[4] + o.x - (a * o.x + c * o.y), f: +v[5] + o.y - (b * o.x + d * o.y) };
+  }
+  const originOf = cs => { const o = cs.transformOrigin, i = o.indexOf(" "); return { x: parseFloat(o) || 0, y: parseFloat(o.slice(i + 1)) || 0 }; };
+  const single = cs => [cs.translate, cs.rotate, cs.scale].some(v => v && v !== "none");   // (moved by the single properties too)
+  // A tile falling in or out, worked out here (perf, 2026-12-22). Asking the page for thirty-five moving tiles' styles sixty times
+  // a second was half of a spin's work on a slow machine, and nothing else needs them: the cells show no picture of their own while
+  // this canvas is up. So the cell only runs an empty animation of the same length (index.html tileFall, tileOut) and this is its
+  // fall, read off that animation's own clock: the same keyframes as the style sheet's tumbleDrop, fallOut, smearDrop and smearOut,
+  // which still move a board without this canvas. Change them together (qa/fallcheck.py compares the two).
+  const bez = (x1, y1, x2, y2) => t => {
+    if (t <= 0 || t >= 1) return t <= 0 ? 0 : 1;
+    let u = t;
+    for (let i = 0; i < 8; i++) {
+      const v = 1 - u, x = 3 * v * v * u * x1 + 3 * v * u * u * x2 + u * u * u - t, d = 3 * v * v * x1 + 6 * v * u * (x2 - x1) + 3 * u * u * (1 - x2);
+      if (Math.abs(x) < 1e-5 || Math.abs(d) < 1e-6) break;
+      u = Math.max(0, Math.min(1, u - x / d));
     }
-    if (all || c.aIco) c.ico = c.cell.ico ? parseFloat(getComputedStyle(c.cell.ico).opacity) : 1;
+    const v = 1 - u; return 3 * v * v * u * y1 + 3 * v * u * u * y2 + u * u * u;
+  };
+  const LIN = t => t, FALL = bez(.333, 0, .667, .333);
+  // each: (variables, box height) -> [offset, down, across x, up x, easing to the next]; the streaks: [offset, opacity, stretch, easing]
+  const FLY = {
+    tumbleDrop: (v, h) => [[0, v.fall === null ? -1.2 * h : v.fall, 1, 1, FALL], [.58, 0, 1 - .07 * v.blur, 1 + .1 * v.blur, bez(.2, .7, .4, 1)],
+      [.66, 0, 1 + .14 * v.bnc, 1 - .18 * v.bnc, bez(.3, 0, .5, 1)], [.8, -.08 * v.bnc * h, 1 - .03 * v.bnc, 1 + .045 * v.bnc, bez(.5, 0, .75, 1)],
+      [.9, 0, 1 + .035 * v.bnc, 1 - .035 * v.bnc, bez(0, 0, .58, 1)], [1, 0, 1, 1, LIN]],
+    fallOut: v => [[0, 0, 1, 1, FALL], [1, v.out, 1 - .06 * v.blur, 1 + .09 * v.blur, LIN]],
+    smearDrop: v => [[0, 0, .25, bez(.4, 0, .8, .6)], [.575, v.blur, .25 + .85 * v.blur, bez(.2, .6, .4, 1)], [.66, 0, .22, LIN], [1, 0, .22, LIN]],
+    smearOut: v => [[0, 0, .25, LIN], [1, v.blur, .25 + .85 * v.blur, LIN]],
+  };
+  const FALLS = { tileFall: ["tumbleDrop", "smearDrop"], tileOut: ["fallOut", "smearOut"] };
+  function flightOf(c, cs) {                          // the fall this cell is in: { a: its clock, ms, k: its keyframes, s: its streak's }, or null
+    const a = c.cell.getAnimations().find(x => FALLS[x.animationName]);
+    if (!a) return null;
+    if (c.fly && c.fly.a === a) return c.fly;
+    const num = (n, d) => { const v = parseFloat(cs.getPropertyValue(n)); return isFinite(v) ? v : d; };
+    const v = { fall: num("--fall", null), blur: num("--blur", 1), bnc: num("--bnc", 1), out: num("--out", 700) }, [k, s] = FALLS[a.animationName];
+    return { a, ms: Math.max(1, +a.effect.getComputedTiming().duration || 0), k: FLY[k](v, c.box.h), s: c.cell.smear ? FLY[s](v) : null };
+  }
+  function flyNow(c) {
+    const f = c.fly, p = Math.max(0, Math.min(1, (f.a.currentTime || 0) / f.ms)), [y, sx, sy] = flightAt(f.k, p), o = c.org;
+    c.m = { a: sx, b: 0, c: 0, d: sy, e: o.x - sx * o.x, f: y + o.y - sy * o.y };
+    if (!f.s) return;
+    const [op, st] = flightAt(f.s, p); c.smop = op;
+    c.smm = op > .005 ? { a: 1, b: 0, c: 0, d: st, e: 0, f: c.sorg.y - st * c.sorg.y } : null;
+  }
+  const now3 = [0, 0, 0];
+  function flightAt(k, p) {                           // the values of some keyframes at p (0-1)
+    let i = 0;
+    while (i < k.length - 2 && p >= k[i + 1][0]) i++;
+    const A = k[i], B = k[i + 1], n = A.length - 2, u = A[n + 1](Math.min(1, (p - A[0]) / (B[0] - A[0])));
+    for (let j = 0; j < n; j++) now3[j] = A[j + 1] + (B[j + 1] - A[j + 1]) * u;
+    return now3;
+  }
+  // full: its class changed or an animation began or ended; sweep: the safety net's look at a resting tile
+  function read(c, full, sweep) {
+    if (c.fly && !full) {
+      if (sweep || c.aIco) c.ico = c.cell.ico ? parseFloat(getComputedStyle(c.cell.ico).opacity) : 1;
+      if (sweep) { c.op = parseFloat(c.cs.opacity); c.z = parseInt(c.cs.zIndex, 10) || 0; }
+      flyNow(c); return;
+    }
+    const all = full || sweep;
+    if (all || c.aCell) {
+      const cs = c.cs || (c.cs = getComputedStyle(c.cell));
+      if (all) c.z = parseInt(cs.zIndex, 10) || 0;
+      if (full) { c.org = originOf(cs); c.one = single(cs); }
+      const m = c.one ? undefined : matMoving(cs, c.org);
+      c.m = m === undefined ? mat(cs) : m;
+      c.op = parseFloat(cs.opacity);
+    }
+    if (all || c.aIco) c.ico = c.cell.ico ? parseFloat((c.ci && c.ciOf === c.cell.ico ? c.ci : (c.ciOf = c.cell.ico, c.ci = getComputedStyle(c.cell.ico))).opacity) : 1;
     const s = c.cell.smear;
     if (s && (all || c.aSm)) {
-      const ss = getComputedStyle(s);
+      const fresh = c.csOf !== s, ss = fresh ? (c.csOf = s, c.csm = getComputedStyle(s)) : c.csm;
       c.smop = parseFloat(ss.opacity);
-      c.smm = c.smop > .005 ? mat(ss) : null;
+      if (full || fresh) { c.sorg = originOf(ss); c.sone = single(ss); }
+      const m = c.sone || c.smop <= .005 ? undefined : matMoving(ss, c.sorg);
+      c.smm = c.smop <= .005 ? null : m === undefined ? mat(ss) : m;
     } else if (!s) c.smop = 0;
+    if (full) {
+      const f = c.cell.classList;
+      c.fly = f.contains("drawn") && (f.contains("tdrop") || f.contains("fallout")) ? flightOf(c, c.cs) : null;
+      if (c.fly) flyNow(c);
+    }
   }
 
   // ---------------------------------------------------------------- the frame
@@ -368,8 +454,8 @@
     if (geoDirty || cellsMissing()) layout();
     if (!C.length) return;
     const now = performance.now();
-    const sweep = now - lastSweep > SWEEP_MS;
-    if (sweep) lastSweep = now;
+    const sweeping = now - lastSweep > SWEEP_MS / 4;
+    if (sweeping) { lastSweep = now; part4 = (part4 + 1) % 4; }
     // a resting FS / XFS keeps moving: the board is redrawn ~30 times a second while one shows (nothing otherwise)
     if (scatLive && !RM && now - lastScat > 32) { lastScat = now; dirty = true; }
     scatLive = false;
@@ -378,7 +464,7 @@
       if (!rr) continue;
       const cl = rr.el.classList, clip = cl.contains("spinning") ? "spinning" : cl.contains("tumbling") ? "tumbling" : "";
       if (clip === rr.clip) continue;
-      rr.clip = clip; dirty = true; rr.cont.zIndex = 0;
+      rr.clip = clip; dirty = true; rr.cont.zIndex = 0; rr.n = (rr.n || 0) + 1;
       if (clip) {
         const t = TOP_CLIP[clip];
         rr.mask.clear().rect(PAD + rr.x - SIDE_CLIP, PAD + rr.y - t, rr.w + 2 * SIDE_CLIP, rr.h + 2 * t).fill(0xffffff);
@@ -389,20 +475,25 @@
       const rr = R[r], hiddenReel = rr && rr.clip === "spinning";
       for (const c of C[r]) {
         if (!c) continue;
-        const cell = c.cell;
+        const cell = c.cell, sweep = sweeping && (c.order & 3) === part4;
         if (cell.className !== c.cls) { c.cls = cell.className; c.reread = true; }
         if (c.act > 0 && now - c.at > 4000 && !cell.getAnimations({ subtree: true }).length) { c.act = c.aCell = c.aIco = c.aSm = 0; c.reread = true; }
+        let moved = true;
         if (c.act > 0 || c.reread) { read(c, c.reread); c.reread = false; dirty = true; }
-        else if (sweep) { const was = seen(c); read(c, true); if (seen(c) !== was) dirty = true; }
+        else if (sweep) { const was = seen(c); read(c, false, true); if (seen(c) !== was) dirty = true; }
+        else moved = false;
         // the symbol: the frame its rig is showing (symDraw), on the clip's box inside the rig
         const ico = cell.ico, rig = ico && ico.firstElementChild;
         const g = rig && rig._gclip ? SYMF.sheets.get(rig._name + "_" + rig._gclip) : null;
         const tex = g && g.atlas ? g.atlas.frames[rig._gf] : null;
         const show = !!tex && !hiddenReel && c.op * c.ico > .003;
+        // the same picture on a tile nothing moved, on a reel that did not change: everything below would set what is set
+        if (!moved && tex === c.tex && show === c.shown && rr && rr.n === c.n && !c.ry.visible && c.smop <= .005) continue;
+        c.shown = show; c.n = rr ? rr.n : 0;
         if (tex !== c.tex) { c.tex = tex; dirty = true; }
         if (!show) { if (c.spr.visible || c.sm.visible) { c.spr.visible = false; c.sh.visible = false; c.sm.visible = false; c.gw.visible = false; c.ry.visible = c.hl.visible = c.fl.visible = false; dirty = true; } continue; }
         // the cell in the board, as CSS has it now
-        const b = c.box, mm = new PIXI.Matrix();
+        const b = c.box, mm = MM;
         if (c.m) mm.set(c.m.a, c.m.b, c.m.c, c.m.d, c.m.e + PAD + b.x, c.m.f + PAD + b.y);
         else mm.set(1, 0, 0, 1, PAD + b.x, PAD + b.y);
         c.cont.setFromMatrix(mm);
@@ -449,5 +540,5 @@
     if (dirty) { dirty = false; app.render(); }
   }
 
-  window.BoardGL = { on: false, init, atlas, touch: () => { dirty = true; }, MAX_RES, get app() { return app; }, get cells() { return C; } };   // cells: read-only, for QA
+  window.BoardGL = { on: null, init, atlas, smear, touch: () => { dirty = true; }, MAX_RES, get app() { return app; }, get cells() { return C; } };   // cells: read-only, for QA
 })();

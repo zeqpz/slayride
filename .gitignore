@@ -32,6 +32,11 @@ art/slayride/sfx_raw/
 art/slayride/raw/
 .worktrees/
 
+# scenes (tools/slayride/scene/build.py): the full-size plate and mid cuts, rebuilt from art/slayride/raw; the kit and rigs stay
+art/slayride/scene/*/plate.png
+art/slayride/scene/*/far.png
+art/slayride/scene/*/mid/
+
 # the acting pieces are cut from src/ by tools/slayride/chars/cut_acts.py (and cut_skin.py)
 art/slayride/chars/*/parts_act/
 art/slayride/chars/santa/parts_rig/

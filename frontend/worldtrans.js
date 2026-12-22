@@ -79,7 +79,8 @@
     const fire = () => { if (did) return; did = true; try { under && under(); } catch (e) { console.warn("trans under:", e); } };
     if (RM) return fade(way, fire);
     const om = o.leave || o.omen === false ? null : omen(world, o.lead);
-    if (om) o = Object.assign({}, o, { go_: om.ready });
+    // (its wall waits for everything the other side will show - the scene, the title's lettering, its sheet: up to 6 s on a bad line)
+    if (om) o = Object.assign({}, o, { go_: Promise.all([om.ready, Promise.race([Promise.all([World.ready(6000), window.Warm && Warm.screen(world)]), wait(6000)])]) });
     await prime(way, 1500);
     const root = div("wt " + way, "", document.body);
     root.setAttribute("aria-hidden", "true");
@@ -177,7 +178,9 @@
           for (let k = 0; k * tl < (speed ? span + tl : span) + tl; k++) img(name, `left:${k * tl + (speed ? 0 : tl)}px;top:0;height:100%;width:${tl + 1}px;will-change:transform`, r);
           if (speed) r.animate([{ transform: x(0) }, { transform: x(tl) }], { duration: tl / speed, iterations: Infinity });
         };
-        run("snow_body" + m, tile, ahead ? 0 : 1.15);
+        // (a phone: its inside lies still in the wall's one layer - moving in there it was four more of up to 108 MB each)
+        if (MOB) for (let k = 0; k * tile < span; k++) img("snow_body" + m, `left:${k * tile}px;top:0;height:100%;width:${tile + 1}px`, in_);
+        else run("snow_body" + m, tile, ahead ? 0 : 1.15);
         if (!ahead && !MOB) run("snow_wisps", bh * 1.7, 2.5);
         img("snow_trail" + m, `left:0;top:0;height:100%;width:${tw}px`, s);
         img("snow_lead" + m, `right:0;top:0;height:100%;width:${lw}px`, s);
@@ -763,7 +766,7 @@
 
   window.WorldTrans = {
     first: () => PICS.snow.map(n => X + n + ".webp"), all: () => [...new Set(Object.values(PICS).flat())].map(n => X + n + ".webp"),
-    omen, early(w) { if (!RM) { prime(WAY[w], 0, w); if (window.WorldLook) WorldLook.load(w); } },
+    omen, early(w) { if (window.Warm) Warm.screen(w); if (!RM) { prime(WAY[w], 0, w); if (window.WorldLook) WorldLook.load(w); if (window.Scenery) Scenery.load(w); } },
     WAY, prime: w => prime(WAY[w] || w, 0, w), cover, arrive, turn, drop,
     snow: (under, o) => cover("base", under, Object.assign({ omen: false }, o)),
     // leaving a bonus: its lights die, its own material shuts over it, the base game is there when it opens

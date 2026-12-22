@@ -90,6 +90,12 @@ PRESETS = {
                    lift=(3.8, .7, .95), time=1.3, heat=3.0, vort=0.65, dissolve=220, res=64, frames=130, px=(640, 960),
                    pal="ash", blur=1.0, rel=.14, floor=.03, fade=(.72, .98), smooth=10, vox=.010, line=5.0,
                    hatch=14.0, pitch=6.5, frame=((-.55, .3), (1.25, 3.2))),
+    # the Christmas Bong's pull (2026-12-22): milk-thick smoke climbing a glass tube - the box IS the tube (its side walls
+    # are solid), fed from its floor for the whole clip, so it fills the glass, rolls against it and shoots out of the top
+    "tube_a": dict(domain=((-.3, -.3, 0), (.3, .3, 2.4)), emitter=((0, 0, .1), .2), pulses=[(1, 60)], walls=True,
+                   vel=(0, 0, 1.9), turb=(1.6, .3, 5), wind=0, lift=(3.0, 1.4, .3), time=2.4, heat=4.0, vort=1.0, dissolve=140,
+                   res=112, frames=60, px=(480, 1920), pal="cream", blur=1.0, rel=.16, floor=.04, fade=(.98, 1.2), smooth=5, vox=.010,
+                   line=4.0, hatch=12.0),
     # a puff blown out all round: burning tiles, the lighter, a cracker's bang, the Nog Bomb
     "burst": dict(domain=((-1, -1, -1), (1, 1, 1.4)), emitter=((0, 0, 0), .2), pulses=[(1, 3)], vel=(0, 0, .2), normal=2.2,
                   turb=(.8, .4, 7), wind=0.0, time=1.5, heat=1.5, vort=.3, dissolve=40, res=96, frames=40, px=(512, 600),
@@ -101,7 +107,8 @@ PRESETS = {
 # the drawn look (2026-12-10 sweep): Worley lobes about a third of the puff across, strong enough to split the outline
 # into round puffs with creases between them - cartoon smoke - on top of each preset's simulated motion
 LOOK = {"wisp": dict(lobe=.7, cell=.12, rel=.3, smooth=6), "billow": dict(lobe=.7, cell=.32, rel=.3, smooth=6),
-        "burst": dict(lobe=.7, cell=.3, rel=.3, smooth=6), "flue": dict(lobe=.6, cell=.17, rel=.28, smooth=6)}
+        "burst": dict(lobe=.7, cell=.3, rel=.3, smooth=6), "flue": dict(lobe=.6, cell=.17, rel=.28, smooth=6),
+        "tube": dict(lobe=.75, cell=.15, rel=.16, smooth=5)}
 for _k, _v in PRESETS.items():
     _v.update(LOOK[_k.split("_")[0]])
 
@@ -193,7 +200,7 @@ def build(name, P):
     ds.time_scale = P.get("time", 1.0)        # sim seconds per frame second: the clip's pace
     ds.use_noise = False                      # chunky billows read as drawn smoke; fine noise reads as photo smoke
     for side in ("top", "left", "right", "front", "back"):      # open: smoke leaves the box instead of piling on a wall
-        setattr(ds, "use_collision_border_" + side, False)
+        setattr(ds, "use_collision_border_" + side, bool(P.get("walls")) and side != "top")
     ds.use_adaptive_domain = False
     c, r = P["emitter"]
     em = ico("emitter", c, r)

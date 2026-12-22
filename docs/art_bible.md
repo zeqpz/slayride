@@ -178,3 +178,10 @@ and the board's size never do.
 - **A transition is the world's material moving with weight** (avalanche, iron doors, crate lid, pouring nog), never a zoom, never a
   cross-fade. Pictures move on the compositor only, painted before they move; smears are baked and gone on landing.
 - Takes and reasons: `docs/rework/log/worlds.md`.
+
+## 16. Scenes in four planes (2026-12-22)
+Sections 10, 12 and 14 describe the scenes before this pass; the pictures and scripts they name (layers.js, skyfx.js, scenefx.js,
+`bonus_wall*`, `scene/layers`, `plate_<k>`) are gone. Every world is now FAR (soft), MID, STAGE and NEAR, painted at 4K, built by
+`tools/slayride/scene/` and played by `frontend/scenery.js`; places and numbers live in `tools/slayride/scene/worlds.py`, the takes
+and measurements in `docs/rework/log/scenes.md`. What still holds: nothing stretched, normal skies, planes never slide or bounce,
+every background alive.

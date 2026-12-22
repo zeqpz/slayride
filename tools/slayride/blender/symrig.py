@@ -66,6 +66,7 @@ INK = (0.047, 0.047, 0.07, 1)
 FROST = .86                  # how far a frozen picture's colours go to ice (the rest of its own colour shows through)
 GRID = 34                    # mesh cells along the picture's longer side
 SAMPLES = 16
+BLUR = float(os.environ.get('SYM_BLUR', .5))     # the shutter of the win and the exit, in frames
 JIGGLE = 'bl_ext.user_default.jiggle_physics'
 
 # jiggle presets: angle elasticity (how hard it springs back to its pose), length elasticity (1 = never stretches),
@@ -87,28 +88,28 @@ W, G, O, B = '#FFFFFF', '#FFD23C', '#FF7A1A', '#4F9BFF'
 # No smoke is thrown off a symbol (owner, 2026-12-10: the game's smoke is the Blender fluid sim, smokefx.js).
 SPEC = {
     # BRUTUS, Santa's reindeer: snarls (a double-take), his antlers rattle, the bell on his collar swings
-    'H1': dict(spine=[(512, 1000), (500, 760), (460, 520), (420, 300)], hit='snarl', glint=[(300, 300), (90, 410)],
+    'H1': dict(spine=[(512, 1000), (500, 760), (460, 520), (420, 300)], hit='toss', glint=[(300, 300), (90, 410)],
                parts=[('antlerL', 3, [(316, 300), (226, 166), (135, 75)], 'stiff', 3, 10),
                       ('antlerR', 3, [(693, 286), (828, 150), (903, 90)], 'stiff', 3, 10),
                       ('bell', 0, [(497, 880), (497, 1000)], 'rope', 5, 14)],
                spark=[W, '#FF5B66', G], debris=[('shard', ['#C8641E', '#8A4013', '#F2E6D8'], 14), ('shard', ['#9BBF2A', '#6E8F1C'], 8), ('spark', [G, W], 6)]),
     # the WHISKEY bottle with its bow: tips back and sloshes, the cork end throwing out drops
-    'H2': dict(spine=[(540, 1000), (540, 700), (545, 400), (560, 90)], hit='whiskey', glint=[(330, 330), (560, 700)],
+    'H2': dict(spine=[(540, 1000), (540, 700), (545, 400), (560, 90)], hit='swig', glint=[(330, 330), (560, 700)],
                parts=[], spark=[W, '#FFB547', '#FF5B66'],
                debris=[('shard', ['#E8A33C', '#C47A1E', '#FFE2A8'], 16), ('drop', ['#D9891E', '#F2B04A'], 8), ('confetti', ['#E3262B', '#FF5B66'], 6)]),
     # the STASH JAR: pressure builds, the lid pops up on its spring, buds fly out
-    'H3': dict(spine=[(512, 1010), (512, 720), (512, 420), (512, 170)], hit='jar', glint=[(300, 520), (700, 130)],
+    'H3': dict(spine=[(512, 1010), (512, 720), (512, 420), (512, 170)], hit='popjar', glint=[(300, 520), (700, 130)],
                parts=[('heap', 3, [(512, 170), (512, 100), (512, 30)], 'pom', 3, 8)],
                spark=[W, '#7CFF5B', G], debris=[('crumb', ['#58C431', '#8BE04A', '#3F9A22'], 18), ('shard', ['#DCEFF7', '#A9D3E6'], 10), ('spark', [W, G], 8)]),
     # the SPIKED EGGNOG: the mug sloshes, the flask over it bobs as it pours, cream slops out
-    'H4': dict(spine=[(470, 1010), (470, 760), (470, 500), (470, 240)], hit='nog', glint=[(260, 560), (560, 620)],
+    'H4': dict(spine=[(470, 1010), (470, 760), (470, 500), (470, 240)], hit='burp', glint=[(260, 560), (560, 620)],
                parts=[('flask', 3, [(700, 200), (830, 120), (930, 60)], 'stiff', 3, 10), ('stick', 3, [(250, 170), (180, 60)], 'stiff', 3, 9)],
                spark=[W, '#FFE58A', '#FF5B66'], debris=[('shard', ['#D7262B', '#F2F2F2'], 12), ('drop', ['#F6EBD0', '#E9D2A0'], 10), ('confetti', ['#2E9A3A', '#D7262B'], 6)]),
     # the CHRISTMAS BONG (owner, 2026-12-10: "get rid of the snowman ... make it a bong like ski resort but make the bong
     # match our art theme"): the bulb bubbles and swells, then it RIPS - the tube springs up, the cherry flares.
     # (2026-12-11: redrawn front-on as the beaker bong of its column show - art/slayride/raw/sym_GP_front_a.png -
     # the bowl and its cherry point out of the cone's middle at us)
-    'GP': dict(spine=[(512, 1010), (512, 800), (512, 600), (512, 330), (512, 60)], hit='bong', glint=[(330, 720), (445, 300)],
+    'GP': dict(spine=[(512, 1010), (512, 800), (512, 600), (512, 330), (512, 60)], hit='ripbong', glint=[(330, 720), (445, 300)],
                parts=[], spark=[W, '#FF7A2E', '#7CFF5B'],
                debris=[('shard', ['#D7262B', '#FF5B66', '#8E1218'], 14), ('shard', ['#DCEFF7', '#A9D3E6', W], 8), ('crumb', ['#58C431', '#8BE04A', '#3F9A22'], 8)]),
     # the ZIPPO: the thumb comes down, it sparks, the flame jumps up fat and flickers; the lid rattles
@@ -116,7 +117,7 @@ SPEC = {
                parts=[('flame', 3, [(830, 320), (850, 190), (870, 60)], 'wisp', 9, 12), ('lid', 2, [(420, 420), (300, 300), (220, 250)], 'stiff', 2, 8)],
                spark=[W, O, G], debris=[('flame', [O, G, '#FFF2B8'], 12), ('spark', [G, '#FFF6CF'], 10), ('shard', ['#C9CED6', '#E6E9EE', '#2E9A3A'], 8)]),
     # the CRACKERS: pulled - drawn back along their length and snapped forward - the bang end going off
-    'ST': dict(spine=[(60, 960), (330, 700), (620, 420), (880, 190)], hit='cracker', glint=[(400, 620), (700, 330)],
+    'ST': dict(spine=[(60, 960), (330, 700), (620, 420), (880, 190)], hit='strain', glint=[(400, 620), (700, 330)],
                parts=[], spark=[W, '#FF5B66', G], debris=[('confetti', ['#E3262B', G, W], 18), ('shard', ['#C41E24', '#F2C230'], 10), ('spark', [W, G], 6)]),
     'GT': dict(spine=[(60, 960), (330, 700), (620, 420), (880, 190)], hit='goldspin', glint=[(400, 620), (700, 330)],
                parts=[], spark=[W, G, '#FFF6CF'], debris=[('confetti', ['#F5C518', '#FFE58A', '#C41E24'], 18), ('shard', ['#FFE58A', '#F5C518'], 12), ('spark', ['#FFF6CF', W], 8)]),
@@ -133,16 +134,16 @@ SPEC = {
     'DS': dict(spine=[(512, 1000), (512, 680), (512, 350), (512, 30)], hit='xwheel', glint=[(250, 250), (780, 760)],
                parts=[], spark=[W, '#C77BFF', '#FF3B3B'], debris=[('shard', ['#B34DFF', '#2A2A33', '#E23B2E'], 14), ('spark', [W, '#E2B8FF', '#FF6A4D'], 14)]),
     # the LETTERS: A stomps, K boings on its beanie's pom-pom, Q throbs, J double-takes, 10 hops
-    'L1': dict(spine=[(512, 1000), (512, 700), (512, 400), (512, 60)], hit='lstomp', glint=[(300, 300), (700, 300)],
+    'L1': dict(spine=[(512, 1000), (512, 700), (512, 400), (512, 60)], hit='dance', glint=[(300, 300), (700, 300)],
                parts=[], spark=[W, G, '#FF5B66'], debris=[('shard', ['#F2B21C', '#FFD966', '#B9800E'], 14), ('flake', [W], 8), ('spark', [W, G], 6)]),
-    'L2': dict(spine=[(512, 1010), (512, 720), (480, 420), (420, 160)], hit='kboing', glint=[(280, 500), (760, 300)],
+    'L2': dict(spine=[(512, 1010), (512, 720), (480, 420), (420, 160)], hit='stretch', glint=[(280, 500), (760, 300)],
                parts=[('pom', 3, [(120, 130), (100, 40)], 'pom', 6, 16)],
                spark=[W, '#C77BFF', G], debris=[('confetti', ['#7B4FBF', '#C77BFF', '#E3262B', W], 16), ('flake', [W], 8), ('spark', [W, G], 6)]),
-    'L3': dict(spine=[(512, 1000), (512, 700), (512, 400), (512, 60)], hit='qthrob', glint=[(300, 300), (700, 300)],
+    'L3': dict(spine=[(512, 1000), (512, 700), (512, 400), (512, 60)], hit='dogshake', glint=[(300, 300), (700, 300)],
                parts=[], spark=[W, '#7CFF5B', G], debris=[('crumb', ['#6FCB2A', '#9BE04A', '#3F9A22'], 18), ('flake', [W], 8), ('spark', [W, G], 6)]),
-    'L4': dict(spine=[(560, 1000), (560, 700), (600, 400), (640, 60)], hit='ltake', glint=[(640, 220), (300, 760)],
+    'L4': dict(spine=[(560, 1000), (560, 700), (600, 400), (640, 60)], hit='refreeze', glint=[(640, 220), (300, 760)],
                parts=[], spark=[W, '#8FD8FF', '#BFE9FF'], debris=[('shard', ['#BFE9FF', '#7CC6EE', W], 16), ('flake', [W, '#DCEBFF'], 8), ('spark', [W], 6)]),
-    'L5': dict(spine=[(512, 1000), (512, 700), (512, 400), (512, 60)], hit='hops', glint=[(300, 300), (700, 300)],
+    'L5': dict(spine=[(512, 1000), (512, 700), (512, 400), (512, 60)], hit='shed', glint=[(300, 300), (700, 300)],
                parts=[], spark=[W, '#FF5B66', G], debris=[('shard', ['#D7262B', '#FF5B66', '#8E1218'], 14), ('flake', [W], 8), ('spark', [W, G], 6)]),
 }
 # How each one SHATTERS as it leaves (clip_burn): n  shards round its middle and round its outside; at  the point
@@ -167,6 +168,23 @@ BURN = {
 }
 for _sid, _plan in BURN.items():
     SPEC[_sid]['burn'] = _plan
+# ...and what each is MADE of: how its shards and scraps behave, and whether it frosts over first (only the ice J does)
+#   g fall, drag the air on it, v how hard it is thrown, spin, ice its colours go to ice, crack the pause before it goes,
+#   puffs lumps of powder snow (what carries snow), bits (kind, colours, count) its own stuff, sheen a glint or two
+STUFF = {
+    'ice': dict(ice=1, puffs=5, bits=('shard', ['#EAF9FF', '#BDE8FC', '#6DC0EE'], 12), sheen=3),
+    'glass': dict(g=22., drag=2.2, v=1.15, spin=1.3, puffs=0, sheen=2), 'china': dict(g=24., drag=2.4, v=.95, spin=1.0, puffs=0),
+    'gold': dict(g=30., drag=1.6, v=.85, spin=.8, puffs=2, sheen=3), 'steel': dict(g=30., drag=1.8, v=.95, spin=1.1, puffs=0, sheen=1),
+    'fur': dict(g=7., drag=5.2, v=1.25, spin=.6, puffs=0), 'knit': dict(g=9., drag=4.4, v=1.1, spin=.8, puffs=1), 'paper': dict(g=8., drag=5.0, v=1.4, spin=1.6, puffs=2),
+    'candy': dict(g=22., drag=2.8, v=1.0, spin=1.1, puffs=5),
+}
+MADE = {'H1': ('fur', ('tuft', ['#C8641E', '#F2E6D8', '#8A4013'], 14)), 'H2': ('glass', ('drop', ['#D9891E', '#F2B04A', '#FFD27A'], 16)), 'H3': ('glass', ('crumb', ['#58C431', '#8BE04A', '#3F9A22'], 16)),
+        'H4': ('china', ('drop', ['#F6EBD0', '#E9D2A0', '#7A4424'], 15)), 'GP': ('glass', ('drop', ['#4AA3E8', '#97DBFF'], 14)), 'ZP': ('steel', ('spark', ['#FFD23C', '#FFF6CF', '#FF7A1A'], 12)),
+        'ST': ('paper', ('confetti', ['#E3262B', '#FFD23C', '#FFFFFF', '#2E9A3A'], 20)), 'GT': ('paper', ('confetti', ['#F5C518', '#FFE58A', '#C41E24'], 22)),
+        'FDG': ('glass', ('shard', ['#1E8A3A', '#3FC15A', '#0E5A22'], 14)), 'FDA': ('glass', ('shard', ['#F2A900', '#FFC93C', '#C98500'], 14)), 'FDR': ('glass', ('shard', ['#D7262B', '#FF5B66', '#8E1218'], 14)),
+        'BS': ('gold', ('spark', ['#FFF6CF', '#FFD23C'], 12)), 'DS': ('steel', ('spark', ['#E2B8FF', '#C77BFF', '#FF6A4D'], 14)),
+        'L1': ('gold', ('shard', ['#F2B21C', '#FFD966', '#B9800E'], 10)), 'L2': ('knit', ('yarn', ['#C77BFF', '#E3262B', '#FFFFFF', '#4F9BFF'], 14)), 'L3': ('fur', ('tuft', ['#6FCB2A', '#9BE04A', '#3F9A22'], 18)),
+        'L4': ('ice', None), 'L5': ('candy', ('shard', ['#D7262B', '#FF5B66', '#8E1218'], 10))}
 SYMBOLS = list(SPEC)
 
 
@@ -366,7 +384,8 @@ def ink_material(icon_mat):
 
 # ---------------------------------------------------------------- the picture: a mesh cut to its alpha
 def icon(sc, sid):
-    img = bpy.data.images.load(os.path.join(SRC, sid + '.png'), check_existing=True)
+    src = os.path.join(SRC, sid + '.png')
+    img = bpy.data.images.load(src if os.path.exists(src) else src[:-4] + '.webp', check_existing=True)
     img.alpha_mode = 'STRAIGHT'
     w, h = img.size
     px = np.empty(w * h * 4, np.float32)
@@ -578,7 +597,7 @@ def shape_mesh(kind, rnd):
         lobes, ph = rnd.choice([5, 6]), rnd.uniform(0, 6.3)
         for i in range(48):
             a = 2 * math.pi * i / 48
-            rr = .88 + .12 * abs(math.cos(lobes * a / 2 + ph)) ** .6
+            rr = .70 + .30 * abs(math.cos(lobes * a / 2 + ph)) ** .55 * (1 + .16 * math.sin(a * 2 + ph * 3))
             pts.append((math.cos(a) * rr, math.sin(a) * rr * .9))
     elif kind == 'burst':                                         # the flash of a break: a ragged many-pointed star
         for i in range(22):
@@ -606,6 +625,19 @@ def shape_mesh(kind, rnd):
             a = 2 * math.pi * i / 8
             rr = 1 if i % 2 == 0 else thin
             pts.append((math.cos(a) * rr, math.sin(a) * rr))
+    elif kind == 'yarn':                                          # a curl of yarn: a ribbon along a spiral
+        ph, tw = rnd.uniform(0, 6.3), rnd.uniform(2.6, 4.2)
+        mid = [((.25 + .8 * t) * math.cos(ph + tw * t), (.25 + .8 * t) * math.sin(ph + tw * t)) for t in [i / 11 for i in range(12)]]
+        nrm = []
+        for i in range(12):
+            a_, b_ = mid[max(0, i - 1)], mid[min(11, i + 1)]; d_ = math.hypot(b_[0] - a_[0], b_[1] - a_[1]) or 1
+            nrm.append((-(b_[1] - a_[1]) / d_ * .13, (b_[0] - a_[0]) / d_ * .13))
+        pts = [(m[0] + q[0], m[1] + q[1]) for m, q in zip(mid, nrm)] + [(m[0] - q[0], m[1] - q[1]) for m, q in reversed(list(zip(mid, nrm)))]
+    elif kind == 'tuft':                                          # a tuft of fur: a comb of curved points off one root
+        n_ = rnd.choice([3, 4]); pts = [(-.5, -.75)]
+        for i in range(n_):
+            x = -.6 + 1.2 * i / (n_ - 1); pts += [(x * .7 - .12, -.1), (x + rnd.uniform(.1, .3), rnd.uniform(.7, 1.05)), (x * .7 + .2, -.05)]
+        pts.append((.4, -.75))
     elif kind == 'flame':
         for i in range(16):
             a = 2 * math.pi * i / 16
@@ -713,27 +745,48 @@ def key_parts(arm, S, f, fn):
                 key(pb, f, v)
 
 
+# how each stuff takes the floor: squash, how fast it rings, how soon it is still, the kick of snow (0 none), lean
+WEIGHT = {'gold': (.13, 1.5, 6.2, 1.5, 1.0), 'steel': (.09, 2.2, 6.0, 1.1, 1.6), 'china': (.07, 2.1, 5.2, .9, 2.6), 'glass': (.05, 2.6, 4.6, .8, 3.2), 'ice': (.04, 2.8, 6.0, 1.2, 1.4),
+          'fur': (.17, 1.3, 3.4, .6, 2.6), 'knit': (.2, 1.4, 3.2, .7, 3.0), 'paper': (.08, 1.9, 4.2, .5, 4.2), 'candy': (.11, 1.6, 5.0, 1.6, 1.2)}
+
+
 def clip_land(sc, stage, arm, info, S, n, rnd):
-    sp = chain(arm, 's')
-    hang = S.get('hang')
+    """Contact is frame 0 (the page drops the tile): the thing takes the floor as what it is - gold thuds and is still,
+    glass rings, fur and knitting sink in and spring - and the snow it lands in is kicked out both ways, unevenly."""
+    sp = chain(arm, 's'); hang = S.get('hang'); q, hz, damp_, kick, lean = WEIGHT[MADE[S['id']][0]]; side0 = rnd.choice((-1, 1))
     for f in range(n):
-        t = f / (n - 1)
-        last = f == n - 1
-        k = 0 if last else spring(t, 1.55, 4.4)                      # the body's own squash, in step with the cell's
-        if hang:                                                    # it lands hanging: it swings on its hook
-            key(sp[0], f, 0 if last else math.radians(6) * swing(t, 1.5, 3.6), 1 - .02 * k, 1 + .03 * k)
-        else:
-            key(sp[0], f, 0 if last else math.radians(2.2) * swing(t, 1.7, 4.2), 1 + .07 * k, 1 - .09 * k)
+        t = f / (n - 1); last = f == n - 1; k = 0 if last else spring(t, hz, damp_)
+        if hang: key(sp[0], f, 0 if last else D(7.5) * side0 * swing(t, 1.5, 3.2), 1 - .02 * k, 1 + .04 * k)
+        else: key(sp[0], f, 0 if last else D(lean) * side0 * swing(t, hz, damp_ * .9), 1 + q * .8 * k, 1 - q * k)
         for i, pb in enumerate(sp[1:], 1):                          # each link a couple of frames behind the one under it
-            u = max(0, t - .07 * i)
-            w_ = 0 if last else swing(u, 1.7, 3.8) * (0 if t < .07 * i else 1)
-            key(pb, f, math.radians((3.2 if not hang else 4.5) * i) * w_, 1, 1 if last else 1 - .045 * spring(u, 1.6, 4.2) * (1 if u > 0 else 0))
-        key_parts(arm, S, f, lambda pi, li, ia, ka: 0 if last else -ka * .9 * swing(max(0, t - .05 * (li + 1)), 1.9, 3.4) * (1 if pi % 2 == 0 else -1))
-    if not hang:                                                    # two puffs of snow kicked out at its foot
-        foot = P2(info, S['spine'][0])
-        base = (foot[0], -info['hh'] / 2 + .35)
+            u = max(0, t - .07 * i); w_ = 0 if last or u <= 0 else swing(u, hz, damp_ * .85)
+            key(pb, f, D((lean * 1.2 if not hang else 4.5) * i) * side0 * w_, 1, 1 if last else 1 - q * .5 * spring(u, hz, damp_) * (1 if u > 0 else 0))
+        key_parts(arm, S, f, lambda pi, li, ia, ka: 0 if last else -ka * 1.25 * swing(max(0, t - .05 * (li + 1)), 1.9, 3.0) * (1 if pi % 2 == 0 else -1))
+    if not hang and kick:
+        c = FX(sc, stage, arm, info, S, n, rnd, CLIPS['land'][1]); foot = P2(info, S['spine'][0]); y = -info['hh'] / 2 + .3
         for side in (-1, 1):
-            puffs(sc, stage, n, (base[0] + side * info['w'] * .28, base[1]), 0.5, rnd, side, count=2, rise=.55, out=1.25, size=.5, life=9)
+            big = kick * (1.15 if side == side0 else .7)
+            c.spray('cloud', [W, '#EAF3FF'], 2 if big > .8 else 1, (foot[0] + side * info['w'] * .3, y), 0, ang=(8, 46) if side > 0 else (134, 172), speed=(4.5 * big, 7 * big), g=2, drag=6, size=(.3 * big ** .5, .5 * big ** .5),
+                    life=(5.5, 8), stagger=.6, spin=1.5, grow=.5, depth=.6, ink_depth=.5)
+            c.spray('snow', [W, '#DCEBFF'], int(2 + 2 * big), (foot[0] + side * info['w'] * .3, y), 0, ang=(25, 75) if side > 0 else (105, 155), speed=(5, 8 * big), g=22, size=(.14, .24), life=(6, 9), depth=1.6, stagger=.8)
+
+
+def idle_fs(c, arm, n):                                             # the FS coin rocks right round to its edge and back, once each way
+    for f in range(n):
+        t = f / n; q = 0 if f == n - 1 else math.sin(2 * math.pi * t); arm.scale = (max(.2, 1 - .62 * abs(q) ** 1.5), 1, 1); arm.location = (0, 0, .28 * abs(q)); arm.rotation_euler = (0, D(-7) * q, 0)
+        for p in ('scale', 'location', 'rotation_euler'): arm.keyframe_insert(p, frame=f)
+    c.star((300, 190), 15.5, 8, 1.35); c.star((780, 760), 25, 6, 1.0)
+
+
+def idle_xfs(c, arm, n):                                            # the XFS coin will not sit still: it winds a little, slips a tooth, rattles on its chain
+    for f in range(n):
+        r = K(f, [(0, 0), (9, 13), (11, -17, 'in'), (13, 9, 'out'), (16, -5), (19, 0), (31, 0)]); x = .1 * buzz(f, 11) if f < n - 1 else 0; k_ = K(f, [(0, 1), (9, .95), (12, 1.09, 'out'), (17, 1.03), (22, 1.06), (27, 1), (31, 1)])
+        key_obj(arm, f, D(r) if f < n - 1 else 0, k_, x, 0)
+    c.spray('spark', ['#E2B8FF', '#C77BFF', '#FF6A4D'], 7, (0, 0), 11, ring=True, r0=(3.6, 4.2), speed=(4, 7), drag=4, g=6, size=(.3, .46), life=(6, 9), stagger=1.5)
+    c.star((250, 250), 12, 7, 1.3)
+
+
+ALIVE = {'BS': idle_fs, 'DS': idle_xfs}
 
 
 def clip_idle(sc, stage, arm, info, S, n, rnd):
@@ -753,7 +806,8 @@ def clip_idle(sc, stage, arm, info, S, n, rnd):
             lag = math.sin(2 * math.pi * (t - .06 * i)) * w_ if f < n - 1 else 0
             key(pb, f, math.radians(2.6 * i) * lag, 1, 1 + .014 * w_)
         key_parts(arm, S, f, lambda pi, li, ia, ka: 1.6 * ia * math.sin(2 * math.pi * (2 * t - .12 * li) + pi * 1.3) * w_ * (1 + .35 * li))
-    glints(sc, stage, info, S, n, [(.2, .52), (.5, .82)], rnd, size=.8)
+    if MADE[S['id']][0] in ('gold', 'glass', 'steel'): glints(sc, stage, info, S, n, [(.36, .62)], rnd, size=.7)   # (only what shines glints)
+    if S['id'] in ALIVE: ALIVE[S['id']](FX(sc, stage, arm, info, S, n, rnd, CLIPS['idle'][1]), arm, n)
 
 
 # ---------------------------------------------------------------- pose to pose, and what flies
@@ -1172,7 +1226,7 @@ def fx_hops(c):
 
 
 def fx_flip(c):
-    c.spray('spark', [G, '#FFF6CF', W], 10, (0, 0), 18.5, ring=True, r0=(3.9, 4.5), speed=(5, 8), drag=5, g=0, size=(.5, .75), life=(7, 9), stagger=1)
+    c.spray('spark', [G, '#FFF6CF', W], 5, (0, 0), 18.5, ring=True, r0=(3.9, 4.5), speed=(5, 8), drag=5, g=0, size=(.5, .75), life=(7, 9), stagger=1)
     x, y = c.at((512, 1000))
     for side in (-1, 1):
         c.snow(x + side * 2.6, y + .3, 18.5, side, count=1, flakes=0, size=(.45, .6))
@@ -1227,7 +1281,7 @@ def fx_cracker(c):     # ST the cracker: its bang end goes off - confetti and sp
 
 
 def fx_goldspin(c):    # GT the gold cracker: a full turn in the air, a ring of gold sparks as it lands
-    c.spray('spark', [G, '#FFF6CF', W], 10, (0, 0), 19, ring=True, r0=(3.6, 4.4), speed=(5, 8), drag=5, g=0, size=(.5, .75), life=(7, 9), stagger=1)
+    c.spray('spark', [G, '#FFF6CF', W], 5, (0, 0), 19, ring=True, r0=(3.6, 4.4), speed=(5, 8), drag=5, g=0, size=(.5, .75), life=(7, 9), stagger=1)
     c.spray('confetti', ['#F5C518', '#FFE58A', W], 8, (0, 0), 19, ring=True, r0=(1.5, 2.5), speed=(6, 9), g=16, size=(.28, .42), life=(8, 11), spin=10)
     c.star((400, 620), 20, 7, 1.4); c.star((880, 170), 22, 5, 1.0)
 
@@ -1240,7 +1294,7 @@ def fx_bauble(c):      # FDR the bauble: glitter thrown off the end of each swin
 
 def fx_xwheel(c):      # DS the XFS coin: lightning-coloured shards flung off the spin, a ring as it locks in
     c.spray('shard', ['#C77BFF', '#E2B8FF', '#FF3B3B', W], 10, (0, 0), 7, ring=True, r0=(4.3, 4.8), speed=(4, 6.5), drag=5, g=0, size=(.32, .5), life=(5, 7), stagger=9, spin=9)
-    c.spray('spark', [W, '#C77BFF', '#FF6A4D'], 10, (0, 0), 18, ring=True, r0=(3.9, 4.5), speed=(5, 8), drag=5, g=0, size=(.5, .75), life=(7, 9), stagger=1)
+    c.spray('spark', [W, '#C77BFF', '#FF6A4D'], 5, (0, 0), 18, ring=True, r0=(3.9, 4.5), speed=(5, 8), drag=5, g=0, size=(.5, .75), life=(7, 9), stagger=1)
     c.star((250, 250), 19, 7, 1.45); c.star((780, 760), 21.5, 5.5, 1.0)
 
 
@@ -1258,6 +1312,146 @@ def fx_letter(c):      # a letter: snow kicked out at its foot, a ring of sparks
     c.star(c.S['glint'][0], 10, 7, 1.2)
 
 
+# ---- 2026-12-22, the rework: every win is a small story of its own thing, every exit breaks as its own stuff
+def mv_toss(f):        # H1 Brutus: his head goes down, he trembles with it, and TOSSES his antlers; a snort, a shake, a glare
+    r = lambda q: K(q, [(0, 0), (5, 11), (8, 13), (11, -19, 'out'), (14, 9), (17, -5), (20, 2.5), (23, 0)])
+    return dict(rot=D(r(f)) + D(1.6) * (buzz(f, 5) if f < 8 else 0), bend=[0, D(.35) * (r(f - 1.5) - r(f)) + D(.35) * r(f), D(.5) * r(f - 1)],
+                sx=K(f, [(0, 1), (5, 1.1), (8, 1.12), (11, .9, 'out'), (14, 1.05), (18, 1)]), sy=K(f, [(0, 1), (5, .84), (8, .82), (11, 1.14, 'out'), (14, .97), (18, 1)]),
+                os=K(f, [(0, 1), (8, 1), (11, 1.1, 'out'), (18, 1.06), (24, 1)]), oz=K(f, [(0, 0), (8, 0), (11, .35, 'out'), (14, 0, 'in')]))
+
+
+def mv_swig(f):        # H2 the bottle: leans back, tips right over and POURS, swings upright past the vertical and settles
+    return dict(orot=D(K(f, [(0, 0), (4, 12), (9, -74, 'out'), (15, -66), (19, 13, 'io'), (22, -6), (25, 2), (27, 0)])),
+                ox=K(f, [(0, 0), (4, .3), (9, -.5, 'out'), (15, -.5), (19, .15), (23, 0)]), oz=K(f, [(0, 0), (4, -.1), (9, .5, 'out'), (15, .45), (19, 0, 'in')]),
+                os=K(f, [(0, 1), (9, .96), (19, 1.04, 'out'), (23, 1)]), sx=K(f, [(0, 1), (4, 1.07), (9, .97), (19, 1.1, 'in'), (22, .97), (25, 1)]), sy=K(f, [(0, 1), (4, .92), (9, 1.03), (19, .9, 'in'), (22, 1.04), (25, 1)]))
+
+
+def mv_pop(f):         # H3 the stash jar: it rattles, squeezes down on the pressure, the heap POPS off its neck, smoke curls after it
+    wob = shake(f, 12, 6.5, .17)
+    return dict(ox=.09 * (buzz(f, 1) if f < 9 else 0), sx=K(f, [(0, 1), (5, 1.08), (9, 1.2), (12, .9, 'out'), (15, 1.05), (18, .98), (21, 1)]),
+                sy=K(f, [(0, 1), (5, .95), (9, .76), (12, 1.12, 'out'), (15, .95), (18, 1.02), (21, 1)]), oz=K(f, [(0, 0), (9, -.3), (12, -.5, 'out'), (15, -.9, 'in'), (22, -.7), (27, 0)]), os=K(f, [(0, 1), (9, .95), (12, .82, 'out'), (21, .84), (26, 1)]),
+                rot=D(3) * wob, bend=[D(2.6 * (i + 1)) * wob for i in range(3)],
+                parts=dict(heap=(D(K(f, [(0, 0), (9, 0), (12, 14), (15, -10), (18, 6), (21, -2.5), (24, 0)])), K(f, [(0, 1), (9, 1.25), (12, .8, 'out'), (15, 1.14), (18, .96), (21, 1.02), (24, 1)]),
+                                 K(f, [(0, 1), (9, .5), (12, 1.75, 'out'), (15, .8), (18, 1.18), (21, .96), (24, 1)]))))
+
+
+def mv_burp(f):        # H4 the eggnog: sloshes one way, sloshes the other, swells up ... and burps
+    r = lambda q: K(q, [(0, 0), (4, 10), (8, -11), (12, 4), (15, 0)])
+    return dict(rot=D(r(f)), bend=[0, D(.4) * (r(f - 2) - r(f)), D(.8) * (r(f - 2) - r(f))],
+                sx=K(f, [(0, 1), (4, 1.04), (12, 1.0), (16, 1.17), (18, .9, 'out'), (21, 1.06), (24, .99), (27, 1)]), sy=K(f, [(0, 1), (4, .97), (12, 1), (16, 1.02), (18, .86, 'in'), (20, 1.1, 'out'), (23, .98), (27, 1)]),
+                ox=.06 * (buzz(f, 13) if 13 <= f < 17 else 0))
+
+
+def mv_dance(f):       # L1 the gold A: it has two feet - left, right, and both: a heavy little stamp dance
+    return dict(rot=D(K(f, [(0, 0), (3, 9, 'out'), (6, 0, 'in'), (9, -10, 'out'), (12, 0, 'in'), (17, 0), (27, 0)])), ox=K(f, [(0, 0), (3, .35), (6, 0), (9, -.4), (12, 0)]),
+                oz=K(f, [(0, 0), (3, .22, 'out'), (6, 0, 'in'), (9, .26, 'out'), (12, 0, 'in'), (13.5, 0), (17, .95, 'out'), (20, 0, 'in')]),
+                sx=K(f, [(0, 1), (5.9, 1), (7, 1.05), (9, 1), (12, 1), (13.5, 1.12), (17, .95, 'out'), (19.8, 1), (21, 1.17, 'in'), (24, .97), (27, 1)]), sy=K(f, [(0, 1), (5.9, 1), (7, .94), (9, 1), (12, 1), (13.5, .85), (17, 1.07, 'out'), (19.8, 1.03), (21, .8, 'in'), (24, 1.04), (27, 1)]))
+
+
+def mv_stretch(f):     # L2 the K is a knitted sock: pulled out long, longer ... let go: it snaps back in on itself and wobbles
+    st = K(f, [(0, 1), (3, .95), (8, 1.22), (12, 1.3), (14, .72, 'in'), (16, 1.14, 'out'), (19, .93), (22, 1.03), (25, 1)])
+    return dict(sy=st, sx=K(f, [(0, 1), (3, 1.03), (8, .86), (12, .78), (14, 1.24, 'in'), (16, .92, 'out'), (19, 1.05), (22, .98), (25, 1)]),
+                ox=.05 * (buzz(f, 8) if 8 <= f < 13 else 0), bend=[0, D(5) * shake(f, 14, 6, .15), D(8) * shake(f, 14, 6, .15)], rot=D(-3) * shake(f, 14, 7, .15),
+                parts=dict(pom=(D(26) * shake(f, 13.5, 6, .12) - D(K(f, [(0, 0), (12, 14), (14, 0)])), K(f, [(0, 1), (12, .9), (14, 1.3, 'in'), (17, 1)]), K(f, [(0, 1), (12, 1.35), (14, .6, 'in'), (16, 1.25, 'out'), (19, .92), (22, 1)]))))
+
+
+def mv_dogshake(f):    # L3 the Q is fur: it gathers itself, shakes like a wet dog, and stands puffed up twice its size
+    e = K(f, [(0, 0), (4, 0), (6, 1), (14, 1), (18, 0)])
+    return dict(orot=D(13) * e * math.sin(f * 2.35), ox=.16 * e * math.sin(f * 2.35 + 1), bend=[0, D(8) * e * math.sin(f * 2.35 - .9), D(12) * e * math.sin(f * 2.35 - 1.7)],
+                sx=K(f, [(0, 1), (4, 1.12), (7, .95), (15, .95), (18, 1.2, 'out'), (23, 1.12), (27, 1)]), sy=K(f, [(0, 1), (4, .84), (7, 1.05), (15, 1.05), (18, 1.17, 'out'), (23, 1.1), (27, 1)]))
+
+
+def mv_refreeze(f):    # L4 the ice J: it strains, CRACKS apart, hangs in pieces, and freezes shut again with a snap (fx_refreeze owns the pieces)
+    return dict(sx=K(f, [(0, 1), (4, 1.05), (6, .97), (17, 1), (18, 1.12, 'out'), (21, .97), (24, 1)]), sy=K(f, [(0, 1), (4, .94), (6, 1.05), (17, 1), (18, .9, 'out'), (21, 1.04), (24, 1)]), ox=.1 * (buzz(f, 1) if f < 6 else 0))
+
+
+def mv_shed(f):        # L5 the 10 under its snow: a shiver that grows, a jump out of it - the snow stays in the air - and it lands clean and heavy
+    e = K(f, [(0, 0), (8, 1), (9, 0)])
+    return dict(ox=.15 * e * math.sin(f * 3.3), rot=D(4) * e * math.sin(f * 3.3 + 1), oz=K(f, [(0, 0), (9, 0), (13, 1.05, 'out'), (17, 0, 'in')]),
+                sx=K(f, [(0, 1), (9, 1.16), (12, .92, 'out'), (16.9, .98), (18, 1.2, 'in'), (21, .95), (24, 1.02), (27, 1)]), sy=K(f, [(0, 1), (9, .8), (12, 1.13, 'out'), (16.9, 1.04), (18, .78, 'in'), (21, 1.07), (24, .98), (27, 1)]))
+
+
+def mv_strain(f):      # ST the cracker: pulled along its length, twice, and it will not go - yet
+    a = K(f, [(0, 0), (3, 1), (5, .2), (8, 1.5), (13, 1.7), (15, 0, 'in'), (18, .3), (21, 0)])
+    return dict(sy=1 + .09 * a, sx=1 - .07 * a, ox=.07 * a * (1 if int(f) % 2 else -1), oz=.05 * a * (1 if int(f) % 2 else -1), rot=D(5) * shake(f, 14, 7, .16), os=K(f, [(0, 1), (13, .96), (16, 1.1, 'out'), (21, 1)]))
+
+
+def fx_toss(c):        # he snorts: two jets of steam down out of his nose, spit off his teeth
+    nose = c.at((110, 600))
+    for a in ((195, 225), (160, 185)):
+        c.spray('cloud', [W, '#EAF3FF'], 3, nose, 11, ang=a, speed=(6, 9), g=-1, drag=5, size=(.45, .7), life=(8, 11), stagger=1.5, spin=1.5, grow=.6, depth=2.4, ink_depth=2.3)
+    c.spray('drop', ['#F4F8FF', '#DCEBFF'], 5, c.at((200, 660)), 11, ang=(150, 235), speed=(6, 9), g=18, size=(.22, .32), life=(7, 9), stagger=1.5)
+    c.spray('crumb', ['#9BBF2A', '#6E8F1C'], 6, c.at((512, 150), 11, 's2'), 11, ang=(20, 160), speed=(5, 8), g=18, size=(.2, .3), life=(8, 11), stagger=1.5, jitter=(3., .3))
+
+
+def fx_swig(c):        # the whiskey: one long arc out of the neck while it is tipped, a last drop as it comes up
+    neck = (4.5, .3)
+    c.spray('drop', ['#D9891E', '#F2B04A', '#FFD27A'], 15, neck, 8.5, ang=(-20, 8), speed=(1.2, 2.2), g=15, size=(.3, .46), life=(8, 10), jitter=(.12, .12), stagger=7.5)
+    c.spray('drop', ['#D9891E', '#F2B04A'], 3, (.4, 4.6), 19, ang=(50, 130), speed=(4, 6), g=20, size=(.28, .4), life=(6, 8), stagger=1)
+    c.spray('cloud', ['#FFF1D8', '#F6DDB0'], 2, (.4, 4.9), 20, ang=(70, 110), speed=(2, 3), g=-2, drag=3, size=(.3, .45), life=(6, 7), stagger=1, grow=.8, depth=2.4, ink_depth=2.3)
+
+
+def fx_pop(c):         # buds thrown up out of its neck, then smoke: lumps of it rolling up off the open jar
+    top = c.at((512, 170), 11, 's2')
+    c.spray('crumb', ['#58C431', '#8BE04A', '#3F9A22'], 9, top, 11.3, ang=(48, 132), speed=(6, 10), g=21, size=(.26, .42), life=(8, 11), stagger=1.5, jitter=(1.2, .2))
+    c.spray('cloud', ['#EEE5D6', '#FFFCF4', '#D8CFE0'], 8, (top[0], top[1] - .2), 12, ang=(60, 120), speed=(2.2, 4.4), g=-.8, drag=2.8, size=(.5, .85), life=(10, 14), stagger=5, spin=1.6, grow=.55, depth=2.4, ink_depth=2.3, jitter=(.9, .2))
+
+
+def fx_burp(c):        # cream over the rim on each slosh, then a belch: a round puff and three bubbles
+    for px, a, f0 in (((250, 240), (100, 150), 4), ((680, 240), (30, 80), 8)):
+        c.spray('drop', ['#F6EBD0', '#E9D2A0'], 4, c.at(px, f0, 's2'), f0, ang=a, speed=(5, 8), g=21, size=(.3, .44), life=(8, 10.5), jitter=(.4, .15), stagger=1.5)
+    top = c.at((470, 120), 18, 's2')
+    c.spray('cloud', ['#FFF6DF', '#F6EBD0'], 5, top, 17.6, ang=(60, 120), speed=(4, 7), g=-1, drag=4, size=(.55, .9), life=(8, 10), stagger=1, spin=1.5, grow=.6, depth=2.4, ink_depth=2.3, jitter=(.8, .2))
+    c.spray('bubble', ['#FFF6DF', '#FFFFFF'], 4, top, 18, ang=(40, 140), speed=(4, 7), g=-2, drag=3, size=(.2, .34), life=(7, 9), stagger=2, jitter=(1., .2))
+
+
+def fx_dance(c):       # snow jolted off the A by every stamp; gold sparks where it lands both-footed
+    x, y = c.at((512, 990))
+    c.snow(x + 3.2, y + .3, 6, 1, count=1, flakes=3, size=(.4, .55)); c.snow(x - 3.2, y + .3, 12, -1, count=1, flakes=3, size=(.4, .55))
+    for side in (-1, 1):
+        c.snow(x + side * 3., y + .3, 20, side, count=2, flakes=4, size=(.5, .7))
+    c.spray('cloud', [W, '#EAF3FF'], 4, c.at((512, 150)), 17, ang=(-10, 190), speed=(4, 6), g=17, size=(.35, .55), life=(8, 10), stagger=2, jitter=(1.6, .1), depth=2.4, ink_depth=2.3)
+    c.star(c.S['glint'][0], 21, 6, 1.2)
+
+
+def fx_stretch(c):     # yarn: loose ends that spring off it as it snaps back
+    c.spray('yarn', ['#C77BFF', '#E3262B', W, '#4F9BFF'], 8, (0, 0), 13.6, ring=True, r0=(1.5, 3.2), speed=(5, 8), drag=2.5, g=9, size=(.55, .8), life=(9, 12), stagger=1.5, spin=9)
+    x, y = c.at((512, 990))
+    for side in (-1, 1): c.snow(x + side * 2.8, y + .3, 14, side, count=1, flakes=3, size=(.4, .55))
+
+
+def fx_dogshake(c):    # tufts and snow flung off it both ways, all through the shake
+    for f0 in (6, 9, 12):
+        for a in ((-25, 45), (135, 205)):
+            c.spray('tuft', ['#6FCB2A', '#9BE04A', '#3F9A22'], 2, (0, .5), f0, ang=a, r0=(2.8, 3.8), speed=(6, 10), g=15, drag=1.5, size=(.4, .6), life=(8, 11), stagger=2, spin=8)
+            c.spray('snow', [W, '#DCEBFF'], 2, (0, 0), f0, ang=a, r0=(2.6, 3.6), speed=(7, 11), g=16, size=(.18, .3), life=(7, 10), stagger=2)
+
+
+def fx_shed(c):        # its snow, left behind in the air: lumps that drop past it
+    c.spray('cloud', [W, '#EAF3FF', '#DCE4FF'], 9, c.at((512, 130), 9, 's2'), 9.6, ang=(15, 165), speed=(3.5, 6.5), g=19, size=(.5, .85), life=(10, 14), stagger=2, spin=2.5, jitter=(3.2, .3), depth=2.4, ink_depth=2.3)
+    c.spray('snow', [W, '#DCEBFF'], 10, c.at((512, 160), 9, 's2'), 9.5, ang=(5, 175), speed=(5, 9), g=19, size=(.18, .3), life=(9, 13), stagger=2.5, jitter=(3., .3))
+    x, y = c.at((512, 990))
+    for side in (-1, 1): c.snow(x + side * 3, y + .3, 17, side, count=2, flakes=4, size=(.5, .75))
+
+
+def fx_strain(c):      # sparks spat out of its fuse end with each pull
+    end = c.at((900, 160), 8, 's2')
+    for f0, k in ((3, 3), (8, 4), (12, 4)):
+        c.spray('spark', [G, '#FFF6CF', '#FF7A1A'], k, end, f0, ang=(-10, 110), speed=(6, 10), drag=3, g=10, size=(.3, .46), life=(6, 9), stagger=1.5)
+
+
+def fx_refreeze(c):    # handled by clip_hit's `after` (it needs the picture itself): only the frost here
+    c.spray('shard', ICE, 7, (0, 0), 6, ring=True, r0=(2.6, 3.6), speed=(4, 7), drag=3, g=14, size=(.2, .34), life=(8, 11), stagger=1, spin=9)
+    c.spray('cloud', [W, '#EAF3FF'], 5, (0, 0), 17.6, ring=True, r0=(3.2, 4.), speed=(4, 6), drag=5, g=-1, size=(.4, .6), life=(7, 9), stagger=1, grow=.5, depth=.5, ink_depth=.4)
+    c.star(c.S['glint'][0], 18.5, 6, 1.3)
+
+
+def fx_steam(c):       # GP the bong: smoke rolls out of its lip as it rips; sparks off the bowl
+    top = c.at((512, 60), 12, 's2')
+    c.spray('cloud', ['#EEE5D6', '#FFFCF4', '#D8CFE0'], 9, top, 11, ang=(62, 118), speed=(4, 7), g=-1, drag=3, size=(.5, .85), life=(9, 13), stagger=5, spin=1.6, grow=.5, depth=2.4, ink_depth=2.3, jitter=(.7, .1))
+    c.spray('spark', [G, O, '#FFF6CF'], 6, c.at((512, 560), 9), 8, ang=(20, 160), speed=(5, 9), drag=3, g=9, size=(.28, .44), life=(6, 9), stagger=4)
+
+
 HIT = dict(heli=(mv_heli, fx_heli), jar=(mv_jar, fx_jar), ollie=(mv_ollie, fx_ollie), take=(mv_take, fx_take),
            slosh=(mv_slosh, fx_slosh), drag=(mv_drag, fx_drag), stomp=(mv_stomp, fx_stomp), boing=(mv_boing, fx_boing),
            swing=(mv_swing, fx_swing), flick=(mv_flick, fx_flick), scratch=(mv_scratch, fx_scratch), yank=(mv_yank, fx_yank),
@@ -1265,7 +1459,8 @@ HIT = dict(heli=(mv_heli, fx_heli), jar=(mv_jar, fx_jar), ollie=(mv_ollie, fx_ol
            flip=(mv_flip, fx_flip), wheel=(mv_wheel, fx_wheel), bong=(mv_rip, fx_bong),
            snarl=(mv_take, fx_snarl), whiskey=(mv_slosh, fx_whiskey), nog=(mv_slosh, fx_nog), zippo=(mv_flick, fx_zippo),
            cracker=(mv_drag, fx_cracker), goldspin=(mv_heli, fx_goldspin), bauble=(mv_swing, fx_bauble), xwheel=(mv_xwheel, fx_xwheel),
-           lstomp=(mv_stomp, fx_letter), glitter=(mv_throb, fx_glitter), qthrob=(mv_throb, fx_letter), kboing=(mv_boing, fx_letter), ltake=(mv_take, fx_letter))
+           toss=(mv_toss, fx_toss), swig=(mv_swig, fx_swig), popjar=(mv_pop, fx_pop), burp=(mv_burp, fx_burp), dance=(mv_dance, fx_dance), stretch=(mv_stretch, fx_stretch),
+           dogshake=(mv_dogshake, fx_dogshake), refreeze=(mv_refreeze, fx_refreeze), shed=(mv_shed, fx_shed), strain=(mv_strain, fx_strain), ripbong=(mv_rip, fx_steam), lstomp=(mv_stomp, fx_letter), glitter=(mv_throb, fx_glitter), qthrob=(mv_throb, fx_letter), kboing=(mv_boing, fx_letter), ltake=(mv_take, fx_letter))
 
 
 def clip_hit(sc, stage, arm, info, S, n, rnd, jig):
@@ -1306,6 +1501,21 @@ def clip_hit(sc, stage, arm, info, S, n, rnd, jig):
     sc.jiggle.enable = False                                        # (the effects look where the keyed rig is: no physics yet)
     accent(FX(sc, stage, arm, info, S, n, rnd, CLIPS['hit'][1]))
     sc.jiggle.enable = True
+    if S['hit'] == 'refreeze': crack_and_close(sc, bpy.data.objects['Icon'], info, S, n, rnd)
+
+
+def crack_and_close(sc, ob, info, S, n, rnd):
+    """6: it cracks through; the pieces jump apart, hang turning a little, are drawn back together and freeze shut at 17."""
+    shs = shards(sc, ob, info, dict(dict(n=(3, 7)), **S.get('burn', {})), rnd); A0, A1 = 6, 17
+    for f in range(n):
+        ob.color = (K(f, [(16, 0), (17, .8, 'lin'), (20, 0)]) if f >= A1 else 0, 0, 0, 0 if A0 <= f < A1 else 1); ob.keyframe_insert('color', frame=f)
+    for i, sh in enumerate(shs):
+        cx, cz = sh['c']; d = Vector((cx, cz)); d = d.normalized() if d.length > .3 else Vector((0, 1)); go = rnd.uniform(.5, .95); tw = D(rnd.uniform(-16, 16)); late = rnd.uniform(0, 1.2)
+        for f in range(n):
+            on = A0 <= f < A1; q = K(f, [(A0, .12), (A0 + 3, 1, 'out'), (A0 + 6 + late, 1.12), (A1 - .5, 0, 'in')]); o_ = sh['ob']
+            o_.location = (cx + d.x * go * q, -1.0 - i * .012, cz + d.y * go * q - .12 * q); o_.rotation_euler = (0, -tw * q, 0); o_.scale = (1, 1, 1) if on else (.001, 1, .001); o_.color = (.5 if f == A0 else 0, 0, 0, 1 if on else 0)
+            for p in ('location', 'rotation_euler', 'scale', 'color'): o_.keyframe_insert(p, frame=f)
+            sh['ink'].color = (0, 0, 0, 1 if on else 0); sh['ink'].keyframe_insert('color', frame=f)
 
 
 # ---------------------------------------------------------------- the exit: frozen, cracked, shattered
@@ -1346,7 +1556,7 @@ def poly_object(sc, name, poly, origin, info, mat):
     return o
 
 
-def ice_shards(sc, ob, info, plan, rnd):
+def shards(sc, ob, info, plan, rnd):
     """The picture cut into shards: the cells round seeds set in two rings (a few round the middle, more round the
     outside - cracks running out from a point, as a sheet of ice breaks), every edge straight. Each shard is two
     flat polygons carrying the picture: its cell in ink (so every crack is a black line, and only where the picture
@@ -1419,6 +1629,8 @@ def clip_burn(sc, stage, arm, ob, info, S, n, rnd):
     own stuff flung past them, powder snow rolling out in a ring. 19 is empty."""
     plan = dict(n=(3, 7), at=None, bias=(0., 1.6), g=15., puffs=6, chips=10)
     plan.update(S.get('burn', {}))
+    stuff, own_bits = MADE[S['id']]; M = dict(dict(ice=0, g=15., drag=3.4, v=1., spin=1., puffs=6, sheen=0), **STUFF[stuff])
+    plan.update(g=M['g'], puffs=M['puffs'], chips=0)
     sp = chain(arm, 's')
     c = FX(sc, stage, arm, info, S, n, rnd, CLIPS['burn'][1])
     S4, S5 = .96, .87
@@ -1430,11 +1642,11 @@ def clip_burn(sc, stage, arm, ob, info, S, n, rnd):
             key(pb, f, D(1.5) * buzz(f, 0) if live else 0)
         key_parts(arm, S, f, lambda pi, li, ia, ka: ka * .5 * buzz(f, 0) * (1 if pi % 2 == 0 else -1) if live else 0)
         key_obj(arm, f, 0, K(f, [(0, 1), (2, 1.0), (3, 1.05)]) if f < CRACK else 1)
-        ob.color = (0, K(f, [(0, 0), (1, .5, 'lin'), (2, .74, 'lin'), (3, 1, 'lin')]), 0, 1 if f < CRACK else 0)
+        ob.color = (0, M['ice'] * K(f, [(0, 0), (1, .5, 'lin'), (2, .74, 'lin'), (3, 1, 'lin')]), 0, 1 if f < CRACK else 0)
         ob.keyframe_insert('color', frame=f)
     # frost crystals pop on it as it freezes
     a, k = info['a'], info['k']
-    for i in range(3):
+    for i in range(M['sheen']):
         for _ in range(60):
             x, z = rnd.uniform(-info['w'], info['w']) * .36, rnd.uniform(-info['hh'], info['hh']) * .36
             if a[int(z / k + info['cy']), int(x / k + info['cx'])] > .5:
@@ -1444,16 +1656,16 @@ def clip_burn(sc, stage, arm, ob, info, S, n, rnd):
     o = U(info, plan['at']) if plan['at'] else Vector((0, 0, 0))
     LIM = CLIPS['burn'][1] / 2 - .34
     R = max(info['w'], info['hh']) / 2
-    DRAG = 3.4
-    shs = ice_shards(sc, ob, info, plan, rnd)
+    DRAG = M['drag']
+    shs = shards(sc, ob, info, plan, rnd)
     for i, sh in enumerate(shs):
         cx, cz = sh['c']
         d = Vector((cx - o.x, cz - o.z))
         dist = d.length
         d = d.normalized() if dist > .3 else Vector((rnd.uniform(-1, 1), rnd.uniform(.2, 1))).normalized()
         last = rnd.uniform(16.2, 18.4)
-        v = rnd.uniform(11, 15) * (.45 + .55 * min(1, dist / R))
-        spin = rnd.uniform(3, 8) * rnd.choice((-1, 1))
+        v = rnd.uniform(11, 15) * (.45 + .55 * min(1, dist / R)) * M['v']
+        spin = rnd.uniform(3, 8) * rnd.choice((-1, 1)) * M['spin']
         r = sh['r']
 
         def path(m, end):
@@ -1484,41 +1696,34 @@ def clip_burn(sc, stage, arm, ob, info, S, n, rnd):
             elif f == CRACK:
                 x, z, s_, rot, al, fl = cx * S4 + d.x * .03, cz * S4 + d.y * .03, S4, 0, 1, 0
             elif f == FLASH:
-                x, z, s_, rot, al, fl = cx * S5 + d.x * .04, cz * S5 + d.y * .04, S5, 0, 1, .93
+                x, z, s_, rot, al, fl = cx * S5 + d.x * .04, cz * S5 + d.y * .04, S5, 0, 1, .93 if M['ice'] else .3
             else:
                 x, z, s_, rot = pts[f - BREAK]
                 lim = max(0, LIM - r * s_)
-                x, z, al, fl = clamp(x, -lim, lim), clamp(z, -lim, lim), 1, (.42, .06)[f - BREAK] if f - BREAK < 2 else 0
+                x, z, al, fl = clamp(x, -lim, lim), clamp(z, -lim, lim), 1, (((.42, .06) if M['ice'] else (.1, 0))[f - BREAK] if f - BREAK < 2 else 0)
             o_ = sh['ob']
             o_.location = (x, y, z); o_.rotation_euler = (0, -rot, 0); o_.scale = (s_, 1, s_)
-            o_.color = (fl, 0, 1, al)                               # iced through and through (blue: icon_material)
+            o_.color = (fl, 0, M['ice'], al)                               # iced through and through (blue: icon_material)
             for p in ('location', 'rotation_euler', 'scale', 'color'):
                 o_.keyframe_insert(p, frame=f)
             sh['ink'].color = (0, 0, 0, al)
             sh['ink'].keyframe_insert('color', frame=f)
     at = (o.x * S5, o.z * S5)
-    # the flash of the break: a ragged star of ice-light behind it, three frames
-    fl = piece(sc, stage, 'burst', '#DFF4FF', rnd, .3, ink=False)
-    lim = LIM - .05
-    for f in range(n):
-        s_ = {FLASH: 3.3, BREAK: 4.9, BREAK + 1: 5.6}.get(f, 0)
-        s_ = min(s_, lim - abs(at[0]), lim - abs(at[1])) if s_ else 0
-        key_piece(fl, f, at, .25 * (f - FLASH), max(.001, s_), 1.0 if s_ else 0.0)
-    # powder snow rolling out behind the shards, chips of ice and of the symbol's own stuff flung past them
-    own = [c_ for c_ in S.get('spark', []) if c_ not in (W, G)] or [G]
-    c.spray('cloud', [W, '#EAF3FF'], plan['puffs'], at, BREAK - .5, ring=True, r0=(1.2, 2.4), speed=(8, 12), drag=4.5, g=-1., size=(.55, .9),
-            grow=.5, life=(8.5, 11.2), stagger=1, spin=1.2, depth=.5, ink_depth=.4, jitter=(.3, .3))
-    c.spray('shard', ICE + own, plan['chips'], at, BREAK - .6, ring=True, r0=(.8, 2.6), speed=(10, 16), drag=3.2, g=16, size=(.3, .5),
-            life=(8, 11.6), stagger=.8, spin=11, depth=3.0, jitter=(.4, .4))
-    kind, cols, _cnt = S['debris'][0]
-    if kind in ('shard', 'smoke', 'flake'):                          # (more ice, or smoke, says nothing new: its next)
-        kind, cols, _cnt = next((q for q in S['debris'] if q[0] not in ('shard', 'smoke', 'flake')), ('snow', [W, '#DCEBFF'], 0))
-    c.spray(kind, cols, 7, at, BREAK - .4, ring=True, r0=(.5, 2.4), speed=(8, 13), drag=3.2, g=18, size=(.28, .44), life=(8, 11.4),
-            stagger=1, spin=9, depth=3.2, jitter=(.4, .4))
-    for i in range(4):                                              # and a few flakes that hang and twinkle out
-        ang = rnd.uniform(0, 2 * math.pi); rr = rnd.uniform(3.4, 4.9)
-        star(sc, stage, n, rnd, (math.cos(ang) * rr, math.sin(ang) * rr), BREAK + 1.5 + i * 1.3, life=rnd.uniform(5, 6.2),
-             size=rnd.uniform(.75, 1.05), col=W, ink=False, depth=3.5)
+    # the crack of it: a ragged star behind it for two frames, in the light of what it is
+    glow = {'ice': '#DFF4FF', 'gold': '#FFE58A', 'steel': '#FFF6CF', 'glass': '#F4FAFF'}.get(stuff)
+    if glow:
+        fl = piece(sc, stage, 'burst', glow, rnd, .3, ink=False); lim = LIM - .05
+        for f in range(n):
+            s_ = {FLASH: 2.6, BREAK: 4.4}.get(f, 0); s_ = min(s_, lim - abs(at[0]), lim - abs(at[1])) if s_ else 0
+            key_piece(fl, f, at, .25 * (f - FLASH), max(.001, s_), 1.0 if s_ else 0.0)
+    # its own stuff, thrown past the shards: whiskey, buds, cream, tufts of fur, yarn, confetti ... and powder off what had snow on it
+    if plan['puffs']:
+        c.spray('cloud', [W, '#EAF3FF'], plan['puffs'], at, BREAK - .5, ring=True, r0=(1.2, 2.4), speed=(8, 12), drag=4.5, g=-1., size=(.5, .85),
+                grow=.5, life=(8.5, 11.2), stagger=1, spin=1.2, depth=.5, ink_depth=.4, jitter=(.3, .3))
+    kind, cols, cnt = own_bits or M['bits']
+    soft = kind in ('tuft', 'yarn', 'confetti')
+    c.spray(kind, cols, cnt, at, BREAK - .6, ring=True, r0=(.5, 2.6), speed=(9, 15) if not soft else (11, 17), drag=3.0 if not soft else 4.6, g=min(24, plan['g'] * 1.1), size=(.3, .5) if not soft else (.5, .78),
+            life=(8, 11.6) if not soft else (9.5, 12.4), stagger=1, spin=10, depth=3.0, jitter=(.4, .4))
 
 
 def fit_box(sc, ob, arm, info, n, limit):
@@ -1575,7 +1780,7 @@ def fit_box(sc, ob, arm, info, n, limit):
 def build(sid, clip):
     """One symbol, one clip, ready to render: returns (scene, stats)."""
     n, box = CLIPS[clip]
-    S = SPEC[sid]
+    S = dict(SPEC[sid], id=sid)
     sc, stage = scene()
     ob, info = icon(sc, sid)
     arm, names, jig, stats = skeleton(sc, sid, ob, info)
@@ -1601,6 +1806,12 @@ def build(sid, clip):
                 for kp in fc.keyframe_points:
                     kp.interpolation = 'LINEAR'
     sc.camera.data.ortho_scale = box
+    sc.render.use_motion_blur = clip in ('hit', 'burn') and BLUR > 0; sc.render.motion_blur_shutter = BLUR; sc.render.motion_blur_position = 'CENTER'
+    if sc.render.use_motion_blur:                                   # (the frames where one thing is swapped for another - whole for pieces - are cut clean: a shutter
+        cut = range(0, BREAK + 1) if clip == 'burn' else (5, 6, 7, 16, 17, 18) if S['hit'] == 'refreeze' else (n - 2, n - 1)   #  open across the swap would show both, half there)
+        for f in range(n): sc.render.motion_blur_shutter = .01 if f in cut else BLUR; sc.render.keyframe_insert('motion_blur_shutter', frame=f)
+    try: sc.eevee.motion_blur_steps = 3; sc.eevee.motion_blur_max = 40
+    except Exception: pass
     sc.render.resolution_x = sc.render.resolution_y = int(box * PX)
     sc.frame_start, sc.frame_end = 0, n - 1
     stats.update(bones=len(names), jiggle=len(jig), clip=clip, frames=n, box=box)

@@ -14,6 +14,7 @@
   const bar = document.querySelector(".hudbar");
   if (!els.length || !bar) return;
   const key = new Map();
+  let barW = bar.clientWidth;                                 // (kept by the observer: asking for it at every step of a count laid the page out again)
   const slotWidth = el => {
     const slot = el.closest(".hudstat");
     if (!slot) return 0;
@@ -21,7 +22,7 @@
     return slot.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   };
   const fitOne = (el, force) => {
-    const k = el.textContent.length + "|" + bar.clientWidth;
+    const k = el.textContent.length + "|" + barW;
     if (!force && key.get(el) === k) return;
     key.set(el, k);
     el.style.fontSize = "";                                   // back to the stylesheet's size, then measure
@@ -37,7 +38,7 @@
   const fitAll = force => els.forEach(el => fitOne(el, force));
   const mo = new MutationObserver(recs => { for (const r of recs) { const el = r.target.nodeType === 3 ? r.target.parentElement : r.target; const v = el && el.closest && el.closest("#balance, #roundWin, #betVal"); if (v) fitOne(v); } });
   els.forEach(el => mo.observe(el, { childList: true, characterData: true, subtree: true }));
-  new ResizeObserver(() => fitAll(true)).observe(bar);
+  new ResizeObserver(() => { barW = bar.clientWidth; fitAll(true); }).observe(bar);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitAll(true));
   fitAll(true);
   window.__hudfit = () => fitAll(true);                       // (QA)

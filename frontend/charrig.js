@@ -40,9 +40,6 @@
     im.src = url;
   });
   const bytes = url => fetch(url, { priority: "high" }).then(r => { if (!r.ok) throw new Error(url + " -> HTTP " + r.status); return r.arrayBuffer(); });
-  const webgl = () => {
-    try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; }
-  };
   // keys [[frame, value]], linear between
   const keyAt = (keys, f) => {
     const n = keys.length;
@@ -181,7 +178,7 @@
   };
 
   CR.make = async function ({ host, base = "assets/santa/rig/", flip = false, headroom = 1.06, maxFps = 60, reducedMotion, skin = null } = {}) {
-    if (!host || typeof PIXI === "undefined" || !PIXI.MeshSimple || !PIXI.Application || !webgl()) return null;
+    if (!host || typeof PIXI === "undefined" || !PIXI.MeshSimple || !PIXI.Application) return null;   // (no WebGL at all: app.init below says so - a context made only to ask stalled the page for ~100 ms)
     const still = reducedMotion !== undefined ? reducedMotion : !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
     let res = resFor(host), man, geoBuf, clipBuf;
     const wantOf = () => Math.max(80, host.clientHeight) / headroom * resFor(host) / man.rest_height;   // texels per art px
@@ -211,9 +208,9 @@
     place();
     const app = new PIXI.Application();
     try {
-      await app.init({ backgroundAlpha: 0, antialias: true, autoDensity: true, resolution: res, resizeTo: stageEl, preference: "webgl", hello: false });
+      await Load.gpu(() => app.init({ backgroundAlpha: 0, antialias: true, autoDensity: true, resolution: res, resizeTo: stageEl, preference: "webgl", hello: false }));
     } catch (e) { stageEl.remove(); return null; }
-    app.ticker.maxFPS = maxFps;
+    app.ticker.maxFPS = window.FrameLoop && maxFps >= 60 ? 0 : maxFps;   // (frameloop.js already gives about 60 a second)
     app.canvas.style.display = "block";
     stageEl.appendChild(app.canvas);
     let alive = true, dirty = true, frozen = false;
@@ -294,7 +291,7 @@
     // ---- the cigar's smoke: the Blender fluid-sim puffs (smokefx.js), each a clip let go in the air
     const SIM = {}, SMOKE = man.smoke || {};
     let simOn = false;
-    if (window.SmokeFX && !still) SmokeFX.load(["wisp_a", "wisp_b", "wisp_c"].concat(SMOKE.load || [])).then(list => {
+    if (window.SmokeFX && !still) new Promise(r => Load.later(2, () => SmokeFX.load(["wisp_a", "wisp_b", "wisp_c"].concat(SMOKE.load || [])).then(l => { r(l); return l; }))).then(list => {
       const up = [];
       for (const c of list) {
         if (!c) continue;
@@ -615,8 +612,8 @@
       viewBox = { x0: man.cx - app.screen.width / 2 / k, x1: man.cx + app.screen.width / 2 / k, y0: man.ground_y - h * (1 + ROOM.top) / k, y1: man.ground_y + h * ROOM.bottom / k };
       touch();
     };
-    let ro = null;
-    if (window.ResizeObserver) { ro = new ResizeObserver(fit); ro.observe(host); }
+    let ro = null, boxH = -1;   // boxH: his box's height as the observer last had it (asking the page every frame laid it out twice)
+    if (window.ResizeObserver) { ro = new ResizeObserver(() => { boxH = host.clientHeight; fit(); }); ro.observe(host); }
     app.renderer.on("resize", fit);
     fit();
 
@@ -641,7 +638,7 @@
     const tick = () => {
       const now = performance.now();
       // nothing at all while he is not on the screen
-      if (host.hidden || !host.clientHeight || document.documentElement.classList.contains("biwall")) { gone = true; return; }      // (biwall: under a bonus intro)
+      if (host.hidden || !(boxH < 0 ? host.clientHeight : boxH) || document.documentElement.classList.contains("biwall")) { gone = true; return; }      // (biwall: under a bonus intro)
       if (gone) { gone = false; fit(); }
       // his quiet base moves a couple of pixels a second: half the frames are enough until something happens
       const busy = T.some(t => !t.C.loop && !(t.i === 1 && t.wait) || t.fade !== null) || particles.some(p => !p.sim) || light.to !== null || look.vr * look.vr + look.vx * look.vx > 4;
@@ -695,7 +692,7 @@
     document.addEventListener("visibilitychange", onVis);
     if (document.hidden) app.ticker.stop();
     const thaw = () => { if (frozen) { frozen = false; const now = performance.now(); T.forEach(t => startOne(t, BASE[t.i], now, t.i === 1)); if (!still && !document.hidden) app.ticker.start(); } };
-    if (window.requestIdleCallback) requestIdleCallback(() => later(), { timeout: 2500 }); else setTimeout(later, 600);
+    Load.later(2, later);
 
     const toPage = p => {
       const r = app.canvas.getBoundingClientRect();
@@ -738,6 +735,7 @@
       idle(track) { if (!alive || still) return false; thaw(); const now = performance.now(); for (const t of T) if ((!track || NAMES[t.i] === track) && t.clip !== BASE[t.i]) startOne(t, BASE[t.i], now, t.i === 1); return true; },
       busy: track => { const t = T[NAMES.indexOf(track)]; return !!t.C && !t.C.loop && !(t.i === 1 && t.C.tracks.length === 1); },
       clip: track => T[NAMES.indexOf(track)].clip,
+      fig: () => slots.fig.cur,                       // the whole-body drawing on show: where his feet are (scenery.js lays the snow over them)
       state: () => ({ clip: T[0].clip, head: T[1].clip, brutus: T[2].clip, frame: +fs[0].toFixed(1), slots: Object.fromEntries(Object.entries(slots).map(([k, v]) => [k, v.cur])), density: D.core.d, still, groups: Object.keys(groupUp),
                       particles: particles.length, res: +res.toFixed(3), skin: skinNow ? skinNow.name : "base", buffer: [app.canvas.width, app.canvas.height], verts: parts.reduce((n, q) => n + (q.mesh && q.mesh.visible ? q.p.verts : 0), 0) }),
       // the atlas he was loaded with has gone soft for the size he is shown at now (a window grown a lot): remount

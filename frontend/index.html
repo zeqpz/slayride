@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Slay Ride</title>
 <link rel="icon" href="data:,">
+<!-- the code is asked for before the parser meets the first picture further down: everything else waits for it -->
+<link rel="preload" as="script" href="assets/spine/pixi.min.js">
+<link rel="preload" as="style" href="world.css"><link rel="preload" as="style" href="hud.css"><link rel="preload" as="style" href="panels.css"><link rel="preload" as="style" href="effects.css">
+<link rel="preload" as="script" href="frameloop.js"><link rel="preload" as="script" href="loader.js"><link rel="preload" as="script" href="rgs.js"><link rel="preload" as="script" href="smokefx.js"><link rel="preload" as="script" href="effects.js"><link rel="preload" as="script" href="warm.js"><link rel="preload" as="script" href="rules.js"><link rel="preload" as="script" href="world.js"><link rel="preload" as="script" href="scenery.js"><link rel="preload" as="script" href="framelights.js"><link rel="preload" as="script" href="worldlook.js"><link rel="preload" as="script" href="worldtrans.js"><link rel="preload" as="script" href="boardgl.js"><link rel="preload" as="script" href="hud.js"><link rel="preload" as="script" href="panels.js"><link rel="preload" as="script" href="hudfit.js"><link rel="preload" as="script" href="soundworld.js">
 <script>
 // The phone tier (Engine live test, 2026-11-30, front v14: "on an iPhone 12 the game page refreshed on its own and then
 // crashed"). Safari kills a page that outgrows its memory, and on iOS every animating, 3D-transformed, will-change or
@@ -13,7 +17,7 @@
 // window.MOBILE in three places without ever setting it.
 // window.MOBILE (html.mob): every iOS browser, touch phones and tablets, and the lobby's own word for it
 // (device=mobile); ?mobile=1 / ?mobile=0 force it either way (QA). A phone gets: the scene as its one still plate (no
-// layers.js / skyfx.js / scenefx.js, no yeti rig), no 3D lean, camera moves, board pop or idle animation, no filters
+// living layers, no yeti rig), no 3D lean, camera moves, board pop or idle animation, no filters
 // or blend modes, no idle clips and the win and exit clips held smaller, the music streamed instead of decoded, the
 // effects in mono at 32 kHz. The desktop game is untouched. Measured: tools/highpeaks/qa/phone_mem.py, phone_play.py.
 window.MOBILE = (() => {
@@ -26,6 +30,113 @@ window.MOBILE = (() => {
   return ios || (touch && (/Android|Mobi|Tablet|Silk|Kindle/i.test(ua) || small));
 })();
 document.documentElement.classList.toggle("mob", window.MOBILE);
+</script>
+<!-- THE IDENT comes first, whole, in the page's first few KB: its look, its letters and its motion need nothing that has
+     to be fetched and no other script, so it is on screen while the game is still on its way (it used to wait behind pixi
+     and the whole script: 3.8 s of black at 20 Mbps). Every move is a compositor animation started once, with its own delay:
+     nothing the page does while it loads can hold a frame of it up. What else it says (the bar, how it ends) is runIntro.
+     SMUKIEZ in Fredoka Bold as the studio's other games open (owner, 2026-11-16), its outlines from assets/fredoka.woff2. -->
+<style>
+  body { margin: 0; background: #000; }
+  .intro {
+    --iw: min(88vw, 1080px, 110vh);   /* the wordmark's width; its strokes fill .88 of it */
+    position: fixed; inset: 0; z-index: 60; background: #000; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 6vh 8vw; box-sizing: border-box; text-align: center; cursor: pointer; transition: opacity .6s ease;
+  }
+  .intro.gone { opacity: 0; pointer-events: none; }
+  .intro::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;   /* the vignette */
+    background: radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, .7) 100%); }
+  .intrograin { position: absolute; inset: -8%; pointer-events: none; z-index: 3; opacity: .07; background: center / 160px 160px repeat; animation: introGrain .42s steps(4) infinite; }
+  @keyframes introGrain { 0% { transform: translate(0, 0); } 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-2%, -1%); } 100% { transform: translate(1%, 3%); } }
+  .introstage { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 100%; height: 44vh; margin-top: -6vh; }
+  .introword { position: relative; flex: none; width: var(--iw); aspect-ratio: 2736 / 1160; }
+  .introword > * { position: absolute; display: block; pointer-events: none; user-select: none; }
+  .introword svg { width: 100%; height: 100%; display: block; overflow: visible; fill: #fff; }
+  .introword .iwl { transform-origin: 50% 100%; }
+  .introword .iwsw { overflow: hidden; }
+  .introflash { position: absolute; left: 50%; top: 50%; width: min(90vw, 1100px); height: 46vh; translate: -50% -50%; opacity: 0; pointer-events: none;   /* the bloom as it lands */
+    background: radial-gradient(ellipse at center, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .12) 34%, rgba(255, 255, 255, 0) 66%); }
+  /* the foot: a hair of white that fills as the game's pieces arrive */
+  .introfoot { position: absolute; left: 0; right: 0; bottom: calc(5vh + env(safe-area-inset-bottom, 0px)); z-index: 1; display: flex; justify-content: center; padding: 0 6vw; }
+  .introbar { position: relative; width: min(420px, 62vw); height: 2px; border-radius: 2px; overflow: hidden; background: rgba(255, 255, 255, .14); }
+  .introfill { position: absolute; inset: 0; background: #fff; transform: translateX(-100%); transition: transform .45s cubic-bezier(.2, .6, .3, 1); }
+  .intro.out .introstage { animation: introExit .62s cubic-bezier(.5, 0, .8, .4) both; }   /* out: the word lifts away, then the screen goes (.gone) */
+  .intro.out .introfoot { animation: introFootOut .4s ease both; }
+  @keyframes introExit { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(1.14); } }
+  @keyframes introFootOut { from { opacity: 1; } to { opacity: 0; } }
+  @media (max-height: 520px) { .intro { padding: 3vh 6vw; } }
+  @media (prefers-reduced-motion: reduce) { .intro, .introfill { transition: none; } }
+  html.mob .intro { transition: none; }           /* (phones: screens cut, and no moving layer bigger than the screen) */
+  html.mob .intrograin { display: none; }
+  .intro.bare .introstage { visibility: hidden; }
+  body.hush #app, body.hush .camlayer { visibility: hidden; }   /* the game under it is not painted while the letters fall (Ident.still) */
+</style>
+</head>
+<body class="hush">
+<div class="intro" id="intro">
+  <div class="introstage"><i class="introflash" aria-hidden="true"></i><div class="introword" id="introWord" role="img" aria-label="Smukiez"></div></div>
+  <div class="introfoot"><div class="introbar" id="introBar"><i class="introfill" id="introFill"></i></div></div>
+  <i class="intrograin" aria-hidden="true"></i>
+</div>
+<script>
+// Ident: { t0 (when it began, page ms), still: Promise (the letters lie still: the game may keep the graphics card busy from here on),
+//          beats: [[ms after t0, a sound, its rate]], ms: what it needs before it may hand over, bar(0..1) }
+window.Ident = (() => {
+  const wrap = document.getElementById("intro"), word = document.getElementById("introWord"), fill = document.getElementById("introFill");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, SVG = "http://www.w3.org/2000/svg";
+  // each piece's box on the 2736 x 1160 wordmark, and its outline in that box; the letters in the order they drop
+  const L = {
+    S: [322, 236, 275, 372, "M137.5 355Q108.9 355 88.9 348Q69 340.9 56.3 331.3Q43.7 321.7 37.1 313.7Q30.5 305.8 29.1 303.9Q19.7 292.2 17.6 282.8Q15.5 273.4 20.4 264.1Q25.4 254.7 37.1 243.4Q47.9 233.1 58.2 231.9Q68.5 230.8 78.6 236.4Q88.7 242 98.1 252.8Q109.3 265.5 117.3 269.9Q125.3 274.4 135.6 274.4Q148.3 274.4 156.2 271.3Q164.2 268.3 168 261.9Q171.7 255.6 171.7 245.8Q171.7 237.8 163.7 233.3Q155.8 228.9 142.9 225.6Q130 222.3 114 218.3Q98.1 214.4 82.6 207.8Q73.2 204 64.3 198.4Q55.4 192.8 47.6 185.5Q39.9 178.3 34.3 168.2Q28.7 158.1 25.6 145.4Q22.6 132.8 22.6 116.9Q22.6 88.3 36.9 65.8Q51.2 43.3 76.3 30.1Q101.4 17 133.2 17Q156.2 17 172.6 20.8Q189.1 24.5 199.6 29.7Q210.2 34.8 215.8 39.3Q221.4 43.7 222.8 45.1Q238.3 59.2 239.7 69.3Q241.1 79.3 228.5 98.1Q214.4 118.3 200.8 120.8Q187.2 123.4 169.4 112.2Q165.6 109.4 161.9 105.8Q158.1 102.3 151.8 99.7Q145.4 97.2 132.8 97.2Q128.1 97.2 123.4 98.8Q118.7 100.4 115.4 103Q112.1 105.6 110 109.4Q107.9 113.1 107.9 117.3Q107.9 127.2 115.4 132.6Q122.9 137.9 135.4 140.8Q147.8 143.6 162.8 146.4Q177.8 149.2 193.3 153.9Q205.9 158.1 217.7 164.7Q229.4 171.2 238.3 181.5Q247.2 191.9 252.6 207.1Q258 222.3 258 244.4Q258 274.8 246.3 296.2Q234.5 317.5 216 330.4Q197.5 343.3 176.6 349.1Q155.8 355 137.5 355Z"],
+    M: [615, 246, 388, 362, "M59.3 345Q38.6 345 29.7 338.9Q20.8 332.8 18.9 322.9Q17 313 17 301.8L17 59.3Q17 49 18.9 39.3Q20.8 29.7 29.7 23.3Q38.6 17 60.3 17Q74.8 17 81.6 18.9Q88.5 20.8 91.5 23.6Q94.6 26.4 97.9 30.2L195.2 155.2L192.4 155.2L289.2 30.6Q293.9 25.5 297.9 22.6Q301.9 19.8 308.7 18.4Q315.5 17 328.2 17Q349.4 17 358.3 23.3Q367.2 29.7 369.1 39.6Q371 49.4 371 60.2L371 302.7Q371 313 369.1 322.9Q367.2 332.8 358.3 338.9Q349.4 345 327.7 345Q306.6 345 297.7 338.7Q288.7 332.3 286.8 322.2Q285 312.1 285 301.8L285 168.3L230 243Q228.1 245.4 224.3 250.1Q220.6 254.8 213.5 258.5Q206.5 262.3 193.8 262.3Q181.1 262.3 173.8 258.5Q166.5 254.8 162.7 250.3Q159 245.8 157.1 243L102.6 168.8L102.6 302.7Q102.6 313 100.7 322.9Q98.8 332.8 89.9 338.9Q80.9 345 59.3 345Z"],
+    U: [1021, 240, 325, 368, "M161.8 351Q126.1 351 99 336.7Q72 322.4 53.7 298.9Q35.3 275.5 26.2 247.3Q17 219.2 17 191.5L17 60.2Q17 49.4 18.9 39.5Q20.8 29.7 29.7 23.3Q38.6 17 60.3 17Q81.9 17 90.8 23.3Q99.7 29.7 101.6 39.5Q103.5 49.4 103.5 60.6L103.5 191.5Q103.5 207 108.7 223.9Q113.8 240.8 126.8 252.7Q139.7 264.7 163.2 264.7Q181.1 264.7 194.2 255.5Q207.4 246.4 214.7 229.7Q222 213.1 222 191L222 57.8Q222 47.5 224.1 38.3Q226.2 29.2 235.1 23.1Q244.1 17 265.2 17Q286.8 17 295.5 23.6Q304.2 30.1 306.1 40Q308 49.8 308 60.6L308 192.4Q308 220.6 298.6 248.5Q289.2 276.4 270.6 299.6Q252.1 322.9 224.8 336.9Q197.5 351 161.8 351Z"],
+    K: [1364, 236, 283, 372, "M59.6 350.2Q38.5 350.2 29.6 343.9Q20.7 337.6 18.9 327.5Q17 317.4 17 307.1L17 64.5Q17 54.2 18.9 44.3Q20.7 34.5 29.6 28.1Q38.5 21.8 60.1 21.8Q81.6 21.8 90.3 28.1Q99 34.5 100.8 44.3Q102.7 54.2 102.7 65L102.7 129.7L184.2 36.4Q195 24.6 204.3 19.9Q213.7 15.2 223.5 18.1Q233.4 20.9 245.1 32.1Q264.3 49.5 264.8 62.6Q265.2 75.8 249.3 92.7L157.5 186.5L249.8 278.9Q267.1 296.3 265.9 310.1Q264.8 323.9 245.6 339.9Q231.5 351.2 221.7 354Q211.8 356.8 203.4 351.9Q195 346.9 184.7 334.7L102.7 241.4L102.7 307.5Q102.7 317.9 100.8 327.7Q99 337.6 90.1 343.9Q81.2 350.2 59.6 350.2Z"],
+    i: [1665, 245, 119, 363, "M59.8 346Q38.6 346 29.7 339.7Q20.8 333.3 18.9 323.2Q17 313.1 17 302.8L17 59.8Q17 49.4 18.9 39.6Q20.8 29.7 29.7 23.3Q38.6 17 60.2 17Q81.9 17 90.5 23.3Q99.2 29.7 101.1 39.6Q103 49.4 103 60.2L103 303.2Q103 313.6 101.1 323.4Q99.2 333.3 90.3 339.7Q81.4 346 59.8 346Z"],
+    E: [1802, 245, 292, 363, "M59.6 346Q38.5 346 29.6 339.7Q20.7 333.3 18.9 323.2Q17 313.1 17 302.8L17 59.8Q17 35.3 26.6 26.2Q36.2 17 61 17L232.4 17Q243.2 17 252.8 18.9Q262.4 20.8 268.7 29.7Q275 38.6 275 60.2Q275 81.4 268.7 90.3Q262.4 99.2 252.5 101.1Q242.7 103 231.9 103L102.7 103L102.7 144.8L189.3 144.8Q200.1 144.8 208.5 146.5Q216.9 148.1 222.1 155.6Q227.2 163.2 227.2 182Q227.2 199.8 222.1 207.6Q216.9 215.3 208 216.8Q199.1 218.2 188.4 218.2L102.7 218.2L102.7 260L232.4 260Q243.2 260 252.8 261.9Q262.4 263.8 268.7 272.7Q275 281.6 275 303.2Q275 324.4 268.7 333.3Q262.4 342.2 252.5 344.1Q242.7 346 231.9 346Z"],
+    Z: [2112, 244, 301, 364, "M59.6 347Q41.8 347 29.4 334.6Q17 322.1 17 303.3Q17 296.8 18.4 291.4Q19.8 286 23.1 282.2L153.3 101.5L61.5 101.5Q51.2 101.5 40.9 99.9Q30.6 98.2 23.8 89.5Q17 80.8 17 60.2Q17 38.6 23.3 29.7Q29.6 20.8 39.7 18.9Q49.8 17 60.1 17L235.3 17Q253.1 17 265.5 29.7Q277.9 42.3 277.9 61.1Q277.9 67.7 276.5 73.1Q275.1 78.5 271.8 82.2L141.6 263L241.8 263Q252.1 263 261.8 264.9Q271.4 266.7 277.7 275.4Q284 284.1 284 304.3Q284 325.4 277.7 334.3Q271.4 343.2 261.5 345.1Q251.7 347 240.9 347Z"],
+  };
+  const at = (el, [x, y, w, h]) => Object.assign(el.style, { left: x / 27.36 + "%", top: y / 11.6 + "%", width: w / 27.36 + "%", height: h / 11.6 + "%" });
+  const piece = (cls, b, d) => { const el = document.createElement("i"), s = document.createElementNS(SVG, "svg"), p = document.createElementNS(SVG, "path"); el.className = cls; s.setAttribute("viewBox", `0 0 ${b[2]} ${b[3]}`); p.setAttribute("d", d); s.append(p); el.append(s); at(el, b); word.append(el); return el; };
+  const pic = (cls, b, src) => { const im = new Image(); im.className = cls; im.alt = ""; im.draggable = false; im.src = src; at(im, b); word.append(im); return im; };
+  const glow = pic("iwglow", [-110, -110, 2956, 1380], "assets/intro_letters/glow.webp"), letters = Object.values(L).map(([x, y, w, h, d]) => piece("iwl", [x, y, w, h], d));
+  const swash = piece("iwsw", [532, 656, 1877, 184], "M35 102 1861 51A16 16 0 0 1 1861 83L36 172A35 35 0 0 1 35 102Z");
+  const tm = pic("iwtm", [2417, 242, 125, 73], "data:image/webp;base64,UklGRmQEAABXRUJQVlA4TFgEAAAvfAASEHXQkm1bbttg/pNeHxQeQJSQvjnX0OWNkEXbliFJEe9Foa1Sj23bts0v27Zt/dq2bdu2VUZW5IuYgPxNH7/qSr1eo758C4C5atcXRVRe66m3zZMvp8+bhFUmF/f7W3ollaSSSOJ4OKUmwd8EkvrF+chiT+osEOXt9txfIZH3C/rpgRXSN1apSDPJJZ/4hQV8c8NMKRsDb4FR0Fr3/RIU5vXaET2TOgWUUvz0dV1gA1NyeETvuyGt6g0wavtD79sIwSkdW2kxRF2zGK19WGN3/zARNTPPr3Y0BH4aiEL+tTiiZqaYaX02RpyAh8WrQfRVybIy4RBA07vibc7GnrNwyO4OTfbuBzkdcIoM/5q6TtuTqDSz0GRrH+KkJ9b1p/dRe8ES/AwOwQsx29FEk0a9OMWrSMApRAxqshep9lv6OTL8u5R9iTb9rPTT7ksE+AkwqjMeak2A4xxWryh0GbKsSbQ90GTbFOIYwDl8bNRrQpxnBMYOWoyaS8wwWvcTmmzDQxzBYTlJM/sKoJQX7m5q9cAsdnd7KAmeMA+pTuABIubRn75EKmo448enr8jwzV65w3JCo/ZVdsASjA402RcJSGQporQyXyv7aHVAm6eer5VSSPrGghNn9NPOA1gLHUX5UF0mYLIs1wF5N7Y8k3OabMtC7NVI8qBRXycpsP+MogeUGGL28eSsJluPEDtPbOpPX2oVROEDigVk/SwKCSod+AURw2my76VRey518CQwaoszqbtpsu0JkUzx+EKjvp0m28SNEQXLWZrZN0SRSNOwxeIm+44aUX7JH11pcu6pn3ZBzR8K9Z1QKz2Nen2+v6ZWenqWpr89hkivU7067c83R/WPwcJoVpafds7Yfr65ltvAJs8ZJCqPPt+fCnG0n1PI1j/G3EDx+DLohKdt3hhu+PenXKIRRc4h1F5KITZ2C6wxu8kjFJOhctjuATZwgWYeINuIEM89gInc/qJaetr+ELmLwGhPk9QCap848LqPELGyyT2KidQLzI0UZHOXfnbE27SNEbmTTBQTaHFqetCvdnRjEL+XwGj9Q3/tpoyqjd1MYJSzxw9EM7wzT2JAbieTyFBCWYXZEzw3lJm8wsotJTUzlf3bOfoHj6KHYLReG2XfYuia4EXkE29qZzoKnKAJjVYYir1FrzV/ZVyhwtlL/nCeoBKiZoGXI/hpMJrTaK/aa9ZrEF6g2qnyFOQoHg4BtFflBXjDRBG0wCznAnJBIpY2g1nUTD1ibVHgkYA4SIsxi5qp56ctDMz5YFyhf5jUzNTzqw0NcQUcSHWx912Whtexks8Let/5z+DviBI+0vv2sIK6QiqsRjj/4Rfh+7hgFPvGKscrHGa66ouACK/3zhrGujE876zIYYHrvgkK83rjuN4bC55rVhJJnNwcP0nwnFlJpMzDIXFjCZ73giRSuR5Z7EkqVy04eR2icm49ldfpyrvrqbxO59L1mnfWa65Zr/m7Pg==");
+  const I = { t0: performance.now(), beats: [], ms: 600, calm, bar: p => { fill.style.transform = `translateX(${(Math.min(1, p) * 100 - 100).toFixed(2)}%)`; } };
+  if (/[?&]replay=true\b/.test(location.search)) { wrap.classList.add("bare"); I.ms = 0; I.still = Promise.resolve(); return I; }   // (a replay link: the bar alone, until its card is up)
+  if (calm) { glow.style.opacity = .55; I.still = Promise.resolve(); return I; }   // (the word, its trademark and the bar, simply there)
+  // The drop: each letter falls out of the dark (stretched a little by its speed), lands squashed flat, bounces back up a fraction
+  // of the way and settles - an old arcade ident's bounce - one after another. The last lands on the hit (a bloom and a nudge of
+  // the whole word); the swash sweeps in under them, the glow comes up and the TM pops on.
+  const STAGGER = 105, FALL = 980, LAND = .42, FIRST = -240, landed = FIRST + (letters.length - 1) * STAGGER + FALL * LAND;
+  const go = (el, kf, duration, delay, o) => el.animate(kf, Object.assign({ duration, delay, fill: "both" }, o));
+  const drop = -(innerHeight * .34 + word.getBoundingClientRect().top);
+  const runs = letters.map((el, i) => go(el, [
+    { offset: 0, transform: `translateY(${drop.toFixed(0)}px) scale(.94, 1.12)`, easing: "cubic-bezier(.5, 0, .9, .55)" },
+    { offset: LAND, transform: "translateY(0) scale(1.2, .7)", easing: "cubic-bezier(.2, .7, .4, 1)" },
+    { offset: .6, transform: "translateY(-11%) scale(.95, 1.07)", easing: "cubic-bezier(.5, 0, .8, .5)" },
+    { offset: .74, transform: "translateY(0) scale(1.08, .9)", easing: "cubic-bezier(.2, .7, .4, 1)" },
+    { offset: .85, transform: "translateY(-2.5%) scale(.99, 1.02)", easing: "cubic-bezier(.5, 0, .8, .5)" },
+    { offset: .93, transform: "translateY(0) scale(1.02, .98)" }, { offset: 1, transform: "none" }], FALL, FIRST + i * STAGGER));
+  go(wrap.querySelector(".introflash"), [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, offset: .18 }, { opacity: 0, transform: "scale(1.3)" }], 900, landed, { easing: "cubic-bezier(.2, .7, .3, 1)" });
+  go(word, [{ transform: "none" }, { transform: "translateY(1.2%) scale(1.03)" }, { transform: "none" }], 420, landed, { easing: "cubic-bezier(.2, .9, .3, 1)" });
+  // (left to right behind an edge: its box and what is in it slide against each other, which a clip-path could not do off the page's thread)
+  const sweep = { easing: "cubic-bezier(.5, 0, .2, 1)" };
+  go(swash, [{ transform: "translateX(-100%)" }, { transform: "none" }], 420, landed + 140, sweep); go(swash.firstChild, [{ transform: "translateX(100%)" }, { transform: "none" }], 420, landed + 140, sweep);
+  go(glow, [{ opacity: 0 }, { opacity: 1, offset: .18 }, { opacity: .55 }], 1200, landed + 520, { easing: "ease-out" });
+  glow.animate([{ opacity: .55 }, { opacity: .78 }], { duration: 3200, delay: landed + 1720, easing: "ease-in-out", iterations: Infinity, direction: "alternate" });
+  go(tm, [{ opacity: 0, transform: "translateY(40%) scale(.6)" }, { opacity: 1, transform: "none" }], 360, landed + 920, { easing: "cubic-bezier(.2, .9, .3, 1.4)" });
+  I.ms = 3300;
+  I.beats = letters.map((_, i) => [FIRST + i * STAGGER + FALL * LAND, "landBrick", .82 + i * .07]).concat([[landed, "introHit"], [landed + 140, "introWhoosh"], [landed + 1280, "introShimmer"]]);
+  // (its clock is the first frame that shows it, whatever the page was doing before)
+  I.still = runs[0].ready.catch(() => {}).then(() => { if (runs[0].startTime != null) I.t0 = +runs[0].startTime; return new Promise(r => setTimeout(r, Math.max(0, I.t0 + landed + 1000 - performance.now()))); });
+  // film grain: a tile of noise made once, shuffled about by the stylesheet
+  if (!window.MOBILE) requestAnimationFrame(() => {
+    const c = document.createElement("canvas"), g = c.getContext("2d"), px = g.createImageData(160, 160); c.width = c.height = 160;
+    for (let i = 0; i < px.data.length; i += 4) { px.data[i] = px.data[i + 1] = px.data[i + 2] = Math.random() * 255; px.data[i + 3] = 255; }
+    g.putImageData(px, 0, 0); wrap.querySelector(".intrograin").style.backgroundImage = `url(${c.toDataURL()})`;
+  });
+  return I;
+})();
 </script>
 <style>
   :root {
@@ -94,10 +205,9 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     --cell-gap: 6px;
     /* the scene plates: 2560 wide, or their 1600-wide _m twins on a phone-sized window (compress_assets.py);
        only the pair that applies is preloaded (assetUrls skips media rules that do not match) */
-    --wall-img: url("assets/bonus_wall.webp");
-    --zombie-img: url("assets/scene/plate_zombie.webp");
-    --stash-img: url("assets/scene/plate_stash.webp");   /* SANTA’S STASH's own scene (owner, 2026-12-10) */
-    --wall-patch: url("assets/scene/signpatch_lit.webp");   /* the building's lettering hidden during play (sign_patch.py) */
+    --wall-img: url("assets/scene/base/plate.webp");
+    --zombie-img: url("assets/scene/snowed/plate.webp");
+    --stash-img: url("assets/scene/stash/plate.webp");
     --sym-fit: .92;    /* a symbol fills this share of its tile (SYM_FIT in the script, boardgl.js) */
     /* frame_sq.webp's glass opening, as fractions of the picture (frame_sq.json, measured and written here by
        tools/slayride/install_wood_frames.py - keep these in step with it): left, top, width, height. The opening is
@@ -119,8 +229,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     :root { --cell-w: 150px; --fo-l: 0.11214; --fo-t: 0.28221; --fo-w: 0.77474; --fo-h: 0.53296; --sg-l: 0.34369; --sg-t: 0.07637; --sg-w: 0.31213; --sg-h: 0.12768; --skw: 0.13200; --skx-mini: 0.18007; --sky-mini: 0.14051; --skx-minor: 0.27572; --sky-minor: 0.12506; --skx-major: 0.72379; --sky-major: 0.12740; --skx-max: 0.81944; --sky-max: 0.13609; }
   }
   @media (max-width: 900px) and (max-height: 1000px), (max-height: 500px) {
-    :root { --wall-img: url("assets/bonus_wall_m.webp"); --zombie-img: url("assets/scene/plate_zombie_m.webp"); --stash-img: url("assets/scene/plate_stash_m.webp");
-            --wall-patch: url("assets/scene/signpatch_lit_m.webp"); }
+    :root { --wall-img: url("assets/scene/base/plate_s.webp"); --zombie-img: url("assets/scene/snowed/plate_s.webp"); --stash-img: url("assets/scene/stash/plate_s.webp"); }
   }
 
   /* The faces ship as subset WOFF2 (tools/make_webfonts.py, from the masters in art/fonts): every
@@ -156,14 +265,9 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     /* a game, not a page: a drag across it never highlights the icons, wall or figures like text */
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
-  /* The scene: the Falcos gas station at night (bonus_wall.webp, the same plate the bonus intro
-     stands on), fitted like a picture - contain on a screen wider than 16:9, cover on anything
-     narrower (--wall-scale) - and placed by --wall-x / --wall-y (an upright phone slides it to
-     the left, onto the FALCOS canopy and the pump). Its life - the canopy neon stuttering - is
-     laid over it by scenefx.js in
-     #scenefx, which reads this element's own computed background size and position, so it always
-     sits exactly on the picture and rides the lean, the hop and the camera with it. The dim
-     (::after) lies over the overlays too, so they match the plate under them. */
+  /* The scene (scenery.js): the plate - the painted far, middle and stage planes (assets/scene/<world>/plate.webp) - fitted
+     like a picture and placed by --wall-x / --wall-y. Over it, inside this element, lies the one canvas of what lives
+     behind Santa; what stands in front of him is on a second one in #camfar. */
   /* The camera's layers (Cam): the scene (#camfar) and an empty near layer (#camnear), each the
      size of the window, behind the game. Only the camera moves them. */
   .camlayer { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
@@ -172,24 +276,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     background: #070B18 var(--wall-img) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat;
     /* the scene's lean (--scene-yaw); the hop (bgbounce) is on translate/scale and rides on top */
     transform: perspective(2600px) rotateY(var(--scene-yaw));
-  }
-  /* While playing, the building's FALCOS lettering is hidden - the board covers most of it and only a sliver showed
-     (owner, 2026-11-17: "remove the background of the sign covered by the board but only on the playing screen"): a
-     letter-free fascia patch rides over the plate as a second layer, same size and place. The loading screen and the
-     bonus intros keep the full sign. */
-  body:not(.features-up) #bgwall {
-    background: var(--wall-patch) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat,
-                #070B18 var(--wall-img) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat;
-  }
-  body:not(.features-up) #bgalt {
-    background: var(--altpatch, none) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat,
-                #070B18 var(--alt, none) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat;
-  }
-  #bgwall::after {
-    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    /* (2026-11-23: lighter than the night station's .2 - .42: the layered summit is a bright day, and the snow the
-       yeti stands in is matched to the snow floor under this dim - tools/highpeaks/layers_install.py DIM_AT_YETI) */
-    background: linear-gradient(rgba(7, 11, 24, .1), rgba(7, 11, 24, .24));
   }
   /* (2026-11-23: the spin's background hop - #bgwall.bounce / bgbounce - is gone, owner: "make the background stop
      bouncing when you press spin") */
@@ -206,15 +292,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     display: flex; flex-direction: column; transform-origin: 0 0;
   }
 
-  /* Opening sequence: logo on black, fades out, disclosure fades in, then the game.
-     It sits above everything and is click-to-skip; boot() runs behind it either way. */
-  .intro {
-    position: fixed; inset: 0; z-index: 60; background: #000;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 6vh 8vw; text-align: center; cursor: pointer;
-    transition: opacity .6s ease;
-  }
-  .intro.gone { opacity: 0; pointer-events: none; }
   /* ---------- bonus intro ---------- */
   /* The bonus lands: the game fades to black, the wall fades up with the BONUS lettering,
      the spins won and how the Multi works in here, and a click takes the player in the
@@ -388,11 +465,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .cine i:last-child::after { top: 0; }
   .cine.on i { transform: none; }
   @media (max-aspect-ratio: 1/1) { .cine i { height: 6vh; } }   /* (a phone held upright has no height to spare) */
-  /* the ring of light a headline's slam sends out (headFx): light, not a picture */
-  .totalwin .twring { position: absolute; left: 50%; top: 56%; width: 70%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; z-index: -1;
-    background: radial-gradient(circle, transparent 50%, rgba(var(--rc, 255, 220, 140), .55) 58%, rgba(255, 255, 255, .95) 61%, rgba(var(--rc, 255, 220, 140), .5) 64%, transparent 71%);
-    mix-blend-mode: screen; animation: twring .7s cubic-bezier(.12, .7, .3, 1) forwards; }
-  @keyframes twring { from { transform: scale(.12); opacity: 1; } 70% { opacity: .55; } to { transform: scale(3.4); opacity: 0; } }
   .totalwin .twin {
     position: absolute; left: var(--cx, 50%); top: var(--cy, 50%); translate: -50% -50%;
     display: flex; flex-direction: column; align-items: center;
@@ -422,42 +494,14 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     content: ""; position: absolute; inset: 0; z-index: -1;
     background: var(--splash, url("assets/win/splash_ice.webp")) center / contain no-repeat;
     translate: var(--px, 0) var(--py, 0); rotate: var(--pr, 0deg); scale: var(--ps, 1);
-    animation: splashBoil .5s steps(1) infinite, splashHue 3.2s ease-in-out infinite;
   }
-  /* The splashes are alive: the paint boils (its edge redrawn a few times a second, the way a
-     cartoon's line does), its colours shimmer, and a sheen of light sweeps across it, clipped to
-     the splash's own shape - on the headline's splash and on the figure's purple sweep alike */
-  .totalwin .twhead.tier::after, .totalwin .twamount::after {
-    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: linear-gradient(108deg, transparent 32%, rgba(255,255,255,.0) 38%, rgba(255,255,255,.62) 46%, rgba(191,211,255,.38) 51%, transparent 60%) 0 0 / 260% 100% no-repeat;
-    -webkit-mask: var(--splash, url("assets/win/splash_ice.webp")) center / contain no-repeat;
-    mask: var(--splash, url("assets/win/splash_ice.webp")) center / contain no-repeat;
-    mix-blend-mode: screen;
-    translate: var(--px, 0) var(--py, 0); rotate: var(--pr, 0deg); scale: var(--ps, 1);
-    animation: splashSheen 2.6s cubic-bezier(.45,0,.55,1) infinite, splashBoil .5s steps(1) infinite;
-  }
-  .totalwin .twamount::after {
-    -webkit-mask-image: var(--plate, url("assets/win/plate_2.webp")); mask-image: var(--plate, url("assets/win/plate_2.webp"));
-    translate: none; rotate: none; scale: none;   /* it rides on .twamount with the plate and the numerals */
-    animation: splashSheen 2.6s cubic-bezier(.45,0,.55,1) -1.1s infinite;
-  }
+  /* (the bonus intro's figure plate, above, still uses these) */
   @keyframes splashSheen { 0% { background-position: 130% 0; } 70%, 100% { background-position: -40% 0; } }
-  @keyframes splashBoil {   /* four drawings of the same splash, a hair apart, flicked through */
-    0%   { transform: none; }
-    25%  { transform: skew(.5deg, -.3deg) scale(1.006, .996); }
-    50%  { transform: skew(-.4deg, .25deg) scale(.995, 1.007); }
-    75%  { transform: skew(.25deg, .4deg) scale(1.004, 1.002); }
-  }
-  @keyframes splashHue {
-    0%, 100% { filter: hue-rotate(0deg) saturate(1) brightness(1); }
-    50% { filter: hue-rotate(-14deg) saturate(1.25) brightness(1.12); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .totalwin .twhead.tier::before, .totalwin .twhead.tier::after, .totalwin .twamount::before, .totalwin .twamount::after { animation: none !important; }
-  }
+  @keyframes splashBoil { 0% { transform: none; } 25% { transform: skew(.5deg, -.3deg) scale(1.006, .996); } 50% { transform: skew(-.4deg, .25deg) scale(.995, 1.007); } 75% { transform: skew(.25deg, .4deg) scale(1.004, 1.002); } }
+  @keyframes splashHue { 0%, 100% { filter: hue-rotate(0deg) saturate(1) brightness(1); } 50% { filter: hue-rotate(-14deg) saturate(1.25) brightness(1.12); } }
   .totalwin .twlogo {
     grid-area: 1 / 1; visibility: hidden;   /* all stacked in one cell; only the one showing is seen */
-    display: block; width: var(--lw); height: auto; filter: drop-shadow(0 10px 22px rgba(0,0,0,.75));
+    display: block; width: var(--lw); height: auto;
     translate: var(--tx, 0) var(--ty, 0); rotate: var(--tr, 0deg); scale: var(--ts, 1);
   }
   .totalwin .twlogo.on { visibility: visible; }
@@ -469,34 +513,24 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      it, sparks and paint flecks fly and the screen takes the knock (headFx) - every tier harder,
      and the headline itself a size bigger (--lvl and --hs, from headFx) */
   .totalwin .twhead { scale: var(--hs, 1); transform-origin: 50% 70%; transition: scale .35s cubic-bezier(.2, 1.3, .3, 1); }
+  @media (max-aspect-ratio: 1/1) { .totalwin .twhead { scale: 1; } }   /* (upright it already fills the width) */
   .totalwin .twhead.hit { animation: twslam calc(.56s + var(--lvl, 0) * .06s) cubic-bezier(.2, 1.15, .3, 1); }
-  .totalwin .twhead.hit .twlogo.on { animation: twneon calc(.9s + var(--lvl, 0) * .12s) steps(1) both; }
   /* nothing is announced until the figure earns it, so the headline starts hidden */
   .totalwin .twhead.blank { visibility: hidden; }
   /* the swap between the two screens: the first fades out, the second fades in */
   .totalwin.swap .twin { opacity: 0; transform: scale(.9); }
+  /* it comes at us from close to the lens, is squashed flat on the hit, and rings itself still (transform and opacity: the
+     blur and brightness filters that ran here, the glow round the lettering and the sheens over both plates froze the game
+     for 0.6-3 s the first time a tier landed) */
   @keyframes twslam {
-    0%   { transform: scale(calc(2.1 + var(--lvl, 0) * .3)) rotate(-6deg); opacity: 0; filter: blur(8px) brightness(2.2); }
-    34%  { transform: scale(.9) rotate(1.6deg); opacity: 1; filter: blur(0) brightness(1.7); }
-    58%  { transform: scale(1.06) rotate(-.8deg); filter: brightness(1.2); }
-    80%  { transform: scale(.985) rotate(.3deg); filter: none; }
-    100% { transform: none; filter: none; }
+    0%   { transform: translateY(-14%) scale(calc(2.3 + var(--lvl, 0) * .35)) rotate(calc(-5deg - var(--lvl, 0) * 1deg)); opacity: 0; animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+    16%  { opacity: 1; }
+    30%  { transform: translateY(3%) scale(1.13, .84) rotate(1.4deg); opacity: 1; animation-timing-function: cubic-bezier(.2, .8, .4, 1); }
+    50%  { transform: translateY(-2.5%) scale(.95, 1.08) rotate(-1deg); }
+    70%  { transform: translateY(.6%) scale(1.02, .975) rotate(.4deg); }
+    86%  { transform: scale(.994, 1.008); }
+    100% { transform: none; }
   }
-  @keyframes twneon {   /* the tube catching: dark, a stutter of flashes, then lit for good */
-    0% { opacity: 0; } 10% { opacity: 1; } 15% { opacity: .25; } 21% { opacity: 1; } 27% { opacity: .45; } 33%, 100% { opacity: 1; }
-  }
-  /* the lettering glows in its tier's paint; the light is cut to the lettering and brightens its
-     paint without lifting the black line (overlay), riding the lettering's own wander */
-  .totalwin .twhead .twlogo.on { filter: drop-shadow(0 10px 22px rgba(0,0,0,.75)) drop-shadow(0 0 14px rgba(var(--hglow, 91, 140, 255), .55)); }
-  .totalwin .twsheen {
-    grid-area: 1 / 1; width: var(--lw); height: 100%; z-index: 2; pointer-events: none; opacity: 0;
-    -webkit-mask: var(--art, none) center / 100% auto no-repeat; mask: var(--art, none) center / 100% auto no-repeat;
-    background: linear-gradient(105deg, transparent 44%, rgba(255, 255, 255, .75) 48.5%, #fff 50%, rgba(255, 255, 255, .75) 51.5%, transparent 56%) 0 0 / 300% 100% no-repeat;
-    mix-blend-mode: overlay;
-    translate: var(--tx, 0) var(--ty, 0); rotate: var(--tr, 0deg); scale: var(--ts, 1);
-  }
-  .totalwin .twhead.hit .twsheen { animation: twsweep .85s cubic-bezier(.45, 0, .3, 1) .22s both; }
-  @keyframes twsweep { 0% { opacity: 1; background-position: 115% 0; } 90% { opacity: 1; } 100% { opacity: 0; background-position: -15% 0; } }
   /* the knock: the whole popup jolts as the lettering lands (--knock, from headFx); the popup is
      centred by its own translate, so the jolt is measured from there */
   .totalwin .twin.knock { animation: twknock .42s linear; }
@@ -533,7 +567,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     70% { opacity: 1; } 100% { translate: var(--dx) calc(var(--dy) + var(--fall)); scale: .3; opacity: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .totalwin .twhead, .totalwin .twhead.hit, .totalwin .twhead.hit .twlogo.on, .totalwin .twhead.hit .twsheen, .totalwin .twin.knock, .totalwin .twflash.go { animation: none !important; transition: none !important; }
+    .totalwin .twhead, .totalwin .twhead.hit, .totalwin .twin.knock, .totalwin .twflash.go { animation: none !important; transition: none !important; }
   }
   /* the figure always stands on its plate (the bright splash belongs to the tier headline). Plate and
      numerals are ONE piece (owner, 2026-11-10: "the back board and the numbers make the exact same
@@ -541,13 +575,11 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      no longer boils on its own */
   .totalwin .twamount {
     position: relative; padding: 4.5vh 7vw 5vh;
-    filter: drop-shadow(0 8px 18px rgba(0,0,0,.6));
     transform: translate(var(--px, 0), var(--py, 0)) rotate(var(--pr, 0deg)) scale(var(--ps, 1));
   }
   .totalwin .twamount::before {
     content: ""; position: absolute; inset: 0; z-index: -1;
     background: var(--plate, url("assets/win/plate_1.webp")) center / contain no-repeat;
-    animation: splashHue 3.6s ease-in-out -1.4s infinite;
   }
   .totalwin .twfig { display: flex; align-items: flex-end; justify-content: center; gap: .4vw; }
   /* every glyph is drawn on the same canvas at the same baseline, so one height keeps them
@@ -725,91 +757,9 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     .fbox::after { display: none; }
     body.features-fade #app, .features { transition: none !important; }
   }
-  /* The loading screen: a black-and-white studio ident (owner, 2026-11-08: an old arcade ident's
-     drop-and-bounce, replacing the 11-03 line of light). The SMUKIEZ wordmark - his graffiti hand
-     with a brush-calligraphy edge (art/ui-src/intro_wordmark) - cut into its letters
-     (art/ui-src/intro_letters): one after another they drop out of the dark and land with a
-     squash and a bounce or two (runIntro), the swash sweeps in under them, the seal stamps on, the
-     glow comes up and a small trademark line rolls up underneath; then it holds while the loading
-     bar at the foot fills. Faint film grain and a vignette over all of it. runIntro() starts it
-     (.go) once the letters and the few sounds are ready, and ends it (.out) by lifting the word
-     away. --iw is the wordmark's width; its strokes fill .88 of it. */
-  .intro { --iw: min(88vw, 1080px, 110vh); }
-  .intro::before {   /* the vignette */
-    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
-    background: radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, .7) 100%);
-  }
-  .intrograin {
-    position: absolute; inset: -8%; pointer-events: none; z-index: 3; opacity: 0;
-    background: center / 160px 160px repeat;
-  }
-  .intro.go .intrograin { opacity: .07; animation: introGrain .42s steps(4) infinite; }
-  @keyframes introGrain { 0% { transform: translate(0, 0); } 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-2%, -1%); } 100% { transform: translate(1%, 3%); } }
-  .introstage {
-    position: relative; z-index: 1; display: flex; align-items: center; justify-content: center;
-    width: 100%; height: 44vh; margin-top: -6vh;
-  }
-  /* the wordmark: its strokes, its glow under them, and a sheen masked to the strokes over them */
-  .introword { position: relative; width: var(--iw); aspect-ratio: 2736 / 1160; }
-  .introword > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; }
-  .introword .iwglow { opacity: 0; }
-  /* the letters (built by runIntro from INTRO_PIECES), each at its own place on the wordmark, and
-     the trademark: a TM by the arrow and a line under the word that rolls up into view */
-  .introword .iwl { position: absolute; display: block; transform-origin: 50% 100%; opacity: 0; will-change: transform; }
-  .introword .iwl.flat { opacity: 1; }
-  .intro.go .introword .iwglow.up { animation: introGlow 1.2s ease-out both, introGlowBreathe 3.2s ease-in-out 1.2s infinite alternate; }
-  @keyframes introGlow { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: .55; } }
-  @keyframes introGlowBreathe { from { opacity: .55; } to { opacity: .78; } }
-  .introtm {
-    position: absolute; left: 0; right: 0; top: calc(50% + var(--iw) * .21); z-index: 1; overflow: hidden;
-    display: flex; justify-content: center; pointer-events: none;
-  }
-  .introtm span {
-    display: block; padding: .2em 0 .3em; transform: translateY(120%);
-    font: 600 clamp(9px, calc(var(--iw) * .016), 15px)/1.2 var(--plain); letter-spacing: .34em; text-transform: uppercase; color: #a9a9a9;
-  }
-  /* the bloom as it lands */
-  .introflash {
-    position: absolute; left: 50%; top: 50%; width: min(90vw, 1100px); height: 46vh; translate: -50% -50%;
-    background: radial-gradient(ellipse at center, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .12) 34%, rgba(255, 255, 255, 0) 66%);
-    opacity: 0; pointer-events: none;
-  }
-  .introflash.on { animation: introFlash .9s cubic-bezier(.2, .7, .3, 1) both; }
-  @keyframes introFlash { 0% { opacity: 0; transform: scale(.6); } 18% { opacity: 1; } 100% { opacity: 0; transform: scale(1.3); } }
-  /* the foot: the loading bar, a hair of white that fills as the game's pieces arrive, and the
-     disclosure under it in small type, where it can be read and ignored */
-  .introfoot {
-    position: absolute; left: 0; right: 0; bottom: calc(5vh + env(safe-area-inset-bottom, 0px)); z-index: 1;
-    display: flex; flex-direction: column; align-items: center; gap: 2vh; padding: 0 6vw; opacity: 0;
-  }
-  .intro.go .introfoot { animation: introFootIn .9s ease .9s both; }
-  @keyframes introFootIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  .introbar {
-    position: relative; width: min(420px, 62vw); height: 2px; border-radius: 2px; overflow: hidden;
-    background: rgba(255, 255, 255, .14);
-  }
-  .introfill {
-    position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #fff;
-    box-shadow: 0 0 8px rgba(255, 255, 255, .9);
-    transition: width .3s ease-out;
-  }
-  .intromsg {
-    max-width: 620px; margin: 0;
-    font-family: var(--plain); font-size: 9.5px; line-height: 1.7; color: #6c6c6c;
-  }
-  /* out: the word lifts away and the foot fades, then the screen goes (.gone) */
-  .intro.out .introstage { animation: introExit .62s cubic-bezier(.5, 0, .8, .4) both; }
-  .intro.out .introfoot { animation: introFootOut .4s ease both; }
-  @keyframes introExit { from { opacity: 1; transform: none; filter: blur(0); } to { opacity: 0; transform: scale(1.14); filter: blur(6px); } }
-  @keyframes introFootOut { from { opacity: 1; } to { opacity: 0; } }
-  /* no motion: the wordmark, its glow and the bar, simply there */
-  .intro.static .introword .iwl { opacity: 1; }
-  .intro.static .introtm span { transform: none; }
-  .intro.static .introword .iwglow { opacity: .55; }
-  .intro.static .introfoot { opacity: 1; }
   /* Short screens (the 400x225 popout, a phone on its side): the three plates stand in one
      row sized to the height, CLICK TO PLAY takes its own line under them instead of floating
-     over them, and nothing scrolls. The disclosure under the loading bar shrinks to fit. */
+     over them, and nothing scrolls. */
   @media (max-height: 520px) {
     .features { padding: 2.5vh 3vw; gap: 1.5vh; overflow: hidden; justify-content: center; }
     .fboxes { flex-wrap: nowrap; gap: 1.8vw; }
@@ -817,9 +767,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     .features .ftitle { height: 19vh; margin-bottom: 0; }
     .features .fcont { position: static; font-size: clamp(11px, 4.2vh, 20px); }
     .features .fcont .fhit { padding: .35em 1.2em; }
-    .intro { padding: 3vh 6vw; }
-    .intrologo { max-height: 36vh; width: auto; }
-    .intromsg { font-size: clamp(6.5px, 2.4vh, 9.5px); line-height: 1.45; margin-top: 1.4vh; max-width: 92vw; }
   }
   /* At popout size (2026-12-17: "make sure nothing is missing" at any size - the short text used to run out of the
      bottom of an 80 px card here): a smaller logo and tighter gaps give the cards the height, and the icon steps aside
@@ -833,8 +780,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     .fbox p.fshort { margin-top: 0; line-height: 1.2; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .intro, .intrologo, .intromsg, .introbar, .introfill { transition: none !important; }
-    .intrologo { animation: none !important; }
     .popover { animation: none !important; }
   }
 
@@ -1227,15 +1172,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   /* the burst layer (burstIcon()): one canvas over the board, hanging past its edges so the
      pieces can fly over the frame; above the tiles, below nothing that matters */
   .shardlayer { position: absolute; z-index: 4; pointer-events: none; }   /* the icon's pieces fly over everything */
-  /* a paying cluster's tiles glow behind their symbols (glowTiles): a neon rim and a warm pool of light, ~1 s */
-  .tileglows { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-  /* soft light only, no rim (owner, 2026-11-13: "our glows are leaving outlines / lines on the screen") */
-  .tglowbox { position: absolute; border-radius: 14%; pointer-events: none; opacity: 0;
-    box-shadow: 0 0 20px 4px rgba(255, 170, 60, .55), 0 0 38px 8px rgba(255, 90, 40, .25);
-    background: radial-gradient(closest-side, rgba(255, 210, 130, .42), rgba(255, 140, 40, .16) 70%, transparent);
-    animation: tileGlow calc(1.1s * var(--tempo, 1)) ease-out forwards; }
-  @keyframes tileGlow { 0% { opacity: 0; transform: scale(.94); } 18% { opacity: 1; transform: scale(1.03); } 30% { transform: none; } 72% { opacity: 1; } 100% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .tglowbox { animation: none; opacity: 1; } }
   .multlayer .gmult[hidden] { display: none; }
   /* No z-index on .reel: the icons already paint above the numbers because #multLayer
      (z-index 0) comes before the reels in the DOM. Giving each reel its own stacking context
@@ -1298,10 +1234,19 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     90%  { transform: translateY(0) scale(calc(1 + .035 * var(--bnc, 1)), calc(1 - .035 * var(--bnc, 1))); animation-timing-function: ease-out; }   /* a smaller second landing */
     100% { transform: none; }
   }
+  /* (perf, 2026-12-22) A tile the board's canvas draws only keeps time here: an animation of the same length with nothing in it,
+     and boardgl.js works the fall out from it (FLY, the same keyframes). Thirty-five cells moved by the style sheet that nobody
+     sees were half of a spin's work on a slow machine. (:where: as strong as the rules they follow, so what came after them still does) */
+  .cell.tdrop:where(#board.gl .drawn) { animation-name: tileFall; }
+  .cell.tdrop:where(#board.gl .drawn) > .smear { animation: none; }
+  @keyframes tileFall {}
+  @keyframes tileOut {}
   /* the reveal: the column on the board drops out through the floor under the same gravity (the
      lower tiles are out sooner), and each cell comes straight back in from above (dropReel) */
   .cell.fallout { animation: fallOut calc(.3s * var(--tempo, 1) * var(--droptime, 1)) linear forwards; transform-origin: 50% 100%; }
   .cell.fallout > .smear { animation: smearOut calc(.3s * var(--tempo, 1) * var(--droptime, 1)) linear forwards; }
+  .cell.fallout:where(#board.gl .drawn) { animation-name: tileOut; }
+  .cell.fallout:where(#board.gl .drawn) > .smear { animation: none; }
   @keyframes fallOut {
     0%   { transform: none; animation-timing-function: cubic-bezier(.333, 0, .667, .333); }
     100% { transform: translateY(var(--out, 700px)) scale(calc(1 - .06 * var(--blur, 1)), calc(1 + .09 * var(--blur, 1))); }
@@ -1348,44 +1293,13 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     68%  { transform: translateY(-1.2px) scaleY(1.02) scaleX(.995); }
     100% { transform: none; }
   }
-  /* A winning tile POPS. There used to be a sprayed frame drawn around it as well; the
-     frame read as a box sitting on top of the art rather than as the art reacting, so the
-     symbol itself does the work now - it punches up, shakes the hit off and settles a
-     fifth larger than the others for as long as it is lit, lit from behind so the cluster
-     reads at a glance. */
+  /* A winning tile steps forward and stays there while it is lit; the acting is the symbol's own clip (symrig.py), so the
+     page adds one short hop and no shake of its own (2026-12-22). */
   .cell.winhit {
-    /* above its neighbours so the pop is never clipped by the next tile, but below the
-       win chip (z-index 4) so the cluster's amount still reads on top */
-    transform: scale(1.2); z-index: 1;
-    animation: winpop calc(.95s * var(--tempo, 1)) cubic-bezier(.25,.85,.35,1);
+    transform: scale(1.14); z-index: 1;   /* above its neighbours, below the win chip */
+    animation: winpop calc(.3s * var(--tempo, 1)) cubic-bezier(.2, .9, .3, 1);
   }
-  .cell.winhit img, .cell.winhit .rigin { filter: drop-shadow(0 0 12px rgba(255, 255, 255, .5)) drop-shadow(0 3px 5px rgba(0, 0, 0, .6)); }
-  /* the neon tiers glow in their own colours while lit (tools/make_tier_glow.py): the tube's light
-     close in, the halo's further out, round the moving parts themselves */
-  .cell.t2.winhit img, .cell.t2.winhit .rigin { filter: drop-shadow(0 0 1.5px rgb(143, 176, 255)) drop-shadow(0 0 5px rgba(143, 176, 255, .9)) drop-shadow(0 0 14px rgba(34, 53, 122, .9)); }
-  /* ...and the icon itself comes alive inside the punch: it lands squashed, springs up stretched
-     and wobbles back to shape on its base, while its own win clip plays on its parts (rigPlay). */
-  .cell.winhit .rigin, .cell.winhit .ico > img { animation: iconPop calc(.66s * var(--tempo, 1)) cubic-bezier(.3,.7,.4,1); transform-origin: 50% 88%; }
-  @keyframes iconPop {
-    0%   { transform: none; }
-    12%  { transform: scale(1.17, .8); }
-    28%  { transform: translateY(-4%) scale(.87, 1.18); }
-    46%  { transform: scale(1.07, .93); }
-    64%  { transform: scale(.97, 1.04); }
-    82%  { transform: scale(1.015, .985); }
-    100% { transform: none; }
-  }
-  @keyframes winpop {   /* punched up hard and fast, then shaken side to side, each swing smaller (owner, 2026-10-30) */
-    0%   { transform: translateX(0) scale(1) rotate(0deg); }
-    11%  { transform: translateX(0) scale(1.44) rotate(-5deg); }
-    22%  { transform: translateX(2.6px) scale(1.14) rotate(4.4deg); }
-    33%  { transform: translateX(-2.1px) scale(1.3) rotate(-3.5deg); }
-    44%  { transform: translateX(1.6px) scale(1.17) rotate(2.6deg); }
-    56%  { transform: translateX(-1.1px) scale(1.25) rotate(-1.8deg); }
-    68%  { transform: translateX(.7px) scale(1.19) rotate(1.1deg); }
-    81%  { transform: translateX(-.3px) scale(1.21) rotate(-.5deg); }
-    100% { transform: translateX(0) scale(1.2) rotate(0deg); }   /* lands where the base rule leaves it */
-  }
+  @keyframes winpop { 0% { transform: scale(1); } 22% { transform: scale(.95, .92); } 62% { transform: scale(1.2); } 100% { transform: scale(1.14); } }
   /* A Multi going off is spotlit like a cluster (booster()): the Multi itself punches up
      harder and longer than a cluster tile, and the four cells it lands on take the cluster pop
      drawn out a little; both come to rest at the lit 1.2 */
@@ -1398,50 +1312,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     100% { transform: scale(1.2); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .cell.winhit, .cell.winhit.boom, .cell.winhit.hit, .cell.winhit .rigin, .cell.winhit .ico > img { animation: none; }
-  }
-  /* The winning tile's light show (owner, 2026-11-03): a bloom of light in the tile's tier colour
-     pushed out from behind it with a ring of light, a sweep of light across the icon, a few
-     sparkle glints, then the glow breathing for as long as it is lit. Built once per cell
-     (winFx) and drawn only while .winhit; transform and opacity only, around and over the
-     symbol's own frames, never on them. */
-  .cell { --fxc: 255, 236, 190; }
-  .cell.t2 { --fxc: 143, 176, 255; }
-  .cell .wfxb, .cell .wfx { position: absolute; inset: 0; pointer-events: none; display: none; }
-  .cell.winhit .wfxb, .cell.winhit .wfx { display: block; }
-  .wfxb .bloom {
-    position: absolute; left: 50%; top: 50%; width: 108%; aspect-ratio: 1; translate: -50% -50%;
-    background: radial-gradient(circle, rgba(var(--fxc), .46) 0%, rgba(var(--fxc), .24) 26%, rgba(var(--fxc), .08) 46%, rgba(var(--fxc), 0) 66%);
-    opacity: 0;
-    animation: wfxBloom calc(.7s * var(--tempo, 1)) cubic-bezier(.2, .8, .3, 1) both,
-               wfxBreathe calc(1.4s * var(--tempo, 1)) ease-in-out calc(.7s * var(--tempo, 1)) infinite;
-  }
-  .wfxb .ring {
-    position: absolute; left: 50%; top: 50%; width: 70%; aspect-ratio: 1; translate: -50% -50%;
-    border-radius: 50%; border: 2px solid rgba(var(--fxc), .85);
-    opacity: 0; animation: wfxRing calc(.5s * var(--tempo, 1)) cubic-bezier(.15, .7, .3, 1) both;
-  }
-  .wfx .shine { position: absolute; inset: 7% 9%; overflow: hidden; border-radius: 20%; }
-  .wfx .shine::before {
-    content: ""; position: absolute; top: -30%; bottom: -30%; left: 0; width: 42%;
-    background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .6) 50%, rgba(255, 255, 255, 0));
-    transform: translateX(-130%) skewX(-16deg); opacity: 0;
-    animation: wfxShine calc(.62s * var(--tempo, 1)) cubic-bezier(.4, 0, .3, 1) calc(.1s * var(--tempo, 1)) both;
-  }
-  .wfx .spark {
-    position: absolute; left: var(--sx, 50%); top: var(--sy, 50%); width: 22px; height: 22px; margin: -11px 0 0 -11px;
-    background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='7' fill='%23fff' fill-opacity='.14'/><circle cx='12' cy='12' r='4.5' fill='%23fff' fill-opacity='.3'/><path d='M12 0l1.6 10.4L24 12l-10.4 1.6L12 24l-1.6-10.4L0 12l10.4-1.6z' fill='%23fff'/></svg>") center / contain no-repeat;
-    opacity: 0; transform: scale(0);
-    animation: wfxSpark calc(.7s * var(--tempo, 1)) ease-out calc(var(--sd, 0s) * var(--tempo, 1)) both;
-  }
-  @keyframes wfxBloom  { 0% { opacity: 0; transform: scale(.35); } 30% { opacity: 1; transform: scale(1.06); } 100% { opacity: .6; transform: scale(.92); } }
-  @keyframes wfxBreathe { 0%, 100% { opacity: .6; transform: scale(.92); } 50% { opacity: .95; transform: scale(1.03); } }
-  @keyframes wfxRing   { 0% { opacity: 0; transform: scale(.4); } 15% { opacity: 1; } 70% { opacity: .25; } 100% { opacity: 0; transform: scale(1.8); } }
-  @keyframes wfxShine  { 0% { opacity: 1; transform: translateX(-130%) skewX(-16deg); } 100% { opacity: 1; transform: translateX(330%) skewX(-16deg); } }
-  @keyframes wfxSpark  { 0% { opacity: 0; transform: scale(0) rotate(0deg); } 35% { opacity: 1; transform: scale(var(--ss, 1)) rotate(45deg); } 100% { opacity: 0; transform: scale(0) rotate(100deg); } }
-  @media (prefers-reduced-motion: reduce) {
-    .wfxb .bloom { animation: none; opacity: .6; }
-    .wfxb .ring, .wfx .shine::before, .wfx .spark { animation: none; opacity: 0; }
+    .cell.winhit, .cell.winhit.boom, .cell.winhit.hit { animation: none; }
   }
   /* the win chip - the cluster's amount (and its multiplier, when it has one) punched over
      the cluster's middle tile while the cluster is lit. placeWinChip() sets left/top from the
@@ -1879,90 +1750,11 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   }
   .fxlayer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
   .fxlayer > * { position: absolute; }
-  /* a column lit by a Christmas Bong (and a SANTA’S STASH pump) */
-  .colglow { border-radius: 16px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 22%, transparent), transparent 22%, transparent 78%, color-mix(in srgb, var(--c) 22%, transparent));
-    box-shadow: 0 0 24px var(--c), inset 0 0 30px color-mix(in srgb, var(--c) 60%, transparent);   /* soft, no outline (2026-11-13) */
-    opacity: 0; transition: opacity .25s ease; }
-  .colglow.on { opacity: 1; animation: colPulse .5s ease-in-out infinite alternate; }
-  @keyframes colPulse { from { opacity: .62; } to { opacity: 1; } }   /* (perf) opacity, not a filter over a box-shadow */
-  .colglow.fulltank { --c: #FFA640; animation: colPulse .18s ease-in-out infinite alternate; }
-  /* the CHRISTMAS BONG (bongShow, owner 2026-12-10: "get rid of the snowman feature make it a bong like ski resort but
-     make the bong match our art theme"): it drops into its column from above the board, breaking each row as its foot
-     passes, lands with a squash, RIPS - the cherry flares, the water boils, Blender-simulated smoke climbs the tube -
-     blows its cloud out of the mouthpiece as the multiplier lands, and lifts back out of the board.
-     (owner, 2026-12-10: "The bong should be facing towards us and fit inside its cells nicely" ... "less circular ...
-     thicker ... a bottom part like the base of the bong thats flat") A front-facing beaker bong, its bowl toward us.
-     (owner, 2026-12-10: "the bongs don't fit on the board correctly and the top and bottom is to small") It fills its
-     column now: drawn in three (art/slayride/jobs/b10_trans2_bong.json, tools/slayride/cut_b10.py) - the big
-     snow-capped mouthpiece at the top cell's top, the beaker on its flat foot, as wide as a cell, on the bottom cell's
-     floor, and between them the candy-cane tube repeated a whole number of times (background-repeat: round), so it is
-     the column's height on every screen without stretching either end */
-  .fxlayer > .bongshow { z-index: 7; transform-origin: 50% 100%; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .5));
-    animation: bongDrop calc(.52s * var(--tempo, 1)) cubic-bezier(.55, 0, .85, .6) both; }
-  .bongshow > .btop { position: absolute; left: 0; top: 0; width: 100%; height: var(--ht); background: url("assets/bong/top.webp") 0 0 / 100% 100% no-repeat; }
-  .bongshow > .btube { position: absolute; left: 0; width: 100%; top: calc(var(--ht) - 1px); bottom: calc(var(--hb) - 1px);
-    background: url("assets/bong/tube.webp") 50% 0 / 100% auto; background-repeat: no-repeat round; }
-  .bongshow > .bbase { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--hb); background: url("assets/bong/base.webp") 0 0 / 100% 100% no-repeat; }
-  @keyframes bongDrop {
-    0% { transform: translateY(-112%) scale(.96, 1.06); opacity: 0; } 12% { opacity: 1; }
-    62% { transform: translateY(0) scale(1.06, .95); animation-timing-function: ease-out; } 80% { transform: translateY(-2.2%) scale(.985, 1.02); } 100% { transform: none; opacity: 1; }
-  }
-  .bongshow.rip { animation: bongShake calc(.1s * var(--tempo, 1)) ease-in-out infinite alternate; }
-  @keyframes bongShake { from { transform: translateX(-.7%) rotate(-.5deg) scale(1.01, .995); } to { transform: translateX(.7%) rotate(.5deg) scale(.995, 1.01); } }
-  .bongshow.landed { animation: bongKick calc(.5s * var(--tempo, 1)) cubic-bezier(.2, .9, .3, 1.4) both; }
-  @keyframes bongKick { 0% { transform: scale(1.06, .92); } 40% { transform: translateY(-3%) scale(.97, 1.05); } 100% { transform: none; } }
-  .bongshow.out { animation: bongLift calc(.42s * var(--tempo, 1)) cubic-bezier(.5, 0, .9, .4) both; }
-  @keyframes bongLift { 0% { transform: none; opacity: 1; } 25% { transform: translateY(2%) scale(1.04, .96); opacity: 1; } 100% { transform: translateY(-115%) scale(.96, 1.05); opacity: 0; } }
-  /* the cherry: the light of the burning bowl (a light, not smoke), flaring with every pull */
-  .bongshow .cherry { position: absolute; left: 50%; top: 45.4%; width: 92%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(255, 244, 200, .95), rgba(255, 150, 40, .7) 28%, rgba(255, 60, 20, .28) 58%, transparent);
-    mix-blend-mode: screen; opacity: 0; scale: .3; transition: opacity .2s, scale .25s; }
-  .bongshow.rip .cherry { opacity: 1; scale: 1; animation: cherryPull calc(.22s * var(--tempo, 1)) ease-in-out infinite alternate; }
-  .bongshow.landed .cherry { opacity: 0; scale: .5; transition-duration: .5s; }
-  @keyframes cherryPull { from { opacity: .62; scale: .86; } to { opacity: 1; scale: 1.14; } }
-  /* the water in the bulb boils while it rips: inked bubbles rising from the downstem to the surface */
-  .bongshow .water { position: absolute; left: 6.5%; width: 86.6%; top: 67.8%; height: 19.8%; overflow: hidden; clip-path: polygon(11.3% 0, 88.7% 0, 100% 100%, 0 100%); }   /* (the water in the cone) */
-  .bongshow .bub { position: absolute; bottom: -12%; width: 7%; aspect-ratio: 1; border-radius: 50%; border: 1.5px solid #0f240c;
-    background: radial-gradient(circle at 32% 30%, #fff 0 22%, rgba(220, 255, 210, .55) 26% 100%); opacity: 0; }
-  .bongshow.rip .bub { animation: bubUp calc(var(--d, .5s) * var(--tempo, 1)) linear var(--w, 0s) infinite; }
-  @keyframes bubUp { 0% { transform: translateY(0) scale(.5); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-115%) scale(1.1); opacity: 0; } }
-  /* the tube: the smoke (Blender's, smokefx.js) climbs inside the glass, clipped to it */
-  .bongshow .tube { position: absolute; left: 35%; width: 29.5%; overflow: hidden; border-radius: 30% / 3%; opacity: .62; }   /* (its top and height: bongEl) */
-  /* the Blender effect sprites (spriteFx): a frame of a grid sheet, stepped by script */
-  .fxsprite { position: absolute; display: block; pointer-events: none; background-repeat: no-repeat; }
-  .twburst { left: 50%; top: 50%; width: max(100vw, 177.78vh); aspect-ratio: 16 / 9; translate: -50% -50%; z-index: 0; }
-  /* fire over a Zippo's 3x3 */
-  .firebox { border-radius: 20px; opacity: 0;
-    background: radial-gradient(closest-side at 50% 55%, rgba(255, 245, 200, .95), rgba(255, 170, 40, .85) 35%, rgba(255, 60, 20, .5) 70%, transparent 100%);
-    box-shadow: 0 0 40px rgba(255, 120, 30, .9); animation: fireFlash calc(1.1s * var(--tempo, 1)) ease-out both; }
-  .firebox::before, .firebox::after { content: ""; position: absolute; inset: -6% 4% 0; border-radius: 40% 40% 20% 20%;
-    background: radial-gradient(ellipse at 50% 100%, rgba(255, 200, 60, .9), rgba(255, 80, 20, .6) 45%, transparent 70%);
-    animation: flameLick .16s ease-in-out infinite alternate; transform-origin: 50% 100%; }
-  .firebox::after { inset: 10% 18% 0; animation-duration: .11s; filter: blur(2px); }
-  @keyframes fireFlash { 0% { opacity: 0; scale: .4; } 18% { opacity: 1; scale: 1.08; } 60% { opacity: .9; scale: 1; } 100% { opacity: 0; scale: 1.04; } }
-  @keyframes flameLick { from { transform: scaleY(.9) skewX(-3deg); } to { transform: scaleY(1.12) skewX(3deg); } }
-  /* the Cracker's card: a foil scratched away (a canvas) over what it reveals */
-  .scratchcard { width: 170px; height: 120px; margin: -60px 0 0 -85px; border-radius: 14px; overflow: hidden;
-    background: linear-gradient(160deg, #f6eedd, #e4d6b8); border: 3px solid #fff; box-shadow: 0 0 0 3px #FF7A1A, 0 10px 24px rgba(0, 0, 0, .7), 0 0 26px rgba(255, 122, 26, .6);
-    display: grid; place-items: center; animation: dialIn calc(.3s * var(--tempo, 1)) cubic-bezier(.2, .9, .3, 1.4) both; }
-  .scratchcard.gold { box-shadow: 0 0 0 3px #FFA640, 0 10px 24px rgba(0, 0, 0, .7), 0 0 30px rgba(255, 166, 64, .8); background: linear-gradient(160deg, #fff6d0, #f0d27a); }
-  .scratchcard img { width: 70%; height: 82%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); }
-  .scratchcard .all { font-family: "Fredoka", var(--num); font-weight: 700; font-size: 34px; letter-spacing: .06em; color: #8a5a00; line-height: 1; text-align: center; }
-  .scratchcard canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .scratchcard.revealed { animation: cardPop calc(.4s * var(--tempo, 1)) cubic-bezier(.2, .9, .3, 1.5); }
-  .scratchcard.out { animation: dialOut calc(.3s * var(--tempo, 1)) ease-in both; }
-  @keyframes cardPop { 50% { transform: scale(1.18); filter: brightness(1.3); } }
   /* a cell called out by a feature (the scratched symbol, a pump's column): it flashes white-hot */
   .cell.tflash::after { content: ""; position: absolute; inset: 4%; border-radius: 18%; pointer-events: none; z-index: 1;
     box-shadow: 0 0 22px 2px var(--fc, #FF7A1A), inset 0 0 20px var(--fc, #FF7A1A);   /* soft, no rim line (2026-11-13) */
     animation: tflash calc(.32s * var(--tempo, 1)) ease-in-out 3 alternate; }
   @keyframes tflash { from { opacity: .2; } to { opacity: 1; } }
-  /* the Gold Cracker's sweep of light across the whole board */
-  .goldsweep { border-radius: 18px; overflow: hidden; }
-  .goldsweep::before { content: ""; position: absolute; top: -20%; bottom: -20%; width: 40%; left: -45%;
-    background: linear-gradient(100deg, transparent, rgba(255, 236, 160, .0) 10%, rgba(255, 226, 120, .75) 50%, rgba(255, 236, 160, 0) 90%, transparent);
-    mix-blend-mode: screen; animation: goldSweep calc(.9s * var(--tempo, 1)) cubic-bezier(.4, 0, .3, 1) both; }
-  @keyframes goldSweep { to { left: 110%; } }
   /* a burning symbol: the burn clip plays, its cell glows ember for the length of it */
   .cell.burning .ico { filter: drop-shadow(0 0 10px rgba(170, 225, 255, .9)); }   /* ice, not ember: the exit is a freeze and shatter */
   /* ---------- SANTA’S STASH (redesigned 2026-11-10: premium fuel look) ----------
@@ -2027,12 +1819,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   /* a Zippo: a sheet of flame sweeps its 3x3, then the drops in it crumble (their burn clip) */
   /* No effect draws a line across the symbols (owner, 2026-11-13: "make it to where lines dont go accross the symbol
      ... like just the effects"): the gold ticket's and the lighter's sweeping bands and the spark streaks are off */
-  .goldsweep::before, .flamesweep::before, .sparks i.streak { display: none; }
-  .flamesweep { overflow: hidden; border-radius: 16px; pointer-events: none; }
-  .flamesweep::before { content: ""; position: absolute; top: -10%; bottom: -10%; left: -60%; width: 60%;
-    background: linear-gradient(90deg, transparent, rgba(255, 90, 20, .55) 25%, rgba(255, 220, 120, .95) 55%, rgba(255, 120, 30, .6) 80%, transparent);
-    border-radius: 40%; animation: flameSweep calc(.62s * var(--tempo, 1)) cubic-bezier(.45, 0, .4, 1) both; }
-  @keyframes flameSweep { 0% { transform: translateX(0) skewX(-12deg); } 100% { transform: translateX(270%) skewX(-12deg); } }
+  .sparks i.streak { display: none; }
   /* the end of SANTA’S STASH: its logo, why it ended, and the fuel total in the neon numerals, over the board */
   .fillsum { left: calc(var(--bpx) - 4px); right: calc(var(--bpx) - 4px); top: calc(var(--bpt) - 4px); bottom: calc(var(--bpb) - 4px); z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
     background: radial-gradient(ellipse at 50% 45%, rgba(20, 58, 22, .96), rgba(6, 18, 9, .95) 62%, rgba(2, 7, 4, .9));
@@ -2098,31 +1885,18 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     #board.fillup .badgelayer .badge.val.coll > span { font-size: 32px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .fsplash, .flamesweep, .fillsum, .fillsum .fslogo, .fspins .bb, .fspins .bb img, .fspins .bb::before, .badgelayer .badge.val.tick > span { animation: none !important; transition: none !important; }
+    .fsplash, .fillsum, .fillsum .fslogo, .fspins .bb, .fspins .bb img, .fspins .bb::before, .badgelayer .badge.val.tick > span { animation: none !important; transition: none !important; }
   }
   /* the scene behind the board, swapped for SNOWED IN (the zombie station) and NOG BOMB (the street race) */
-  #bgalt { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity .9s ease; pointer-events: none;
+  #bgalt { position: absolute; inset: 0; z-index: 1; visibility: hidden; pointer-events: none;   /* (it cuts over: a transition covers the change) */
     background: #070B18 var(--alt, none) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat; }
-  #bgalt.on { opacity: 1; }
-  #bgalt .zsign { position: absolute; pointer-events: none; }   /* the failing letters' off states (Scene) */
-  #bgalt .zsign img { display: block; }
-  /* SNOWED IN's drifting clouds: over the plate's sky band, fading out toward the treeline and rooftops; two copies
-     of the seamless strip, each twice the band's width, sliding left by half their width on a loop (transform only),
-     the far one slower and fainter for depth */
-  #bgalt .zclouds { position: absolute; overflow: hidden; display: none; mix-blend-mode: screen; opacity: .85;
-    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 45%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 45%, transparent 100%); }
-  #bgalt.zombie .zclouds { display: block; }
-  #bgalt .zclouds i { position: absolute; left: 0; top: 0; width: 200%; height: 100%; will-change: transform;
-    background: url("assets/scene/clouds_zombie.webp") 0 0 / 50% 100% repeat-x; animation: cloudDrift 38s linear infinite; }   /* (2026-11-26: was 90 s - "clouds always moving") */
-  #bgalt .zclouds i.far { top: -12%; height: 90%; opacity: .55; animation-duration: 72s; animation-delay: -27s; }
-  @keyframes cloudDrift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-  @media (prefers-reduced-motion: reduce) { #bgalt .zclouds i { animation: none; } }
+  #bgalt.on { visibility: visible; }
   /* NOG BOMB's opening splash */
   .modesplash { position: fixed; inset: 0; z-index: 57; display: grid; place-items: center; pointer-events: none; }
   .modesplash img { width: min(70vw, 900px); height: auto; filter: drop-shadow(0 0 30px rgba(91, 140, 255, .9)); animation: splashIn calc(1.4s * var(--tempo, 1)) cubic-bezier(.2, .9, .3, 1.2) both; }
   @keyframes splashIn { 0% { opacity: 0; scale: .4; } 25% { opacity: 1; scale: 1.06; } 75% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.15; } }
   @media (prefers-reduced-motion: reduce) {
-    .badgelayer .badge.bump > span, .colglow.on, .firebox, .firebox::before, .firebox::after, .bongshow, .bongshow *, .scratchcard, .goldsweep::before, .cell.tflash::after, .modesplash img { animation: none !important; }
+    .badgelayer .badge.bump > span, .cell.tflash::after, .modesplash img { animation: none !important; }
   }
   /* ---------- the bonus-buy menu (2026-11-10, a premium Stake game's) ----------
      Two wide cards on top (NAUGHTY CHANCE, NOG BOMB) and three tall ones under them (SANTA’S STASH, SNOWED IN,
@@ -2162,8 +1936,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
     top: calc(12px + var(--rfrh) * (var(--fo-t) + var(--fo-h)));
     transform: translateY(-100%) scale(min(1, calc(var(--side, 400) / 370))); transform-origin: 0 100%;
   }
-  /* the spins counter alone is a small plate: beside the board there is room to draw it up to half again as big */
-  html.railside .rail:has(#fsCard.on:not(.fill)) { transform: translateY(-100%) scale(min(1.5, calc(var(--side, 400) / 190))); }
   html.railside #fsCard.fill .fuelrow { flex-direction: column; align-items: flex-start; gap: 4px; }
   html.railside .ftotal { height: 84px; padding-left: 12px; }
 
@@ -2250,7 +2022,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 
   /* ---------- Slay Ride: the bonus counter beside the board sits at the top of the glass ---------- */
   html.railside .rail { top: calc(12px + var(--rfrh) * var(--fo-t)) !important; transform: scale(min(1, calc(var(--side, 400) / 370))) !important; transform-origin: 0 0 !important; }
-  html.railside .rail:has(#fsCard.on:not(.fill)) { transform: scale(min(1.25, calc(var(--side, 400) / 275))) !important; }   /* (the sign plate, 2026-12-10: ~265 px wide) */
 
   /* the "?" coin: drops in over a cell and waits there for the end of the spin */
   .jpq { position: absolute; z-index: 40; pointer-events: none; display: grid; place-items: center; }
@@ -2296,17 +2067,9 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
      and centred in it; his canvas spills past it for smoke and raised arms. Only when that room is there. */
   .yetibox { display: none; }
   /* (2026-11-23) he stands in the scene, not the page: placeYeti moves the box into #camfar and sizes and places it
-     in window px from the frame's rect - over the plate (z 1), under the foreground pieces (.lyfront, z 3) */
+     in window px from the frame's rect - over the plate (z 1), under the near plane (scenery.js #scnear, z 3) */
   html.railside .yetibox:not([hidden]) { display: block; position: absolute; z-index: 1; pointer-events: none; }
-  body.features-up .yetibox, body.features-up .yetirock { visibility: hidden; }
-  .yetirock[hidden] { display: none; }
-  /* its snow bank runs off its sides and its foot: both fade into the snow floor instead of ending in a cut */
-  .yetirock {
-    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 97%), linear-gradient(to right, transparent 1%, #000 13%, #000 87%, transparent 99%);
-    mask-image: linear-gradient(to bottom, #000 58%, transparent 97%), linear-gradient(to right, transparent 1%, #000 13%, #000 87%, transparent 99%);
-    -webkit-mask-composite: source-in; mask-composite: intersect;
-  }   /* not on the intro's feature cards: the board is not up yet */
-
+  body.features-up .yetibox { visibility: hidden; }
   /* The SLAY RIDE logo on the frame's sign board (owner: "keep the same outline for the board but redo it so it has an
      area for the high peaks logo"): the frame (frame_*.webp) is the old log outline redrawn with a sign board nailed
      to its top log; the logo is laid on the sign's face (--sg-*, from frame_*.json), a little taller than the face so
@@ -2415,7 +2178,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   html.mob #board, html.mob .board, html.mob .board.pop, html.mob .board.zoomin { animation: none !important; transition: none !important; scale: 1 !important; }
   html.mob .board::after, html.mob .board.pop::after { animation: none !important; }
   html.mob .frameglow, html.mob .board.flash .frameglow { animation: none !important; display: none !important; }
-  html.mob .smear { display: none !important; }      /* no motion-blur smears */
   /* the banner over the board slams in as a whole (it is the size of the stage: a 48 MB layer for its half second);
      the rail under the board fades round the win screens and the free-spins counter slides in on it (13 MB each).
      On a phone they cut in and out - the page's own timers take them off, no animation's end is waited for. */
@@ -2425,28 +2187,17 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   html.mob #fsCard.on, html.mob #fsCard.leaving { animation: none !important; }
   /* the bonus scenes hold still and cut in: the plate under the wash, off the page once the scene is back, and the day
      plate under it not drawn meanwhile (each a decoded picture the size of the wall) */
-  html.mob #bgalt { transition: none !important; }
   html.mob #bgalt:not(.on) { display: none !important; }
-  html.mob #bgwall.altup { background-image: none !important; }
-  html.mob #bgalt .zclouds { display: none !important; }
-  /* the "sign patch" laid over each plate while playing is an empty picture in Slay Ride (every pixel transparent: a
-     leftover of Falcos's shop sign), yet it is decoded like any other - 5.8 MB for nothing, twice in a bonus. A phone
-     draws the plates without it; nothing on screen changes. */
-  html.mob body:not(.features-up) #bgwall { background: #070B18 var(--wall-img) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat; }
-  html.mob body:not(.features-up) #bgalt { background: #070B18 var(--alt, none) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat; }
-  /* (2026-12-17) an upright phone's wall, sharp: the 1600-wide plate was drawn ~3x blown up there. It only ever sees
-     the plate's left part (--wall-x 6%), so that part alone comes from the 4K plate (bonus_wall_p.webp, 42.005% of the
-     width, full height: tools/slayride/wall_portrait.py), painted in a box the whole plate's size and place - the
-     same place `cover` + --wall-x gives the plate (left: x of the box, less x of its own width). The plate is not drawn. */
-  @media (max-width: 900px) and (max-height: 1000px) and (orientation: portrait) and (max-aspect-ratio: 10/16) {
-    html.mob #bgwall, html.mob body:not(.features-up) #bgwall { background: #070B18 !important; }
-    html.mob #bgwall::before { content: ""; position: absolute; top: 0; height: 100%; aspect-ratio: 16 / 9; pointer-events: none;
-      left: var(--wall-x, 50%); translate: calc(-1 * var(--wall-x, 50%)) 0;
-      background: url("assets/bonus_wall_p.webp") 0 0 / 42.005% 100% no-repeat; }
-    html.mob #bgwall.altup::before { display: none; }
+  #bgwall.altup { background-image: none !important; }
+  /* a phone's scene is one flat picture with everything painted in, bushes and lamps too (tools/slayride/scene/phone.py):
+     plate_m lying down, plate_p upright - composed for it: the scene's sky and cabin over the board, near snowbanks and
+     bushes under it. One light layer of snow falls over it (scenery.js) */
+  html.mob { --wall-img: url("assets/scene/base/plate_m.webp"); --zombie-img: url("assets/scene/snowed/plate_m.webp"); --stash-img: url("assets/scene/stash/plate_m.webp"); }
+  @media (orientation: portrait) and (max-aspect-ratio: 10/16) {
+    html.mob { --wall-img: url("assets/scene/base/plate_p.webp"); --zombie-img: url("assets/scene/snowed/plate_p.webp"); --stash-img: url("assets/scene/stash/plate_p.webp"); --wall-x: 50%; --wall-y: 100%; }
   }
   /* the win screens: no burst sprite sheet (never fetched on a phone), no screen-sized flash, no fade of the whole screen */
-  html.mob .fxsprite.twburst, html.mob .twflash { display: none !important; }
+  html.mob .twflash { display: none !important; }
   html.mob .totalwin { transition: none !important; }
 
   /* with no blur behind them the panel and the bar's pop-ups were half-black over a sharp, busy game: a near-black
@@ -2463,8 +2214,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   /* the opening screens cut instead of fading over one another (each fade is a screen-sized layer), the loading
      screen's grain is gone (a moving layer bigger than the screen), the plates lose the tilt a mouse gives them and
      their idle drift, and a screen's pictures are not painted while another screen covers it (zeqpz/poweroutage) */
-  html.mob .intro .intrograin { display: none !important; }
-  html.mob .intro, html.mob .features, html.mob body.features-fade #app { transition: none !important; }
+  html.mob .features, html.mob body.features-fade #app { transition: none !important; }
   html.mob .features:not(.up) { visibility: hidden; }
   html.mob body.features-up #app, html.mob body:has(> #intro:not(.gone)) #app { visibility: hidden; }
   html.mob .fbox, html.mob .features .fcont .ftxt { transform: none !important; }
@@ -2491,8 +2241,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 
 
   /* a win headline melts away as its screen goes */
-  .totalwin.melt .twin { transition: opacity .34s ease-in, transform .34s ease-in, filter .34s ease-in; opacity: 0; transform: translateY(16px) scale(1.06, .86); filter: blur(4px); }
-  html.mob .totalwin.melt .twin { filter: none; }
+  .totalwin.melt .twin { transition: opacity .3s ease-in, transform .3s cubic-bezier(.5, 0, .9, .5); opacity: 0; transform: translateY(26px) scale(1.08, .8); }
   /* an error says so with one shake */
   .notice.err.on { animation: errShake .36s ease-in-out; }
   @keyframes errShake { 20% { translate: -7px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 2px 0; } }
@@ -2501,7 +2250,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   @media (prefers-reduced-motion: reduce) {
     #fsCard::before, #fsCard::after,
     .notice.err.on { animation: none !important; }
-    .totalwin.melt .twin { transform: none; filter: none; }
+    .totalwin.melt .twin { transform: none; }
   }
 
   /* ---------- the win popup's art and the bonus's handwritten list (2026-12-17) ----------
@@ -2516,10 +2265,8 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .totalwin .twhead { aspect-ratio: var(--sar, 2.3); width: calc(var(--lw) / var(--lk, .74)); bottom: calc(100% + .4vh); }
   .totalwin .twhead[data-tier="mega"] { --lk: .7; }
   .totalwin .twhead.tier::before { background: var(--splash) center / contain no-repeat; }
-  .totalwin .twhead.tier::after { -webkit-mask: var(--splash) center / contain no-repeat; mask: var(--splash) center / contain no-repeat; }
-  .totalwin .twamount::before, .totalwin .twamount::after { inset: -5% -2.5%; }
+  .totalwin .twamount::before { inset: -5% -2.5%; }
   .totalwin .twamount::before { background: var(--plate, url("assets/win/plate_2.webp")) center / contain no-repeat; }
-  .totalwin .twamount::after { -webkit-mask: var(--plate, url("assets/win/plate_2.webp")) center / contain no-repeat; mask: var(--plate, url("assets/win/plate_2.webp")) center / contain no-repeat; }
   .bonusintro .bnum::before, .bonusintro .bnum::after { inset: -4% -2%; }
   .bonusintro .bnum::before { background: var(--plate, url("assets/win/plate_1.webp")) center / contain no-repeat; }
   .bonusintro .bnum::after { -webkit-mask: var(--plate, url("assets/win/plate_1.webp")) center / contain no-repeat; mask: var(--plate, url("assets/win/plate_1.webp")) center / contain no-repeat; }
@@ -2564,8 +2311,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 <link rel="stylesheet" href="world.css">
 <link rel="stylesheet" href="hud.css">
 <link rel="stylesheet" href="panels.css">
-</head>
-<body>
 <div id="camfar" class="camlayer"><div id="bgwall" role="img" aria-label="Santa’s after-hours lounge at the North Pole"></div></div>
 <div id="camnear" class="camlayer"></div>
 
@@ -2672,20 +2417,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   </div>
 </div>
 
-<div class="intro" id="intro">
-  <!-- the studio ident (runIntro): SMUKIEZ dropped in letter by letter (zeqpz/orleans' Fredoka letters), a trademark line, the loading bar -->
-  <div class="introstage">
-    <i class="introflash" aria-hidden="true"></i>
-    <div class="introword" id="introWord" role="img" aria-label="Smukiez">
-      <img class="iwglow" src="assets/intro_letters/glow.webp" alt="" draggable="false">
-    </div>
-      </div>
-  <div class="introfoot">
-    <div class="introbar" id="introBar"><i class="introfill" id="introFill"></i></div>
-  </div>
-  <i class="intrograin" aria-hidden="true"></i>
-</div>
-
 <div class="infowrap" id="replayWrap" hidden>
   <div class="gtag rpcard" role="dialog" aria-modal="true" aria-labelledby="rpTitle"><div class="gin">
     <div class="rphead"><span class="rptag" data-rp="tag">REPLAY</span><h3 id="rpTitle" data-rp="title">Bet Replay</h3></div>
@@ -2725,15 +2456,19 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   </div>
 </div>
 
+<script src="frameloop.js"></script>
+<script src="loader.js"></script>
 <script src="assets/spine/pixi.min.js"></script>
 <script src="rgs.js"></script>
 <script src="smokefx.js"></script>
+<script src="effects.js"></script>
+<script src="warm.js"></script>
 <script src="rules.js"></script>
 <!-- (phones, window.MOBILE: the scene is its one still plate - no neon stutter, no weather canvas (snow, spindrift, the
      northern lights), and the yeti's rig, a WebGL canvas of its own posed every frame, is not loaded) -->
-<script>if (!window.MOBILE) document.write('<script src="scenefx.js"><\/script><script src="skyfx.js"><\/script>');</script>
-<script src="layers.js"></script>
+<link rel="stylesheet" href="effects.css">
 <script src="world.js"></script>
+<script src="scenery.js"></script>
 <script src="framelights.js"></script>
 <script src="worldlook.js"></script>
 <script src="worldtrans.js"></script>
@@ -2776,7 +2511,7 @@ SYM.X = { label: "", sub: "", cls: "blank", img: null };
 const fdArt = v => v >= 50 ? "FDR" : v >= 5 ? "FDA" : "FDG";
 const FLAT = {};   // the flat icon pictures, kept: the paytable, the shards of a blown-out tile and the fallback all draw them
 for (const [k, def] of Object.entries(SYM)) {   // pre-warm icon cache
-  if (def.img) { const i = new Image(); i.src = def.img; FLAT[k] = i; }
+  if (def.img) { const i = FLAT[k] = new Image(), get = () => { i.src = def.img; return i.decode().catch(() => {}); }; if (/^[BD]S$/.test(k)) get(); else Load.later(1, get); }   // (the two on the opening cards now)
 }
 const REELS = 7, ROWS = 5;   // the 7x5 cluster board; the events pad every reel by one row top and bottom
 // Cost multipliers mirror index.json. The RGS applies them server-side (it debits
@@ -3000,9 +2735,6 @@ function buildBoard() {
   const tiles = document.createElement("canvas");   // the glass tiles (paintTiles), under everything in the grid
   tiles.className = "tilelayer"; tiles.id = "tileLayer"; tiles.setAttribute("aria-hidden", "true");
   board.appendChild(tiles);
-  const glows = document.createElement("div");   // a paying cluster's tile glows (glowTiles), over the tiles, under the symbols
-  glows.className = "tileglows"; glows.id = "tileGlows"; glows.setAttribute("aria-hidden", "true");
-  board.appendChild(glows);
   startBoardFrame();
   const layer = document.createElement("div");
   layer.className = "multlayer"; layer.id = "multLayer";
@@ -3065,7 +2797,7 @@ function buildBoard() {
   spray.className = "spraylayer"; spray.id = "sprayLayer";
   board.appendChild(spray);
   // a Multi that dropped in bare gets its value sprayed on the moment it has landed
-  board.addEventListener("animationend", e => { if (e.animationName === "tumbleDrop") sprayDue(e.target); });
+  board.addEventListener("animationend", e => { if (e.animationName === "tumbleDrop" || e.animationName === "tileFall") sprayDue(e.target); });
   prepareSpray();   // normally already under way behind the loading screen
   multIdle();
   startRims();
@@ -3184,6 +2916,7 @@ function fillCell(cell, sym) {
   const el = cell.ico || cell;   // a board cell fills its lasting icon box
   el.replaceChildren();
   const rig = cell.ico ? rigEl(artOf(sym.name), def.label) : null;   // an animated symbol, once the rigs have loaded
+  if (cell.ico) cell.classList.toggle("drawn", !!rig && !!BoardGL.on && def.cls !== "booster");   // all of it is on the board's canvas
   // the Multi shows its value as the tile itself - that number is what the player cares about
   if (def.cls === "booster") {
     if (rig) el.append(rig);
@@ -3271,7 +3004,7 @@ const SYM_PHONE_CLIP = .6;
 const CLIP_OF = { drop: "land", win: "hit", multi: "hit" };
 let symReady = null;
 // sheet px per rig unit the biggest symbol needs at rest on this screen, times the headroom -> the density to load
-const symDpr = () => Math.min(window.devicePixelRatio || 1, window.MOBILE ? 2 : 99, window.BoardGL && BoardGL.on ? BoardGL.MAX_RES : 99);
+const symDpr = () => Math.min(window.devicePixelRatio || 1, window.MOBILE ? 2 : 99, window.BoardGL && BoardGL.on !== false ? BoardGL.MAX_RES : 99);   // (on: undefined until it is set up)
 function symWantDensity() {
   const c = cellEls[0] && cellEls[0][0], dpr = symDpr();
   let px = dpr;
@@ -3352,19 +3085,23 @@ function loadSymFrames() {
     if (REDUCED_MOTION) return false;
     const man = await fetch("assets/sym/manifest.json").then(r => r.ok ? r.json() : Promise.reject(new Error("manifest " + r.status)));
     SYMF.man = man;
-    if (window.BoardGL) await BoardGL.init();   // one canvas for the whole board, where WebGL is there
+    const ids = Object.keys(man.symbols);
+    SYMF.density = symWantDensity();
+    if (window.BoardGL && typeof PIXI !== "undefined") {   // one canvas for the whole board, where WebGL is there (set up once the ident lies still: loader.js)
+      for (const id of ids) Load.early(`assets/sym/${SYMF.density}/${id}_land.webp`);
+      await Load.gpu(() => BoardGL.init());
+    }
     SYMF.density = symWantDensity();
     SYMF.k = symHoldScale();
-    const ids = Object.keys(man.symbols);
     // the landings hold the rest pose and play as every tile drops in: the board waits on them. The wins
     // follow behind the loading screen, then the idles every resting symbol loops, then the multipliers - a
     // clip at a time, every symbol's at once.
     await Promise.all(ids.map(id => symSheet(id, "land")));
-    (async () => {
+    Load.open.then(async () => {
       // (phones: no idle clip is ever loaded - nothing animates at rest there - and the win and exit clips are held at
       // SYM_PHONE_CLIP of the size: 87 MB of textures down to ~21)
       for (const clip of (window.MOBILE ? ["hit", "burn"] : ["hit", "idle", "burn"])) await Promise.all(ids.map(id => (man.symbols[id].clips[clip] ? symSheet(id, clip) : Promise.resolve()).catch(() => {})));
-    })();
+    });
     return ids.length > 0;
   })().catch(e => { console.warn("animated symbols unavailable:", e); return false; });
   return symReady;
@@ -3442,7 +3179,8 @@ function symStep(now) {
         // while off, on its own random clock (owner, 2026-11-04: idles now and then, never in step)
         const landed = el._clip === "land";
         symPlaying.delete(el); el._clip = null; symRest(el);
-        el._idleAt = now + (landed ? Math.random() * SYM_IDLE_REST[1] : SYM_IDLE_REST[0] + Math.random() * (SYM_IDLE_REST[1] - SYM_IDLE_REST[0]));
+        const star = el._name === "BS" || el._name === "DS";
+        el._idleAt = now + (star ? 900 + Math.random() * 1500 : landed ? Math.random() * SYM_IDLE_REST[1] : SYM_IDLE_REST[0] + Math.random() * (SYM_IDLE_REST[1] - SYM_IDLE_REST[0]));
         continue;
       }
     }
@@ -3514,9 +3252,10 @@ function symIdleTick() {
   for (let r = 0; r < REELS; r++) for (let y = 0; y < ROWS; y++) {
     const cell = cellEls[r][y], el = rigOf(cell);
     if (!el || symPlaying.has(el) || !SYMF.sheets.get(el._name + "_idle")?.ok) continue;
-    if (!el._idleAt) el._idleAt = now + Math.random() * SYM_IDLE_REST[1];   // a new icon: its first cycle somewhere in the first rest
+    const star = el._name === "BS" || el._name === "DS";   // the scatters are the most alive things on the board: they barely rest, and take nobody's turn
+    if (!el._idleAt) el._idleAt = now + (star ? 300 + Math.random() * 900 : Math.random() * SYM_IDLE_REST[1]);   // a new icon: its first cycle somewhere in the first rest
     else if (now >= el._idleAt) {
-      if (idling >= cap) { el._idleAt = now + 500 + Math.random() * 1500; continue; }   // enough of the board moving: in a moment
+      if (idling >= cap && !star) { el._idleAt = now + 500 + Math.random() * 1500; continue; }   // enough of the board moving: in a moment
       el._idleAt = 0; idling++;
       rigPlay(cell, "idle");   // one cycle, then it rests again (symStep)
     }
@@ -3788,7 +3527,7 @@ function warmBursts() {
 // average. One small picture per symbol, one per idle moment, made in main memory (no GPU readback)
 // and handed to CSS as a blob URL; .smear shows it under the tile in step with its speed.
 const SMEARS = {}, smearPics = [];
-const SMEAR = { trail: 1.25, gain: 2.4, res: 1.5 };   // trail: its length as a share of the icon's height (.smear is 1 + trail tall)
+const SMEAR = { trail: 1.25, gain: 2.4, res: window.MOBILE ? .7 : 1.5 };   // trail: its length as a share of the icon's height (.smear is 1 + trail tall)
 function makeSmear(img) {
   return new Promise((resolve, reject) => {
     const c0 = cellEls[0] && cellEls[0][0];
@@ -3834,7 +3573,7 @@ function smearOn(cell, name) {
   if (cell.smear) cell.smear.style.backgroundImage = SMEARS[name] ? `url("${SMEARS[name]}")` : "";
 }
 function makeSmears() {
-  if (REDUCED_MOTION || window.MOBILE) return;   // (phones show no motion-blur smears: none are made)
+  if (REDUCED_MOTION) return;
   const names = Object.keys(FLAT), tries = {};
   // one symbol a turn - a few ms of pixel work - close behind one another: the first spin wants them
   // all, and a page drawing every frame has little idle time to wait for
@@ -3849,6 +3588,7 @@ function makeSmears() {
         pic.src = url;
         return pic.decode().catch(() => {}).then(() => {   // decoded before a cell shows it, and held so it stays so
           smearPics.push(pic);
+          if (window.BoardGL && BoardGL.smear && BoardGL.on !== false) BoardGL.smear(url, pic);
           SMEARS[name] = url;
           eachCell((el, r, y) => { if (shownSym[r] && shownSym[r][y] && shownSym[r][y].name === name) smearOn(el, name); });
         });
@@ -4991,7 +4731,7 @@ const SFX_SETS = {
   iceBreak: ["sfx_ice_break", 6, .6, .05], iceMult: ["sfx_ice_mult", 3, .34, .008],
   landSnow: ["sfx_land_snow", 4, .36], landWood: ["sfx_land_wood", 3, .35], landGlass: ["sfx_land_glass", 3, .32], landCloth: ["sfx_land_cloth", 3, .36],
   snowWhoosh: ["sfx_snow_whoosh", 3, .36],
-  // the ice bong being hit - water bubbling under the draw - and the hit let go; NOG BOMB's thunder (skyfx.js)
+  // the ice bong being hit - water bubbling under the draw - and the hit let go; NOG BOMB's thunder
   bongRip: ["sfx_bong_rip", 3, .6, .04], bongOut: ["sfx_bong_out", 2, .5, .04], thunder: ["sfx_thunder", 3, .42, .06],
   // Slay Ride jackpots (tools/slayride/sfx/build.py, docs/sfx_redo.md): the "?" landing, one note per bar level as the wheel passes
   // it (D5 F#5 A5 D6), the stop, and each level's fanfare
@@ -5308,7 +5048,7 @@ const sfxFetch = url => OPUS_OK
   ? fetch(url.replace(/\.wav$/, ".ogg")).then(r => r.ok ? r.arrayBuffer() : aacOf(url)).catch(() => aacOf(url))
   : aacOf(url);
 for (const [name, url] of Object.entries(SFX)) {
-  sfxRaw[name] = sfxRawByUrl[url] || (sfxRawByUrl[url] = SFX_EARLY.includes(name) ? sfxFetch(url) : audioLater.then(() => sfxFetch(url)));
+  sfxRaw[name] = sfxRawByUrl[url] || (sfxRawByUrl[url] = SFX_EARLY.includes(name) ? sfxFetch(url) : audioLater.then(() => new Promise(r => { Load.later(1, () => { const p = sfxFetch(url); r(p); return p; }); })));
 }
 
 function bezierY(x1, y1, x2, y2) {          // CSS cubic-bezier as a function of progress
@@ -5675,190 +5415,6 @@ function flashCells(list, colour = "#FF7A1A") {
 }
 const syncMax = cells => { state.max = new Set((cells || []).map(p => rc(p).join(","))); };
 
-/* ---------- the CHRISTMAS BONG (the GP symbol's show; the Shredder Snowman before it, High Peaks' ice bong before that) ---------- */
-// (owner, 2026-12-10: "Get rid of the snowman feature make it a bong like ski resort but make the bong match our art
-// theme") The GP symbol is a glass Christmas bong (art/slayride/raw/sym_GP_bong.png); its show is the same bong drawn
-// tall for a reel column (bong_beaker_e.png, front-facing, a flat-footed beaker, cut in three to fill the column: see
-// .bongshow and tools/slayride/cut_b10.py). It drops into its column(s) from above the board -
-// every row breaking as its foot passes - lands with a squash and RIPS: the cherry flares, the water boils and smoke
-// (the Blender fluid sim, smokefx.js "wisp_b_bongtube") climbs the tube; the multiplier lands with the cloud blown out
-// of the mouthpiece ("burst" + "billow_b"); it lifts back out and the column's cells take the multiplier from the top.
-// Grades: TOKE / RIP / CLOUD / HOT BOX (the last: the whole column is a MAX cell).
-const BONG_PARTS = ["assets/bong/top.webp", "assets/bong/tube.webp", "assets/bong/base.webp"];
-// its pieces' sizes, and where things are on them (x: of the width; y: of that piece's height) - tools/slayride/cut_b10.py
-const BONG_GEO = { top: [300, 246], tube: [300, 113], base: [300, 433], mouth: .091, tubeTop: .512, holly: .13 };
-const BONG_SMOKE = ["wisp_b_bongtube", "burst", "billow_b"];
-const PUMP_GRADES = {
-  regular: { name: "TOKE", c: "#58D44A", sfx: "pumpRegular" },
-  plus: { name: "RIP", c: "#FFC93C", sfx: "pumpPlus" },
-  premium: { name: "CLOUD", c: "#FF6A3B", sfx: "pumpPremium" },
-  fulltank: { name: "HOT BOX", c: "#FFA640", sfx: "pumpFullTank" },
-};
-let bongPreload = null, bongArt = null;   // (bongArt: held, so a bong is drawn on its first frame, as heldPics)
-function bongReady() {
-  if (!bongPreload) {
-    bongArt = BONG_PARTS.map(u => { const im = new Image(); im.decoding = "async"; im.src = u; return im; });
-    bongPreload = Promise.all([...bongArt.map(im => (im.decode ? im.decode().catch(() => {}) : null)), window.SmokeFX ? SmokeFX.load(BONG_SMOKE) : null]);
-  }
-  return bongPreload;
-}
-function bongEl(col) {
-  // it fills its column's cells: the beaker's foot as wide as a cell on the bottom cell's floor, the mouthpiece at the
-  // top cell's top, the tube between them (a column too short for both ends at a cell's width - none on this board -
-  // gets a narrower bong)
-  const G = BONG_GEO, h = col.h * .985;
-  let w = col.w * .98;
-  const fixed = w * (G.top[1] / G.top[0] + G.base[1] / G.base[0] + G.tube[1] / G.tube[0]);
-  if (fixed > h) w *= h / fixed;
-  const ht = w * G.top[1] / G.top[0], hb = w * G.base[1] / G.base[0];
-  const el = fxEl("bongshow", { x: col.x + (col.w - w) / 2, y: col.y + (col.h - h) / 2, w, h });
-  el.style.setProperty("--ht", ht.toFixed(1) + "px");
-  el.style.setProperty("--hb", hb.toFixed(1) + "px");
-  el.dataset.ht = ht.toFixed(1);
-  const bubs = Array.from({ length: 13 }, (_, i) =>
-    `<i class="bub" style="left:${(8 + 82 * ((i * 37) % 13) / 13).toFixed(1)}%;--d:${(.38 + .22 * ((i * 5) % 7) / 7).toFixed(2)}s;--w:-${(.05 * i).toFixed(2)}s;width:${(4 + (i * 3) % 4)}%"></i>`).join("");
-  // the smoke climbs inside the glass from the holly to the mouthpiece
-  const tTop = ht * G.tubeTop, tBot = h - hb + hb * G.holly;
-  el.innerHTML = `<i class="btube"></i><i class="btop"></i><div class="bbase"><div class="water">${bubs}</div><i class="cherry"></i></div>` +
-    `<div class="tube" style="top:${tTop.toFixed(1)}px;height:${(tBot - tTop).toFixed(1)}px"></div>`;
-  el.setAttribute("aria-hidden", "true");
-  return el;
-}
-async function bongShow(group) {
-  const reels = [...new Set(group.map(e => e.reel))].sort((a, b) => a - b);
-  await Promise.race([bongReady(), hold(2200)]);   // (normally long loaded - fetched 3 s after launch; a slow link waits for the glass rather than show smoke with no bong)
-  const B = $("board"), bw = B.offsetWidth, fx = $("fxLayer"), T = tempo();
-  const cols = reels.map(r => cellsBox(Array.from({ length: ROWS }, (_, y) => [r, y])));
-  const glows = cols.map(col => {
-    const g = fxEl("colglow", { x: col.x - 4, y: col.y - 4, w: col.w + 8, h: col.h + 8 });
-    g.style.setProperty("--c", "#FF8A3B");
-    requestAnimationFrame(() => g.classList.add("on"));
-    return g;
-  });
-  for (const ev of group) rigPlay(at(ev), "hit");
-  if (window.SantaPlay) SantaPlay.draw();   // he takes the draw while it falls
-  // the drop: each bong falls into its column; a row breaks as its foot passes it (the burned symbols and the GP icons)
-  const bongs = cols.map(bongEl);
-  sfx("swishIn");
-  const breaks = group.flatMap(ev => [...(ev.burned || []), ev]);
-  const dropMs = REDUCED_MOTION ? 0 : 520 * T;
-  let burnEnd = 0;
-  const rowsDone = Array.from({ length: ROWS }, (_, y) => {
-    const when = dropMs * .62 * Math.sqrt((y + .55) / ROWS);
-    return hold(when).then(() => {
-      flashCells(reels.map(r => [r, y]), "#FFE2A8");
-      const mine = breaks.filter(p => rc(p)[1] === y);
-      if (mine.length) burnEnd = Math.max(burnEnd, performance.now() + burnCells(mine));
-      if (y === ROWS - 1) { sfx("pumpRoll", 1, { pan: sndPan(reels[0]) }); Cam.quake(.25); }
-    });
-  });
-  await Promise.all(rowsDone);
-  await hold(REDUCED_MOTION ? 0 : dropMs * .38 + 160 * T);
-  // the rip: the cherry flares, the water boils, the smoke climbs the tube
-  sfx("bongRip", 1, { pan: sndPan(reels[0]) });
-  if (window.SantaPlay) { const c = bongs[0].getBoundingClientRect(); SantaPlay.smoke({ x: c.left + c.width / 2, y: c.top + c.height * .8, w: c.width, h: c.height }); }   // ... and rolls his smoke into it
-  for (const b of bongs) {
-    b.classList.add("rip");
-    const tube = b.querySelector(".tube"), tw = tube.offsetWidth, th = tube.offsetHeight;
-    const clip = window.SmokeFX && SmokeFX.clips["wisp_b_bongtube"];
-    if (clip && !REDUCED_MOTION) {
-      const k = th * 1.05 / clip.info.fh;
-      [0, 170, 360].forEach((d, i) => setTimeout(() => SmokeFX.spawn("wisp_b_bongtube", tube, tw / 2, th + 4, { scale: k * (1 - i * .06), flip: i === 1, speed: 1.35 / T }), d * T));
-    }
-  }
-  await hold(REDUCED_MOTION ? 0 : 1000 * T);
-  // the exhale: the multiplier lands with the cloud blown out of the mouthpiece
-  const shows = [];
-  for (const ev of group) {
-    const g = PUMP_GRADES[ev.grade] || PUMP_GRADES.regular, full = ev.grade === "fulltank";
-    const k = reels.indexOf(ev.reel);
-    if (glows[k]) { glows[k].style.setProperty("--c", g.c); if (full) glows[k].classList.add("fulltank"); }
-    shows.push({ ev, g, full, glow: glows[k], dial: { remove() {} } });
-  }
-  bongs.forEach((b, i) => {
-    b.classList.remove("rip"); restyle(b); b.classList.add("landed");
-    if (!window.SmokeFX || REDUCED_MOTION) return;
-    const bx = b.offsetLeft + b.offsetWidth * .5, by = b.offsetTop + (+b.dataset.ht || 0) * BONG_GEO.mouth, k = b.offsetHeight * .256 / 150;   // (the mouthpiece's rim; the cloud as big as it was for the old bong)
-    SmokeFX.spawn("burst", fx, bx, by, { scale: k * .9, z: 8 });
-    SmokeFX.spawn("billow_b", fx, bx, by + b.offsetHeight * .02, { scale: k * .55, z: 8, flip: (cols[i].x + cols[i].w / 2) > bw / 2 });
-  });
-  const top = shows.find(x => x.full) || shows.reduce((a, b) => ((b.ev.mult || 0) > (a.ev.mult || 0) ? b : a));
-  sfx("bongOut", 1, { pan: sndPan(top.ev.reel) });
-  sfx(top.g.sfx);
-  boardFlash(top.full ? "fs" : "multi", top.ev.mult || 2);
-  Cam.quake(top.full ? 1 : .35);
-  if (top.full) {
-    if (window.SceneFX) SceneFX.surge();
-    const pb = cellBox(top.ev.reel, 0);
-    sparkBurst(fx, { x: (pb.x + pb.w / 2) / bw, y: .5, n: 34, reach: 1.6, colors: ["#FFF6CF", "#FFA640", "#FF3B3B", "#7CFF5B"] });
-    tick(`<b>HOT BOX</b> — the whole column is MAX`);
-  } else tick(group.length > 1 ? `<b>${group.length} BONGS</b> x${top.ev.mult}` : `<b>BONG x${top.ev.mult}</b> on reel ${top.ev.reel + 1}`);
-  await hold(REDUCED_MOTION ? 0 : (top.full ? 1050 : 720) * T);
-  // it lifts back out; only then do the columns take their multipliers
-  for (const b of bongs) { b.classList.remove("landed"); restyle(b); b.classList.add("out"); }
-  await hold(REDUCED_MOTION ? 0 : 340 * T);
-  setTimeout(() => bongs.forEach(b => b.remove()), REDUCED_MOTION ? 0 : 200);
-  await Promise.all(shows.map(async x => {
-    flashCells(Array.from({ length: ROWS }, (_, y) => [x.ev.reel, y]), x.g.c);
-    if (!x.full) await applyCells(x.ev.cells, 80);
-  }));
-  await hold(220);
-  const burnMs = Math.max(0, burnEnd - performance.now());
-  return shows.map(x => ({ glow: x.glow, dial: x.dial, burnMs, full: x.full }));
-}
-/* ---------- Crackers ---------- */
-// a foil card over the ticket, scratched away in a few quick strokes to reveal the target symbol
-function scratchCard(ev, gold) {
-  const b = cellBox(ev.reel, ev.row - 1);
-  const card = fxEl("scratchcard" + (gold ? " gold" : ""), { x: b.x + b.w / 2, y: b.y + b.h / 2, w: 170, h: 120 });
-  card.style.width = card.style.height = "";
-  card.innerHTML = gold ? `<div class="all">ALL<br><small style="font-size:.5em">SYMBOLS</small></div>`
-    : ev.target ? `<img src="${(SYM[ev.target] || {}).img || ""}" alt="${(SYM[ev.target] || {}).label || ev.target}" draggable="false">`
-    : `<div class="all">—</div>`;
-  const cv = document.createElement("canvas");
-  cv.width = 340; cv.height = 240;
-  card.appendChild(cv);
-  const g = cv.getContext("2d");
-  // the wrapper of a Christmas cracker (2026-12-10: it was High Peaks' LIFT PASS foil): red foil - gold for the Gold
-  // Cracker - with a band of shine, faint twist stripes, its crimped ends, and the cracker's name on it
-  const grad = g.createLinearGradient(0, 0, 340, 240);
-  if (gold) { grad.addColorStop(0, "#fff3b0"); grad.addColorStop(.45, "#e2b23a"); grad.addColorStop(.55, "#fff0a0"); grad.addColorStop(1, "#b07d12"); }
-  else { grad.addColorStop(0, "#ff5b66"); grad.addColorStop(.42, "#c8161f"); grad.addColorStop(.52, "#ff8a8f"); grad.addColorStop(.62, "#b3121a"); grad.addColorStop(1, "#6e0a10"); }
-  g.fillStyle = grad; g.fillRect(0, 0, 340, 240);
-  g.save(); g.globalAlpha = gold ? .14 : .18; g.fillStyle = gold ? "#7a5200" : "#ffffff";
-  for (let x = -240; x < 340; x += 34) { g.beginPath(); g.moveTo(x, 240); g.lineTo(x + 14, 240); g.lineTo(x + 254, 0); g.lineTo(x + 240, 0); g.fill(); }
-  g.restore();
-  g.fillStyle = gold ? "#8a5d06" : "#4a060b";   // the crimped ends: a zigzag down each side
-  for (const side of [0, 1]) {
-    g.beginPath(); g.moveTo(side ? 340 : 0, 0);
-    for (let y = 0; y <= 240; y += 20) g.lineTo(side ? 340 - (y / 20 % 2 ? 26 : 10) : (y / 20 % 2 ? 26 : 10), y);
-    g.lineTo(side ? 340 : 0, 240); g.fill();
-  }
-  g.fillStyle = gold ? "rgba(0,0,0,.3)" : "rgba(255,255,255,.62)"; g.font = "bold 40px Fredoka, sans-serif"; g.textAlign = "center";
-  g.fillText(gold ? "GOLD" : "SNAP!", 170, 110); g.font = "bold 26px Fredoka, sans-serif"; g.fillText("CRACKER", 170, 150);
-  return { card, cv, g };
-}
-async function scratchAway({ card, cv, g }, ms) {
-  g.globalCompositeOperation = "destination-out";
-  g.lineCap = "round"; g.lineWidth = 46;
-  const strokes = 7, t0 = performance.now(), dur = ms * tempo();
-  if (REDUCED_MOTION) { g.clearRect(0, 0, 340, 240); return; }
-  await new Promise(res => {
-    let last = 0;
-    const step = now => {
-      const p = Math.min(1, (now - t0) / dur), upto = p * strokes;
-      for (let k = last; k < upto; k += .05) {
-        const i = Math.floor(k), f = k - i, y = 20 + i * 34, x0 = i % 2 ? 330 : 10, x1 = i % 2 ? 10 : 330;
-        g.beginPath(); g.moveTo(x0 + (x1 - x0) * Math.max(0, f - .05), y + 10 * Math.sin(f * 6)); g.lineTo(x0 + (x1 - x0) * f, y + 10 * Math.sin(f * 6 + .3)); g.stroke();
-      }
-      last = upto;
-      if (p < 1) requestAnimationFrame(step); else { g.clearRect(0, 0, 340, 240); res(); }
-    };
-    requestAnimationFrame(step);
-  });
-  card.classList.add("revealed");
-}
-
 /* ---------- SANTA’S STASH's board ---------- */
 // FILL UP is played on the same 35 cells: the board empties (X), drops land and stay, and the cells'
 // values ride in the badges. state.fill mirrors what the events say is on each cell.
@@ -6062,141 +5618,22 @@ async function fillSummary(ev) {
   el.classList.add("out");
   setTimeout(() => el.remove(), 400 * tempo());
 }
-// Blender-rendered effects (owner, 2026-11-13: "make the fx more aesthetic and detailed ... we want the lighter fx to
-// be better ... make the win animations for dopamine"; tools/falcos/blender/flatfx.py, packed by blender_pack.py --fx):
-// a grid of frames (assets/fx/<name>.webp + .json), stepped on its own clock by spriteFx. Each sheet is fetched and
-// decoded once (fxSheet), early, so the first fire or win never waits for it.
-const FXS = {};
-function fxSheet(name) {
-  return FXS[name] || (FXS[name] = fetch(`assets/fx/${name}.json`).then(r => r.ok ? r.json() : Promise.reject(new Error(name)))
-    .then(m => { const img = new Image(); img.src = `assets/fx/${name}.webp`; return img.decode().then(() => m); }));
-}
-function spriteFx(parent, name, { once = true, cls = "", style = {}, before = null, fadeIn = 0, fadeOut = 0 } = {}) {
-  if (REDUCED_MOTION || !parent) return null;
-  const el = document.createElement("i");
-  el.className = "fxsprite " + cls;
-  el.setAttribute("aria-hidden", "true");
-  Object.assign(el.style, style);
-  parent.insertBefore(el, before);
-  fxSheet(name).then(m => {
-    if (!el.isConnected) return;
-    const rows = Math.ceil(m.frames / m.cols), dur = m.frames / m.fps * 1000, t0 = performance.now();
-    el.style.backgroundImage = `url("assets/fx/${name}.webp")`;
-    el.style.backgroundSize = `${m.cols * 100}% ${rows * 100}%`;
-    const step = now => {
-      if (!el.isConnected) return;
-      const t = now - t0;
-      if (once && t >= dur) { el.remove(); return; }
-      const f = Math.floor((t % dur) / 1000 * m.fps) % m.frames;
-      el.style.backgroundPosition = `${(f % m.cols) / Math.max(1, m.cols - 1) * 100}% ${Math.floor(f / m.cols) / Math.max(1, rows - 1) * 100}%`;
-      if (fadeIn || fadeOut) el.style.opacity = Math.max(0, Math.min(1, fadeIn ? t / fadeIn : 1, fadeOut && once ? (dur - t) / fadeOut : 1)).toFixed(3);
-      requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }).catch(() => el.remove());
-  return el;
-}
-// (phones never show it - html.mob .twburst is hidden - and a sheet that size is tens of MB decoded, held from 3 s in)
-if (!window.MOBILE) setTimeout(() => { fxSheet("winburst").catch(() => {}); }, 3000);
-// The Lighter's area goes up: the simple fire - a glow over exactly the cells burning (the area's own shape, 2x3 or
-// 2x2 at the board's edge too), two flickering flame layers and a spray of sparks (owner, 2026-11-13: "add back the
-// simple fire fx that we have for our lighter drop" - the Blender fire sprites are retired)
-async function fireBox(cells) {
-  if (!cells.length) return;
-  const box = cellsBox(cells);
-  const f = fxEl("firebox", { x: box.x - 10, y: box.y - 10, w: box.w + 20, h: box.h + 20 });
-  sparkBurst($("fxLayer"), { x: (box.x + box.w / 2) / $("board").offsetWidth, y: (box.y + box.h / 2) / $("board").offsetHeight, n: 22, reach: 1.1, colors: ["#FFE08A", "#FFB547", "#FF6A1F", "#ffffff"] });
-  setTimeout(() => f.remove(), 1200 * tempo());
-}
-
 /* ---------- the scenes ---------- */
-// a plate's 1600-wide twin on a phone-sized window (the same test as the stylesheet's --wall-img)
+// a scene's plate in the size this screen draws (the same tests as the stylesheet's --wall-img)
 const SMALL_PLATES = matchMedia("(max-width: 900px) and (max-height: 1000px), (max-height: 500px)").matches;
-const plateUrl = u => SMALL_PLATES ? u.replace(/\.webp$/, "_m.webp") : u;
-// PREMIUM plays on the abandoned station (zombies), MIDNIGHT RUN on the station at midnight, NITRO SPIN on the street race. The alternate plate is
-// laid over the night plate inside #bgwall - which hides scenefx's overlays (they belong to the night plate)
-// - with a short wash of the mode's colour. On the zombie plate the canopy sign is in the base game's colours and
-// flickers like it (owner, 2026-11-16: "make this the color it is during the normal spins. and just make it flicker
-// like the normal one"): its L and S fail on their own clocks through SceneFX's fault episodes, their off states
-// cut by tools/falcos/zombie_sign.py (assets/scene/zsign_off_<l>.webp, rects in scene.json's zombie_layers).
+const plateUrl = u => u.replace(/plate(_\w)?\.webp$/, "plate" + (window.MOBILE ? matchMedia("(orientation: portrait) and (max-aspect-ratio: 10/16)").matches ? "_p" : "_m" : SMALL_PLATES ? "_s" : "") + ".webp");
+// SNOWED IN, NAUGHTY LIST, SANTA'S STASH and NOG BOMB each play in a scene of their own. This module only says WHEN: it asks
+// for the new world (World.will), waits for its pictures, has a transition cover the screen and gives the word (World.cover).
+// The plate and everything that lives in it are scenery.js's, the frame and the cells worldlook.js's: both swap on that word.
 const Scene = (() => {
-  const PLATES = { zombie: { url: plateUrl("assets/scene/plate_zombie.webp"), patch: plateUrl("assets/scene/signpatch_zombie.webp"), wash: "rgba(90, 255, 70, .55)" },
-                   midnight: { url: plateUrl("assets/scene/plate_midnight.webp"), patch: plateUrl("assets/scene/signpatch_midnight.webp"), wash: "rgba(140, 110, 255, .6)" },
-                   nitro: { url: plateUrl("assets/scene/plate_nitro.webp"), patch: plateUrl("assets/scene/signpatch_nitro.webp"), wash: "rgba(70, 120, 255, .6)" },
-                   // SANTA’S STASH (owner, 2026-12-10: "change up the background ... the same as all the other backgrounds"): its
-                   // own plate like every other bonus - the clearing under a green swirl, Santa's split sack of jars and baubles
-                   stash: { url: plateUrl("assets/scene/plate_stash.webp"), patch: plateUrl("assets/scene/signpatch_nitro.webp"), wash: "rgba(110, 230, 70, .55)" } };
-  let alt = null, now = "normal", zcfg = null, going = null;
-  const zTimers = new Set();
-  const zLater = (ms, fn) => { const id = setTimeout(() => { zTimers.delete(id); fn(); }, ms); zTimers.add(id); };
-  const el = () => {
-    if (alt) return alt;
-    alt = document.createElement("div");
-    alt.id = "bgalt"; alt.setAttribute("aria-hidden", "true");
-    const sign = document.createElement("div");
-    sign.className = "zsign";
-    alt.appendChild(sign);
-    fetch("assets/scene/scene.json").then(r => r.json()).then(c => {
-      zcfg = c.zombie_layers || {};
-      for (const [name, d] of Object.entries(zcfg)) {
-        const im = new Image();
-        im.alt = ""; im.draggable = false; im.className = name; im.src = "assets/scene/" + name + ".webp";
-        Object.assign(im.style, { position: "absolute", opacity: "0", left: d.rect[0] / 1150 * 100 + "%", top: (d.rect[1] - 40) / 520 * 100 + "%",
-          width: d.rect[2] / 1150 * 100 + "%", height: d.rect[3] / 520 * 100 + "%" });
-        sign.appendChild(im);
-      }
-      if (now === "zombie") flicker();
-    }).catch(() => {});
-    // the zombie sky's clouds, drifting (owner, 2026-11-10): a band over the plate's sky, two copies of a seamless
-    // strip sliding across it on the compositor (tools/falcos/make_clouds.py)
-    const clouds = document.createElement("div");
-    clouds.className = "zclouds";
-    clouds.innerHTML = "<i></i><i class=\"far\"></i>";
-    alt.appendChild(clouds);
-    $("bgwall").appendChild(alt);
-    return alt;
-  };
-  // the zombie canopy sign (plate px 3840x2160: the FALCOS neon at about 0-1150 x 40-560)
-  function placeSign() {
-    if (!alt) return;
-    const host = $("bgwall"), W = host.clientWidth, H = host.clientHeight, cs = getComputedStyle(alt);
-    const size = cs.backgroundSize.split(",").pop().trim();
-    const s = size === "contain" ? Math.min(W / 3840, H / 2160) : Math.max(W / 3840, H / 2160);
-    const pw = 3840 * s, ph = 2160 * s;
-    const pos = cs.backgroundPosition.split(",").pop().trim().split(/\s+/);
-    const px = v => v.endsWith("%") ? parseFloat(v) / 100 : .5;
-    const x0 = (W - pw) * px(pos[0] || "50%"), y0 = (H - ph) * px(pos[1] || "50%");
-    Object.assign(alt.querySelector(".zsign").style, { left: (x0 + 0 * s) + "px", top: (y0 + 40 * s) + "px", width: (1150 * s) + "px", height: (520 * s) + "px" });
-    // the sky band: the plate's full width, from its top down over the treeline (plate px 0-820)
-    Object.assign(alt.querySelector(".zclouds").style, { left: x0 + "px", top: y0 + "px", width: pw + "px", height: (820 * s) + "px" });
-  }
-  function stopFlicker() {
-    for (const id of zTimers) clearTimeout(id);
-    zTimers.clear();
-    if (alt) for (const im of alt.querySelectorAll(".zsign img")) im.style.opacity = "0";
-  }
-  function flicker() {   // each failing letter on its own clock, the base game's episodes (scenefx.js)
-    stopFlicker();
-    if (now !== "zombie" || REDUCED_MOTION || !zcfg || !window.SceneFX || !SceneFX.episode) return;
-    const rand = (a, b) => a + Math.random() * (b - a);
-    const fault = name => {
-      const el = alt.querySelector(".zsign ." + name), f = SceneFX.FAULTS[name.replace(/^z/, "")];
-      if (now !== "zombie" || !el || !f) return;
-      const r = Math.random(), kind = r < f.weights[0] ? 0 : r < f.weights[0] + f.weights[1] ? 1 : 2;
-      let t = 0;
-      for (const [op, ms] of SceneFX.episode(kind)) { zLater(t, () => { el.style.opacity = op.toFixed(2); }); t += ms; }
-      zLater(t + (Math.random() < .25 ? rand(300, 1200) : rand(...f.gap)), () => fault(name));
-    };
-    for (const name of Object.keys(zcfg)) { const f = SceneFX.FAULTS[name.replace(/^z/, "")]; if (f) zLater(rand(800, f.gap[0]), () => fault(name)); }
-  }
-  addEventListener("resize", () => { if (now === "zombie") placeSign(); });
+  let now = "normal", going = null;
   async function to(name, quiet = false) {
     if (name === now) { if (going) { going = null; World.will(World.of(name)); } return; }   // (a change still to come is called off)
     if (!quiet && name === going) return;
-    const p = PLATES[name], world = World.of(name);
+    const world = World.of(name);
     const ready = World.will(world);   // (world.js: everybody starts decoding the new world's pictures)
-    // (quiet: a transition of its own already covers the change.) Otherwise a blizzard buries the screen and the
-    // scene changes under the snow (owner, 2026-12-10: "snow covering the screen")
+    // (quiet: a transition of its own already covers the change.) Otherwise the new world's own material shuts the screen
+    // and the scene changes behind it (worldtrans.js)
     if (!quiet) {
       going = name;
       if (world !== "base" && !REDUCED_MOTION && !window.MOBILE) WorldLook.staged = true;   // (the frame turns on the board, in sight: WorldTrans.turn)
@@ -6205,24 +5642,9 @@ const Scene = (() => {
       await new Promise(r => WorldTrans.cover(world === "base" ? World.now : world, r, { leave: world === "base", turn: true, lead: 420 }).then(() => World.did()));
       if (going !== name) return;
     }
-    const a = el();
     now = name; going = null;
     World.cover(world);   // the screen is covered (by this transition or by the caller's own): swap now
-    if (window.SkyFX) SkyFX.scene(name);   // the hut smoke and windows rest on a bonus plate; clouds, spindrift and snow go on
-    if (window.Layers) { Layers.scene(name); if (window.Yeti) Yeti.mood(Layers.mood(name)); }   // the layers rest under the plate; the yeti takes its light
-    { const rk = $("yetiRock"); if (rk) rk.src = driftUrl(name); }   // the drift he stands in: this scene's own snow
-    if (p) {
-      a.style.setProperty("--alt", `url("${p.url}")`);
-      a.style.setProperty("--altpatch", `url("${p.patch}")`);   // its building lettering hidden while playing
-      a.classList.add("on");
-      if (window.MOBILE) $("bgwall").classList.add("altup");   // (phones: the day plate under it is not held meanwhile)
-      if (name === "zombie") { placeSign(); flicker(); } else stopFlicker();
-      a.classList.toggle("zombie", name === "zombie");
-    } else {
-      a.classList.remove("on", "zombie");
-      if (window.MOBILE) { $("bgwall").classList.remove("altup"); a.style.removeProperty("--alt"); a.style.removeProperty("--altpatch"); }   // (phones: the bonus plate is let go)
-      stopFlicker();
-    }
+    if (window.Layers && window.Yeti) Yeti.mood(Layers.mood(world));   // Santa takes its light
   }
   return { to, get now() { return now; } };
 })();
@@ -6530,6 +5952,7 @@ const Sacks = (() => {
     }
   }
   function star(x, y, R, a, rot) {
+    if (!(R > .1)) return;   // (a frame's own time can be a hair before the glint's start: a radius under 0 throws and stops the whole canvas)
     const gr = tg.createRadialGradient(x, y, 0, x, y, R);
     gr.addColorStop(0, `rgba(255, 244, 200, ${(.75 * a).toFixed(3)})`); gr.addColorStop(.3, `rgba(255, 196, 80, ${(.3 * a).toFixed(3)})`); gr.addColorStop(1, "rgba(255, 170, 40, 0)");
     tg.fillStyle = gr; tg.fillRect(x - R, y - R, R * 2, R * 2);
@@ -6895,13 +6318,10 @@ const handlers = {
       const mult = m.multiplier ?? 1;
       const size = w.kind ?? m.clusterSize ?? w.positions.length;
       clearFxWins();
-      for (const p of w.positions) restyle(at(p));
-      for (const p of w.positions) { const cell = at(p); winFx(cell); cell.classList.add("winhit"); rigPlay(cell, "win"); }
+      const act = winAct(w.positions, { max: !!m.maxWin });   // lit from its middle outward, each symbol acting as it lights
       winFxSound(w.positions.length);
       Cam.cluster(w.positions.map(at), cents(w.win) / Math.max(1, bet()));
       if (window.SantaPlay) SantaPlay.at(at(w.positions[w.positions.length >> 1]));   // his eyes go to what pays
-      const drawMs = glowTiles(w.positions);
-      const chipMs = placeWinChip(w.positions, cents(w.win), m.maxWin ? 1 : mult);
       const winX = cents(w.win) / Math.max(1, bet()), big = Math.min(1, Math.log10(1 + Math.max(0, winX)) / 2);   // 1x .15, 10x .52, 100x 1
       sfx("line", sndStep(), { vol: .8 + .5 * big });
       if (SYM_WIN_SFX[w.symbol]) sfx(SYM_WIN_SFX[w.symbol], 1, { vol: .85 + .4 * Math.min(1, Math.max(0, size - 5) / 10) });
@@ -6910,10 +6330,12 @@ const handlers = {
       if (m.maxWin) parts.push("<b>MAX</b>"); else if (mult > 1) parts.push(`<b>x${fmtMult(mult)}</b>`);
       parts.push(`<b>${fmt(cents(w.win))}</b>`);
       tick(parts.join(" · "));
-      const lit = w.positions.map(at);
-      await hold(Math.max(600, drawMs + 260, winClipMs(lit) + 80, chipMs + 120));
+      await hold(act.last * .55 + 30);
+      const chipMs = placeWinChip(w.positions, cents(w.win), m.maxWin ? 1 : mult);   // the figure, once the eye has the whole cluster
+      await hold(Math.max(620, act.last * .45 + winClipMs(w.positions.map(at)) + 60, chipMs + 120));
+      act.out();
     }
-    await hold(180);
+    await hold(90);
     clearFxWins();
     $("board").classList.remove("spotlight");
     Cam.rest(600);
@@ -6951,12 +6373,11 @@ const handlers = {
       // every pump of this step goes together: take the ones that follow straight on
       const group = [ev];
       while (state.evs[state.evi + 1] && state.evs[state.evi + 1].type === "featureFire" && state.evs[state.evi + 1].kind === "pump" && state.evs[state.evi + 1].step === ev.step) group.push(state.evs[++state.evi]);
-      const shows = await bongShow(group);
+      const burnMs = await bongShow(group);
       const last = group[group.length - 1];
       state.grid = (last.gridMults || state.grid).map(col => col.slice());
       paintGrid();
-      await hold(Math.max(250, ...shows.map(s => s.burnMs)) );
-      for (const s of shows) { s.dial.remove(); s.glow.classList.remove("on"); setTimeout(() => s.glow.remove(), 300); }
+      await hold(Math.max(180, burnMs / tempo()));
       return;
     }
     const me = at(ev);
@@ -6966,36 +6387,14 @@ const handlers = {
       sfx("zippoFlick");
       Cam.punch(me, .4);
       await (his || hold(380));
-      sfx("zippoBurn");
-      fireBox((ev.cells || []).map(rc));
+      const fire = fireShow((ev.cells || []).map(rc), rc(ev), [...(ev.burned || []), ev].map(rc), (r, y) => setCell(r, y, { name: "X" }));
       boardFlash("multi", 16);
       tick(`<b>LIGHTER</b> — 3x3 lit`);
-      await hold(260);
-      await applyCells(ev.cells, 18);
-      const ms = burnCells([...(ev.burned || []), ev]);   // the lighter breaks with what it burns (as the pump: pumpShow)
-      await hold(Math.max(450, ms * .8));
-    } else if (ev.kind === "scratch" || ev.kind === "gold") {
-      const gold = ev.kind === "gold";
-      rigPlay(me, "hit");
-      const card = scratchCard(ev, gold);
-      const his = window.SantaPlay && SantaPlay.cracker(me, gold);   // Santa hauls the cord: it lets go at the contact
-      if (his) await his;
-      sfx(gold ? "goldScratch" : "scratch");
-      if (!his) await hold(260);
-      await scratchAway(card, gold ? 800 : 700);
-      sfx("scratchReveal");
-      const name = gold ? "EVERY SYMBOL" : ev.target ? (SYM[ev.target] || { label: ev.target }).label : "NOTHING LEFT";
-      tick(`<b>${gold ? "GOLD CRACKER" : "CRACKER"}</b> — ${name}`);
-      await hold(420);
-      const hits = (ev.cells || []).map(rc);
-      if (gold) { const sw = fxEl("goldsweep", cellsBox([[0, 0], [REELS - 1, ROWS - 1]])); setTimeout(() => sw.remove(), 1000 * tempo()); boardFlash("fs"); }
-      flashCells(hits, gold ? "#FFA640" : "#FF7A1A");
       await hold(300);
-      await applyCells(ev.cells, gold ? 14 : 40);
-      const ms = burnCells(ev.burned);
-      card.card.classList.add("out");
-      setTimeout(() => card.card.remove(), 400 * tempo());
-      await hold(Math.max(450, ms * .8));
+      await applyCells(ev.cells, 18);
+      await fire;
+    } else if (ev.kind === "scratch" || ev.kind === "gold") {
+      await crackerShow(ev, ev.kind === "gold");
     }
     state.grid = (ev.gridMults || state.grid).map(col => col.slice());
     paintGrid();
@@ -7025,6 +6424,7 @@ const handlers = {
     if (!order.length) return;
     // (a cell still burning is already on its way out: it must not burst a second time)
     const solid = order.filter(([r, y]) => shownSym[r][y] && shownSym[r][y].name !== "X" && !cellEls[r][y]._burnT);
+    if (FX.winRank) { const q = FX.winRank, rank = ([r, y]) => q.get(r + "," + y) ?? 99; solid.sort((a, b) => rank(a) - rank(b)); FX.winRank = null; }   // a paid cluster goes the way it lit: from its middle
     const gap = Math.min(55, Math.floor(420 / Math.max(1, solid.length))) * tempo();
     const timers = [];
     const geo = solid.map(([r, y]) => burstMeasure(r, y, shownSym[r][y]));
@@ -7403,30 +6803,14 @@ const handlers = {
   },
 
   async pumpBoost(ev) {
-    const r = ev.reel, me = at(ev), g = ev.mult >= 32 ? PUMP_GRADES.premium : ev.mult >= 8 ? PUMP_GRADES.plus : PUMP_GRADES.regular;
-    const col = cellsBox(Array.from({ length: ROWS }, (_, y) => [r, y]));
-    const glow = fxEl("colglow", { x: col.x - 4, y: col.y - 4, w: col.w + 8, h: col.h + 8 });
-    glow.style.setProperty("--c", g.c);
-    requestAnimationFrame(() => glow.classList.add("on"));
-    rigPlay(me, "hit");
-    sfx(g.sfx);
-    const b = cellBox(r, ev.row - 1);
+    const r = ev.reel, me = at(ev);
+    const name = d => d.name === "FD" ? fdArt(d.to) : d.name;
     tick(`<b>BONG x${ev.mult}</b> — reel ${r + 1}`);
-    await hold(600);
-    for (const d of ev.boosted || []) {
-      const [x, y] = rc(d);
-      fillSet(x, y, { name: d.name, value: d.to }, true);
-      fillSplash(x, y, d.name === "FD" ? fdArt(d.to) : d.name);
-      sfxGap("multDouble", 60);
-      await hold(110);
-    }
-    await hold(300);
-    const ms = winClipMs([me], "burn") || 300;
-    rigPlay(me, "burn");
-    await hold(Math.min(ms, 600));
-    fillSet(r, ev.row - 1, null);
-    glow.classList.remove("on");
-    setTimeout(() => glow.remove(), 400);
+    let ms = 0;
+    await bongShow([Object.assign({}, ev, { grade: ev.mult >= 32 ? "premium" : ev.mult >= 8 ? "plus" : "regular" })], { stash: true, targets: () => ev.boosted || [],
+      pass: () => { const d = Math.min(winClipMs([me], "burn") || 300, 600); ms = performance.now() + d; rigPlay(me, "burn"); setTimeout(() => fillSet(r, ev.row - 1, null), d * .96); },   // (its symbol breaks under the glass)
+      land: (_, d) => { const [x, y] = rc(d); fillSet(x, y, { name: d.name, value: d.to }, true); fillSplash(x, y, name(d)); sfxGap("multDouble", 60); } });
+    await hold(Math.max(0, ms - performance.now()) / tempo());
     fillTotal(ev.boardTotal);
     await hold(200);
   },
@@ -7445,8 +6829,7 @@ const handlers = {
     }
     flashCells([me], "#FFA640");
     Sacks.toss("mini", { cell });   // (each collect: a coin for MINI)
-    if (ev.kind === "gold") { const sw = fxEl("goldsweep", cellsBox([[0, 0], [REELS - 1, ROWS - 1]])); setTimeout(() => sw.remove(), 1000 * tempo()); sfx("goldScratch"); }
-    else sfx("scratch");
+    sfx(ev.kind === "gold" ? "goldScratch" : "scratch");
     tick(`<b>${ev.kind === "gold" ? "GOLD CRACKER" : "CRACKER"}</b> collects`);
     await hold(320);
     // the drops fly in one after another, the collector's total counting up as each one lands
@@ -7495,23 +6878,8 @@ const handlers = {
     await hold(320);
     const area = [];
     for (let r = ev.reel - 1; r <= ev.reel + 1; r++) for (let y = ev.row - 2; y <= ev.row; y++) if (r >= 0 && r < REELS && y >= 0 && y < ROWS) area.push([r, y]);
-    fireBox(area);
-    if (!REDUCED_MOTION) { const sw = fxEl("flamesweep", cellsBox(area)); setTimeout(() => sw.remove(), 800 * tempo()); }
-    sfx("zippoBurn");
     tick(`<b>LIGHTER</b> — ${(ev.burned || []).length} drop${(ev.burned || []).length === 1 ? "" : "s"} burned`);
-    await hold(240);
-    let ms = 0;
-    for (const d of ev.burned || []) {
-      const c = at(d);
-      const m = winClipMs([c], "burn") || 300;
-      rigPlay(c, "burn"); ms = Math.max(ms, m);
-    }
-    if (ms) sfxGap("burnClear", 120);
-    const mz = winClipMs([me], "burn") || 300;
-    rigPlay(me, "burn");
-    await hold(Math.min(Math.max(ms, mz), 700));
-    for (const d of ev.burned || []) fillSet(...rc(d), null);
-    fillSet(ev.reel, ev.row - 1, null);
+    await fireShow(area, rc(ev), [...(ev.burned || []), ev].map(rc), (r, y) => fillSet(r, y, null));
     fillTotal(ev.boardTotal);
     await hold(200);
   },
@@ -7565,25 +6933,6 @@ function clearFxWins() {
   clearWinChip();
 }
 
-// A paying cluster (owner, 2026-11-10: "no line ... make the back square of each symbol in the line pay glow for a
-// second"): no line through it - the glass tile behind each of its symbols lights up instead, a neon rim and a warm
-// pool of light that swell in, hold and fade over about a second. They sit in #tileGlows, between the tiles and the
-// symbols' canvas, so the light is behind the symbol, never over it.
-const TILE_GLOW_MS = 1100;
-function glowTiles(positions) {
-  const layer = $("tileGlows");
-  if (!layer || !positions || !positions.length) return 0;
-  for (const p of positions) {
-    const y = Math.min(Math.max(p.row - 1, 0), ROWS - 1), b = cellBox(p.reel, y);
-    const el = document.createElement("i");
-    el.className = "tglowbox";
-    Object.assign(el.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" });
-    layer.appendChild(el);
-    setTimeout(() => el.remove(), (REDUCED_MOTION ? 600 : TILE_GLOW_MS + 60) * tempo());
-  }
-  return TILE_GLOW_MS;
-}
-
 // The light show's sound, once per cluster and never per tile: a soft swell as it lights, the shine
 // sweeping, the glitter of its glints, and one bright ting per lit symbol climbing a major scale
 // along the cluster - six at most, so a big cluster is a phrase, not a pile-up - all on the tempo.
@@ -7597,27 +6946,6 @@ function winFxSound(count) {
   const n = Math.min(GLINT_SCALE.length, count), step = Math.min(75, 480 / n) * T;
   for (let i = 0; i < n; i++) setTimeout(() => sfx("glint", GLINT_SCALE[i] * .92), 70 * T + i * step);
 }
-
-// The winning tile's light show (see .wfx): its pieces are made once per cell, and shown while
-// the tile is lit; each lighting gives the glints new places.
-function winFx(cell) {
-  if (!cell) return;
-  if (!cell._wfx) {
-    const back = document.createElement("span"); back.className = "wfxb"; back.setAttribute("aria-hidden", "true");
-    back.innerHTML = `<i class="bloom"></i><i class="ring"></i>`;
-    const front = document.createElement("span"); front.className = "wfx"; front.setAttribute("aria-hidden", "true");
-    front.innerHTML = `<i class="shine"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i>`;
-    cell.prepend(back); cell.appendChild(front);
-    cell._wfx = [...front.querySelectorAll(".spark")];
-  }
-  cell._wfx.forEach((s, i) => {
-    s.style.setProperty("--sx", (14 + Math.random() * 72).toFixed(0) + "%");
-    s.style.setProperty("--sy", (10 + Math.random() * 72).toFixed(0) + "%");
-    s.style.setProperty("--sd", (.12 + i * .13 + Math.random() * .08).toFixed(2) + "s");
-    s.style.setProperty("--ss", (.7 + Math.random() * .6).toFixed(2));
-  });
-}
-
 
 // A win hovers on a random wander that never repeats: one path, which the plate under the
 // win follows now and the words on it follow a beat behind. Each channel - side to side, up
@@ -7825,6 +7153,7 @@ async function presentRound(round, { settle = true } = {}) {
   }
   // a handler may take the events that follow it as well (pumps of one step fire together): state.evi
   state.evs = evs;
+  await Warm.upTo(Warm.round(evs, mult), 1500);   // (a spin pressed in the first seconds: what it will show is made ready before the reels, not in the middle of them)
   if (window.SantaPlay) SantaPlay.spin();
   for (state.evi = 0; state.evi < evs.length; state.evi++) {
     const ev = evs[state.evi];
@@ -7836,9 +7165,10 @@ async function presentRound(round, { settle = true } = {}) {
   }
   if (state.bonus) bonusOver();   // (a bonus without its end screen)
   Sacks.spinEnd(round.mode || state.mode, mult);   // (a spin of 10x or more: a coin for MAX)
-  // the street race stays up between spins while NITRO SPIN is on (owner, 2026-11-17: "whenever you select it keep it
-  // there until it is turned off"); setActive takes it down when NITRO goes off
-  if (Scene.now === "nitro" && spinMode() !== "nitro") Scene.to("normal");
+  // NOG BOMB's world stays up between spins while it is on (owner, 2026-11-17: "whenever you select it keep it there until it
+  // is turned off"); setActive takes it down when it goes off. A round of it that was only shown - a replay, a resumed one -
+  // leaves it at its end, once its win has been counted in it (the nog used to run down over the figure)
+  const homeFromNog = () => Scene.now === "nitro" && spinMode() !== "nitro" ? Scene.to("normal") : null;
 
   // teased a bonus and never got there
   if (state.anticipated && !state.bonusHit) charReact("lose");
@@ -7855,6 +7185,7 @@ async function presentRound(round, { settle = true } = {}) {
       await RGS.endRound();
       setBalance(RGS.state.balance, win > 0 ? "up" : null);
     } catch (err) {
+      homeFromNog();
       throw err;   // playRound tells it and marks the round failed - so autoplay stops instead of playing on unsettled
     }
   }
@@ -7880,6 +7211,8 @@ async function presentRound(round, { settle = true } = {}) {
     // own small tragedy, though: that gets the bust.
     tick("No win — run it back.");
   }
+  const home = homeFromNog();
+  if (home) await Promise.race([home, hold(3200)]);
 }
 
 // The bonus chooser. High-cost modes are never one click: opening the panel, picking a
@@ -8134,21 +7467,12 @@ function refreshBet() {
 let yetiOn = null;
 // (2026-11-23, owner: "our character should move with the background when the cinematic camera moves" and "make the
 // character behind the foreground") His box is IN the scene now: in #camfar - the layer the plate rides, which the
-// camera moves - over the plate and under the foreground pieces (layers.js .lyfront), no longer in the page beside the
+// camera moves - over the plate and under the near plane (scenery.js), no longer in the page beside the
 // board. So he pans, zooms and rolls with the mountain he stands on, and the near drift lies in front of his boots.
 // He is still placed by the board: right of the frame, in the room beside it, his feet on its bottom edge.
-// the rock pile in front of him: its width in yeti widths, its height over its width, where its middle sits across
-// him (its big boulder is left of its middle), and how far above his foot line its top comes, in yeti heights
-// (owner, 2026-11-26: "back the foreground rock up so it's not covering so much of our character": it came up to his
-// shins; now its caps reach his boot tops and no higher)
-// (Slay Ride) Santa and Brutus stand on the lounge floor: no rock pile in front of them
-// (owner, 2026-12-16: "we want santa to obviously be foreground and we want it to blend with the snow and make it look
-// like his feet or somewhat sunk into the snow") the scenes are drawn round where he stands (tools/slayride/scene_v3.py)
-// and a drift of each scene's own snow lies over his boots and Brutus's paws: the near layer. Its width in his box's
-// widths, its height over its width, its left edge from his box's left (in box widths), and how far above his foot
-// line its top comes (in box heights: its crest - about half way down it - covers his soles and the lower boot).
-const YETI_ROCK = { w: 1.1, aspect: 1 / 3, left: -.037, up: .19 };
-const driftUrl = scene => `assets/scene/layers/drift_${scene || "normal"}.webp`;
+// (owner, 2026-12-16: "blend with the snow ... his feet or somewhat sunk into the snow"; 2026-12-22: "santa and an area that
+// blends with where he is standing") the ground he stands in is the scene's own: scenery.js draws his shadow and tracks under
+// him and a drift of that scene's snow over his boots, where placeYeti says he stands (Layers.stand).
 // the rig's standing width over its height (Santa with Brutus at his feet: tools/slayride/chars/char_rig.py, art 1260 x
 // 1536, 1521 tall); he may be a little wider than the room beside the frame (CHAR_SPILL): Brutus's nose tucks under it
 const CHAR_ASPECT = 1260 / 1521, CHAR_SPILL = 1.22;
@@ -8160,40 +7484,30 @@ function placeYeti() {
   const far = $("camfar"), fr = $("paintframe");
   if (far && box.parentElement !== far) far.appendChild(box);
   if (room && fr) {
-    // (2026-12-10) a fit that lands while the board is still moving - sliding in after the intro, a camera move - read
-    // the frame in mid-air, and he was sized and stood to that (at 1920 x 1080 twice his height, his feet up at the
-    // frame's middle) until the next resize. He is placed as it is now and again once those moves have finished.
-    if (!placeAgain && document.getAnimations) {
-      const moving = document.getAnimations().filter(a => a.playState === "running" && a.effect && a.effect.target && a.effect.target.contains
-        && a.effect.target.contains(fr) && isFinite(a.effect.getComputedTiming().endTime));
-      if (moving.length) placeAgain = Promise.all(moving.map(a => a.finished.catch(() => {})))
-        .then(() => new Promise(r => requestAnimationFrame(r))).then(() => { placeAgain = null; placeYeti(); });
-    }
+    // He is seated once for a window and its fit, to the board AT REST: read while it slides in after the intro, or while the
+    // camera moves or holds it away, he was sized and stood to a frame in mid-air (2026-12-10: at 1920 x 1080 twice his height;
+    // 2026-12-22: he shrank and blinked, his canvas resized eight times, as a win screen handed the page back). At rest = drawn
+    // at the size it is laid out in, and nothing carrying it is moving. A first time in a window he is put there as it is now,
+    // so that he is never missing, and again at rest.
     const f = fr.getBoundingClientRect(), cs = getComputedStyle(document.documentElement);
     const fit = parseFloat(cs.getPropertyValue("--fit")) || 1, side = (parseFloat(cs.getPropertyValue("--side")) || 400) * fit;
-    if (f.width > 0) {
+    const win = innerWidth + "x" + innerHeight, seat = [win, fit.toFixed(3), Math.round(side)].join(" ");
+    const moving = seat !== seatedAt && document.getAnimations ? document.getAnimations().filter(a => a.playState === "running" && a.effect && a.effect.target && a.effect.target.contains
+      && a.effect.target.contains(fr) && isFinite(a.effect.getComputedTiming().endTime)) : [];
+    const rest = !moving.length && Math.abs(f.width / (fr.offsetWidth * fit || 1) - 1) < .004;
+    if (seat !== seatedAt && !rest && !placeAgain) placeAgain = setTimeout(() => { placeAgain = null; placeYeti(); }, 250);
+    if (f.width > 0 && seat !== seatedAt && (rest || !seatedAt.startsWith(win + " "))) {
+      seatedAt = rest ? seat : win + " in the air";
       const yh = Math.min(f.height * .74, side * CHAR_SPILL / CHAR_ASPECT);
       // centred in the room beside the frame, but never past the window's right edge (his far arm and chain hang there)
       const yw = yh * CHAR_ASPECT, yl = Math.min(f.right + 6 * fit + (side - yw) / 2, innerWidth - yw * 1.04);
       Object.assign(box.style, { height: yh.toFixed(1) + "px", width: yw.toFixed(1) + "px", left: yl.toFixed(1) + "px", top: (f.bottom - yh).toFixed(1) + "px" });
-      // He stands BEHIND a rock (owner, 2026-11-23: "we just need to put our yeti behind the rock" - the corner drifts
-      // slope away under him, so his boots stood in the open above them). A pile of snow-capped rocks of his own, in
-      // the same camera layer and over him (a .lyfront: z 3, the scenes' light), wider than he is, its caps up to his
-      // shins and its snow bank fading into the snow floor below.
-      let rock = $("yetiRock");
-      if (!rock && far && YETI_ROCK) {
-        rock = Object.assign(document.createElement("img"), { id: "yetiRock", className: "lyfront yetirock", alt: "", decoding: "async", src: driftUrl(typeof Scene !== "undefined" ? Scene.now : "normal") });
-        far.appendChild(rock);
-      }
-      if (rock && YETI_ROCK) {
-        const rw = yw * YETI_ROCK.w, rh = rw * YETI_ROCK.aspect;
-        Object.assign(rock.style, { width: rw.toFixed(1) + "px", height: rh.toFixed(1) + "px", left: (yl + yw * YETI_ROCK.left).toFixed(1) + "px",
-          top: (f.bottom - yh * YETI_ROCK.up).toFixed(1) + "px" });
-      }
+      if (window.Layers && Layers.stand) Layers.stand({ left: yl, top: f.bottom - yh, width: yw, height: yh });
+      // (the top of his hat, in the page's own px: the free-spins sign hangs clear of it - hud.css)
+      document.documentElement.style.setProperty("--hat", ((f.bottom - yh * .965 - box.ownerDocument.querySelector(".main").getBoundingClientRect().top) / fit).toFixed(1) + "px");
     }
   }
-  const rock0 = $("yetiRock");
-  if (rock0) rock0.hidden = !room;
+  if (!room) { seatedAt = ""; if (window.Layers && Layers.stand) Layers.stand(null); }
   if (room && !yetiOn) yetiOn = mountYeti(box);
   // a window grown a lot since he was loaded: load him again at the size he is shown now (never mid-reaction)
   else if (room && Yeti.stale() && !state.playing) yetiOn = mountYeti(box);
@@ -8209,8 +7523,8 @@ function mountYeti(box) {
   // (2026-12-10, owner: "make santa claus just standing on snow not the sleigh") the sleigh is gone from the plates
   // (tools/slayride/remove_sleigh.py): he and Brutus stand on the open snowfield
   // (owner, 2026-12-17: Brutus stands at Santa's far side, on the chain from his fist: the rig itself is built so now)
-  return L.then(() => Yeti.mount(box, { base: "assets/santa/rig/", flip: true, headroom: 1.04, skin: window.SantaPlay ? SantaPlay.skin() : null }))
-    .then(ok => { if (ok && window.Layers) Yeti.mood(Layers.mood(Scene.now), 0); return ok; }).catch(() => false)
+  return Promise.all([Yeti.mount(box, { base: "assets/santa/rig/", flip: true, headroom: 1.04, skin: window.SantaPlay ? SantaPlay.skin() : null }), L])
+    .then(([ok]) => { if (ok && window.Layers) Yeti.mood(Layers.mood(World.now), 0); return ok; }).catch(() => false)
     .then(ok => {
       // (2026-12-10) a load that failed (a dropped fetch on a slow link) is tried again, three times at most, instead of
       // leaving him gone for the session (yetiOn held the failed promise, and only a resize looked again)
@@ -8218,7 +7532,7 @@ function mountYeti(box) {
       return ok;
     });
 }
-let yetiTries = 0, placeAgain = null;
+let yetiTries = 0, placeAgain = null, seatedAt = "";
 let charReact = kind => { if (window.FrameLights) FrameLights.mood(kind === "epic" || kind === "count" ? "big_win" : kind); if (window.SantaPlay) SantaPlay.react(kind); }, charEnter = () => {}, charExit = () => {};
 const charsLoaded = Promise.resolve([]);
 
@@ -8259,7 +7573,10 @@ function fitToScreen() {
       app.style.width = (W / fitW) + "px";
       // the live rims' canvases hang past their elements: they must not count as page height
       document.documentElement.classList.add("rimmeasure");
-      const sh = app.scrollHeight;
+      // (nor does a slide: the bar coming back up after a win screen hung below its place, the page read as taller, and the
+      // whole board shrank and grew with it. What is laid out counts, not where it is drawn on its way there)
+      const laid = [...app.children].reduce((h, c) => /absolute|fixed/.test(getComputedStyle(c).position) ? h : Math.max(h, c.offsetTop + c.offsetHeight), 0) + (parseFloat(getComputedStyle(app).paddingBottom) || 0);
+      const sh = laid > 0 ? Math.min(app.scrollHeight, laid + 1) : app.scrollHeight;
       document.documentElement.classList.remove("rimmeasure");
       return Math.max(.05, Math.min(fitW, H / sh));   // reading it flushes layout; never 0
     };
@@ -8300,10 +7617,8 @@ function fitToScreen() {
     fitBusy = false;
   }
 }
-// The scene's overlays follow the plate on every re-fit (scenefx.js also watches #bgwall itself).
+// The scene follows the plate on every re-fit (scenery.js also watches #bgwall itself).
 function placeScenery() {
-  if (window.SceneFX && SceneFX.layout) SceneFX.layout();
-  if (window.SkyFX) SkyFX.layout();
   if (window.Layers) Layers.layout();
   placeYeti();
 }
@@ -8373,23 +7688,20 @@ document.addEventListener("keydown", e => {
 // Logo fades up on black, fades out, the required disclosure fades in, then the whole
 // screen lifts. Skippable at any point; boot() is already running underneath.
 let introDone = Promise.resolve();
-// the real loading's progress (0..1), shown by the load-in screen's fuel gauge; assetsIn settles when it is all in
-let loadProg = 0, loadShow = () => {}, assetsInGo;
-const assetsIn = new Promise(r => { assetsInGo = r; });
-// Everything the game draws, fetched before it is needed. The picture list is read off the
-// stylesheet itself, so a piece of art added to a rule is preloaded without being listed
-// twice; the numerals and the symbols are named here because nothing in the CSS mentions
-// them. The loading screen's sounds are already in flight from page load, and the fonts are
-// loaded as fonts (preloadAll): an @font-face's file read off the sheet and fetched as a picture
-// came down twice, once as each (2026-11-09). A mask's picture is fetched the way the mask
-// fetches it (CORS), so the mask finds it already in instead of asking again (maskUrls).
+// Everything the game draws, in the order it can be needed (loader.js: FIRST, PLAY, REST). The picture list is read off the
+// stylesheet itself, so a piece of art added to a rule is fetched without being listed twice: what a rule really draws right
+// now (Load.drawn) is FIRST, the rest waits its turn in the queue. The numerals and the symbols are named here because nothing
+// in the CSS mentions them. The fonts are loaded as fonts (preloadAll): an @font-face's file read off the sheet and fetched as
+// a picture came down twice, once as each (2026-11-09). A mask's picture is fetched the way the mask fetches it (CORS), so the
+// mask finds it already in instead of asking again (maskUrls).
 const maskUrls = new Set(), picRules = new Map();   // picRules: url -> the selectors that draw it (releaseGonePics)
 function assetUrls() {
   const urls = new Set();
   const fromText = (text, mask, sel) => {
     for (const m of text.matchAll(/url\((['"]?)([^'")]+)\1\)/g)) {
       const u = m[2].trim();
-      if (u && !u.startsWith("data:")) { urls.add(u); if (!picRules.has(u)) picRules.set(u, []); picRules.get(u).push(sel || ""); }
+      if (u && !u.startsWith("data:") && u[0] !== "#") { urls.add(u);   // (a url(#filter) is this very page: its 650 KB came down a second time as a "picture")
+        if (!picRules.has(u)) picRules.set(u, []); picRules.get(u).push(sel || ""); }
     }
     if (mask) for (const m of mask.matchAll(/url\((['"]?)([^'")]+)\1\)/g)) maskUrls.add(m[2].trim());
   };
@@ -8418,28 +7730,38 @@ function assetUrls() {
   for (const n of ["logo_fillup", "logo_premium_zombie", "logo_midnight", "logo_nitro", "logo_chance"]) urls.add("assets/menu/" + n + ".webp");   // the bonus screens' and the buy menu's lettering
   for (const n of ["chance", "fillup", "premium", "nitro", "midnight"]) urls.add("assets/menu/" + n + ".webp");
   for (const u of Panels.pics()) urls.add(u);   // the ledger and the bonus stall
-  for (const n of ["plate_zombie", "plate_nitro", "plate_midnight", "plate_stash"]) urls.add(plateUrl("assets/scene/" + n + ".webp"));   // the bonus scenes
-  for (const n of ["zombie", "nitro", "midnight"]) urls.add(plateUrl("assets/scene/signpatch_" + n + ".webp"));   // and their play-time sign patches
-  // a plate named in :root is the desktop one; on a phone-sized window only its _m twin is drawn
-  // (the sign patch too: a phone fetched the desktop's one beside its own)
-  return [...new Set([...urls].map(u => /(bonus_wall|scene\/plate_\w+?|scene\/signpatch_\w+?)\.webp$/.test(u) && !/_m\.webp$/.test(u) ? plateUrl(u) : u))];
+  // a scene's plate is named in every size it comes in: only the one this screen draws is fetched
+  return [...new Set([...urls].map(u => /scene\/\w+\/plate/.test(u) ? plateUrl(u) : u))];
 }
-// What the loading screen and the first board do not show waits until the game is up (perf, 2026-11-10: the
-// load bar carried ~16 MB of pictures, a third of them the buy menu, the win screens and the bonus scenes);
-// it comes down right after, long before any of it can be asked for, and is held the same way.
-const LATER_PIC = /assets\/(trans\/|glacier\/[ABCDGHJKLMQTVXZ]\.|last_chance|menu\/|panels\/(?!price)|fillup\/|scene\/plate_|scene\/clouds_|(big|mega|xtreme|total)_win|win\/|list\/|bonus_panel|info_panel|banner_box)/;
-function preloadLater() {
-  WorldLook.fetchAll();   // (the four worlds' own pictures, into the browser's cache one at a time)
-  // (phones: brought into the browser's cache one at a time and not held - a held picture keeps its decoded pixels
-  // once it has been on screen, and these are the win screens, the buy menu and every bonus scene)
-  if (window.MOBILE) { assetUrls().filter(u => LATER_PIC.test(u)).reduce((p, u) => p.then(() => fetch(u).then(r => r.blob()).catch(() => {})), Promise.resolve()); return; }
-  for (const u of assetUrls().filter(u => LATER_PIC.test(u))) {
+// What comes when. FIRST is what is on screen in the features screen and on the board at rest: found, not listed. The rest by the
+// moment it can first be asked for: a win on the first spin (1), its breaking symbols and big win (2, 3), the ledger and the
+// bonus menu (4), and the worlds (5: worldlook.js and scenery.js put theirs in the same queue).
+const PIC_RANK = [[/assets\/num\//, 1], [/assets\/flat\//, 1], [/glacier\/|win\/|_win\.|last_chance|banner_box|sacks\/|jackpot\//, 3], [/panels\/|menu\//, 4], [/list\/|trans\/|world\/|scene\//, 5]];
+const picRank = u => (PIC_RANK.find(([re]) => re.test(u)) || [0, 3])[1];
+const firstPics = () => {
+  const on = new Set(WorldTrans.first());   // (the avalanche that opens the game)
+  for (const im of document.querySelectorAll("#app img, .features img")) { const u = im.currentSrc || im.src; if (u && im.getClientRects().length) on.add(new URL(u, location.href).pathname.replace(/^.*?\/assets\//, "assets/")); }
+  for (const [u, sels] of picRules) if (sels.some(x => Load.drawn(x, u))) on.add(u);
+  return on;
+};
+function preloadLater(urls) {
+  WorldLook.fetchAll();
+  for (const u of urls) {
+    // (a phone: into the browser's cache and not held - a held picture keeps its decoded pixels once it has been on screen - and
+    // never the desktop's twin of a picture its own rules replace)
+    if (window.MOBILE) { if (!phoneNever(u)) Load.later(picRank(u), /assets\/(num|glacier)\//.test(u) ? () => holdPic(u) : u); }
+    else if (!onlyPhone(u)) Load.later(picRank(u), () => holdPic(u));
+  }
+}
+const mobRule = x => /html\.mob\b/.test(x), onlyPhone = u => { const r = picRules.get(u); return !!r && r.length > 0 && r.every(mobRule); };
+const phoneNever = u => { const r = picRules.get(u); return !!r && r.length > 0 && !r.some(mobRule) && r.every(x => [...picRules.values()].some(l => l.includes("html.mob " + x))); };
+function holdPic(u) {
+  return new Promise((res, rej) => {
     const img = new Image();
     if (maskUrls.has(u)) img.crossOrigin = "anonymous";
-    img.decoding = "async";
-    img.src = u;
+    img.onload = res; img.onerror = rej; img.src = u;
     heldPics.push(img);
-  }
+  });
 }
 // Every preloaded picture is held on to, not dropped: while one is held, a new <img> of it is
 // ready the moment it is made, so a figure or a headline shown for the first time is there on
@@ -8467,190 +7789,61 @@ function releaseGonePics() {
   // with nothing holding them one bonus asked the server for a digit ~900 times wherever answers are not cached.)
   if (window.MOBILE) { const keep = heldPics.filter(i => /assets\/(num|glacier)\//.test(i.src)); heldPics.length = 0; heldPics.push(...keep); }
 }
-// Reports how far along it is, from 0 to 1, and settles once everything has either arrived
+// Reports how far along it is, from 0 to 1 by the bytes that are in, and settles once everything FIRST has either arrived
 // or failed - a missing piece must never hold the game shut.
 function preloadAll(onProgress) {
-  const pics = assetUrls().filter(u => !LATER_PIC.test(u));
-  const sounds = SFX_EARLY.map(n => sfxRaw[n]).filter(Boolean);   // the rest come once the screen lifts
-  let jobs = 0, done = 0;   // every promise one() is handed counts, so the bar ends at 100% exactly
-  const tick = () => onProgress(jobs ? Math.min(1, done / jobs) : 1);
-  const one = pr => { jobs++; return pr.then(() => { done++; tick(); }, () => { done++; tick(); }); };
-  const waits = pics.map(u => one(new Promise((res, rej) => {
-    const img = new Image();
-    if (maskUrls.has(u)) img.crossOrigin = "anonymous";
-    img.onload = res; img.onerror = rej;
-    img.src = u;
-    heldPics.push(img);
-  })));
-  waits.push(...sounds.map(one));
-  waits.push(one(prepareSpray()));   // the spray can, tinted for every Multi value
-  waits.push(one(loadSymFrames()));  // the animated symbols: Blender's frames (the landings; the rest follows)
-  waits.push(one(charsLoaded));      // the two characters, every atlas page on the GPU
-  waits.push(one(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()));
+  const all = assetUrls(), on = firstPics();
+  let sum = 0, done = 0;
+  const one = (pr, kb = 1) => { sum += kb; const got = () => { done += kb; onProgress(Math.min(1, done / sum)); }; return Promise.resolve(pr).then(got, got); };
+  const upTo = (pr, ms) => Promise.race([pr, new Promise(r => setTimeout(r, ms))]);
+  const waits = [...on].map(u => one(holdPic(u), Load.weigh(u)));
+  waits.push(one(loadSymFrames(), 900));   // the animated symbols: Blender's frames (the landings; the rest follows)
+  if (window.Layers && Layers.ready) waits.push(one(upTo(Layers.ready, 12000), window.MOBILE ? 60 : 700));   // the scene's live planes, on the card
+  if (yetiOn) waits.push(one(upTo(yetiOn, 12000), 2400));   // Santa, standing there
   // every face the stylesheet declares, loaded now: the bonus screen's, the buy panel's and the
   // rest are not on the page yet, so fonts.ready alone would not wait for them
-  if (document.fonts && document.fonts.forEach) document.fonts.forEach(f => waits.push(one(f.load())));
-  tick();
+  if (document.fonts && document.fonts.forEach) document.fonts.forEach(f => waits.push(one(f.load(), 5)));
+  onProgress(0);
+  const rest = all.filter(u => !on.has(u));
+  Load.open.then(() => preloadLater(rest));
   return Promise.all(waits);
 }
-// The loading screen (owner, 2026-11-03): the black-and-white FALCOS ident (see .intro). It starts
-// once its wordmark is decoded and its five sounds are ready (the sounds 400 ms at the most) - plays its beats with
-// sound where the browser lets audio start without a press (a launched iframe with autoplay) and
-// silently where it does not, then holds while the loading bar fills. Loading is what ends the
-// screen (never sooner than the ident has played): pressing through it would only put the player
-// into a game whose pieces have not arrived.
-const INTRO_SFX = ["introWhoosh", "introHit", "introShimmer", "introOut", "landBrick"];
-// the wordmark's pieces - each letter, the swash, the seal and the glow made on their own and laid out as
-// one word (tools/falcos/pack_game.py -> assets/intro_letters/pieces.json; the TM is a blank piece):
-// [x, y, w, h] on the 2736x1160 wordmark, the letters in the order they drop
-// (2026-11-13, owner: "make this say SMUKIEZ like how the other games are") the studio ident: SMUKIEZ, the
-// studio's own wordmark, as its other games open (the FALCOS letters are kept in art/falcos/intro_falcos/)
-// (2026-11-16, owner: "copy just the black and white smukiez introduction from [zeqpz/orleans] it has a more simple font"):
-// the Fredoka Bold SMUKIEZ the studio's other games now open with - even caps and spacing, the slash in the same
-// rounded stroke, no seal - copied from zeqpz/orleans (frontend/assets/intro_letters + its INTRO_PIECES)
-const INTRO_SIZE = [2736, 1160], INTRO_PIECES = {"S":[322,236,275,372],"M":[615,246,388,362],"U":[1021,240,325,368],"K":[1364,236,283,372],"i":[1665,245,119,363],"E":[1802,245,292,363],"Z":[2112,244,301,364],"swash":[532,656,1877,184],"tm":[2417,242,125,73],"glow":[-110,-110,2956,1380]};
-const INTRO_DROP = ["S", "M", "U", "K", "i", "E", "Z"];
+// The loading screen (owner, 2026-11-03; the SMUKIEZ word 2026-11-16): the ident draws and moves itself from the page's first
+// bytes (Ident, at the top of the page). Here: its sounds, where the browser lets audio start without a press (a launched
+// iframe with autoplay), the bar, and its end. Loading is what ends the screen (never sooner than the ident has played):
+// pressing through it would only put the player into a game whose pieces have not arrived.
 function runIntro() {
-  const wrap = $("intro"), fill = $("introFill");
-  if (!wrap) { releaseAudio(); return; }
+  const wrap = $("intro");
   let done = false, settle;
-  // the screen lifting is the game opening: the sound it did not need comes down from here (audioLater)
-  introDone = new Promise(r => { settle = () => { releaseAudio(); r(); }; });
-  const timers = [];
-  const after = (ms, fn) => timers.push(setTimeout(fn, ms));
-  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // the screen lifting is the game opening: the sound it did not need comes down from here (audioLater), and the first rounds' pieces
+  introDone = new Promise(r => { settle = () => { Load.go(); releaseAudio(); r(); }; });
+  const at = ms => ms - (performance.now() - Ident.t0);   // from now until `ms` into the ident
   // a beat's sound, only into audio that is actually running: a clip started into a suspended
   // context would sound late, all at once, on the player's first press
   const play = (name, rate = 1) => { if (actx && actx.state === "running") sfx(name, rate); };
-  const IDENT = 3300;   // ms the ident needs before it may hand over
-  // the letters, laid on the wordmark's box where each one sits in it
-  const word = $("introWord"), pieceEl = {};
-  const at = (el, [x, y, w, h]) => Object.assign(el.style, { left: (x / INTRO_SIZE[0] * 100) + "%", top: (y / INTRO_SIZE[1] * 100) + "%",
-                                                           width: (w / INTRO_SIZE[0] * 100) + "%", height: (h / INTRO_SIZE[1] * 100) + "%" });
-  // the glow is on a canvas padded well past the word on every side (so it fades out before any edge)
-  if (word && INTRO_PIECES.glow) at(word.querySelector(".iwglow"), INTRO_PIECES.glow);
-  if (word) for (const [k, [x, y, w, h]] of Object.entries(INTRO_PIECES)) {
-    if (k === "glow") continue;
-    const im = new Image();
-    im.className = "iwl"; im.alt = ""; im.draggable = false; im.src = `assets/intro_letters/${k}.webp`;
-    Object.assign(im.style, { left: (x / INTRO_SIZE[0] * 100) + "%", top: (y / INTRO_SIZE[1] * 100) + "%",
-                              width: (w / INTRO_SIZE[0] * 100) + "%", height: (h / INTRO_SIZE[1] * 100) + "%" });
-    word.appendChild(im);
-    pieceEl[k] = im;
-  }
-  let beganAt = performance.now();
+  const timers = audio() ? Ident.beats.filter(b => at(b[0]) > 0).map(([ms, name, rate]) => setTimeout(() => play(name, rate), at(ms))) : [];
   const finish = () => {
     if (done) return;
     done = true;
     timers.forEach(clearTimeout);
-    if (REDUCED_MOTION) { wrap.classList.add("gone"); setTimeout(() => wrap.remove(), 700); settle(); return; }
+    if (Ident.calm) { wrap.classList.add("gone"); setTimeout(() => wrap.remove(), 700); settle(); return; }
     play("introOut");
     wrap.classList.add("out");                                     // the word lifts away
     setTimeout(() => { wrap.classList.add("gone"); settle(); }, 520);   // and the screen fades through black
     setTimeout(() => wrap.remove(), 1300);
   };
-  const loaded = preloadAll(p => { if (fill) fill.style.width = (p * 100).toFixed(1) + "%"; loadProg = p; loadShow(p); });
-  loaded.then(() => { if (fill) fill.style.width = "100%"; loadProg = 1; loadShow(1); assetsInGo(); warmBursts(); makeSmears(); setTimeout(preloadLater, 400); });
-  setTimeout(() => assetsInGo(), 30000);   // a piece that never answers must not hold the game shut for ever
-  if (REDUCED_MOTION) {
-    wrap.classList.add("static");   // (the word, its trademark and the bar, simply there)
-    loaded.then(() => after(600, finish));
-  } else {
-    // film grain: a tile of noise made once, shuffled about by the stylesheet
-    const grain = wrap.querySelector(".intrograin");
-    if (grain) {
-      const c = document.createElement("canvas"); c.width = c.height = 160;
-      const g = c.getContext("2d"), px = g.createImageData(160, 160);
-      for (let i = 0; i < px.data.length; i += 4) { const v = Math.random() * 255; px.data[i] = px.data[i + 1] = px.data[i + 2] = v; px.data[i + 3] = 255; }
-      g.putImageData(px, 0, 0);
-      grain.style.backgroundImage = `url(${c.toDataURL()})`;
-    }
-    // audio, tried now; its five clips and the wordmark, waited on for a moment
-    const ctx = audio();
-    const keys = INTRO_SFX.flatMap(n => (typeof SFX_VARS !== "undefined" && SFX_VARS[n]) || (SFX[n] ? [n] : []));
-    const sounds = ctx ? Promise.all(keys.map(k => sfxDecoding[k] || Promise.resolve())) : Promise.resolve();
-    // the wordmark itself (the ident is nothing without it: up to 2.5 s), the sounds 400 ms at most
-    const mark = Promise.all([...wrap.querySelectorAll(".introword img")].map(i => i.decode ? i.decode().catch(() => {}) : Promise.resolve()));
-    const ready = Promise.all([Promise.race([mark, wait(2500)]), Promise.race([sounds, wait(400)])]);
-    ready.then(() => {
-      if (done) return;
-      beganAt = performance.now();
-      wrap.classList.add("go");
-      dropLetters();
-    });
-    Promise.all([loaded, ready]).then(() => after(Math.max(0, IDENT - (performance.now() - beganAt)), finish));
-  }
-  after(20000, finish);   // a piece that never answers must not hold the game shut for ever
-
-  // The drop: each letter falls out of the dark (stretched a little by its speed), lands squashed
-  // flat, bounces back up a fraction of the way and settles - an old arcade ident's bounce - one
-  // after another, a tick on each landing a step higher than the last. The last lands on the hit
-  // (a bloom and a nudge of the whole word); the swash sweeps in under them, the seal stamps on,
-  // the glow comes up and the trademark rolls up underneath on the shimmer.
-  function dropLetters() {
-    const STAGGER = 105, FALL = 980, LAND = .42;   // the landing is 42% into a letter's animation
-    const drop = -(innerHeight * .75 + (word ? word.getBoundingClientRect().top : 0));
-    const fallKeys = [
-      { offset: 0, transform: `translateY(${drop.toFixed(0)}px) scale(.94, 1.12)`, opacity: 1, easing: "cubic-bezier(.5, 0, .9, .55)" },
-      { offset: LAND, transform: "translateY(0) scale(1.2, .7)", easing: "cubic-bezier(.2, .7, .4, 1)" },
-      { offset: .6, transform: "translateY(-11%) scale(.95, 1.07)", easing: "cubic-bezier(.5, 0, .8, .5)" },
-      { offset: .74, transform: "translateY(0) scale(1.08, .9)", easing: "cubic-bezier(.2, .7, .4, 1)" },
-      { offset: .85, transform: "translateY(-2.5%) scale(.99, 1.02)", easing: "cubic-bezier(.5, 0, .8, .5)" },
-      { offset: .93, transform: "translateY(0) scale(1.02, .98)" },
-      { offset: 1, transform: "none", opacity: 1 },
-    ];
-    let t = 120;
-    INTRO_DROP.forEach((k, i) => {
-      const el = pieceEl[k];
-      if (!el) return;
-      after(t, () => el.animate(fallKeys, { duration: FALL, fill: "both" }).finished.then(() => el.classList.add("flat"), () => {}));
-      const landAt = t + FALL * LAND, last = i === INTRO_DROP.length - 1;
-      after(landAt, () => {
-        play("landBrick", .82 + i * .07);
-        if (last) {
-          play("introHit");
-          const fl = wrap.querySelector(".introflash");
-          if (fl) { fl.classList.remove("on"); void fl.offsetWidth; fl.classList.add("on"); }
-          word.animate([{ transform: "none" }, { transform: "translateY(1.2%) scale(1.03)" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2, .9, .3, 1)" });
-        }
-      });
-      t += STAGGER;
-    });
-    const landed = 120 + (INTRO_DROP.length - 1) * STAGGER + FALL * LAND;
-    after(landed + 140, () => {   // the swash sweeps in under the word, left to right
-      const sw = pieceEl.swash;
-      if (!sw) return;
-      play("introWhoosh");
-      sw.animate([{ clipPath: "inset(0 100% 0 0)", opacity: 1 }, { clipPath: "inset(0 0 0 0)", opacity: 1 }],
-                 { duration: 420, easing: "cubic-bezier(.5, 0, .2, 1)", fill: "both" }).finished.then(() => sw.classList.add("flat"), () => {});
-    });
-    after(landed + 520, () => {   // the seal stamps on (when the wordmark has one), and the glow comes up behind the word
-      word.querySelector(".iwglow").classList.add("up");
-      const se = pieceEl.seal;
-      if (!se) return;
-      se.style.transformOrigin = "50% 50%";
-      se.animate([{ transform: "scale(2.2) rotate(-14deg)", opacity: 0 }, { transform: "scale(.9) rotate(3deg)", opacity: 1, offset: .6 }, { transform: "none", opacity: 1 }],
-                 { duration: 340, easing: "cubic-bezier(.3, 0, .2, 1)", fill: "both" }).finished.then(() => se.classList.add("flat"), () => {});
-    });
-    after(landed + 760, () => {   // the trademark rolls up underneath, and the TM pops on by the arrow
-      const line = wrap.querySelector(".introtm span"), tm = pieceEl.tm;
-      if (line) line.animate([{ transform: "translateY(120%)" }, { transform: "translateY(-12%)", offset: .7 }, { transform: "none" }],
-                             { duration: 620, easing: "cubic-bezier(.2, .8, .3, 1)", fill: "both" });
-      if (tm) tm.animate([{ opacity: 0, transform: "translateY(40%) scale(.6)" }, { opacity: 1, transform: "none" }],
-                         { duration: 360, delay: 160, easing: "cubic-bezier(.2, .9, .3, 1.4)", fill: "both" }).finished.then(() => tm.classList.add("flat"), () => {});
-      after(520, () => play("introShimmer"));
-    });
-  }
+  Ident.still.then(() => document.body.classList.remove("hush"));   // (the game is painted from here on, under the black)
+  // (once the whole script has run: the features screen is built further down, and its pictures are FIRST)
+  Promise.resolve().then(() => preloadAll(Ident.bar)).then(() => Warm.upTo(Warm.swatches, 1600)).then(() => {   // (every way the game paints, painted once before it opens: warm.js)
+    Ident.bar(1); warmBursts(); makeSmears(); setTimeout(finish, Math.max(Ident.calm ? 600 : 120, at(Ident.ms))); });
+  setTimeout(finish, 20000);   // a piece that never answers must not hold the game shut for ever
 }
 runIntro();
-// the scene's life on the plate: the canopy neon, the blinks, the smoke and the window's glints
-if (window.SceneFX) SceneFX.start($("bgwall"));
-if (window.SkyFX) SkyFX.start($("bgwall"));
 // the simulated smoke clips (smokefx.js): the tile burst now; the cigar and chimney emitters start with their art
-if (window.SmokeFX && !REDUCED_MOTION) SmokeFX.load(["burst"]);
-// the Christmas Bong's picture and smoke (bongShow): loaded while the player looks at the board, so its first show starts on time
-setTimeout(() => { try { bongReady(); } catch (e) { /* the show loads them itself */ } }, 3000);   // Slay Ride: clouds, hut smoke and windows, spindrift and snow (no people)
-if (window.Layers) Layers.start($("bgwall"), $("camfar"));   // the scene in depth: far peaks, clouds, the summit, the lift, the flag; close drifts in the corners
+if (window.SmokeFX && !REDUCED_MOTION) Load.later(2, () => SmokeFX.load(["burst"]));
+// the effects: loaded while the player looks at the feature cards, so each one's first show starts on time
+Load.later(1, () => FX.ready());   // (every effect's pictures, then a dress rehearsal nobody sees: effects.js; what a round needs sooner: Warm.round)
+if (window.Layers) Layers.start($("bgwall"), $("camfar"));   // the scene: everything that lives in it, behind Santa and in front of him (scenery.js)
 // the bonus's counter plate wanders gently, more gently, on a path of its own (its jumps are on scale)
 setGlacier(document.querySelector("#fsCard .fscount .fslbl"), T("Free spins"));   // the counter's label in the glacier letters
 hoverWin(document.querySelector("#fsCard .fsplate"), { x: .35, y: .45, r: .4, s: 0, unit: "vh", pace: 2.6 }, 0,
@@ -8819,17 +8012,9 @@ function sparkBurst(host, { x = .5, y = .5, n = 18, colors = ["#ffffff", "#FFC08
   host.append(box);
   setTimeout(() => box.remove(), 1500);
 }
-// A headline lands (2026-10-27): it slams in from big and blurred and flickers on like a neon
-// tube (the .hit animations), a band of light sweeps across the lettering (.twsheen), sparks and
-// paint flecks fly off it and the screen takes the knock - each tier harder than the last.
-// lvl: 0 BIG, 1 MEGA, 2 XTREME, 3 TOTAL WIN (in gold, the money's own colour). surge: how hard the
-// FALCOS canopy neon behind the board stutters with it (SceneFX.surge; kept as a level for later).
-const HEAD_FX = [
-  { scale: 1,    sparks: 16, reach: .95, knock: .7,  flash: 0,   surge: .55, glow: "91, 140, 255", colors: ["#ffffff", "#BFD3FF", "#5B8CFF", "#FFA640"] },
-  { scale: 1.07, sparks: 26, reach: 1.15, knock: 1,  flash: .28, surge: .75, glow: "255, 42, 61", colors: ["#FFC08A", "#FF7A1A", "#ffffff", "#5B8CFF"] },
-  { scale: 1.14, sparks: 40, reach: 1.4, knock: 1.5, flash: .42, surge: 1,   glow: "91, 140, 255", colors: ["#BFD3FF", "#5B8CFF", "#FF7A1A", "#ffffff"] },
-  { scale: 1.08, sparks: 34, reach: 1.3, knock: 1.1, flash: .3,  surge: .85, glow: "245, 197, 24", colors: ["#FFE58A", "#FFA640", "#ffffff", "#5B8CFF"] },
-];
+// A headline lands: it comes at us from the lens and is squashed on the hit (twslam), the screen takes the knock and the
+// coins go up (winBurst, effects.js) - each tier staged harder than the last. lvl: 0 BIG, 1 MEGA, 2 EPIC, 3 TOTAL WIN.
+const HEAD_FX = [{ scale: 1, knock: .7, flash: 0 }, { scale: 1.07, knock: 1, flash: .22 }, { scale: 1.22, knock: 1.6, flash: .34 }, { scale: 1.08, knock: 1.3, flash: .26 }];
 // the letterbox: two black bars closing in over the screen (a big win, a bonus's opening): once per screen
 function cineBars(wrap) {
   if (!wrap || REDUCED_MOTION || wrap.querySelector(":scope > .cine")) return;
@@ -8843,25 +8028,11 @@ function headFx(wrap, head, lvl) {
   const f = HEAD_FX[lvl] || HEAD_FX[0];
   head.style.setProperty("--lvl", lvl);
   head.style.setProperty("--hs", f.scale);
-  head.style.setProperty("--hglow", f.glow);
-  const art = head.querySelector(".twlogo.on"), sheen = head.querySelector(".twsheen");
-  if (art && sheen) sheen.style.setProperty("--art", `url("${art.getAttribute("src")}")`);
   if (REDUCED_MOTION) return;
-  // (owner, 2026-12-16: "we want text and animations to be more cinematic / exciting and appealing") a big win goes
-  // widescreen - black bars close in from the top and bottom as its first headline lands - and every tier's slam
-  // sends a ring of light out from the lettering
-  cineBars(wrap);
-  const ring = document.createElement("i");
-  ring.className = "twring"; ring.style.setProperty("--rc", f.glow);
-  head.appendChild(ring);
-  ring.addEventListener("animationend", () => ring.remove(), { once: true });
+  if (lvl) cineBars(wrap);                 // MEGA and up go widescreen (owner, 2026-12-16: "more cinematic"); BIG keeps the whole scene
   if (window.SceneFX) SceneFX.surge();
-  Cam.headline(lvl);   // the scene behind is knocked back by the slam, then creeps in while it counts
-  sparkBurst(head, { n: f.sparks, reach: f.reach, colors: f.colors, size: 1 + lvl * .12 });
-  // the payoff (owner, 2026-11-13: "make the win animations for dopamine"): a burst of gold coins fountaining up and
-  // flipping, confetti and sparkles, behind the headline, once each time a tier lands - a burst, not a rain (owner,
-  // 2026-11-10: "remove all the things falling behind it")
-  if (!window.MOBILE) spriteFx(wrap, "winburst", { cls: "twburst", before: wrap.querySelector(".twin"), fadeIn: 120, fadeOut: 380 });
+  Cam.headline(lvl);                       // the scene behind is knocked back by the slam, then creeps in while it counts
+  winBurst(wrap, head, lvl);               // the coins and the paper: a burst a tier, never a rain (owner, 2026-11-10; effects.js WinShow)
   const twin = wrap.querySelector(".twin"), flash = wrap.querySelector(".twflash");
   twin.style.setProperty("--knock", f.knock);
   twin.classList.remove("knock"); restyle(twin); twin.classList.add("knock");
@@ -8920,7 +8091,6 @@ function totalWinScreen(amount, { total = true } = {}) {
         `<div class="twhead blank">` +   // every headline the popup can show, stacked, so a swap is instant
           [...WIN_TIERS.map(t => t.art), "total_win.webp"].map(art =>
             `<img class="twlogo" data-art="${art}" src="assets/${art}" alt="" draggable="false">`).join("") +
-          `<i class="twsheen" aria-hidden="true"></i>` +   // the band of light across the lettering
         `</div>` +
         `<div class="twamount"><div class="twfig">${numeralRow(fmt(0))}</div></div>` +
       `</div>` +
@@ -9005,7 +8175,7 @@ function totalWinScreen(amount, { total = true } = {}) {
           $("fsWin").innerHTML = ""; state.fsWinShown = -1;
         }
         wrap.classList.remove("on");
-        step(340, () => { wrap.remove(); resolve(); });
+        step(340, () => { wrap.remove(); if (window.MOBILE) Warm.let("win"); resolve(); });
       });
     };
     wrap.addEventListener("click", go);
@@ -9812,7 +8982,7 @@ async function bootReplay(p) {
   paint(null);
   await Panels.soon(["tag", "tag_l"], 900);
   wrap.hidden = false; fit(); Panels.tagIn(card);
-  let round = null, played = false;
+  let round = null, played = false, ready = null;
   const load = async () => {
     $("rpTitle").textContent = W.title;
     status.textContent = W.loading; play.hidden = true; play.dataset.phase = "loading"; fit();
@@ -9827,6 +8997,7 @@ async function bootReplay(p) {
       play.textContent = W.retry; play.hidden = false; play.dataset.phase = "error"; fit();
       return;
     }
+    ready = Warm.round(round.events, round.payoutMultiplier);   // (its effects and screens, made ready while the card is read)
     // a replay has no loading screen: Start waits (at most 15 s) for what the round animates - the
     // symbol rigs, the spray can and the characters - so nothing swaps or uploads once it runs
     await Promise.race([Promise.all([loadSymFrames(), prepareSpray(), charsLoaded]).catch(() => {}), new Promise(r => setTimeout(r, 15000))]);
@@ -9837,6 +9008,9 @@ async function bootReplay(p) {
   };
   play.addEventListener("click", async () => {
     if (!round) { load(); return; }   // Try Again
+    if (play.dataset.phase === "wait") return;
+    play.dataset.phase = "wait"; const slow = setTimeout(() => { status.textContent = W.loading; fit(); }, 150);
+    await Warm.upTo(ready, 4000); clearTimeout(slow); status.textContent = "";
     wrap.hidden = true; play.dataset.phase = "playing";
     state.playing = true; state.skip = false;
     setButtons(false);
@@ -9954,7 +9128,7 @@ async function boot() {
   let settled = null;
   if (open && open.active !== false && Array.isArray(open.events) && open.events.length) {
     tick("Resuming your round...");
-    await introDone;
+    { const w = Warm.round(open.events, open.payoutMultiplier || 0); await introDone; await Warm.upTo(w, 4000); }   // (made ready behind the opening screens)
     state.playing = true; state.skip = false;
     state.mode = open.mode && MODE_COST[open.mode] !== undefined ? open.mode : "base";
     state.resumed = true;   // (it changes no sack: Sacks)

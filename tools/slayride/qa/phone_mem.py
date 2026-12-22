@@ -16,8 +16,8 @@ Steps: load -> features screen -> first touch (sound opens) -> board -> three sp
 a 167x round) -> the Bonus panel (open, and opened five times) -> each bought mode on a fixed book, played to its end
 without skipping -> a round with a jackpot and a triggered bonus. The same books every run, so two builds compare.
 
-    python tools/highpeaks/qa/phone_mem.py OUT.json [--base http://localhost:8755] [--extra "&mobile=0"]
-           [--steps spins,menu,chance,fillup,premium,nitro,midnight,jackpot] [--shots DIR] [--desktop]
+    python tools/slayride/qa/phone_mem.py OUT.json [--base http://localhost:8755] [--extra "&mobile=0"]
+           [--size 390x664] [--steps spins,menu,ledger,chance,fillup,premium,nitro,midnight,jackpot] [--shots DIR] [--desktop]
 
 Needs the mock RGS (rgs/mock_rgs.py), Chrome, Pillow, and Documents/workflow/tools (cdp.py, memprobe/).
 Headless Chrome is not an iPhone: it has more memory, no jetsam, and its own layer rules. These numbers compare two
@@ -32,8 +32,9 @@ OUT = a[0] if a and not a[0].startswith("--") else "phone_mem.json"
 BASE = opt("--base", "http://localhost:8755")
 EXTRA = opt("--extra", "")
 SHOTS = opt("--shots", "")
+PW, PH = (int(v) for v in opt("--size", "390x664").split("x"))   # the page: 390x664 is Safari with its bars up, 390x844 the whole screen, 844x390 turned
 DESKTOP = "--desktop" in a
-STEPS = opt("--steps", "spins,menu,chance,fillup,premium,nitro,midnight,jackpot").split(",")
+STEPS = opt("--steps", "spins,menu,ledger,chance,fillup,premium,nitro,midnight,jackpot").split(",")
 os.environ.setdefault("SLOT_MOCK", BASE)
 os.environ.setdefault("SLOT_FRONTEND", os.path.join(ROOT, "frontend"))
 sys.path.insert(0, os.path.join(os.path.expanduser("~"), "Documents", "workflow", "tools", "memprobe"))
@@ -111,12 +112,12 @@ def memdump(b):
     return {names.get(pid, str(pid)) + ":" + str(pid): v for pid, v in out.items()}
 
 
-b = Browser(1440, 810, 1, ua=None, mobile=False) if DESKTOP else Browser(390, 664, 3, ua=IPHONE_UA, mobile=True)
+b = Browser(1440, 810, 1, ua=None, mobile=False) if DESKTOP else Browser(PW, PH, 3, ua=IPHONE_UA, mobile=True)
 if not DESKTOP:
-    b.ws.call("Emulation.setDeviceMetricsOverride", width=390, height=664, deviceScaleFactor=3, mobile=True, screenWidth=390, screenHeight=844)
+    b.ws.call("Emulation.setDeviceMetricsOverride", width=PW, height=PH, deviceScaleFactor=3, mobile=True, screenWidth=max(PW, 844) if PW > PH else 390, screenHeight=390 if PW > PH else 844)
 b.ws.call("Page.addScriptToEvaluateOnNewDocument", source=ERRS + FORCE)
 b.ws.call("Network.enable")
-res = {"profile": "desktop 1440x810@1" if DESKTOP else "iPhone 12: 390x664 window on 390x844 @3, Safari 18.6 UA, touch", "base": BASE, "extra": EXTRA, "steps": [], "errors": [], "console": []}
+res = {"profile": "desktop 1440x810@1" if DESKTOP else f"iPhone 12: {PW}x{PH} page @3, Safari 18.6 UA, touch", "base": BASE, "extra": EXTRA, "steps": [], "errors": [], "console": []}
 t0 = time.time()
 
 # ---- OS private bytes of this Chrome's renderer and GPU process, sampled in one long-lived PowerShell ----
@@ -304,6 +305,14 @@ try:
             b.js("document.getElementById('bonusBtn').click(); 1"); watch(1.8)
         step("Bonus panel opened 5 times")
         b.js("document.getElementById('bonusClose').click(); 1"); watch(1.2)
+    if "ledger" in STEPS:
+        mark[0] = "ledger"
+        b.js("document.getElementById('menuBtn').click(); 1"); watch(2.5)
+        step("the ledger open")
+        for i in range(1, 9):
+            b.js(f"Panels.Book.go({i} % Panels.Book.state.views); 1"); watch(1.0)
+        step("the ledger, every page turned")
+        b.js("(document.querySelector('#menuWrap .close, #menuClose, .bookclose') || document.getElementById('menuBtn')).click(); 1"); watch(1.5)
     for mode in ("chance", "fillup", "premium", "nitro", "midnight"):
         if mode not in STEPS:
             continue
