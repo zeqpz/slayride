@@ -32,7 +32,7 @@ major each time; Lyria keeps the tempo and ignores the key, so a take is moved b
 | World | Takes | Kept | Why |
 |---|---|---|---|
 | SNOWED IN | 3 | 3: E minor, 101.3 BPM, 16 bars, 37.9 s | Holds all five notes unshifted; seam 1.8 dB, chord match .95; within 0.5 % of the intro's 100.9 BPM, so it drops in on the intro's beat. Take 2 (+2 to B minor) dropped out for a bar inside its best loop (-21 LUFS) and its next best seam was 2.7 dB. Take 1 had no clear key. Its top was dull (-43 dB over 12 kHz): +3 dB shelf from 3 kHz |
-| NAUGHTY LIST | 4 (one more came back empty) | 4: A minor moved +2 to B minor, 80.8 BPM, 47.5 s | Clearest key (.84) and the best seam of all: .12 dB, chord 1.00, correlation .65. Takes 2 and 3 were chromatic (E / F, fit .73). The move costs some of the doom: 72 became 81 BPM |
+| NAUGHTY LIST | 3 (one more came back empty) | 3: A minor moved +2 to B minor, 80.8 BPM, 47.5 s | Clearest key (.84) and the best seam of all: .12 dB, chord 1.00, correlation .65. Takes 1 and 2 were chromatic (E / F, fit .73). The move costs some of the doom: 72 became 81 BPM |
 | SANTA'S STASH | 5 | 4: C# major moved +1 to D major, 95.4 BPM, 40.3 s | D like the base game; seam .55 dB, chord .99, correlation .72; twice as much top as take 1. Take 1 was nearly all bass (-22 dB over 2 kHz), take 2 had no key (.49), take 5's seam did not match (.81) |
 | NOG BOMB | 3 | 3: A major, 160 BPM, 16 bars, 24.0 s | All three landed in A; 3 has the best seam (.79 dB, chord .96), exactly 160 BPM and the steadiest level |
 
@@ -92,7 +92,7 @@ finished take scores under .045 for speech (talk scores .18-.20).
 - Big moments pull the music down for as long as they last and let it back over a second: a trigger to 32 %, the four sacks to 45-25 %, a
   transition's hit to 50-60 %, a win mark to 60 %, an ordinary win to 85 %. The board's patter and the yard step back with it, never under 70 %.
   Measured in Chrome: the music goes from -30 to -38 dB under `bonusTrigger`, to about -42 under the GRAND sack, and back.
-- No more than 2-6 copies of one cue at once (`MOST`); the oldest fades out in 30 ms. 14 shatters 40 ms apart: 4 heard, plus the ones letting go.
+- No more than 1-6 copies of one cue at once (`MOST`); the oldest fades out in 30 ms. 14 shatters 40 ms apart: 4 heard, plus the ones letting go.
 - Every sound a hair different: +-0.8 dB, and the pitch spread it already had.
 - Sharpness: the loudest 50 ms of 2-5 kHz in a NAUGHTY LIST replay is -26 dBFS (five shatters in a row); the highest mix peak seen -7.4 dBFS.
 - The landing second of book 28457, before -> after: 150-500 Hz 37 -> 18 % of the energy, 500-2000 Hz 20 -> 32 %, over 2 kHz 6 -> 13 %, 17 -> 14
@@ -114,8 +114,8 @@ finished take scores under .045 for speech (talk scores .18-.20).
 
 ## Money
 
-178 + 11 foley takes and 14 music calls, one of them empty: see the total in the report. The OpenRouter account ran into its credit limit at
-01:54 (402 "would exceed your available credits"); missing takes were made two at a time after that.
+$3.72: 189 foley takes $2.60, 14 music takes $1.12 (a fifteenth call came back empty). The shared OpenRouter account refused calls for lack of credit
+at about 01:54 (402), so the missing takes were made two at a time; $1.59 was left on it at the end.
 
 ## What still needs a human ear
 
