@@ -60,7 +60,7 @@
   const HIS = { naughty: { list: 6 }, nog: { mug: 6 }, snowed: { b_snow: 4 }, stash: { scratch: 2 } };        // a world's own
   let last = null, before = null, actT = 0;
   const world = () => document.documentElement.dataset.world || "base";
-  function plan(ms) { clearTimeout(actT); actT = setTimeout(beat, ms === undefined ? 2600 + 5200 * rnd() * rnd() + 900 * rnd() : ms); }
+  function plan(ms) { clearTimeout(actT); actT = setTimeout(beat, ms === undefined ? 1500 + 3200 * rnd() * rnd() + 700 * rnd() : ms); }
   function beat() {
     if (!can() || Yeti.busy()) { plan(1800); return; }
     if (state.playing) {                                              // while the reels run only Brutus has time of his own
@@ -76,13 +76,13 @@
     if (pick === "front") {                                           // he has noticed you are still there
       Yeti.look("g_front"); clearTimeout(gazeT);
       gazeT = setTimeout(() => Yeti.look("g_look"), 1500 + 2400 * rnd());
-      plan(3600 + 2600 * rnd()); return;
+      plan(2300 + 1900 * rnd()); return;
     }
     if (pick === "beckon" || pick === "scratch" && rnd() < .5) { Yeti.look("g_front"); gazeT = setTimeout(() => Yeti.look("g_look"), 3300); }
     Yeti.act.now = Yeti.act(pick);
-    const len = pick && Yeti.act.now ? 3600 : 800;
-    setTimeout(() => { Yeti.act.now = null; }, len + 1000);
-    plan(len + 1400 + 5200 * rnd() * rnd());
+    const len = Yeti.act.now ? Yeti.ms(pick) : 600;
+    setTimeout(() => { Yeti.act.now = null; }, len);
+    plan(len + 500 + 3400 * rnd() * rnd());
   }
 
   // ---- his sounds, on the frames the clips name (soundworld.js); from where he stands, softer when it is only an idle act

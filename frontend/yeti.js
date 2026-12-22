@@ -69,6 +69,7 @@
     return ms;
   };
   Y.held = () => held;
+  Y.ms = name => (rig ? rig.length(name) : 0);
   // his quiet base again: out of the lean he straightens up; anything else eases over
   Y.idle = () => {
     if (!rig) return false;
