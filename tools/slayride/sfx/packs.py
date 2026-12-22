@@ -249,15 +249,15 @@ cue('brutus_hoof', 'santa', 'santa', -30, 'One hard stomp on frozen ground', [
     lambda: hit('b_buck_1', .6, .35), lambda: hit('b_buck_1', 2.7, .35), lambda: hit('b_buck_3', 1.4, .35), lambda: hit('b_buck_2', 2.5, .3)], most=3, wob=.06)
 
 # ------------------------------------------------------------------ the yard
-cue('env_gust', 'yard', 'yard', -39, 'A gust through the yard, coming and going (2.8 s)', [
+cue('env_gust', 'yard', 'yard', -31, 'A gust through the yard, coming and going (2.8 s)', [
     lambda: cut('gust_2', 2.3, 2.9, fin=.8, fout=1.2), lambda: cut('gust_3', 2.0, 2.9, fin=.8, fout=1.2)], most=1)
-cue('env_bush', 'yard', 'yard', -40, 'A snowy bush brushed: needles, a little snow sifting down', [
+cue('env_bush', 'yard', 'yard', -32, 'A snowy bush brushed: needles, a little snow sifting down', [
     lambda: cut('bush_3', .4, .7, fin=.03, fout=.25), lambda: cut('bush_3', 1.5, .8, fin=.03, fout=.3), lambda: cut('bush_2', 1.3, .85, fin=.03, fout=.25), lambda: cut('bush_1', .35, .75, fin=.03, fout=.25)], most=2, wob=.08)
-cue('env_clump', 'yard', 'yard', -38, 'A clump of snow dropping into snow', [
+cue('env_clump', 'yard', 'yard', -30, 'A clump of snow dropping into snow', [
     lambda: hit('snow_clump_3', 1.12, .5), lambda: hit('snow_clump_1', .35, .6), lambda: hit('snow_clump_2', 1.6, .6)], most=2, wob=.1)
-cue('env_lantern', 'yard', 'yard', -42, 'The lantern swinging on its hook: one thin squeak', [
+cue('env_lantern', 'yard', 'yard', -34, 'The lantern swinging on its hook: one thin squeak', [
     lambda: B.dark(cut('lantern_1', 1.15, .5, fin=.03, fout=.15), 6000), lambda: B.dark(cut('lantern_2', 1.95, .45, fin=.03, fout=.15), 6000), lambda: B.dark(cut('lantern_2', 2.95, .5, fin=.03, fout=.15), 6000)], most=1, wob=.08)
-cue('env_awning', 'yard', 'yard', -38, 'A stall awning flapping once', [
+cue('env_awning', 'yard', 'yard', -30, 'A stall awning flapping once', [
     lambda: hit('awning_1', .3, .4), lambda: hit('awning_1', 1.3, .35), lambda: hit('awning_1', 2.3, .4), lambda: hit('awning_1', 3.15, .3)], most=2, wob=.08)
 cue('ui_page', 'yard', 'ui', -35, 'A stiff page turned', [
     lambda: cut('page_turn_1', 1.5, .8, fin=.05, fout=.3), lambda: cut('page_turn_3', .35, .8, fin=.05, fout=.25), lambda: cut('page_turn_3', 2.55, .6, fin=.03, fout=.25)], most=2)

@@ -10,7 +10,7 @@ SR = 48000
 SR0 = 24000
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
-RAW = os.path.join(ROOT, 'art', 'slayride', 'sfx_raw')
+RAW = os.environ.get('SFX_RAW') or os.path.join(ROOT, 'art', 'slayride', 'sfx_raw')     # (git-ignored: SFX_RAW points at the checkout that has the takes)
 
 # D major pentatonic: D E F# A B
 PENTA = [2, 4, 6, 9, 11]          # semitones above C

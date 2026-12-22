@@ -27,11 +27,11 @@
     tr_snow_build: ["yard", "world", .447, .04, 1, [[60, 793], [920, 793]]],
     tr_snow_hit: ["yard", "world", .708, .04, 1, [[1780, 918], [2760, 915]]],
     tr_snow_exit: ["yard", "world", .398, .04, 1, [[3740, 1417], [5220, 1546]]],
-    env_gust: ["yard", "yard", .158, .04, 1, [[6830, 2646], [9540, 2700]]],
-    env_bush: ["yard", "yard", .139, .08, 2, [[12310, 600], [12970, 726], [13760, 772], [14600, 647]]],
-    env_clump: ["yard", "yard", .179, .1, 2, [[15310, 468], [15840, 575], [16480, 569]]],
-    env_lantern: ["yard", "yard", .112, .08, 1, [[17110, 452], [17630, 362], [18060, 413]]],
-    env_awning: ["yard", "yard", .202, .08, 2, [[18540, 374], [18980, 244], [19290, 346], [19700, 180]]],
+    env_gust: ["yard", "yard", .397, .04, 1, [[6830, 2646], [9540, 2700]]],
+    env_bush: ["yard", "yard", .349, .08, 2, [[12310, 600], [12970, 726], [13760, 772], [14600, 647]]],
+    env_clump: ["yard", "yard", .450, .1, 2, [[15310, 468], [15840, 575], [16480, 569]]],
+    env_lantern: ["yard", "yard", .281, .08, 1, [[17110, 452], [17630, 362], [18060, 413]]],
+    env_awning: ["yard", "yard", .507, .08, 2, [[18540, 374], [18980, 244], [19290, 346], [19700, 180]]],
     ui_page: ["yard", "ui", .252, .04, 2, [[19950, 754], [20770, 769], [21600, 526]]],
     ui_book_open: ["yard", "ui", .316, .04, 1, [[22190, 836], [23090, 896]]],
     ui_book_shut: ["yard", "ui", .357, .04, 1, [[24050, 396], [24510, 419]]],
@@ -76,16 +76,16 @@
     brutus_bellow: ["santa", "santa", .631, .04, 1, [[56700, 1228], [57990, 1851]]],
     brutus_hoof: ["santa", "santa", .449, .06, 3, [[59910, 331], [60310, 328], [60700, 303], [61070, 257]]],
   };
-  const AIR = { base: { frames: 864000, level: .286 }, snowed: { frames: 864000, level: .387 }, naughty: { frames: 960000, level: .312 }, stash: { frames: 960000, level: .283 }, nog: { frames: 864000, level: .352 } };
+  const AIR = { base: { frames: 1920000, level: .569 }, snowed: { frames: 1536000, level: .718 }, naughty: { frames: 1728000, level: .603 }, stash: { frames: 1728000, level: .570 }, nog: { frames: 1536000, level: .651 } };
   /*END*/
 
   // each world's music: tools/music/build.py prints these; index.html's MUSIC says what the fields are
   /*MUSIC*/
   const WORLD_MUSIC = {
-    snowed: { ogg: "assets/sound/music_snowed.ogg", aac: "assets/sound/music_snowed.aac", frames: 1818917, aacStart: 5824, aacFrames: 1824768, bpm: 101.337, bars: 16, level: .335 },
-    naughty: { ogg: "assets/sound/music_naughty.ogg", aac: "assets/sound/music_naughty.aac", frames: 2280724, aacStart: 5824, aacFrames: 2286592, bpm: 80.818, bars: 16, level: .335 },
-    stash: { ogg: "assets/sound/music_stash.ogg", aac: "assets/sound/music_stash.aac", frames: 1933060, aacStart: 5824, aacFrames: 1939456, bpm: 95.353, bars: 16, level: .299 },
-    nog: { ogg: "assets/sound/music_nog.ogg", aac: "assets/sound/music_nog.aac", frames: 1152038, aacStart: 5824, aacFrames: 1158144, bpm: 160, bars: 16, level: .355 },
+    snowed: { ogg: "assets/sound/music_snowed.ogg", aac: "assets/sound/music_snowed.aac", frames: 1818917, aacStart: 5824, aacFrames: 1824768, bpm: 101.337, bars: 16, level: .631 },
+    naughty: { ogg: "assets/sound/music_naughty.ogg", aac: "assets/sound/music_naughty.aac", frames: 2280724, aacStart: 5824, aacFrames: 2286592, bpm: 80.818, bars: 16, level: .631 },
+    stash: { ogg: "assets/sound/music_stash.ogg", aac: "assets/sound/music_stash.aac", frames: 1933060, aacStart: 5824, aacFrames: 1939456, bpm: 95.353, bars: 16, level: .562 },
+    nog: { ogg: "assets/sound/music_nog.ogg", aac: "assets/sound/music_nog.aac", frames: 1152038, aacStart: 5824, aacFrames: 1158144, bpm: 160, bars: 16, level: .668 },
   };
   /*END*/
   const WORLDS = ["base", "snowed", "naughty", "stash", "nog"];

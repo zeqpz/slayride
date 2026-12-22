@@ -84,11 +84,11 @@ SoundWorld.duck(.4, 1.5);                                      // the music to 4
 
 | Cue | What it is | Takes | Length ms | Peak ms | Level in game, LUFS |
 |---|---|---|---|---|---|
-| `env_gust` | A gust through the yard, coming and going (2.8 s) | 2 | 2646-2700 | 903-1163 | -39 |
-| `env_bush` | A snowy bush brushed: needles, a little snow sifting down | 4 | 600-772 | 124-461 | -40 |
-| `env_clump` | A clump of snow dropping into snow | 3 | 468-575 | 5-32 | -38 |
-| `env_lantern` | The lantern swinging on its hook: one thin squeak | 3 | 362-452 | 110-255 | -42 |
-| `env_awning` | A stall awning flapping once | 4 | 180-374 | 4-20 | -38 |
+| `env_gust` | A gust through the yard, coming and going (2.8 s) | 2 | 2646-2700 | 903-1163 | -31 |
+| `env_bush` | A snowy bush brushed: needles, a little snow sifting down | 4 | 600-772 | 124-461 | -32 |
+| `env_clump` | A clump of snow dropping into snow | 3 | 468-575 | 5-32 | -30 |
+| `env_lantern` | The lantern swinging on its hook: one thin squeak | 3 | 362-452 | 110-255 | -34 |
+| `env_awning` | A stall awning flapping once | 4 | 180-374 | 4-20 | -30 |
 
 ## Menus and books
 

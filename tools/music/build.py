@@ -256,8 +256,8 @@ def cut(cue, x, verbose=True):
         a, b = range(i, i + w), range(i + nb, i + nb + w)
         if min(rms[list(a) + list(b)]) < med - 6:       # a junction in a breakdown, the outro or silence
             continue
-        if spec.get("world") and min(rms[i + k:i + k + 4].mean() for k in range(0, nb, 4)) < np.median(rms[i:i + nb]) - 6:
-            continue                                    # a world's loop holds its groove: no bar inside it drops out
+        if (spec.get("world") or spec.get("steady")) and min(rms[i + k:i + k + 4].mean() for k in range(0, nb, 4)) < np.median(rms[i:i + nb]) - 6:
+            continue                                    # a world's loop (or a "steady" one) holds its groove: no bar inside it drops out
         scored.append((-db(i, i + nb, w) - .5 * db(i - 4, i + nb - 4, 4)
                        + 4 * (chord(i, i + nb, w) - 1) + 2 * (chord(i - 4, i + nb - 4, 4) - 1), i))
     if not scored:

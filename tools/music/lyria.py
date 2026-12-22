@@ -30,7 +30,7 @@ def generate(prompt, model):
     key = open(KEY_FILE, encoding="utf-8-sig").read().strip()
     req = urllib.request.Request(URL, data=json.dumps(body).encode("utf-8"), headers={
         "Authorization": "Bearer " + key, "Content-Type": "application/json",
-        "User-Agent": "slot-music/1.0", "X-Title": "Slay Ride music"})
+        "User-Agent": "slot-music/1.0"})
     audio, text, usage = [], [], None
     try:
         with urllib.request.urlopen(req, timeout=900) as r:

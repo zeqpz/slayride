@@ -127,3 +127,25 @@ at about 01:54 (402), so the missing takes were made two at a time; $1.59 was le
 5. brutus_growl and brutus_bellow: animal, not a man doing one. santa_laugh with the animation: enough without a voice?
 6. santa_exhale, santa_draw and santa_lighter: half synthetic.
 7. The older effects at 64 kb/s: bells and fuzz chords (`line`, `trophy`, `bonusTrigger`, the jackpots).
+
+## 9. Music and background sounds, turned up (2026-12-22, owner: "we need background sounds and music now")
+
+They played, but nobody heard them: the music bus at -28, the air ten dB under that, and the main screens still had High Peaks' reggae.
+
+- New loops for the base game, bonus menu, intro and total win (tools/music/README.md; 7 Lyria takes, about $0.56). Four base takes were judged
+  on key, seam and steadiness; the kept one shares the most notes with the effects (D major pentatonic) and never drops more than 2 dB.
+- New air for all five worlds, 32 to 40 s instead of 18 to 20: the yard has gusts crossing, the cabin's fire and bar piano, a sleigh going over,
+  church bells; the blizzard hard gusts and a creaking roof; NAUGHTY LIST chains, crows and an iron bell; the cellar drips, coins and a fire behind
+  the wall; the still its fire, bubbles and steam. Raw takes are git-ignored: `SFX_RAW` points worldair.py at the checkout that has them.
+- Levels: music +6.5 dB, air about +9, the yard's small sounds +8. Recorded off the bus at the default bars (music 70, effects 80):
+
+| Scene | Effects LUFS | Music LUFS | Mix peak dBFS |
+|---|---|---|---|
+| Nothing happening | -30.7 (the air) | -22.5 | -7.7 |
+| Base spins | -28.0 | -22.6 | -6.5 |
+| NAUGHTY LIST | -26.3 | -21.7 | -6.2 |
+| SANTA'S STASH | -28.7 | -22.9 | -8.6 |
+| NOG BOMB | -25.4 | -22.1 | -5.8 |
+| Phone, base / SNOWED IN | -28.4 / -27.0 | -22.6 / -21.7 | -8.0 / -7.6 |
+
+No errors in any of them. Judged by measurement only: the takes still want a human ear.

@@ -4807,11 +4807,11 @@ function applyVolumes() {
 // game where the old loop sat, the menu under it and the bonus and its screens a little over it,
 // all well under the effects. bpm and bars give the cue's beat, so the free spins can start on one.
 const MUSIC = {
-  base:  { ogg: "assets/music_base.ogg", aac: "assets/music_base.aac", frames: 3510854, aacStart: 5824, aacFrames: 3517440, bpm: 105.003, bars: 32, level: 0.282 },
-  menu:  { ogg: "assets/music_menu.ogg", aac: "assets/music_menu.aac", frames: 2003495, aacStart: 5824, aacFrames: 2010112, bpm: 91.993, bars: 16, level: 0.224 },
-  intro: { ogg: "assets/music_intro.ogg", aac: "assets/music_intro.aac", frames: 913310, head: 318331, headLen: 347131, aacStart: 5824, aacFrames: 1266688, bpm: 100.909, bars: 8, level: 0.316 },
-  bonus: { ogg: "assets/music_bonus.ogg", aac: "assets/music_bonus.aac", frames: 2880000, aacStart: 5824, aacFrames: 2886656, bpm: 128.0, bars: 32, level: 0.355 },
-  total: { ogg: "assets/music_total.ogg", aac: "assets/music_total.aac", frames: 768034, head: 410933, headLen: 468533, aacStart: 5824, aacFrames: 1243136, bpm: 119.95, bars: 8, level: 0.398 },
+  base:  { ogg: "assets/music_base.ogg", aac: "assets/music_base.aac", frames: 2736856, aacStart: 5824, aacFrames: 2743296, bpm: 101.025, bars: 24, level: .596 },
+  menu:  { ogg: "assets/music_menu.ogg", aac: "assets/music_menu.aac", frames: 1026328, aacStart: 5824, aacFrames: 1032192, bpm: 89.797, bars: 8, level: .473 },
+  intro: { ogg: "assets/music_intro.ogg", aac: "assets/music_intro.aac", frames: 903517, head: 314040, headLen: 342840, aacStart: 5824, aacFrames: 1252352, bpm: 102.006, bars: 8, level: .668 },
+  bonus: { ogg: "assets/sound/music_snowed.ogg", aac: "assets/sound/music_snowed.aac", frames: 1818917, aacStart: 5824, aacFrames: 1824768, bpm: 101.337, bars: 16, level: .631 },   // (only if a world's own file will not come: SNOWED IN's)
+  total: { ogg: "assets/music_total.ogg", aac: "assets/music_total.aac", frames: 877690, head: 413549, headLen: 471149, aacStart: 5824, aacFrames: 1354752, bpm: 105.0, bars: 8, level: .750 },
 };
 const MUSIC_RATE = 48000;
 const OPUS_OK = (() => { try { return !!new Audio().canPlayType('audio/ogg; codecs="opus"'); } catch (e) { return false; } })();

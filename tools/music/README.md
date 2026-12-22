@@ -1,16 +1,17 @@
-# Music (2026-10-30)
+# Music (Slay Ride, 2026-12-22)
 
-Five cues, generated with Google's Lyria 3 Pro through OpenRouter and cut into seamless loops for
-the game: the base game, the bonus buy menu, the YOU WON n FREE SPINS screen, the free spins and
-the bonus's TOTAL WIN. Instrumental, early-90s piano house and UK rave with heist-score tension.
+Every cue is generated with Google's Lyria 3 Pro through OpenRouter and cut into seamless loops: the base game, the bonus buy menu,
+the bonus's intro and TOTAL WIN screens, and one loop for each world. Instrumental, original melodies, no carols: smoked-out Christmas
+boom-bap - sleigh bells, celesta and tubular bells over fat, dusty drums.
 
 | cue   | take (art/music-src/) | key       | tempo | in the game                                          |
 |-------|-----------------------|-----------|-------|------------------------------------------------------|
-| base  | base.mp3              | G minor   | 125   | 32-bar loop, resumes where it left off                |
-| menu  | menu.mp3              | G minor   | 120   | 16-bar loop while the buy menu is open                |
-| intro | intro.mp3             | C minor   | 174   | impact and build (5.6 s, once), then an 8-bar loop    |
-| bonus | bonus.mp3             | C minor   | 174   | 32-bar loop, drops in on the intro's next beat        |
-| total | total.mp3             | B-flat    | 120   | celebration hit (8.6 s, once), then an 8-bar loop     |
+| base  | base.mp3 (+2)         | G major   | 101   | 24-bar loop, resumes where it left off                |
+| menu  | menu.mp3 (+2)         | D major   | 89.8  | 8-bar loop while the buy menu is open                 |
+| intro | intro.mp3             | D major   | 102   | impact and swell (6.5 s, once), then an 8-bar loop; the free spins drop in on its beat |
+| total | total.mp3             | D major   | 105   | celebration hit (8.6 s, once), then an 8-bar loop     |
+
+(+2: two semitones up by varispeed, `semis` in cues.py.) A world whose own loop will not load falls back to SNOWED IN's.
 
 ## Regenerate
 
