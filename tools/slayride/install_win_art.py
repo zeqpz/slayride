@@ -30,6 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 RAW = os.path.join(ROOT, "art", "slayride", "raw")
 A = os.path.join(ROOT, "frontend", "assets")
 HTML = os.path.join(ROOT, "frontend", "index.html")
+LEAF_GAP = 0.45    # the list's left edge, past the holly's lower leaf (% of the paper)
 
 
 def raw(name):
@@ -190,15 +191,19 @@ def main():
         ars.append(save(lengthen(plate, w), f"win/plate_{i}.webp", 86))
     css.append("  /* the plates' shapes, for the figure's pick (numPlate) */\n")
     css.append("  :root { --plate-ars: \"" + ",".join("%.3f" % x for x in ars) + "\"; }\n")
-    # the list's paper
+    # the list's paper: the bare sheets are the source, ink_papers.py draws the holly and the outline on them
+    import ink_papers
+    flat = {}
     for nm, w in (("paper_wide", 1600), ("paper_square", 1100)):
         p = even(trim(key(raw(nm)), pad=2), w=w)
-        r = save(p, f"list/{nm}.webp", 86)
-        wa = writing_area(p)
+        save(p, f"../../art/slayride/papers/{nm[6:]}_flat.webp", 86); flat[nm] = p
+    leaf = ink_papers.both()
+    for nm, p in flat.items():
+        r, wa = p.shape[1] / p.shape[0], writing_area(p)
         sel = ".bonusintro .bhow" if nm == "paper_wide" else ".bonusintro .bhow.sq"
         css.append(f'  {sel} {{ --paper: url("assets/list/{nm}.webp"); --par: {r:.4f}; '
                    f'--wl: {100 * wa["l"]:.2f}%; --wr: {100 * wa["r"]:.2f}%; --wt: {100 * wa["t"]:.2f}%; --wb: {100 * wa["b"]:.2f}%; '
-                   f'--hfw: {100 * wa["fw"]:.2f}%; --hfh: {100 * wa["fh"]:.2f}%; }}\n')
+                   f'--leaf: {100 * leaf[nm[6:]] + LEAF_GAP:.1f}%; }}\n')
     css_block("WINART", "".join(css))
     # the buy cards
     for nm, mode, w in (("card_fillup_simple", "fillup", 800), ("card_premium_simple", "premium", 800), ("card_midnight_simple", "midnight", 800),

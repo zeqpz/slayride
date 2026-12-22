@@ -332,7 +332,6 @@ window.Ident = (() => {
   /* the bonus lettering (SANTA’S STASH / SNOWED IN / NAUGHTY LIST): held to a height, so the wide NAUGHTY LIST
      logo is not shrunk to a sliver next to the taller ones */
   .bonusintro .blogo { width: auto; height: min(19vh, 190px); max-width: min(86vw, 620px); object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,.7)); }
-  .bonusintro.x .blogo { height: min(16vh, 160px); }
   /* every piece of the screen wanders slightly on its own random path (hoverWin, from bonusIntro) */
   .bonusintro .blogo, .bonusintro .byou, .bonusintro .bnum, .bonusintro .bfs, .bonusintro .bhow {
     translate: var(--px, 0px) var(--py, 0px);
@@ -2301,6 +2300,12 @@ window.Ident = (() => {
   .bonusintro .bhow { --paper: url("assets/list/paper_wide.webp"); --par: 1.8038; --wl: 2.69%; --wr: 1.31%; --wt: 4.40%; --wb: 2.93%; --leaf: 9.8%; }
   .bonusintro .bhow.sq { --paper: url("assets/list/paper_square.webp"); --par: 0.9298; --wl: 2.27%; --wr: 2.45%; --wt: 2.54%; --wb: 3.97%; --leaf: 12.2%; }
   /* WINART-END */
+  /* the 225 px pop-out: the list would be 5 px writing, so its room goes to the title (the menu has the rules) */
+  @media (max-height: 300px) {
+    html .bonusintro .bhow { display: none; }
+    .bonusintro .blogo { height: 27vh; } .bonusintro .bnum img { height: 15vh; }
+    .bonusintro .bcont { margin-top: 5vh; }
+  }
 </style>
 <link rel="stylesheet" href="world.css">
 <link rel="stylesheet" href="hud.css">
@@ -9032,6 +9037,7 @@ async function bootReplay(p) {
     setButtons(false);
     if (window.SantaPlay) SantaPlay.seed(+(p.event || p.id || 0) || Math.round((round.payoutMultiplier || 0) * 100) + (round.events || []).length);   // (a replay: he acts alike)
     try { await presentRound(round, { settle: false }); } catch (e) { /* shown in the ticker */ }
+    if (!state.skip) await new Promise(r => setTimeout(r, $("turbo").checked ? 400 : 1000));   // (the last board is seen before the card covers it)
     state.playing = false; played = true;
     setButtons(false);   // the viewer's bar stays off, but Rapid and the menu come back
     play.textContent = W.again; play.dataset.phase = "done";

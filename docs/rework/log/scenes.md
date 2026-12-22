@@ -142,3 +142,10 @@ nitro 0 played to the end: in and back out, no console line. Reduced motion: one
 - **The title's list:** both sheets carry the same inked holly and an ink outline (`ink_papers.py`; the wide one's was glossy, the tall one had a purple
   hair round it), and every item starts on one straight edge, right of the leaf.
 - The gold hairline along the widescreen bars is gone.
+- **The pop-out (400 x 225):** the list came out as 5 px writing. It is left out under 300 px of height and the title takes its room.
+- **NAUGHTY LIST's logo** was a fifth smaller than the other bonuses' (a leftover rule).
+- **A replay's end:** the card covered the last board half a second after it had fallen into place; it waits a second now (0.4 s in Rapid, not at
+  all once Skip was pressed).
+- `install_win_art.py` writes the bare sheets to `art/slayride/papers/` and has `ink_papers.py` finish them, so a rerun keeps the inked paper.
+- `phone_play.py`: two checks still described the first build (corner pieces loose over the picture, no snow layer); they hold the phone to what
+  it has now: one snow layer at 1x, everything else painted in.

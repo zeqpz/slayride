@@ -161,11 +161,13 @@ try:
              " front: document.querySelectorAll('.lyfront').length })")
     print("  ", json.dumps(t))
     check("the phone tier is on (window.MOBILE, html.mob)", t["mob"] and "mob" in t["cls"])
-    check("no living scene: no layers, sky or scene canvas, no yeti rig, their scripts not loaded",
-          not (t["layers"] or t["sky"] or t["scenefx"] or t["yeti"] or t["charrig"] or t["skyjs"] or t["scenejs"]))
+    # (since the rework a phone has one light layer of snow, at 1 px per px, over a flat picture with its bushes painted in)
+    sc = [c for c in t["canvases"] if c.startswith("sc")]
+    check("no living scene but one light layer of snow at 1x: no planes, sky or scene canvas, no rig",
+          not (t["layers"] or t["sky"] or t["scenefx"] or t["yeti"] or t["charrig"] or t["skyjs"]) and len(sc) <= 1 and all(c.startswith("scthin") and int(c.split()[1].split("x")[0]) <= 900 for c in sc), str(sc))
     check("the stage and the wall are flat (no transform), the wall not fixed", t["stage"] == "none" and t["wall"] == "none" and t["wallPos"] != "fixed", f"{t['stage']} / {t['wall']} / {t['wallPos']}")
     check("nothing animates at idle", len(t["running"]) == 0, "; ".join(t["running"][:6]))
-    check("the corner pieces are there, still", t["front"] >= 3, str(t["front"]))
+    check("the corner pieces are in the picture, none loose over it", t["front"] == 0, str(t["front"]))
 
     # ---------------------------------------------------------------- music and sound
     m0 = music(); time.sleep(2.2); m1 = music()

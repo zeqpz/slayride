@@ -43,7 +43,12 @@ def sheet(name, corner, at, s, w):
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(os.path.join(DST, f"paper_{name}.webp"), quality=88, method=6)
     leaf = np.where(k[int(size[1] * .55):, :, 0].max(0) > .8)[0].max() + x
     print(f"{name}: lower leaf to {leaf / W:.1%} across, {(y + size[1]) / H:.1%} down; {os.path.getsize(os.path.join(DST, f'paper_{name}.webp')) // 1024} KB")
+    return leaf / W
 
 
-sheet("wide", (420, 360), (44, 34), .74, 7.5)
-sheet("square", (430, 460), (30, 34), .70, 7.0)
+def both():
+    """Both sheets; how far each one's lower leaf reaches (install_win_art.py writes it into the stylesheet)."""
+    return dict(wide=sheet("wide", (420, 360), (44, 34), .74, 7.5), square=sheet("square", (430, 460), (30, 34), .70, 7.0))
+
+
+if __name__ == "__main__": both()
