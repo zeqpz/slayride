@@ -100,8 +100,9 @@ def naughty():
     for char in ("santa", "brutus"):
         src, dst = os.path.join(cp.OUT, char, "parts_act"), os.path.join(cp.OUT, char, "parts_act", "naughty")
         os.makedirs(dst, exist_ok=True)
+        parts = json.load(open(os.path.join(src, "parts.json")))["parts"]
         for f in sorted(os.listdir(src)):
-            if not f.endswith(".png"):
+            if not f.endswith(".png") or f[:-4] not in parts:          # (a piece an earlier rig had is no piece)
                 continue
             a = np.asarray(Image.open(os.path.join(src, f)).convert("RGBA")).copy()
             rgb = a[..., :3].astype(np.float32)
@@ -115,7 +116,7 @@ def naughty():
                     x, y, w, h = json.load(open(os.path.join(src, "parts.json")))["parts"][f[:-4]]["box"]
                     yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32)
                     d = np.hypot(x + xx * w / a.shape[1] - ca.ELBOW[0], y + yy * h / a.shape[0] - ca.ELBOW[1])
-                    red = red * np.clip((215 - d) / 20, 0, 1)
+                    red = red * np.clip((215 - d) / 20, 0, 1) * (name != "a_cord")
                 red = cv2.GaussianBlur(red.astype(np.float32), (0, 0), .8)[..., None]
                 coat = np.stack([rgb[..., 0] * .72, rgb[..., 1] * .5 + 5, rgb[..., 2] * .75 + 26], -1)      # (his night scene darkens it again)
                 out = rgb * (1 - red) + coat * red

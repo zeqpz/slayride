@@ -100,7 +100,7 @@ class X:
         resting hand swings up, and at `via` (degrees round the elbow, where both drawings point the same way) it is cut for the
         other drawing, which carries the swing on, past its place and back. extra: what the act itself holds that drawing turned by."""
         k = slow
-        fb, hb = ("fore_r", "hand_r") if a == "own" else (a + "_f", a + "_h")
+        fb, hb = a + "_f", a + "_h"
         c0, c1, B, X0 = t0 + 5 * k, t1 + 5 * k, via - 196, via - SR.HAND_DIR[a] - extra
         s.R("belly_f", s.T((-99, 0), (t0, 0), (t0 + 2 * k, 7), (c0, B), (c0 + 3 * k, 1.4 * B), (c1 - 3 * k, 1.4 * B), (c1, B), (c1 + 5 * k, 7), (c1 + 10 * k, 0)))
         s.R(fb, s.T((-99, 1.5 * X0), (c0 - 2 * k, 1.5 * X0), (c0, X0), (c0 + 5 * k, -8), (c0 + 9 * k, 2), (c0 + 13 * k, 0), (t1 - 2 * k, 0), (t1 + k, -5), (c1, X0), (c1 + 3 * k, 1.5 * X0)))
@@ -109,6 +109,11 @@ class X:
         s.R("arm_r", 0, lift[0] * u, lift[1] * u)
         s.R("shoulder_r", 0, 0, .22 * lift[1] * u)
         return u
+
+    def coin_arm(s, fore, hand, which=("hold", "flick")):
+        """The coin hands are one arm in one place: what one does the others do, so a change of drawing changes only the fingers."""
+        for a in which:
+            s.R(a + "_f", fore); s.R(a + "_h", hand)
 
     def put(s, a, pt, to, w=1.0, top=140):
         """Moves the whole arm so that a point of the drawing `a` (its sheet's px) comes to the art point `to`, as far as w says;
@@ -126,19 +131,6 @@ class X:
         dy = -w * (to[1] - y); bow = max(0.0, now + dy - max(top, now))
         s.R("arm_r", 0, w * (to[0] - x), dy - bow)
         s.head(-.05 * bow, .1 * bow, -.8 * bow); s.R("chest", 0, 0, -.2 * bow)
-
-    def finger(s, name, c, splay=0.0):
-        for seg in (1, 2, 3):
-            m, q, sm, sq = SR.FCURL[seg]
-            s.R(f"{name}{seg}", m * c + q * c * c + (splay * {"f_index": -4.0, "f_middle": -1.4, "f_ring": 1.4, "f_pinky": 4.0}[name] if seg == 1 else 0.0), 0, 0, 1, 1 - (sm * c + sq * c * c))
-
-    def hand(s, curl, lags=(0, 1, 2, 3), splay=0.0):
-        for name, lag in zip(SR.FINGERS, lags):
-            s.finger(name, curl(s.f - lag), splay)
-
-    def thumb(s, t):
-        t = .32 * math.tanh(t / .32) if t > 0 else .62 * math.tanh(t / .62)
-        s.R("thumb1", 9 * t); s.R("thumb2", 11.5 * t)
 
     def head(s, r=0.0, x=0.0, y=0.0, sx=1.0, sy=1.0):
         """A turn shared by the neck and the head."""
@@ -318,17 +310,24 @@ def eye(s):
     s.R("fore_l", -7 * lean)
 
 
-@clip("beckon", 100, att={"hand": hand_att("own", 3, 78)})
+@clip("beckon", 100, tracks=("santa", "head"), att={"hand": [(0, "belly"), (8, "open"), (27, "fist"), (42, "open"), (51, "fist"), (83, "belly")], "head": [(0, "look")]})
 def beckon(s):
-    """Come here. Two curls of the fingers, one after another, the index leading."""
-    s.alive(.7)
-    s.arm("own", 3, 78, (6, 4))
-    def curl(g):
-        return track(g, [(0, .2), (20, -.2), (26, -.6), (31, 1.0), (35, .8), (40, -.5), (45, 1.0), (49, .8), (58, -.15), (66, 0), (99, 0)])
-    s.hand(curl, (0, 2, 3, 4)); s.R("hand_r", 7 * curl(s.f + 1)); s.thumb(-.3 * bump(s.f, 24, 44))
-    pull = max(0.0, curl(s.f - 2)); s.R("fore_r", 5 * pull); s.R("arm_r", 0, -10 * pull, 4 * pull)
-    s.R("chest", s.T((0, 0), (12, 2.4), (30, .4), (60, 1.6), (90, 0), (99, 0)))
-    s.R("shoulder_l", 0, 0, 6 * bump(s.f, 20, 60))
+    """Hand it over: the open hand comes up to the board, snaps shut and is pulled in, twice. The fingers never bend - the open hand
+    and the fist are two drawings, cut on the fastest frame of the grab (owner: "his fingers get messed up a lot and twist")."""
+    s.alive(.6)
+    f, T = s.f, s.T
+    s.arm("open", 3, 78, (6, 4)); s.arm("fist", 3, 78, (0, 0), extra=0.0)
+    # out to the reels / shut and in to his chest: one drive for both drawings, so the arm goes on through the cut
+    out = T((0, 0), (17, 0), (22, -.15), (26, 1), (28, .5), (32, -.85), (36, -.7), (41, .4), (45, .85), (49, 1), (52, .3), (56, -1.05), (61, -.85), (72, -.8), (79, 0), (99, 0))
+    for a in ("open", "fist"):
+        s.R(a + "_f", -16 * out)
+        s.R(a + "_h", T((0, 0), (17, 0), (22, 10), (26, -16), (28, 6), (32, 13), (38, 8), (42, -12), (46, 5), (49, -14), (52, 6), (56, 15), (62, 8), (74, 4), (80, 0), (99, 0)))
+    s.R("arm_r", 0, 30 * out, 12 * abs(out) + 8 * out)
+    s.R("shoulder_r", 0, 0, 5 * out)
+    s.R("chest", T((0, 0), (12, 2.0), (26, -1.8), (33, 2.4), (44, -1.6), (49, -2.0), (57, 3.0), (74, 1.4), (90, 0), (99, 0)))
+    s.R("hips", 0, T((0, 0), (20, 0), (27, 7), (34, -6), (48, 7), (57, -8), (76, 0), (99, 0)))
+    s.R("shoulder_l", 0, 0, 7 * bump(f, 18, 62))
+    s.head(T((0, 0), (14, 2), (26, -4), (33, 5), (47, -4), (56, 7), (66, 5), (80, 0), (99, 0)), T((0, 0), (26, 8), (34, -4), (48, 8), (57, -6), (76, 0), (99, 0)))
 
 
 @clip("stare", 118, tracks=("head", "brutus"), att={"head": [(0, "look"), (15, "away"), (76, "front")], "bhead": [(0, "scowl"), (6, "glance"), (58, "smug"), (100, "scowl")]})
@@ -365,8 +364,8 @@ def mug(s):
     s.alive(.6)
     s.arm("mug", 2, 124, (-6, 12))
     sw, dr = hold(f, 18, 24, 38, 44), s.T((0, 0), (46, 0), (57, 1), (79, 1), (88, 0), (149, 0))
-    s.R("mug_f", 6 * hold(f, 8, 16, 118, 126) + 5 * math.sin(2 * math.pi * f / 15) * sw + s.T((0, 0), (44, 0), (48, -8), (58, 6), (64, 9), (78, 11), (88, 2), (94, -3), (102, 0), (149, 0)))
-    s.R("mug_h", 9 * math.sin(2 * math.pi * (f - 3) / 15) * sw + s.T((0, 0), (46, 0), (58, 20), (64, 27), (78, 36), (88, 4), (94, -4), (102, 0), (149, 0)))
+    s.R("mug_f", 6 * hold(f, 8, 16, 118, 126) + 5 * math.sin(2 * math.pi * f / 15) * sw + s.T((0, 0), (44, 0), (48, -8), (58, 16), (64, 23), (78, 32), (88, 3), (94, -4), (102, 0), (149, 0)))      # (tipped with the forearm, not the wrist)
+    s.R("mug_h", 9 * math.sin(2 * math.pi * (f - 3) / 15) * sw + s.T((0, 0), (46, 0), (58, 10), (64, 13), (78, 15), (88, 3), (94, -3), (102, 0), (149, 0)))
     gulp = bump(f, 60, 67) + bump(f, 67, 74) + bump(f, 74, 80)
     s.head(s.T((0, 0), (46, -2), (58, 10), (78, 18), (88, -4), (96, 2), (108, 0), (149, 0)) + 2 * gulp, s.T((0, 0), (58, -4), (78, -10), (90, 0), (149, 0)), 4 * gulp)
     s.R("chest", s.T((0, 0), (48, -1), (60, 3), (78, 5.4), (88, -2), (98, 0), (149, 0)), 0, 3 * gulp); s.R("belly", 0, 0, 3 * gulp, 1 + .02 * gulp, 1)
@@ -502,24 +501,24 @@ def g_smoke(s):
 def flick(name, R, hold_at, hop, n, doc):
     """The coin off his thumb (the act of 2026-12-14, back and refined; owner: "u could see him flick the coin in his hand").
     R: the frame it leaves; hold_at: from where the hand stands still, clear of his beard; hop: [(frame, height)] of the coin's
-    little bounces on the thumb. Then the thumb is cocked under it, the snap is one frame, and his chin follows it up."""
+    little bounces on the thumb. Then his fist drops to load it, the snap is one frame - the thumb tucked, the thumb up: two
+    drawings, nothing in the hand bends - and his chin follows it up."""
     @clip(name, n, tracks=("santa", "head"), release=[R], cut=4, snap={R: {0: .72, 1: .15}},
           att={"hand": [(0, "belly"), (4, "hold"), (R, "flick"), (R + 23, "belly")], "head": [(0, "look")]})
     def act(s):
         f, T, z = s.f, s.T, n - 1
         s.alive(.3)
-        c = R - 5                                                     # the thumb goes under it
+        c = R - 5                                                     # his fist drops to load it
         s.R("belly_f", T((0, 0), (2, 7), (4, -56), (7, -78), (R + 20, -78), (R + 23, -56), (R + 28, 7), (R + 33, 0), (z, 0)))
-        s.R("fore_r", T((0, 72), (4, 54), (7, 9), (hold_at, -7), (hold_at + 2, -4), (c, -4), (R - 1, 0), (R, -8), (R + 2, -13), (R + 5, -7), (R + 16, -7), (R + 23, 52), (R + 26, 76), (z, 76)))
-        s.R("hand_r", T((0, 12), (4, 12), (hold_at, -4), (hold_at + 3, 0), (c, 0), (R - 1, 9), (R, -7), (R + 1, -12), (R + 5, -4), (R + 14, -3), (R + 21, 8), (z, 0)))
+        s.coin_arm(T((0, 72), (4, 54), (7, 9), (hold_at, -7), (hold_at + 2, -4), (c, -4), (R - 1, 0), (R, -8), (R + 2, -13), (R + 5, -7), (R + 16, -7), (R + 23, 52), (R + 26, 76), (z, 76)),
+                   T((0, 12), (4, 12), (hold_at, -4), (hold_at + 3, 0), (c, 0), (R - 1, 9), (R, -7), (R + 1, -12), (R + 5, -4), (R + 14, -3), (R + 21, 8), (z, 0)))
         s.R("arm_r", 0, T((0, 0), (4, 0), (hold_at, 40), (c, 40), (R - 1, 40), (R + 2, 48), (R + 14, 40), (R + 26, 0), (z, 0)),
             T((0, -6), (2, -10), (4, 6), (hold_at - 1, 58), (hold_at + 2, 50), (c, 50), (R - 1, 24), (R, 74), (R + 2, 96), (R + 6, 84), (R + 14, 66), (R + 23, 8), (R + 28, -6), (z, 0)))
         s.R("shoulder_r", 0, 0, T((0, 0), (hold_at, 11), (c, 9), (R - 1, 2), (R + 2, 19), (R + 12, 10), (R + 26, 0), (z, 0)))
         # the coin: up off the thumb and down on it again, the hand giving under it as it lands
         up = max(0.0, max([h * (1 - ((f - t) / w) ** 2) for t, h, w in hop if abs(f - t) < w] or [0.0]))
         give = sum(bump(f, t + w - 1, t + w + 4) for t, h, w in hop) - .7 * sum(bump(f, t - w - 3, t - w + 1) for t, h, w in hop)
-        s.R("tcoin", sum(9 * math.sin(math.pi * (f - t) / w) * (abs(f - t) < w) for t, h, w in hop), 0, up); s.R("arm_r", 0, 0, -5 * give); s.R("thumb_t", -3 * give)
-        s.R("thumb_t", T((0, 0), (c, 0), (R - 2, 10), (R - 1, 13), (R, -14), (R + 2, 6), (R + 4, -2.6), (R + 7, .8), (R + 11, 0), (z, 0)))
+        s.R("tcoin", sum(9 * math.sin(math.pi * (f - t) / w) * (abs(f - t) < w) for t, h, w in hop), 0, up); s.R("arm_r", 0, 0, -5 * give)
         k = T((0, .02), (R - 1, .02), (R, .75), (R + 1, 1.12), (R + 3, 1), (R + 4, .02), (z, .02))
         s.R("ting", 0, 0, 0, k, k)
         # the rest of him: a look at the coin, down into his heels, up with it
@@ -545,11 +544,10 @@ def flip(s):
     f, T = s.f, s.T
     s.alive(.4)
     s.R("belly_f", T((0, 0), (2, 7), (4, -56), (7, -78), (74, -78), (84, -34), (90, 10), (96, -2), (100, 6), (106, 0), (117, 0)))
-    s.R("fore_r", T((0, 72), (4, 54), (7, 9), (9, -7), (11, -4), (16, 0), (17, -8), (19, -13), (22, -7), (40, -5), (117, -5)))
-    s.R("hand_r", T((0, 12), (4, 12), (9, -4), (12, 0), (16, 9), (17, -7), (18, -12), (22, -4), (36, -2), (40, 6), (117, 0)))
+    s.coin_arm(T((0, 72), (4, 54), (7, 9), (9, -7), (11, -4), (16, 0), (17, -8), (19, -13), (22, -7), (40, -5), (117, -5)),
+               T((0, 12), (4, 12), (9, -4), (12, 0), (16, 9), (17, -7), (18, -12), (22, -4), (36, -2), (40, 6), (117, 0)))
     s.R("arm_r", 0, T((0, 0), (4, 0), (8, 40), (36, 40), (40, 34), (50, 20), (64, -6), (84, -4), (96, 0), (117, 0)),
         T((0, -6), (4, 6), (7, 58), (10, 50), (13, 50), (16, 24), (17, 74), (19, 92), (24, 74), (34, 70), (38, 96), (40, 104), (42, 40), (46, 54), (54, 50), (66, 12), (84, -8), (96, 0), (117, 0)))
-    s.R("thumb_t", T((0, 0), (12, 0), (15, 10), (16, 13), (17, -14), (19, 6), (21, -2.6), (24, .8), (28, 0), (117, 0)))
     k = T((0, .02), (16, .02), (17, .75), (18, 1.12), (20, 1), (21, .02), (117, .02)); s.R("ting", 0, 0, 0, k, k)
     # caught: the fist closes on it, comes down with it, turns over, goes in under the lapel
     s.R("fist_f", T((0, -5), (40, -5), (42, 6), (46, 2), (54, 8), (64, 62), (70, 96), (74, 100), (84, 74), (117, 74)))
@@ -568,8 +566,8 @@ def toss_many(s):
     """A fistful: weighed twice, wound up from the knees, lobbed underhand."""
     s.alive(.2)
     s.R("belly_f", s.T((0, 0), (1, 6), (3, -56), (6, -78), (39, -78), (42, -56), (47, 7), (52, 0), (55, 0)))
-    s.R("fore_r", s.T((0, 72), (3, 53), (5, 10), (7, 15), (9, 5), (12, 14), (15, 40), (17, 47), (19, 20), (21, -10), (24, -24), (55, -24)))
-    s.R("hand_r", s.T((0, 0), (6, 4), (11, 3), (14, 14), (17, 24), (19, 8), (21, -14), (24, -24), (55, -24)))
+    s.coin_arm(s.T((0, 72), (3, 53), (5, 10), (7, 15), (9, 5), (12, 14), (15, 40), (17, 47), (19, 20), (21, -10), (24, -24), (55, -24)),
+               s.T((0, 0), (6, 4), (11, 3), (14, 14), (17, 24), (19, 8), (21, -14), (24, -24), (55, -24)), ("many",))
     s.R("open_f", s.T((0, 10), (19, 14), (21, -4), (24, -24), (29, -15), (36, -13), (42, 59), (45, 84), (55, 84))); s.R("open_h", s.T((0, 0), (20, 14), (24, -18), (30, 5), (38, 0), (55, 0)))
     s.R("arm_r", 0, s.T((0, 0), (11, 0), (15, -22), (17, -30), (21, 36), (24, 50), (32, 20), (44, 0), (55, 0)),
         s.T((0, -20), (4, 4), (7, -10), (9, 8), (12, -8), (15, -48), (17, -60), (19, -20), (21, 36), (24, 62), (30, 40), (42, -8), (50, 0), (55, 0)))

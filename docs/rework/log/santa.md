@@ -92,6 +92,24 @@ motion and meshes 1.9 MB (were 0.9). An outfit 1.1-1.3 MB, fetched when its worl
 - Cost (his rig alone, CPU slowed 4x, four interleaved pairs on a quiet machine, ms a second): idle 56 -> 59, big win 77 -> 79, the longer
   toss 64 -> 74. All his files together 27.4 -> 26.1 MB.
 
+## 4d. Round four (his fingers)
+- Owner: "his fingers get messed up a lot and twist". Measured with the new `check_bend.py` (how far each triangle of a hand turns and
+  stretches against the hand as a whole): up to 47 degrees, triangles turned inside out, worst in the beckon, the flick and the handful.
+- Why: finger, thumb, forearm and hand bones all pulled at one flat drawing. A finger drawn in one pose has no other side to show, so
+  any bend of more than a few degrees folds the ink. All those bones and their springs are gone. A hand is ONE RIGID DRAWING on a
+  wrist bone; a new pose is a new drawing, swapped on one frame under a smear.
+- Count the digits of every drawing: the coin fists had a sixth finger, painted by the generator. hold, flick and many are now his old
+  fist from the wrist up, set on the lighter arm's watch, forearm and sleeve (`hands.coin_hand`, `five`).
+- What moves by itself inside a hand is a piece of its own (`hands.LOOSE`): the bell cord's end, the lighter's flame. Shrunk to
+  nothing inside the hand's mesh, the flame left a torn red sliver over the wick.
+- The cuff turns with the forearm, stiff; bending through the fur tore it. The whip's fist no longer hangs on the chain's bones.
+- "Come here" is now open hand, fist, open hand, fist. The mug tips from the elbow, the wrist adds 15 degrees at most.
+- Outfits: a sleeve drawn wider than the coat's (snow) was cut off straight by the piece's box; `cut_acts.within` trims it to the coat's
+  round outline and inks the edge again.
+- Now: every raised hand turns 2.3 degrees at most against itself. The whip's arm still folds behind the blow (25 degrees, bonus 15,
+  under the smear). 117 cuts, none sharp; sizes and wrists ok. Looked at frame by frame in all four outfits with `hand_strip.py`
+  (no browser) and `strip.py` (the real player).
+
 ## 5. Notes for the other streams
 - Hooks (frontend/santaplay.js): `lighter(cell)`, `cracker(cell, gold)`, `draw()` then `smoke({x, y, w, h})` (window px), `cue(nextEvent)`,
   `at(cell)`, `column(r)`, `spin()`, `tier(0..2)`, `react(kind)`. A promise resolves at the contact; null means "use your own wait".

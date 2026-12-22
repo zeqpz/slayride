@@ -25,20 +25,18 @@ except ImportError:                      # (inside Blender: only the map is want
 
 PAD = 220                               # room round a sheet, so a turned-over drawing never meets its neighbour
 INK = np.array((20, 10, 10), np.float32)
-FLIP = {"a_light": 742, "a_rope": 1310, "a_cigar": 208, "a_mug": 1184, "a_list": 134, "a_coin": 1256}     # about this x (the cuff's middle)
+FLIP = {"a_light": 742, "a_rope": 1310, "a_cigar": 208, "a_mug": 1184, "a_list": 134, "a_coin": 1256, "a_hold": 742, "a_flick": 742, "a_many": 742}     # about this x (the cuff's middle)
 # The size of a hand, comparably: the row of its four fingers (or as many as show), outline to outline, by the number of fingers -
 # read off the drawings by eye on a 10 px grid (+-2 px): (from, to, fingers), in the drawing's own px. FINGER is that width on the
 # hand that holds the leash; every drawing is scaled to it. A new drawing: measure it, add it here, run check_hands.py.
 ROW = {"a_fist": ((1172, 583), (1333, 640), 4), "a_point": ((1172, 583), (1333, 640), 4), "a_rope": ((1178, 140), (1342, 90), 4), "a_open": ((735, 610), (868, 690), 4),
        "a_list": ((207, 520), (352, 530), 4), "a_mug": ((1275, 107), (1280, 232), 3), "a_light": ((880, 115), (895, 240), 3), "a_belly": ((100, 215), (205, 315), 4),
        "a_watch": ((700, 37), (592, 165), 4), "a_coin": ((1268, 498), (1284, 538), 1), "a_cigar": ((203, 575), (243, 592), 1), "l_pull": ((950, 565), (905, 735), 4),
-       "a_hold": ((768, 400), (905, 335), 4), "a_flick": ((775, 365), (925, 330), 4), "a_many": ((763, 380), (915, 345), 4), "own": ((727, 345), (900, 300), 4),
+       "a_hold": ((768, 400), (905, 335), 4), "a_flick": ((775, 365), (925, 330), 4), "a_many": ((763, 380), (915, 345), 4),
        "arm_l": ((18, 975), (118, 925), 4)}
 row = lambda n: math.dist(*ROW[n][:2]) / ROW[n][2]
 FINGER = row("arm_l")
 SIZE = {n: round(FINGER * 1.03 / row(n), 3) for n in ROW if n != "arm_l"}          # art px to a px of the drawing, at the hand
-HELD = round((SIZE["a_hold"] + SIZE["a_flick"] + SIZE["a_many"]) / 3, 3)   # hold, flick and many are one hand: one scale
-CUFF = .84                              # the master's own fur cuff, round a narrower arm
 WHIP_CHAIN = (-10, 26)                  # the chain in the whip painting comes down with the fist (sheet px)
 WHIP_LINK = 74                          # a bone of the chain he cracks, art px
 
@@ -279,6 +277,10 @@ def d_point(a, sheet):
     return over(fin, body)
 
 
+FLAME = [(622, -60), (690, -60), (690, 66), (678, 78), (632, 78), (622, 66)]     # the lighter's, down to the chimney (sheet px, turned over)
+LOOSE = {"a_rope": "a_cord", "a_light": "a_flame"}                                # what moves by itself is a piece of its own
+
+
 def d_rope(a, sheet):
     """Turned over, his fist; the cord not: its loose end at his side of the hand, its long end to the reels."""
     ax = FLIP["a_rope"]
@@ -294,7 +296,19 @@ def d_rope(a, sheet):
     cord = over(moved(cut(cord, poly_mask(a.shape, [(1330, 60), (1428, 60), (1414, 190), (1330, 190)], .6)), [[1, 0, -45], [0, 1, -15]]), cord)       # (a twist more of it: it goes on under his little finger)
     long = moved(cord, turn(0, 1, (1345, 108), CORD_AT))
     loose = moved(cut(a, mt), turn(0, 1, (1192, 158), (2 * ax - 1332, 108)))
-    return over(over(over(loose, fist), long), top)
+    if sheet.get("part") == "loose":                                  # (it swings: a piece of its own, or it drags the sleeve's fur with it)
+        return loose
+    fist = over(over(fist, long), top)
+    return over(loose, fist) if sheet.get("part") == "whole" else fist
+
+
+def d_light(a, sheet):
+    """Turned over; the flame a piece of its own: shrunk to nothing inside the drawing it left a torn tongue over the wick."""
+    a = flip_x(a, FLIP["a_light"])
+    if sheet.get("part") == "whole":
+        return a
+    m = poly_mask(a.shape, FLAME, .5)
+    return cut(a, m) if sheet.get("part") == "loose" else stroke(cut(a, 1 - m), [(638, 80), (672, 80)], 4)
 
 
 def d_cigar(a, sheet):
@@ -352,28 +366,20 @@ def d_pull(a, sheet):
     return o
 
 
-DRAW = {"l_pull": d_pull, "a_fist": d_fist, "a_open": d_open, "a_point": d_point, "a_rope": d_rope, "a_cigar": d_cigar, "a_belly": d_belly}
+DRAW = {"l_pull": d_pull, "a_light": d_light, "a_fist": d_fist, "a_open": d_open, "a_point": d_point, "a_rope": d_rope, "a_cigar": d_cigar, "a_belly": d_belly}
 
 
-def drawing(name, own, one, other):
+def drawing(name, own, one, other, part=None):
     """One forearm drawing put right: a padded sheet with only it on. own: the drawing as cut from its sheet; one(name) /
-    other(sheet, name): another drawing, from this sheet or another."""
+    other(sheet, name): another drawing, from this sheet or another; part: "loose" (LOOSE) / "whole"."""
     a = pad(own)
     if name in DRAW:
-        return DRAW[name](a, {"one": one, "other": other})
+        return DRAW[name](a, {"one": one, "other": other, "part": part})
     return flip_x(a, FLIP[name]) if name in FLIP else a
 
 
 def flip_pt(name, x):
     return 2 * FLIP[name] - x if name in FLIP else x
-
-
-def cuff(pic, box):
-    """The master's own cuff (the raised hand's: own, hold, flick, many) drawn in round the narrower forearm."""
-    cx, cy = 862, 612
-    M = np.array([[CUFF, 0, cx + (box[0] - cx) * CUFF], [0, CUFF, cy + (box[1] - cy) * CUFF]])
-    b = [math.floor(M[0][2]) - 1, math.floor(M[1][2]) - 1, math.ceil(box[2] * CUFF) + 3, math.ceil(box[3] * CUFF) + 3]
-    return lay(pic, M, None, b), b
 
 
 # ------------------------------------------------------------------ the coin on his thumb
@@ -438,6 +444,10 @@ def painting(name, a):
     # (where the chain lay against his fingers their outline had been the chain's: drawn again)
     near = M @ (938, 118, 1)
     turned = ink_edge(biggest(turned), poly_mask(p.shape, [(near[0] + 24 * math.cos(t), near[1] + 24 * math.sin(t)) for t in np.linspace(0, 6.28, 24)], 2), 5)
+    # (his thumb's end had been the chain's edge too: rounded off, its outline drawn again)
+    tip = curve([(937, 161), (942, 168), (949, 175), (957, 179), (965, 178), (973, 181), (978, 189), (981, 201)])
+    turned = cut(turned, 1 - poly_mask(p.shape, np.vstack([tip, [(1030, 201), (1030, 150), (941, 157)]]), .5))
+    turned = stroke(turned, tip, 4)
     rest = cut(p, 1 - m)
     ch = cut(p, poly_mask(p.shape, chain, .6))
     ch = moved(ch, [[1, 0, WHIP_CHAIN[0]], [0, 1, WHIP_CHAIN[1]]])
@@ -445,3 +455,60 @@ def painting(name, a):
     # the band lies over the wrist: what of it the fist covers comes back on top
     band = cut(p, poly_mask(p.shape, [(838, 196), (858, 190), (866, 214), (884, 234), (908, 248), (936, 256), (932, 300), (870, 300), (836, 240)], .7) * (1 - m))
     return over(over(over(rest, ch), turned), band)[PAD:-PAD, PAD:-PAD]
+
+
+# ------------------------------------------------------------------ the coin hands: hold, flick, many
+# The master's own raised forearm (big lobes of muscle that read as a second row of fingers) and the old snap's sixth finger are gone:
+# the fists are kept from the wrist up and stand on the lighter hand's watch, forearm and sleeve, so they are one arm with the rest.
+# Nothing inside them bends: the thumb goes from tucked to up by a change of drawing (owner: "his fingers get messed up a lot and twist")
+FIST_AT, FIST_TO, FIST_TURN = (856.0, 446.0), (716.0, 277.0), -3.0     # the wrist of the old fist (art px) -> of the lighter's arm (its sheet's px); deg clockwise
+WRIST_IN = (388.0, 448.0, .86)                                           # the old wrist is thicker than that watch: drawn in from here to here, to this
+FIST = [(700, 150), (1060, 150), (1060, 404), (921, 409), (918, 420), (912, 434), (897, 443), (880, 446), (868, 456), (861, 477), (845, 479), (820, 470), (800, 455), (792, 446), (740, 446), (700, 420)]
+MANY = ([(1010, 400), (1010, 440), (940, 440), (921, 405)], [(740, 400), (795, 410), (793, 446), (789, 456), (782, 470), (740, 470)])      # (two coins falling past the watch)
+WATCH_UP = [(480, 274), (654, 274), (664, 278), (680, 283), (686, 279), (692, 271), (702, 265), (720, 262), (734, 265), (746, 259), (755, 250), (759, 241), (764, 236), (920, 236), (920, 680), (480, 680)]
+SIXTH = [(740, 240), (862, 240), (858, 298), (838, 308), (827, 315), (824, 321), (818, 325), (807, 327), (800, 331), (796, 338), (793, 343), (786, 342), (778, 346), (740, 350)]
+
+
+def fist_k():
+    return row("a_light") / ((row("a_hold") + row("a_flick") + row("a_many")) / 3)
+
+
+def fist_to(x, y):
+    """A point of the old fists (art px) -> where it is on the new drawings (sheet px)."""
+    y0, y1, s = WRIST_IN
+    x = FIST_AT[0] + (np.asarray(x, float) - FIST_AT[0]) * (1 - (1 - s) * smooth((np.asarray(y, float) - y0) / (y1 - y0)))
+    c, n = math.cos(math.radians(FIST_TURN)) * fist_k(), math.sin(math.radians(FIST_TURN)) * fist_k()
+    dx, dy = x - FIST_AT[0], np.asarray(y, float) - FIST_AT[1]
+    return FIST_TO[0] + c * dx - n * dy, FIST_TO[1] + n * dx + c * dy
+
+
+def fist_lay(a, shape):
+    """The old art canvas carried onto the new sheet by fist_to()."""
+    k = fist_k(); c, n = math.cos(math.radians(FIST_TURN)) / k, math.sin(math.radians(FIST_TURN)) / k
+    Y, X = np.mgrid[0:shape[0], 0:shape[1]].astype(np.float64); dx, dy = X - PAD - FIST_TO[0], Y - PAD - FIST_TO[1]
+    x, y = FIST_AT[0] + c * dx + n * dy, FIST_AT[1] - n * dx + c * dy
+    y0, y1, s = WRIST_IN
+    x = FIST_AT[0] + (x - FIST_AT[0]) / (1 - (1 - s) * smooth((y - y0) / (y1 - y0)))
+    p = a.astype(np.float32).copy(); p[..., :3] *= p[..., 3:] / 255
+    o = np.clip(cv2.remap(p, (x + PAD).astype(np.float32), (y + PAD).astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT), 0, 255)
+    o[..., :3] = np.where(o[..., 3:] > .5, np.minimum(255, o[..., :3] * 255 / np.maximum(o[..., 3:], .5)), 0)
+    return o.astype(np.uint8)
+
+
+def five(a):
+    """The snapped hand without the sixth finger that stood behind it; the two tips it came out from behind get their outline back."""
+    a = cut(a, 1 - poly_mask(a.shape, SIXTH, .5))
+    a = stroke(a, curve([(778, 357), (783, 352), (790, 349), (797, 352), (801, 357)]), 4)
+    return stroke(a, curve([(800, 353), (802, 343), (808, 336), (816, 333), (824, 336), (828, 342)]), 4)
+
+
+def coin_hand(name, a, light):
+    """name: a_hold / a_flick / a_many; a: the old forearm on the art canvas; light: the lighter hand's drawing, padded."""
+    a = pad(a)
+    m = poly_mask(a.shape, FIST, .6)
+    if name == "a_many":
+        m = np.maximum(m, np.maximum(poly_mask(a.shape, MANY[0], .6), poly_mask(a.shape, MANY[1], .6)))
+    a = cut(five(a) if name == "a_flick" else a, m)
+    a = ink_edge(a, poly_mask(a.shape, [(700, 418), (1000, 396), (1000, 500), (700, 500)], 3), 3.5)       # (its sides at the wrist were the old watch's)
+    hand = fist_lay(a, light.shape)
+    return over(hand, cut(light, poly_mask(light.shape, WATCH_UP, .6)))

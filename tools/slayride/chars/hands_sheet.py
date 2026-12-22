@@ -31,7 +31,6 @@ ROWS = [
     ("a_coin", "mega", 128, 131, R, "back", "viewer's left", "watch face", "a LEFT hand"),
     ("a_mug", "mug", 30, 30, R, "back", "viewer's left", "watch face", "a LEFT hand"),
     ("a_list", "list", 60, 60, R, "back, fingers down", "viewer's right", "watch face", "a LEFT hand, its ticks mirrored"),
-    ("own", "beckon", 40, 40, R, "back", "viewer's left", "watch face", "size only"),
     ("a_hold", "toss", 8, 16, R, "back", "viewer's left", "watch face", "size only"),
     ("a_flick", "toss", 16, 26, R, "back", "viewer's left", "watch face", "size only"),
     ("a_many", "toss_many", 9, 9, R, "back", "viewer's left", "watch face", "size only"),
@@ -71,7 +70,7 @@ def shoot(root, frames):
             sys.exit("the rig never came up: " + str(b.js("__errs")))
         for n, clip, f in frames:
             r = b.js("""(()=>{const n=%s;P.only(null);if(!P.pose(%s,%d))return null;const u=P.canvas.toDataURL('image/png');let c=null;
-              if(!n.startsWith('p_')){const mine=P.man.parts.filter(p=>!p.sm&&(n==='arm_l'?p.tex==='arm_l':n==='own'?/^(fore_r|f_)/.test(p.tex):p.tex===n)).map(p=>p.name||p.tex);
+              if(!n.startsWith('p_')){const mine=P.man.parts.filter(p=>!p.sm&&(n==='arm_l'?p.tex==='arm_l':p.tex===n)).map(p=>p.name||p.tex);
                 P.only(mine);P.pose(%s,%d);const W=P.canvas.width,H=P.canvas.height,k=document.createElement('canvas');k.width=W>>2;k.height=H>>2;const g=k.getContext('2d',{willReadFrequently:true});g.drawImage(P.canvas,0,0,k.width,k.height);
                 const d=g.getImageData(0,0,k.width,k.height).data;let a=1e9,b=1e9,x=0,y=0;for(let j=0;j<k.height;j++)for(let i=0;i<k.width;i++)if(d[(j*k.width+i)*4+3]>244){a=Math.min(a,i);x=Math.max(x,i);b=Math.min(b,j);y=Math.max(y,j)}c=[a*4,b*4,x*4,y*4];P.only(null)}
               return [u,c]})()""" % (json.dumps(n), json.dumps(clip), f, json.dumps(clip), f))
@@ -112,7 +111,7 @@ def main():
         F, B = ImageFont.truetype("arial.ttf", 17), ImageFont.truetype("arialbd.ttf", 19)
     except OSError:
         F = B = ImageFont.load_default()
-    drawn = {"own": 1.0, "a_hold": 1.0, "a_flick": 1.0, "a_many": 1.0, "l_pull": 1.24, "a_point": 1.06}
+    drawn = {"a_hold": 1.0, "a_flick": 1.0, "a_many": 1.0, "l_pull": 1.24, "a_point": 1.06}
     rows, W = [], 4 * CW * 0 + (CW + CW * 3) * (2 if old else 1) + 330
     for n, clip, f0, f1, who, side, thumb, wrist, was in ROWS:
         im = Image.new("RGB", (W, CH * 3 + 6), (30, 26, 48)); d = ImageDraw.Draw(im); x = 0
@@ -124,7 +123,7 @@ def main():
         t = [(n, B), (who, F), ("to us: " + side, F), ("thumb: " + thumb, F), ("wrist: " + wrist, F), ("was: " + was, F)]
         if n in HN.ROW:
             v0 = HN.row(n) * (1.0 if n == "arm_l" else drawn.get(n, 1.2)) / HN.FINGER
-            v1 = 1.0 if n == "arm_l" else HN.row(n) * (HN.HELD if n in ("a_hold", "a_flick", "a_many") else HN.SIZE[n]) / HN.FINGER
+            v1 = 1.0 if n == "arm_l" else HN.row(n) * (HN.SIZE["a_light"] * HN.fist_k() if n in ("a_hold", "a_flick", "a_many") else HN.SIZE[n]) / HN.FINGER
             t.append((f"size against the leash hand: {v0:.2f} -> {v1:.2f}", F))
         for i, (s, ft) in enumerate(t):
             d.text((x + 12, 12 + 34 * i), s, font=ft, fill=(255, 230, 90) if ft is B else (240, 238, 250))
