@@ -11,6 +11,7 @@
 //                       knows a round early calls it early: a replay's card, a round the wallet still holds open, the spin itself
 //   Warm.screen(name)   Promise: a full screen's pictures decoded, and held until Warm.let(name): "snowed" | "naughty" |
 //                       "stash" (the bonus's title screen) and "win" (the win screens). A phone lets go of them after use
+//   Warm.ice(i)         the win figure stands in iceberg i now: the next one is decoded, a phone lets go of the last
 // How to find what is missing: tools/slayride/qa/trace_perf.py OUT SCENE after=8921 --shaders.
 (function () {
   "use strict";
@@ -104,10 +105,25 @@
   const digits = s => [...s].map(c => `assets/num/${c === "." ? "dot" : c === "," ? "comma" : c === "$" ? "dollar" : c}.webp`);
   const KIND = { snowed: "premium", naughty: "midnight", stash: "fillup" };
   const list = name => {
-    if (name === "win") return ["big_win", "mega_win", "xtreme_win", "total_win"].map(n => `assets/${n}.webp`).concat(["burst_wide", "burst_tall", "berg_1", "berg_2", "berg_3"].map(n => `assets/win/${n}.webp`), digits("0123456789.,$x"));
+    if (name === "win") return ["big_win", "mega_win", "xtreme_win", "total_win"].map(n => `assets/${n}.webp`).concat(["burst_wide", "burst_tall"].map(n => `assets/win/${n}.webp`), digits("0123456789.,$x"));
     const K = typeof BONUS_KINDS !== "undefined" && BONUS_KINDS[KIND[name]]; if (!K) return [];
     return [K.logo, `assets/list/paper_${innerWidth < innerHeight * .9 ? "square" : "wide"}.webp`, "assets/win/berg_1.webp"].concat(glyphs(["You won", K.noSpins ? "3 spins to fill the stash" : "Free spins"]), K.noSpins ? [] : digits("0123456789"));
   };
+  // The icebergs a figure grows through (index.html numPlate, ICE): how far it will get is known from the win it counts to. The
+  // desktop has all of them decoded before the count; a phone has them fetched, and decoded one ahead of the one it stands in.
+  const bergs = new Map(); let iceTo = 2;
+  const berg = i => { let b = bergs.get(i); if (!b) { b = new Image(); b.src = `assets/win/berg_${i + 1}.webp`; bergs.set(i, b); } return b; };
+  const inIce = i => { const b = berg(i); return b.decode ? b.decode().catch(() => {}) : Promise.resolve(); };
+  function iceFor(x) {                                                    // (a numeral is at most .84 of the face's height wide)
+    let n = 2; try { n = ICE.findIndex(b => b.shape >= .84 * fmt(x * bet()).length); if (n < 0) n = ICE.length - 1; } catch (e) { /* three will do */ }
+    iceTo = Math.max(1, n); const all = [...Array(iceTo + 1).keys()];
+    if (!MOB) return Promise.all(all.map(inIce));
+    all.forEach(berg); return Promise.all([inIce(0), inIce(1)]);
+  }
+  function ice(i) {                                                       // the figure stands in this one now
+    if (i < iceTo) inIce(i + 1); else iceTo = i;
+    if (MOB) for (const k of [...bergs.keys()]) if (k < i) bergs.delete(k);
+  }
   function screen(name) {
     let h = held.get(name);
     if (!h) {
@@ -116,7 +132,7 @@
     }
     return h.p;
   }
-  const letGo = name => { held.delete(name); };
+  const letGo = name => { held.delete(name); if (name === "win") bergs.clear(); };
   document.addEventListener("world:will", e => { const w = e.detail.to; if (KIND[w]) e.detail.wait(screen(w)); });
   document.addEventListener("world:did", e => { for (const w in KIND) if (w !== e.detail.to || MOB) letGo(w); });
 
@@ -137,11 +153,11 @@
     const names = parts(evs, x), bonus = (evs || []).find(e => e.type === "enterBonus");
     rush = true;
     const all = [startSwatches()].concat(names.map(n => FX.part(n, true)));
-    if (names.includes("big")) all.push(screen("win"));
+    if (names.includes("big")) all.push(screen("win"), iceFor(x));
     if (bonus && window.WorldTrans) WorldTrans.early(World.of(bonus.reason || "premium"));   // (its title screen too: early() asks for it)
     return Promise.all(all).catch(() => {});
   }
 
-  window.Warm = { get swatches() { return startSwatches(); }, round, screen, let: letGo, upTo };
+  window.Warm = { get swatches() { return startSwatches(); }, round, screen, ice, let: letGo, upTo };
   if (window.Ident) Ident.still.then(() => wait(0)).then(startSwatches).then(() => FX.part("act"));   // (and a paid cluster's show, which needs no picture)
 })();

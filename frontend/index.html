@@ -8585,6 +8585,7 @@ function numPlate(el) {
   el._w = w; el._crag = h * ((t + m) / 2 - .3) - fig.offsetTop - fig.offsetHeight / 2;
   if (el.parentNode) el.parentNode.style.setProperty("--crag", el._crag.toFixed(1) + "px");
   if (el._berg !== undefined && el._berg !== i && !REDUCED_MOTION) { el.classList.remove("crack"); restyle(el); el.classList.add("crack"); }   // a longer one breaks out of the last
+  if (el._berg !== i && window.Warm && el.classList.contains("twamount")) Warm.ice(i);
   el._berg = i;
 }
 function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", underBlack = null) {
