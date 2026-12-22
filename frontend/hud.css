@@ -221,7 +221,9 @@ html.mob :is(#audioBtn, #autoBtn, #betDown)::after { bottom: min(0px, 100% - var
 .spinwrap.held:not(.auto) .hb-cap { transform: translateY(.4%); }                /* a round is playing: the key stays down until it is over */
 .hb-stopsq { left: 50%; top: 49.6%; width: 8.6%; aspect-ratio: 1; margin: -4.3% 0 0 -4.3%; border-radius: 24%; background: #fff; opacity: 0; transform: scale(.3); transition: transform .2s var(--press), opacity .12s ease; }
 .spinwrap.auto .hb-stopsq { opacity: 1; transform: none; }            /* auto play is on: the press stops it */
-body.replay .betstep, body.replay .spinwrap { display: none; }     /* the viewer has no spin button and no stake */
+body.replay .betstep { display: none; }                            /* the viewer has no stake to set, and no spin: its place says what this is */
+body.replay .spinwrap { pointer-events: none; } body.replay .spinwrap :is(.spinbtn, .hb-arrow) { visibility: hidden; }
+body.replay .spinwrap::after { content: "REPLAY"; position: absolute; inset: 0; display: grid; place-items: center; font: 700 calc(17px * var(--hs, 1))/1 var(--hud-font); letter-spacing: .08em; text-indent: .08em; color: var(--bar-soft); }
 
 /* ---------- the bonus button, in the corner out of the row ---------- */
 .bonusbtn {
@@ -285,6 +287,7 @@ body.replay .betstep, body.replay .spinwrap { display: none; }     /* the viewer
 .poptitle { margin: 0 0 6px; font: 600 14px/1.2 var(--hud-font); letter-spacing: .16em; text-transform: uppercase; color: var(--bar-soft); }
 .popsub { margin: 0 0 12px; font: 400 13px/1.45 var(--hud-font); color: #fff; }
 .popsub b { font-weight: 700; }
+.hudpop.blunt::after { content: none; }
 .autoopts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
 .autoopts button, #autoYes {
   border: 2.4px solid var(--h-ink); border-radius: 12px; cursor: pointer; font-family: var(--hud-font); color: #fff;

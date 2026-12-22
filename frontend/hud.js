@@ -291,9 +291,11 @@ const HudBar = (() => {
   }
 
   /* ---------- the pop-ups' place ---------- */
-  // Over the tab that opened it, clear of the bar by its pointer's length, pulled back inside the row where the tab stands
-  // at its end; its pointer stays on the tab (--ax). `left` and `bottom` are layout lengths and rects are the screen's, so
-  // they are divided back by the page's --fit. The pop's own size is read off its layout: its rect is mid-swing as it opens.
+  // Its foot on the very key that opened it, its body outward from the bar: from a key at the bar's left end it reaches to the
+  // left, from one at the right end to the right, so it hides neither the figures nor the spin key (a lower key's pop lies over
+  // the key above it). Where the window has no room outside (a phone upright) it stands over the whole bar instead, pulled
+  // back inside the row, and has a pointer only if its key is the upper one. `left` and `bottom` are layout lengths and rects
+  // are the screen's, so they are divided back by the page's --fit; the pop's size is read off its layout (its rect is mid-swing).
   let up = null;
   function place(pop, btn) {
     const row = document.querySelector(".bottom"), frame = document.querySelector(".hudframe");
@@ -301,9 +303,12 @@ const HudBar = (() => {
     up = [pop, btn];
     const rr = row.getBoundingClientRect(), br = btn.getBoundingClientRect(), k = rr.width / Math.max(1, row.offsetWidth) || 1;
     const s = parseFloat(getComputedStyle(pop).scale) || 1, w = pop.offsetWidth, half = w * s * k / 2, mid = br.left + br.width / 2;
-    const lo = rr.left + half + 10 * k, hi = rr.right - half - 10 * k, cx = lo <= hi ? Math.max(lo, Math.min(hi, mid)) : mid;
+    const lo = rr.left + half + 10 * k, hi = rr.right - half - 10 * k, right = mid > rr.left + rr.width / 2, ft = frame.getBoundingClientRect().top;
+    const out = right ? br.left - 4 * k + half : br.right + 4 * k - half, room = right ? out + half < innerWidth - 8 : out - half > 8;
+    const cx = room ? out : lo <= hi ? Math.max(lo, Math.min(hi, mid)) : mid;
     pop.style.left = ((cx - rr.left) / k).toFixed(1) + "px";
-    pop.style.bottom = ((rr.bottom - frame.getBoundingClientRect().top) / k + 14).toFixed(1) + "px";
+    pop.style.bottom = ((rr.bottom - (room ? br.top : ft)) / k + 13).toFixed(1) + "px";
+    pop.classList.toggle("blunt", !room && br.top > ft + br.height * .5);
     pop.style.setProperty("--ax", Math.max(24, Math.min(w - 24, (mid - (cx - half)) / (s * k))).toFixed(1) + "px");
   }
   const again = () => { if (up && !up[0].hidden) place(...up); };
