@@ -92,9 +92,12 @@
      bowl catches at 560, the pull from 640 - the water boils, smoke fills the belly and climbs, the lights run up with it -
      it shoots the number into the lip at 1130 (snow and smoke blown off) and the number is hammered back into place at
      SLAM; it is held; at OUT the glass dips and lifts away, and the number breaks into a small one for each cell.
-     Measures: 1 = 1/240 of the tube's width, x 0 on the axis, y 0 at the lip's top. */
+     It stands inside its own column of the grid, foot to lip and bulb to bulb (owner, 2026-12-22: "the bongs should fit inside
+     the grid row"): the whole drawing is WIDE units across and is scaled to the column's width; TR is the tube's radius (a
+     wider tube than the drawing's 120, so a glass this tall does not turn into a stick), TX what was drawn for 120 is widened by.
+     Measures: x 0 on the axis, y 0 at the lip's top. */
   const LAND = 322, CATCH = 560, PULL = 640, BLOW = 1130, SLAM = 1300;
-  const INK = "#07080f", INKW = 7, TR = 120, BR = 213, WALL = 13, COL = ["r", "g", "y", "b", "w"];
+  const INK = "#07080f", INKW = 7, TR = 150, BR = 213, WALL = 13, WIDE = 452, TX = TR / 120, COL = ["r", "g", "y", "b", "w"];
   const BULB = { r: ["#FF2F36", "#FF8A7E", "#C81722", "#6A1420"], g: ["#2FE83A", "#A6FF9C", "#17A92A", "#14501F"], y: ["#FFC21A", "#FFF0A0", "#E08F00", "#6B4C0C"], b: ["#1E93FF", "#A8DCFF", "#0F62C8", "#12325F"], w: ["#FFFFFF", "#FFFFFF", "#C9CCDC", "#5E6377"] };
   const GLOW = { r: "255,52,44", g: "70,255,86", y: "255,186,46", b: "64,150,255", w: "255,240,214" };
   const paper = (w, h, k, paint) => { const c = FX.canvas(w * k, h * k), g = c.getContext("2d"); g.setTransform(k, 0, 0, k, 0, 0); g.lineJoin = g.lineCap = "round"; paint(g); return c; };
@@ -130,25 +133,26 @@
     g.restore();
   }
   class Bong {
-    // col: the column's box; o: { tube (width of the glass tube, board px), label ("x16" | "MAX"), numW, chip, seed, dir (-1 | 1), k (px a board px), z, lift }
+    // col: the column's box; o: { label ("x16" | "MAX"), numW, chip, seed, dir (-1 | 1), k (px a board px) }
     constructor(host, col, o) {
       this.A = FX.sheets.bong; this.P = FX.sheets.bongpuffs; const all = Object.keys(FX.sheets).filter(n => /^bongsmoke_/.test(n)).sort();
-      const u = this.u = o.tube / 240;                                  // board px a unit
-      this.o = o; this.foot = col.y + col.h + 40 - (o.lift || 0); this.lip = col.y - 34 - (o.lift || 0);
+      const u = this.u = col.w / WIDE; o.tube = u * 240;                // board px a unit (tube: the size its smoke, snow and flakes go by)
+      this.o = o; this.foot = col.y + col.h; this.lip = col.y + 10 * u;
       this.cx = col.x + col.w / 2; const H = this.H = (this.foot - this.lip) / u; this.max = o.label === "MAX"; this.host = host; this.k = o.k; this.out = 1e9;
       const hw = o.tube * 1.42, head = o.tube * 2.1;
       this.box = { x: this.cx - hw, y: this.lip - head, w: hw * 2, h: this.foot - this.lip + head + 26 };
-      this.back = FX.layer(host, this.box, o.k, 7 + (o.z || 0), "bong"); this.front = FX.layer(host, this.box, o.k, 11 + (o.z || 0), "bongnum");
+      this.back = FX.layer(host, this.box, o.k, 7, "bong"); this.front = FX.layer(host, this.box, o.k, 11, "bongnum");
       const R = FX.rng(o.seed), r = (a, b) => a + (b - a) * R();
       const by = this.by = H - 306; this.neck = 150; this.shoulder = by - 222; this.cup = { x: 6, y: by - 172 };
       // the smoke: a take of its own, maybe mirrored; when it reaches this glass's lip is read off the take
       this.S = FX.sheets[all[Math.floor(R() * all.length)]]; this.mirror = R() < .5 ? -1 : 1; this.puff = R() < .5 ? "out_a" : "out_b";
-      if (this.S) { const q = this.S.clip, far = Math.max(...q.front.map(z => z || 0)), top = Math.min((by - 60) / 396, far * .93); let i = q.front.findIndex(z => z != null && z >= top); if (i < 0) i = q.n - 1; this.tLip = q.at[i]; this.tEnd = q.at[q.n - 1]; }
+      if (this.S) { const q = this.S.clip, far = Math.max(...q.front.map(z => z || 0)), top = Math.min((by - 60) / 396, far * .93); this.tall = Math.max(1, (by - 60) / 396 / top);   // (a take shorter than this glass is drawn out to its lip)
+        let i = q.front.findIndex(z => z != null && z >= top); if (i < 0) i = q.n - 1; this.tLip = q.at[i]; this.tEnd = q.at[q.n - 1]; }
       // the lights: a helix round the tube and once round the belly; a bulb each side of every turn
-      const run = this.shoulder + 40 - this.neck, n = Math.max(2, Math.round(run / 118)); this.pitch = run / n;
+      const run = this.shoulder + 40 - this.neck, n = Math.max(2, Math.round(run / 196)); this.pitch = run / n;
       this.turns = Array.from({ length: n }, (_, i) => ({ y: this.neck + this.pitch * (i + .5), ph: r(0, TAU), hz: r(2.1, 2.7) }));
       this.bulbs = [];
-      this.turns.forEach((w, i) => { for (const s of [-1, 1]) this.bulbs.push({ w, th: s * 80 * Math.PI / 180, s, k: r(.92, 1.02) }); });
+      this.turns.forEach((w, i) => { for (const s of [-1, 1]) this.bulbs.push({ w, th: s * 80 * Math.PI / 180, s, k: r(1.02, 1.12) }); });
       this.belt = { y: by + 26, ph: r(0, TAU), hz: 2.3, belt: true };
       for (const a of [-58, 3, 57]) this.bulbs.push({ w: this.belt, th: a * Math.PI / 180, s: Math.sign(a) || 1, k: r(.98, 1.08) });
       for (const b of this.bulbs) { const p = this.wire(b.w, b.th, 1e9); b.y0 = p[1]; }
@@ -171,14 +175,14 @@
         g.translate(W / 2, 0);
         g.save(); g.clip(body);
         g.fillStyle = "rgba(186, 220, 212, .15)"; g.fillRect(-W / 2, 0, W, H);
-        g.save(); const dark = new Path2D(); dark.rect(70, 0, 60, by - 176); g.fillStyle = "rgba(52, 92, 98, .40)"; g.fill(dark);     // the one darker tone, down the shadow side
+        g.save(); const dark = new Path2D(); dark.rect(70 * TX, 0, 70 * TX, by - 176); g.fillStyle = "rgba(52, 92, 98, .40)"; g.fill(dark);     // the one darker tone, down the shadow side
         const c = new Path2D(); c.rect(-W / 2, by - 176, W, 420); c.arc(-46, by - 22, 206, 0, TAU); g.fill(c, "evenodd"); g.restore();
         g.strokeStyle = "rgba(190, 220, 212, .62)"; g.lineWidth = 2 * WALL; g.stroke(body);                                          // the glass's own thickness
         g.restore();
         // two highlights
         g.strokeStyle = "#fff"; g.lineWidth = 21; let y = 168; const end = by - 236; const gaps = [.36, .78]; let a = y;
-        for (const q of [...gaps, 1]) { const b = y + (end - y) * q; if (b - a > 30) { g.beginPath(); g.moveTo(-66, a); g.lineTo(-66, b - (q < 1 ? 34 : 0)); g.stroke(); } a = b + 4; }
-        g.lineWidth = 8; g.beginPath(); g.moveTo(92, 176); g.lineTo(92, y + (end - y) * .55); g.stroke();
+        for (const q of [...gaps, 1]) { const b = y + (end - y) * q; if (b - a > 30) { g.beginPath(); g.moveTo(-66 * TX, a); g.lineTo(-66 * TX, b - (q < 1 ? 34 : 0)); g.stroke(); } a = b + 4; }
+        g.lineWidth = 8; g.beginPath(); g.moveTo(92 * TX, 176); g.lineTo(92 * TX, y + (end - y) * .55); g.stroke();
         g.lineWidth = 20; g.beginPath(); g.arc(0, by, 170, Math.PI * 1.09, Math.PI * 1.27); g.stroke();
         g.lineWidth = 8; g.beginPath(); g.arc(0, by, 184, -.12, .34); g.stroke();
         g.strokeStyle = INK; g.lineWidth = INKW; g.stroke(body);
@@ -188,7 +192,7 @@
         g.beginPath(); g.moveTo(-208, bot + 66); g.bezierCurveTo(-150, bot + 92, 150, bot + 92, 208, bot + 66); g.stroke();
         g.fillStyle = "#fff"; g.beginPath(); g.moveTo(-150, bot + 48); g.lineTo(-122, bot + 48); g.lineTo(-138, bot + 74); g.lineTo(-168, bot + 70); g.fill();
         const col = new Path2D(); col.moveTo(-153, bot - 2); col.lineTo(-153, bot + 34); col.bezierCurveTo(-100, bot + 52, 100, bot + 52, 153, bot + 34); col.lineTo(153, bot - 2); col.bezierCurveTo(100, bot + 14, -100, bot + 14, -153, bot - 2); part(col, 84);
-        this.rim(g);
+        g.save(); g.scale(TX, 1); this.rim(g); g.restore();
       });
     }
     rim(g) {                                                           // the flared lip: a band, its top a ring we look a little down into
@@ -200,7 +204,7 @@
     numeral() {
       const A = this.A, lab = this.o.label, names = lab === "MAX" ? ["nmax"] : ["nx", ...lab.slice(1)].map((c, i) => i ? "n" + c : c);
       const tight = -13, ws = names.map(n => A.f[n][6]), w = ws.reduce((a, b) => a + b, 0) + tight * (names.length - 1), h = Math.max(...names.map(n => A.f[n][7]));
-      const k = Math.min(this.o.numW / this.u / w, 1.1 * 240 / h);
+      const k = Math.min(this.o.numW / this.u / w, 1.35 * 240 / h);
       const c = paper(w * k + 8, h * k + 8, this.k * this.u, g => { g.translate(4, 4); g.scale(k, k); let x = 0; names.forEach((n, i) => { const f = A.f[n]; g.drawImage(A.img, f[0], f[1], f[2], f[3], x + f[4], h - f[7] + f[5], f[2], f[3]); x += ws[i] + tight; }); });
       return { c, w: w * k + 8, h: h * k + 8, blur: [FX.smear(c, c.height * .3, 9), FX.smear(c, c.height * .75, 14)] };
     }
@@ -265,7 +269,7 @@
       B.clear(); const g = B.g; g.lineCap = g.lineJoin = "round";
       // its shadow on the reel window's floor, gathering as it comes down (drawn where the floor is, not where the glass is)
       const near = y < 0 ? clamp(1 + y / 520) : 1;
-      if (near > 0) { g.save(); g.translate(this.cx, this.foot - 6 - y); g.globalAlpha = .5 * near * near; g.fillStyle = "#05040c"; g.beginPath(); g.ellipse(0, 0, this.o.tube * (1.25 - .3 * near), 15, 0, 0, TAU); g.fill(); g.restore(); }
+      if (near > 0) { g.save(); g.translate(this.cx, this.foot - 6 - y); g.globalAlpha = .5 * near * near; g.fillStyle = "#05040c"; g.beginPath(); g.ellipse(0, 0, this.o.tube * (1.12 - .28 * near), 9, 0, 0, TAU); g.fill(); g.restore(); }
       const fast = clamp((v - .5) / 2.2);
       if (fast > .02) this.smears(g, t, fast, y < 0 && t > LAND);
       if (fast < .98) { g.save(); g.globalAlpha = 1 - fast; this.pose(g, sq, rot); this.paint(g, t); g.restore(); }
@@ -289,7 +293,7 @@
     paint(g, t) {
       const A = this.A, by = this.by, a0 = g.globalAlpha, inside = this.outline(5);
       // the far side: the mouth's back wall, the shade of the glass behind what is in it, the wire going round the back
-      g.fillStyle = "rgba(30, 44, 74, .62)"; g.fill(inside); g.beginPath(); g.ellipse(0, 35, 114, 16, 0, 0, TAU); g.fill();
+      g.fillStyle = "rgba(30, 44, 74, .62)"; g.fill(inside); g.beginPath(); g.ellipse(0, 35, 114 * TX, 16, 0, 0, TAU); g.fill();
       this.cord(g, t, true);
       // two-tone water: it tips and settles after the landing, heaves while it boils
       const s = (t - LAND) / 1000, boil = seg(t, PULL, PULL + 90) * (1 - .8 * seg(t, SLAM, SLAM + 420)), R = BR - WALL;
@@ -305,7 +309,7 @@
       g.globalAlpha = a0; g.fillStyle = "#97DBFF"; g.beginPath(); g.ellipse(0, 0, half * .985, 21 + 3 * boil * Math.sin(t / 40), 0, 0, TAU); g.fill(); g.strokeStyle = "#1C5E9E"; g.lineWidth = 5; g.beginPath(); g.ellipse(0, 0, half * .985, 21, 0, Math.PI * 1.02, Math.PI * 1.98); g.stroke();
       g.restore();
       // the smoke, inside the glass
-      if (smoke > 0) { g.save(); g.clip(inside); this.puffs(g, this.S, this.S.clip, this.S.clip.name, smoke, 0, by, 396 / this.S.clip.pxu, this.mirror, thin); g.restore(); }
+      if (smoke > 0) { g.save(); g.clip(inside); g.translate(0, by); g.scale(TX, this.tall); this.puffs(g, this.S, this.S.clip, this.S.clip.name, smoke, 0, 0, 396 / this.S.clip.pxu, this.mirror, thin); g.restore(); }
       // the bowl: its stem is in the belly, under the front of the glass; its cup is outside
       const c = this.cup, ring = c.y + 118, pull = seg(t, PULL, PULL + 60) * (1 - seg(t, SLAM + 60, SLAM + 420)), puls = .8 + .2 * Math.sin(t / 26) * Math.sin(t / 61), lit = seg(t, CATCH, CATCH + 70) * (t > SLAM + 420 ? .8 + .2 * Math.sin(t / 190) : 1);
       const bowl = () => { FX.put(g, A, "bowl_cold", c.x, c.y, 1, .53, .27); if (lit > 0) { g.globalAlpha = a0 * lit; FX.put(g, A, "bowl_lit", c.x, c.y, 1, .53, .27); g.globalAlpha = a0; } };
@@ -317,10 +321,10 @@
       this.cord(g, t, false); this.lights(g, t, a0);
       if (pull > .02) { g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = a0 * pull * (.5 + .3 * puls); g.drawImage(this.art.halo_y, c.x - 150, c.y - 170, 300, 300); g.restore(); }
       // the snow on the lip: it jumps with the landing, and is blown off in lumps
-      if (t < BLOW) FX.put(g, A, "snow", 0, 26 - 26 * Math.max(0, damp((t - LAND - 15) / 1000, 9, 2.8)), 1, .5, .42, 0, 1, 1 + .1 * damp((t - LAND) / 1000, 7, 4));
+      if (t < BLOW) FX.put(g, A, "snow", 0, 26 - 26 * Math.max(0, damp((t - LAND - 15) / 1000, 9, 2.8)), 1, .5, .42, 0, TX, 1 + .1 * damp((t - LAND) / 1000, 7, 4));
       else {
         const s = (t - BLOW) / 1000, f = A.f.snow;
-        if (s < .6) for (const [a, b, vx, vy, w] of this.lumps) { const x = f[2] * a, lw = f[2] * (b - a), kk = 1 - .75 * s; g.save(); g.translate(x + lw / 2 - f[2] / 2 + vx * s, 14 + vy * s + 2300 * s * s); g.rotate(w * s); g.scale(kk, kk); g.drawImage(A.img, f[0] + x, f[1], lw, f[3], -lw / 2, -f[3] * .4, lw, f[3]); g.restore(); }
+        if (s < .6) for (const [a, b, vx, vy, w] of this.lumps) { const x = f[2] * a, lw = f[2] * (b - a), kk = 1 - .75 * s; g.save(); g.translate((x + lw / 2 - f[2] / 2) * TX + vx * s, 14 + vy * s + 2300 * s * s); g.rotate(w * s); g.scale(kk, kk); g.drawImage(A.img, f[0] + x, f[1], lw, f[3], -lw / 2, -f[3] * .4, lw, f[3]); g.restore(); }
       }
     }
     // the bowl at full draw: three flat tongues licking up to their own beat
@@ -352,12 +356,12 @@
       if (a > 0 && a < 620) { g.save(); for (const f of this.flakes) { const s = a - f.d; if (s < 0 || s > 520) continue; const x = this.cx + f.x * this.o.tube * .9 + f.vx * s * 1.6, y = this.foot - 14 + f.vy * 1.9 * s + .0011 * s * s, vy = f.vy * 1.9 + .0022 * s; g.globalAlpha = 1 - (s / 520) ** 3; g.strokeStyle = "#F4F1FF"; g.lineWidth = f.s; g.beginPath(); g.moveTo(x, y); g.lineTo(x - f.vx * 18, y - vy * 18); g.stroke(); } g.restore(); }
       // the breath: from inside the mouth (it shows above the near lip only), it mushrooms, drifts and thins to nothing
       const q = this.P && this.P.clips[this.puff];
-      if (q && t > BLOW) { const s = (t - BLOW) / 1000; if (s < 1.75) { g.save(); const m = this.lip + 35 * u; g.beginPath(); g.moveTo(this.box.x, this.box.y); g.lineTo(this.box.x + this.box.w, this.box.y); g.lineTo(this.box.x + this.box.w, m); g.lineTo(this.cx + 114 * u, m); g.ellipse(this.cx, m, 114 * u, 16 * u, 0, 0, Math.PI); g.lineTo(this.box.x, m); g.closePath(); g.clip(); this.puffs(g, this.P, q, this.puff, q.at[0] + s * 1.25, this.cx, m + 8 * u, 396 / q.pxu * u, this.mirror, 1 - seg(s, 1.1, 1.75) ** 2); g.restore(); } }
+      if (q && t > BLOW) { const s = (t - BLOW) / 1000; if (s < 1.75) { g.save(); const m = this.lip + 35 * u; g.beginPath(); g.moveTo(this.box.x, this.box.y); g.lineTo(this.box.x + this.box.w, this.box.y); g.lineTo(this.box.x + this.box.w, m); g.lineTo(this.cx + 114 * TX * u, m); g.ellipse(this.cx, m, 114 * TX * u, 16 * u, 0, 0, Math.PI); g.lineTo(this.box.x, m); g.closePath(); g.clip(); this.puffs(g, this.P, q, this.puff, q.at[0] + s * 1.25, this.cx, m + 8 * u, 396 / q.pxu * u, this.mirror, 1 - seg(s, 1.1, 1.75) ** 2); g.restore(); } }
       const ny = this.numY(), N = this.number, ry = ny + N.h * u * .5;
       this.ring(g, t - SLAM, 480, this.cx, ry, .5, 1);                       // thrown out from under the number, behind it
       this.figure(g, t, ny);
       // a curl of the smoke passes in front of the number's foot, thinly: it stands in it
-      if (this.S && t > SLAM + 60 && t < this.out) { g.save(); const al = .34 * seg(t, SLAM + 60, SLAM + 260) * (1 - .6 * seg(t, SLAM + 500, SLAM + 1100)); g.beginPath(); g.rect(this.cx - this.o.tube * .44, ny + N.h * u * .12, this.o.tube * .88, N.h * u * .5); g.clip(); this.puffs(g, this.S, this.S.clip, this.S.clip.name, this.clipAt(t - 60), this.cx, this.lip + this.by * u, 396 / this.S.clip.pxu * u, -this.mirror, al); g.restore(); }
+      if (this.S && t > SLAM + 60 && t < this.out) { g.save(); const al = .34 * seg(t, SLAM + 60, SLAM + 260) * (1 - .6 * seg(t, SLAM + 500, SLAM + 1100)); g.beginPath(); g.rect(this.cx - (TR - 10) * u, ny + N.h * u * .12, (TR - 10) * 2 * u, N.h * u * .5); g.clip(); g.translate(this.cx, this.lip + this.by * u); g.scale(TX, this.tall); this.puffs(g, this.S, this.S.clip, this.S.clip.name, this.clipAt(t - 60), 0, 0, 396 / this.S.clip.pxu * u, -this.mirror, al); g.restore(); }
       if (this.drops) this.rain(g, t);
     }
     numY() { return this.lip + (this.neck + (this.shoulder - this.neck) * .50 + (this.o.dy || 0)) * this.u; }
@@ -390,7 +394,7 @@
       const N = this.number, w = this.o.chip, h = w * N.h / N.w;
       for (const d of this.drops) {
         const at = t => { const u = clamp((t - d.from) / d.dur); return u < d.up ? d.ny - d.h * (1 - (1 - u / d.up) ** 2) : d.ny - d.h + (d.h + d.dy) * ((u - d.up) / (1 - d.up)) ** 2; };
-        if (t >= d.land) { const c = this.P && this.P.clips.ring, a = (t - d.land) / 300; if (c && a < 1) frames(g, this.P, c, "ring", c.at[0] + (c.at[c.n - 1] - c.at[0]) * a, d.x, d.y + 14, lerp(.4, .75, outCubic(a)) * this.o.tube / 150, d.x0 < 0 ? -1 : 1, 1); continue; }
+        if (t >= d.land) { const c = this.P && this.P.clips.ring, a = (t - d.land) / 300; if (c && a < 1) frames(g, this.P, c, "ring", c.at[0] + (c.at[c.n - 1] - c.at[0]) * a, d.x, d.y + 14, lerp(.4, .75, outCubic(a)) * 1.05, d.x0 < 0 ? -1 : 1, 1); continue; }
         if (t < d.from) continue;
         const u = (t - d.from) / d.dur, y = at(t), v = Math.abs(y - at(t - 8)) / 8, b = clamp((v - .3) / 1.4), k = lerp(1.7, 1, outCubic(clamp(u * 2.2)));
         g.save(); g.translate(lerp(this.cx + d.x0, d.x, u), y); g.scale(k * (1 - .1 * b), k * (1 + .14 * b)); g.rotate((1 - u) * .5 * (d.x0 < 0 ? -1 : 1));
@@ -690,7 +694,7 @@
     // a paid cluster (its bulbs are drawn at the size the board shows them, and kept)
     act: { acts: w => { if (!MOB) bulbs(FX.density($("fxLayer")));
       return [[() => { const c = [[2, 2], [3, 2], [3, 3]].map(([r, y], i) => ({ r, y, x: 184 + r * 166, yy: 390 + y * 140, w: 150, h: 134, t: i * 70 })); return new WinAct(w, c, { k: RK, gap: [16, 6], seed: 1, end: 700 }); }, [40, 160, 320, 500, 760, 820]]]; } },
-    bong: { pics: () => FX.bongReady(), acts: w => [[() => { const b = new Bong(w, { x: 500, y: 390, w: 150, h: 694 }, { label: "x8", tube: 166, numW: 200, chip: 90, seed: 1, dir: 1, k: RK }); b.leave(2480, [{ x: 575, y: 460 }, { x: 575, y: 900 }]); return b; }, [150, 300, 340, 420, 600, 700, 800, 1000, 1090, 1150, 1240, 1310, 1420, 1600, 2000, 2520, 2620, 2700, 2760, 2900]]] },
+    bong: { pics: () => FX.bongReady(), acts: w => [[() => { const b = new Bong(w, { x: 500, y: 390, w: 150, h: 694 }, { label: "x8", numW: 147, chip: 90, seed: 1, dir: 1, k: RK }); b.leave(2480, [{ x: 575, y: 460 }, { x: 575, y: 900 }]); return b; }, [150, 300, 340, 420, 600, 700, 800, 1000, 1090, 1150, 1240, 1310, 1420, 1600, 2000, 2520, 2620, 2700, 2760, 2900]]] },
     fire: { pics: () => { symPics(); return FX.fireReady(); }, acts: w => [[() => new Fire(w, [0, 1, 2].map(i => ({ x: 300 + i * 166, y: 500, w: 150, h: 134, at: i * .7, img: FX.sheets.fire.img })), { k: RK, seed: 1 }), [30, 120, 220, 260, 330, 420, 600, 800, 950, 1050, 1200, 1600, 1900]]] },
     cracker: { pics: () => { symPics(); return FX.crackerReady(); }, acts: w => [[() => { const c = new Cracker(w, { x: 500, y: 700, w: 150, h: 134 }, { x: 100, y: 390, w: 1100, h: 690 }, { gold: false, img: FX.sheets.scraps.img, k: RK, seed: 1 }); c.leave(CSNAP + 500, [{ x: 300, y: 500 }], 40); return c; }, [60, 200, 480, 600, 660, 700, 780, 900, 1020, 1200, 1300, 1420]]] },
     // the win screens: the coins, and the page itself - its lettering, splash, plate and bars, painted once
@@ -753,13 +757,13 @@ async function bongShow(group, { stash = false, land = bongLand, targets = ev =>
   for (const ev of group) rigPlay(at(ev), "hit");
   sfx("swishIn");
   const badge = cell => { const [r, y] = rc(cell), b = cellBox(r, y); return { x: b.x + b.w / 2, y: b.y + b.h * .56, cell }; };
-  const pitch = cellBox(1, 0).x - cellBox(0, 0).x, beside = ev => reels.some(r => Math.abs(r - ev.reel) === 1);
+  const pitch = cellBox(1, 0).x - cellBox(0, 0).x;
   let bongs = []; if (ok) try { bongs = group.map((ev, i) => {
-    const tight = beside(ev), tube = pitch * (tight ? .9 : 1), label = ev.grade === "fulltank" ? "MAX" : "x" + ev.mult;
-    return new FX.Bong(layer, cellsBox(Array.from({ length: ROWS }, (_, y) => [ev.reel, y])), {
-      label, tube, numW: tight ? pitch * 1.06 : tube * (label.length > 4 ? 1.62 : 1.45), chip: Math.min(pitch * .74, 44 + 22 * label.length),
+    const label = ev.grade === "fulltank" ? "MAX" : "x" + ev.mult, col = cellsBox(Array.from({ length: ROWS }, (_, y) => [ev.reel, y]));
+    return new FX.Bong(layer, col, {
+      label, numW: col.w * .98, chip: Math.min(pitch * .74, 44 + 22 * label.length),
       seed: (state.evi || 0) * 31 + ev.reel * 7 + (ev.mult || 1), dir: (ev.reel + (state.evi || 0)) % 2 ? 1 : -1,
-      k: FX.density(layer), z: tight ? ev.reel % 2 : 0, dy: tight ? (ev.reel % 2 ? 46 : -46) : 0, lift: tight && !(ev.reel % 2) ? 7 : 0 });    // two side by side: one a step behind the other
+      k: FX.density(layer) });
   }); } catch (e) { console.error("bong", e); bongs = []; }
   // (a picture never stops a round: whatever goes wrong in one, the event plays on without it)
   // what the glass falls through breaks as its belly passes: the burned symbols, and the bong's own symbol
@@ -787,7 +791,7 @@ async function bongShow(group, { stash = false, land = bongLand, targets = ev =>
   }
   const show = FX.show(t => bongs.forEach((b, i) => b.draw(Math.max(0, t - i * 38))), pace);   // (each a hair after the last: ba-dum)
   if (window.SantaPlay && SantaPlay.smoke) show.at(215).then(() => {     // ... and blows it at where the belly will stand: it leaves him before the pull and gets there as the belly fills
-    const b = bongs[0], h = layer.getBoundingClientRect(), k = h.width / layer.offsetWidth, w = b.o.tube * 1.6;
+    const b = bongs[0], h = layer.getBoundingClientRect(), k = h.width / layer.offsetWidth, w = 362 * b.u;
     SantaPlay.smoke({ x: h.left + b.cx * k, y: h.top + (b.lip + b.by * b.u) * k, w: w * k, h: w * k });
   });
   for (let y = 0; y < ROWS; y++) {

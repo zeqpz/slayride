@@ -189,6 +189,10 @@ class Handler(BaseHTTPRequestHandler):
                 "payoutMultiplier": book["payoutMultiplier"] / 100,
                 "costMultiplier": MODES[parts[2]],
             })
+        if path == "/" and not urlparse(self.path).query:     # the bare address: on to a full launch address, as the lobby would give it
+            self.send_response(302); self.send_header("Location", f"/index.html?sessionID=test&rgs_url=http://{self.headers.get('Host') or f'localhost:{PORT}'}&lang=en&device=desktop")
+            self.send_header("Content-Length", "0"); self.end_headers()
+            return
         if path in ("/", "/index.html"):
             path = "/index.html"
         local = os.path.normpath(os.path.join(HERE, path.lstrip("/")))

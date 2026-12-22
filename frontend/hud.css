@@ -155,12 +155,10 @@ html.mob .bottom { transition: none; }   /* (it changes under the transition's c
   color: #fff; text-shadow: 0 calc(2px * var(--hs, 1)) 0 rgba(6, 5, 12, .75);
 }
 .hudstat .val .sm { opacity: .86; text-shadow: 0 -.1em 0 rgba(255, 255, 255, .3), 0 .1em 0 rgba(255, 255, 255, .3), 0 -.2em 0 rgba(255, 255, 255, .12), 0 .2em 0 rgba(255, 255, 255, .12); }
-/* the WIN's slot: dark while it is empty, lit while it holds a win (::before), and struck as one lands (::after, hit()) */
+/* the WIN's slot is the bar itself, one colour from end to end (owner, 2026-12-22: "we dont want the grey box to be a different
+   color in the center"). A win is told by the figure alone: it comes up to full white, pops, and flashes in the
+   win's own colour as one lands (hit()) */
 .hudstat.win { position: relative; align-self: stretch; align-items: center; box-sizing: border-box; padding: 0 calc(12px * var(--hs, 1)); }
-.hudstat.win::before, .hudstat.win::after { content: ""; position: absolute; left: 1.4%; right: 1.4%; top: 13.4%; bottom: 16.4%; opacity: 0; pointer-events: none; }
-.hudstat.win::before { background: linear-gradient(rgba(255, 255, 255, .17), rgba(255, 255, 255, .06)); transition: opacity .22s ease; }
-.hudstat.win:not(.zero)::before { opacity: 1; }
-.hudstat.win::after { background: var(--hit, #fff); }
 .hudstat.win > * { position: relative; z-index: 1; }
 .hudstat.win .val { text-align: center; transition: opacity .2s ease; }
 .hudstat.win.zero .val { opacity: .38; }

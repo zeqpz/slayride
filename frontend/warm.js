@@ -104,9 +104,9 @@
   const digits = s => [...s].map(c => `assets/num/${c === "." ? "dot" : c === "," ? "comma" : c === "$" ? "dollar" : c}.webp`);
   const KIND = { snowed: "premium", naughty: "midnight", stash: "fillup" };
   const list = name => {
-    if (name === "win") return ["big_win", "mega_win", "xtreme_win", "total_win"].map(n => `assets/${n}.webp`).concat(["splash_ice", "splash_ice_round", "plate_1", "plate_2", "plate_3", "plate_4"].map(n => `assets/win/${n}.webp`), digits("0123456789.,$x"));
+    if (name === "win") return ["big_win", "mega_win", "xtreme_win", "total_win"].map(n => `assets/${n}.webp`).concat(["burst_wide", "burst_tall", "berg_1", "berg_2", "berg_3"].map(n => `assets/win/${n}.webp`), digits("0123456789.,$x"));
     const K = typeof BONUS_KINDS !== "undefined" && BONUS_KINDS[KIND[name]]; if (!K) return [];
-    return [K.logo, `assets/list/paper_${innerWidth < innerHeight * .9 ? "square" : "wide"}.webp`, "assets/win/plate_1.webp"].concat(glyphs(["You won", K.noSpins ? "3 spins to fill the stash" : "Free spins"]), K.noSpins ? [] : digits("0123456789"));
+    return [K.logo, `assets/list/paper_${innerWidth < innerHeight * .9 ? "square" : "wide"}.webp`, "assets/win/berg_1.webp"].concat(glyphs(["You won", K.noSpins ? "3 spins to fill the stash" : "Free spins"]), K.noSpins ? [] : digits("0123456789"));
   };
   function screen(name) {
     let h = held.get(name);

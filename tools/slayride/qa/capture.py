@@ -18,7 +18,7 @@ Prints JSON: frames, fps seen, console errors. The page is really visible, so rA
 Fixtures (base): win 2209 / 28457, big 70606, 50x+ 95613, fillup trigger 35477, midnight trigger 20842; premium 5,
 midnight 0, fillup 0, nitro 0; the snowman/bong ENCORE max win base 1875; two of them base 68; jackpot base 19.
 """
-import base64, io, json, os, select, sys, time
+import re, base64, io, json, os, select, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 A = sys.argv[1:]
@@ -64,6 +64,8 @@ def record(b, secs, start=None):
 
 def sheet(name, frames, out, every):
     os.makedirs(os.path.join(out, name), exist_ok=True)
+    for f in os.listdir(os.path.join(out, name)):                    # the last take's frames, or they get mixed with this one's
+        if re.fullmatch(r'\d{3}_\d{5}\.jpg', f): os.remove(os.path.join(out, name, f))
     pick, nxt = [], 0
     for t, d in frames:
         if t >= nxt: pick.append((t, d)); nxt = t + every

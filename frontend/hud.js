@@ -271,12 +271,11 @@ const HudBar = (() => {
     el.firstChild.data = text.slice(0, i); el._tail.textContent = text.slice(i);
     el._tail.className = i < text.length - 1 ? "sm" : "";
   }
-  // a line's win landing in the bar: its slot lights in the line's colour and settles
+  // a line's win landing in the bar: the figure flashes in the line's colour and settles to white (the bar behind it never changes)
   function hit(col) {
     const st = byId("winStat");
     if (!st || calm) return;
-    st.style.setProperty("--hit", col);
-    st.animate([{ opacity: .6 }, { opacity: .42, offset: .25 }, { opacity: 0 }], { duration: 520, easing: "ease-out", pseudoElement: "::after" });
+    const v = st.querySelector(".val"); if (v) v.animate([{ color: col }, { color: col, offset: .3 }, { color: "#fff" }], { duration: 460, easing: "ease-out" });
   }
   // a changed bet: the old figure rolls out the way the button points, the new one rolls in behind it
   function tick(dir, change) {
