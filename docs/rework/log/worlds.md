@@ -61,3 +61,18 @@ motion a 0.5-0.8 s fade. Title to finished board about 1.9 s. Rapid and Skip swa
 ## Rejected
 The naughty list's zoom, the gift wrap, the swipe bands and the flake pile, and their pictures (3.1 MB) are gone. The zoom was the
 owner's own ask on 2026-12-16; the brief now bans a zoom of a still.
+
+# Round two (no new pictures: everything cut from what was drawn)
+| Element | Take | Score | Verdict |
+|---|---|---|---|
+| avalanche's inside | 1: each row's own colour drawn out | 3 | lines from edge to edge: blinds |
+| | 2: the avalanche's front stacked over itself, wrapped round | 6 | right drawing, a hard cut where it met itself |
+| | 3: the same, cut from the middle of four turns, shadows between the fronts, lit drifts cut from it passing faster | 9 | kept |
+| passing drifts | old loose clouds / cut lobes with no drawing in them / lobes cut from the wall itself, inked round | 4 / 2 / 8 | third kept |
+| the first second | an omen per world, from the symbols' act: gust, blue bulbs, ice at the corners (kept: the board comes back with those corners iced) · lights dying one by one, dark, two blows · three knocks and coins · rising shudder, drips over the edge | 9 | first take showed the wall while it waited |
+| NOG BOMB on the board | nog runs down the frame only and leaves the still behind it, .8 s, begun while the screen drains | 9 | its peeping drips jumped once: fixed |
+| free-spins sign | ice slab / iron plate (NAUGHTY LIST's sign, its lettering plated over from the gate) / green in brass | 9 | iron first showed a ring of rust twice: recut |
+| ram horns, upright phones | tips curled in, thickness kept | 8 | inside the screen at 390 |
+- Pictures are fetched and decoded from the round's start (a bought bonus: from the press), the wall is painted during the omen, the
+  title ahead under it.
+- Measured in the page: the wall starts to leave 70-200 ms after it covers the screen.

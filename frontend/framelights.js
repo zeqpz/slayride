@@ -48,6 +48,7 @@
   let lastReel = -1e9;
   let J = null, S = null, L = [], atlas = null, litAtlas = null, core = null, cv = null, ctx = null, N = 0, side = null;
   let world = null, baseSet = null, box = [0, 0, 1, 1], flames = null;
+  let omenW = null, omenT0 = 0, omenMs = 1;      // a bonus coming (omen)
   let litT0 = -1, litStep = 0, outT0 = -1;       // the lights catching one after another (enter), or dying (snuff)
   let W = 0, H = 0, shown = true, lastDraw = 0, lastSize = 0, raf = 0, ready = false;
   // what is going on
@@ -211,6 +212,13 @@
           if (k > .02) v = Math.max(v, v + nearK * e * k);
         }
       }
+      if (omenW) {                // what is coming, felt in the lights first (worldtrans.js, omen)
+        const u = Math.min(1, (t - omenT0) / omenMs), r = ((i * 2654435761) >>> 0) / 4294967296;
+        if (omenW === "snowed") v = v * (1 - .78 * u) + .16 * u * Math.abs(Math.sin(t * .012 + ph[i]));
+        else if (omenW === "naughty") { const d = r * .85; if (u > d) v = u < d + .07 ? (Math.floor(t / 40) % 2 ? 1.2 : .1) : 0; }
+        else if (omenW === "stash") { const p = t * .06; v = v * (1 - u) + u * (.3 + 1.1 * Math.max(gs(i, p, 3), gs(i, p + N / 2, 3))); }
+        else v = v * (1 - .5 * u) + u * (((Math.floor(t / 45) * 7919 + i * 104729) >>> 0) % 100) / 80;
+      }
       if (litT0 >= 0) {          // catching, one after another: a flare as each takes, then it steadies
         const u = t - litT0 - i * litStep;
         v = u < 0 ? 0 : u < 90 ? 1.5 * u / 90 : u < 420 ? v + (1.5 - v) * (1 - (u - 90) / 330) : v;
@@ -250,7 +258,7 @@
       const bw = q.w * kx, cx = X(q.x), cy = Y(q.y) - (q.k === "flame" ? bw * .8 * v : 0);
       const s = bw * (q.k === "flame" ? 4.2 * Math.min(1.25, v) : q.k === "spark" ? 4.6 * v : q.k === "bauble" ? 1.9 : 2.3 + .9 * Math.max(0, v - 1));
       ctx.globalAlpha = Math.min(1, v) * (q.k === "bauble" ? .2 : q.k === "eye" ? .3 : q.k === "flame" ? .34 : J.id === "nog" ? .24 : litAtlas ? .38 : .5);
-      ctx.drawImage(q.glow, cx - s / 2, cy - s / 2, s, s);
+      ctx.drawImage(omenW === "snowed" ? glowOf([120, 210, 255]) : q.glow, cx - s / 2, cy - s / 2, s, s);
       // white-hot past full; the amber lamps burn at their middle the whole time, the frozen ones a little
       const hot = (q.k === "bulb" ? J.id === "nog" ? .5 * v : J.id === "snowed" ? .22 * v : 0 : 0) + Math.max(0, v - 1) * 1.4;
       if (hot > .02 && q.k !== "flame" && q.k !== "spark") {
@@ -281,7 +289,7 @@
   }
 
   function busy(t) {
-    return litT0 >= 0 || outT0 >= 0 || fl || moodK || (spinT0 >= 0 && (spinEnd < 0 || t - spinEnd < 400)) || t - nearT0 < 700 || t - lastReel < 500;
+    return omenW || litT0 >= 0 || outT0 >= 0 || fl || moodK || (spinT0 >= 0 && (spinEnd < 0 || t - spinEnd < 400)) || t - nearT0 < 700 || t - lastReel < 500;
   }
 
   // Ticks come from the page's one frame clock (frameloop.js: FrameLoop.raf(cb, wait)) where it is loaded, asked for
@@ -363,6 +371,8 @@
     // the lights catch one after another over ms (dark until their turn); snuff: they die
     enter(ms = 700) { litT0 = now(); litStep = ms / Math.max(1, N); outT0 = -1; kick(); },
     dark() { litT0 = now() + 1e7; litStep = 0; kick(); },
+    // a world is coming: the lights feel it over ms (null: over)
+    omen(w, ms = 900) { omenW = w || null; omenT0 = now(); omenMs = ms; kick(); },
     snuff() { outT0 = now(); kick(); },
     // a burst round a point on the frame, as fractions of it (k: how hard)
     near(x, y, k = 1) { nearX = x; nearY = y; nearT0 = now(); nearK = k; kick(); },
