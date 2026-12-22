@@ -7796,7 +7796,9 @@ const handlers = {
     if (window.SceneFX) SceneFX.surge();
     sfx("bonusTrigger");
     tick(`<b>${ev.symbol === "DS" ? "NAUGHTY LIST" : "SNOWED IN"}</b> — ${ev.totalFs} free spins`);
-    await hold(1400);
+    await hold(560);
+    WorldTrans.omen(ev.symbol === "DS" ? "naughty" : "snowed");   // (the board feels it coming: worldtrans.js)
+    await hold(840);
   },
 
   async enterBonus(ev) {
@@ -7811,7 +7813,9 @@ const handlers = {
       if (window.SceneFX) SceneFX.surge();
       sfx("bonusTrigger");
       boardFlash("fs");
-      await hold(1400);
+      await hold(560);
+      WorldTrans.omen("stash");
+      await hold(840);
     }
     Cam.reset();
     await bonusIntro(state.fsTotal || 10, kind === "midnight", kind, () => {
@@ -8373,6 +8377,8 @@ async function presentRound(round, { settle = true } = {}) {
   // leaves for the free spins (paintFsWin), whatever the cap
   state.roundPayout = typeof round.payout === "number" ? round.payout : Math.round(mult * bet());
   const evs = round.events || [];
+  // a bonus in this round: its world is fetched and decoded from now on, while the reels still turn
+  { const b = evs.find(e => e.type === "enterBonus"); if (b) { const w = World.of(b.reason || "premium"); WorldTrans.early(w); World.will(w); } }
   // a new round: every cell back at x1 (NITRO's preload and a bonus's grid arrive as events)
   state.grid = emptyGrid(); state.max = new Set(); paintGrid();
   if ((round.mode || state.mode) === "nitro") {   // NITRO SPIN: the street race, and its logo on the first spin
@@ -8645,6 +8651,7 @@ async function playRound(mode) {
   let ok = true;
 
   try {
+    if (BONUS_KINDS[mode]) WorldTrans.early(World.of(mode));   // (a bought bonus is known before the answer)
     // The RGS debits on /play and returns both the new balance and the round to animate.
     const d = await RGS.play(bet(), mode);
     setBalance(RGS.state.balance, "down");

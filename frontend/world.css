@@ -73,3 +73,7 @@ html.biwarm #camnear { visibility: hidden !important; }
    goes into the dark with it (the winning cells keep their own light, #tileGlows) */
 .tilelayer { transition: opacity .3s cubic-bezier(.3, .7, .4, 1); }
 .board.spotlight[data-cells="naughty"] .tilelayer { opacity: .4; }
+/* the omen (worldtrans.js): the air before the avalanche, and the yard going dark before the iron */
+.womenair { position: fixed; left: 0; top: -3%; width: calc(100vw * 1.5 + 160vh); height: 106%; z-index: 60; pointer-events: none; will-change: transform; }
+.womendark { position: fixed; inset: 0; z-index: 60; pointer-events: none; background: #04020a; opacity: 0; }
+.wturn.prep.shown { opacity: 1; }
