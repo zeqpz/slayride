@@ -364,6 +364,7 @@
       put(r, x, y, w, h, 1); if (L.light) put(R[L.s + "_off"], x, y, w, h, clamp(1 - v, 0, 1));
     }
         if (stand && J.mid.st_back) { const q = stand; pl.box(R.st_back, q[0], q[1], q[2], q[3], 1); }
+    if (J.drips && R.drop) drips(P, pl, R);
     blowWisps(P, pl, R, false); pl.flush();
     drawSnow(pl, P.mid, P.mid.snow, [.72, 52, 13], [-30, 0, 1980, 0], [lands[1][0], lands[1][1], lands[1][2], 1], A.midTone || [1, 1, 1, .95], false, A.add);
   }
@@ -408,6 +409,21 @@
     const D = R[L.dim], ix = Math.max(x, x0), iy = Math.max(y, y0), jx = Math.min(x + w, x0 + ew), jy = Math.min(y + h, y0 + Hh); if (jx <= ix) return;
     const sx = D[2] / w, sy = D[3] / h, E = X => { const v = clamp((X - x0) / ew, 0, 1); return (r[0] + (elf.d > 0 ? v : 1 - v) * r[2]) * mid.inv[0]; }, V = Y => (r[1] + clamp((Y - y0) / Hh, 0, 1) * r[3]) * mid.inv[1];
     mid.box([D[0] + (ix - x) * sx, D[1] + (iy - y) * sy, (jx - ix) * sx, (jy - iy) * sy], ix, iy, jx - ix, jy - iy, .82, 0, null, [1, E(ix), V(iy), E(jx), V(iy), E(ix), V(jy), E(jx), V(jy)]);
+  }
+
+  // the icicles over the warm windows melt: a bead swells on a tip, sags, lets go, falls faster and faster and spats in the snow
+  // (NOG BOMB's eaves: cream, bigger and slower). air.drip = [least, most seconds to swell, size, how hard it falls]
+  function drips(P, pl, R) {
+    const t = clock, [a, b, k, G] = P.J.air.drip || [2.6, 5.4, .37, 760], D = P.drops || (P.drops = P.J.drips.map(() => ({ t: t + rand(0, 7), g: rand(a, b) })));
+    P.J.drips.forEach(([x, y, foot], i) => {
+      const d = D[i], u = t - d.t; if (u < 0 || inHole(x - 6, y, 12, 12)) return;
+      const lay = (r, kx, ky, top, al) => pl.quad(r, kx, 0, 0, ky, x - r[2] * kx / 2, top - 16.6 * ky, al);
+      if (u < d.g) { const v = u / d.g, q = k * Math.pow(Math.min(1, v * 1.15), .7); lay(R.drop, q, q * (1 + .4 * v * v), y - 4, 1); return; }
+      const f = u - d.g, fall = Math.sqrt(2 * Math.max(1, foot - y - 24 * k) / G);
+      if (f < fall) { const s = smooth(G * f, 130, 420), yy = y - 4 + .5 * G * f * f; lay(R.drop, k * (1 - .12 * s), k * (1.4 + .2 * s), yy, 1 - s); lay(R.drop_s, k * .9, k * (1.4 + .5 * s), yy, s); return; }
+      if (f < fall + .13) { const q = (f - fall) / .13; lay(R.drop, k * (1.5 + .9 * q), k * .42 * (1 - .6 * q), foot - 6 * k, 1); return; }
+      d.t = t + rand(1.5, 9); d.g = rand(a, b);
+    });
   }
 
   const SM = 26, smokeV = new Float32Array((SM * 2) * 5), lean = new Float32Array(SM);
@@ -593,7 +609,7 @@
   const MOODS = { base: { body: "#cfcbe0", ground: "#c1c7cd", shade: "#b9c4ee", snow: "#f2f0fe", flakes: 7 }, snowed: { body: "#c3d0e2", ground: "#c6c7cd", shade: "#cce2f9", snow: "#f4faff", flakes: 20 },
                   naughty: { body: "#b7a9d4", ground: "#9bb1cd", shade: "#b0a2e6", snow: "#d9cffd", flakes: 5 }, nog: { body: "#e8c9b4", ground: "#c1c5cd", shade: "#e2a88a", snow: "#ffe3cc", flakes: 0 }, stash: { body: "#e6d2b4", ground: "#c4cbc2", shade: "#a08058", snow: "#ffe9b0", flakes: 0 } };
   window.Scenery = { start, show, load, release, layout, gust: a => gust(a === undefined ? 1 : a), surge, hold: (why, on) => { if (on) holds.add(why); else holds.delete(why); kick(); }, stand: standAt, EXTRA,
-                     get world() { return now; }, get drawn() { return MOB ? "phone" : shown ? shown.w : "none"; }, get ready() { return started; }, set clock(v) { clock = v; }, get clock() { return clock; }, _: { worlds, wind, S, wisps, falls, puffs, soon: () => { nextElf = nextClump = 0; }, step: dt => { clock += dt; moveWind(dt); drawMid(shown, dt); drawNear(shown, dt); } },   // (QA: tools/slayride/qa)
+                     get world() { return now; }, get drawn() { return MOB ? "phone" : shown ? shown.w : "none"; }, get ready() { return started; }, set clock(v) { clock = v; }, get clock() { return clock; }, _: { worlds, wind, S, wisps, falls, puffs, soon: () => { nextElf = nextClump = 0; if (shown) shown.drops = null; }, step: dt => { clock += dt; moveWind(dt); drawMid(shown, dt); drawNear(shown, dt); } },   // (QA: tools/slayride/qa)
                      debugPics: () => [...worlds.keys()].flatMap(w => ["mid.webp", "near.webp", "far.webp"].map(f => BASE + w + "/" + f)) };
   window.Layers = { start, layout, mood: w => MOODS[w] || MOODS.base, stand: standAt, get config() { return shown && shown.J; }, get ready() { return started; } };
   window.SceneFX = { start() {}, layout() {}, surge };

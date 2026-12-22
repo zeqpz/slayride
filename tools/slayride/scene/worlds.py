@@ -170,5 +170,14 @@ AIR = {
                            midTone=[1, .9, .62, .6], nearTone=[1, .88, .6, .4], extraNear=['coins'])),
     'nog': dict(tone=((.42, .2, .2), (1.0, .9, .8)), smoke=((.07, .04, .05), (.42, .3, .28)), ember=1, clumps=['near_nog_09', 'near_nog_09'],
                 air=dict(gust=[3.5, 8, .5, 1], wind=26, flakes=[60, 54, 9], fall=-1.5, flake='ember', drift=.8, smoke=[.96, 1, 300], add=.7, size=[[3, 5], [5, 9], [10, 17]],
-                         farTone=[1, 1, 1, 1], midTone=[1, 1, 1, 1], nearTone=[1, 1, 1, .95], extra=['sun'], ink=[.04, .02, .03])),
+                         farTone=[1, .56, .2, 1], midTone=[1, .6, .22, 1], nearTone=[1, .64, .26, .95], extra=['sun'], ink=[.04, .02, .03], drip=[4, 8.5, .56, 430])),
+}
+
+
+# ---- DRIPS: icicle tips that melt - (tip x, tip y, where the drop lands), PLATE units. Warm windows under them: base and
+# NAUGHTY LIST drip water, NOG BOMB's eaves drip cream. SNOWED IN is frozen hard
+DRIPS = {
+    'base': [(134, 383, 432), (219.4, 567.4, 634), (240.5, 542, 634), (487.5, 527.5, 549), (455.5, 601.5, 655), (555, 613, 668)],
+    'naughty': [(134, 384, 432), (219.5, 567.5, 634), (240.5, 542, 634), (259, 534.3, 634), (455.5, 602, 655)],
+    'nog': [(169, 395, 465), (230, 423.5, 481), (124, 527.5, 622), (251.5, 564.5, 690), (305, 471, 512), (455.5, 603.5, 655), (555, 616, 668)],
 }

@@ -107,8 +107,7 @@ without its scenery scripts, run by run.
 A world is fetched and on the card in 80-150 ms from the cache (`world:will`), swapped on `world:cover`, and its textures are
 deleted on `world:did`. One 30 fps clock sleeps between ticks; nothing is drawn behind the reels, under Game Information or the
 Bonus menu, or in a hidden tab. A lost graphics context comes back by itself.
-The canvases keep their last frame: when the win screen hands the page back Chrome rebuilds the layers, and one that had not drawn
-since showed empty for a frame (Santa's own canvas in charrig.js still blinks out there, before and after this pass).
+The canvases keep their last frame, so nothing shows empty when Chrome rebuilds its layers.
 
 ## 11. Checked
 1600x900, 1200x675, 1024x768, 1920x800, 800x450, 400x225; phones 390x844 and 844x390; replays premium 5, midnight 0, fillup 0,
@@ -116,6 +115,21 @@ nitro 0 played to the end: in and back out, no console line. Reduced motion: one
 
 ## 12. Left out, and why
 - Crows for NAUGHTY LIST: no art (the picture budget closed); the chain and bucket carry that corner.
-- Meltwater drips from the icicles (in the old scene): not carried over, they were lost behind the bushes.
 - The bonus worlds' stage ground is a first take each; redo only if a second look asks for it.
 - An image-based near plane cut from the painting: rejected, every cut leaves a hole behind a moving branch.
+
+## 13. On the finished game (merged with the worlds, panels and the new Santa)
+- **The contract:** scenery.js follows `world:will / cover / did` only; the plate, the planes and the weather swap in one step on
+  `cover`, and loading starts already at `WorldTrans.early` (a round that holds a bonus, a bought one). Nothing of the old plates is left.
+- **Santa's feet:** his big acts are drawings with a stance of their own, and the old drift, cut round one stance, showed scraps of
+  hooves when he rode off. Now the snow (the coins) the artist pushed against a boot is one piece, laid over whichever feet are down,
+  pushed up as they land. Procedural heaps of lumps instead: 4, read as cauliflower; thrown out.
+- **The free-spins sign** hangs over his head, its foot on his hat's top, in every world and at every size.
+- **The board shrank and grew as every win screen left:** the page's fit read the bar's return slide as page height. It counts what is
+  laid out now. Santa was resized with it eight times and blinked out; he is seated once, to the board at rest.
+- **NOG BOMB in a replay** went home before its win was counted, the nog running down over the figure; it leaves after it now.
+- **Drips:** water off the warm eaves (base, NAUGHTY LIST), cream off the still's (NOG BOMB); SNOWED IN is frozen hard. Embers are
+  orange now, they read as snow.
+- **Proof:** `tools/slayride/qa/world_proof.py` plays a real book and writes down every state of the page (world, plate, scenery, frame,
+  outfit) with the frames of each change. premium 5, midnight 0, fillup 0, nitro 0 at 1200 x 675 and midnight 0 on a phone: never a
+  mixed state but the frame's own turn on the board; console clean; only the base world held at the end.

@@ -8,7 +8,7 @@
 import base64, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cutlib import *
-from worlds import NEAR, PLATE, AIR
+from worlds import NEAR, PLATE, AIR, DRIPS
 import near as N
 ART, OUT, KIT, RAW = 'art/slayride/scene/', 'frontend/assets/scene/', 'art/slayride/scene/kit/', 'art/slayride/raw/'
 # where snow lies heaviest on a plant (fractions of its picture): what a hard gust may knock off
@@ -53,6 +53,20 @@ def flake_cells(n, tone, lines=1.0):
     return out
 
 
+def drop(fill, ink):
+    """The old scene's inked drop (skyfx.js bead): a point at the top, a round foot, an ink edge and one glint. 22 x 34, and smeared
+    down its fall"""
+    K = 16; h, w = 34 * K, 22 * K; r, cx, cy = 7.6 * K, w / 2, 22 * K; t = np.linspace(0, 1, 40)[:, None]
+    bez = lambda a, b, c, d: a * (1 - t) ** 3 + 3 * b * t * (1 - t) ** 2 + 3 * c * t * t * (1 - t) + d * t ** 3
+    P = lambda x, y: np.float32([x, y]); top = P(cx, 2.6 * K); R = bez(top, P(cx + r * .35, cy - r * 1.1), P(cx + r, cy - r * .5), P(cx + r, cy)); th = np.linspace(0, np.pi, 40)
+    out = np.concatenate([R, np.stack([cx + r * np.cos(th), cy + r * np.sin(th)], 1), (R * [-1, 1] + [2 * cx, 0])[::-1]]).astype(np.int32)
+    body = np.zeros((h, w), np.uint8); cv2.fillPoly(body, [out], 1); edge = cv2.dilate(body, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * K + 7, 2 * K + 7)))
+    c = np.zeros((h, w, 3), np.float32) + np.float32(ink); f = np.float32(fill); yy = np.linspace(0, 1, h, dtype=np.float32)[:, None, None]; c = np.where(body[..., None] > 0, f * (1.02 - .22 * yy ** 2), c)
+    shade = np.zeros_like(body); cv2.ellipse(shade, (int(cx + r * .42), int(cy + r * .3)), (int(r * .62), int(r * .8)), 0, 0, 360, 1, -1); c = np.where((body & shade)[..., None] > 0, c * .86, c)
+    g = np.zeros_like(body); cv2.ellipse(g, (int(cx - r * .36), int(cy - r * .1)), (int(r * .2), int(r * .36)), 18, 0, 360, 1, -1); c = np.where(g[..., None] > 0, 1, c)
+    a = fit(np.dstack([c, edge.astype(np.float32)]), 1 / K); a = np.pad(a, ((14, 14), (0, 0), (0, 0))); return a, smear(a.transpose(1, 0, 2), 17).transpose(1, 0, 2)
+
+
 def shelf(items, name, w, q, width):
     A, R = pack([(n, bleed(a, 3)) for n, a in items], width); p = f'{OUT}{w}/{name}.webp'
     Image.fromarray((A * 255 + .5).astype(np.uint8)).save(p, quality=q, method=4, alpha_quality=92); return R, A.shape
@@ -72,6 +86,9 @@ def main(w):
     if AIRW.get('elf'):
         E = json.load(open(f'{ART}elf.json')); e = load(f'{ART}elf.png', None); J['elf'] = []
         for i, (x, y, ww, h, cx) in enumerate(E['frames'][:9]): items.append((f'elf{i}', fit(e[y:y + h, x:x + ww], .5))); J['elf'].append(round(cx / 2, 1))
+    if w in DRIPS:
+        d, ds = drop(*{'base': ((.84, .91, 1.), (.1, .16, .3)), 'naughty': ((.8, .76, 1.), (.1, .06, .22)), 'nog': ((1., .9, .7), (.3, .14, .1))}[w])
+        items += [('drop', d), ('drop_s', ds)]; J['drips'] = [list(q) for q in DRIPS[w]]
     for n, f, sc, t in AIRW.get('mid', []): items.append((n, tint(fit(load(KIT + f + '.webp', None), sc), t)))
     g = np.mgrid[-1:1:64j, -1:1:64j]; halo = np.clip(1 - np.hypot(*g), 0, 1) ** 2.2; items.append(('halo', np.dstack([np.ones((64, 64, 3)), halo]).astype(np.float32)))
     J['mid'], s1 = shelf(items, 'mid', w, 88, 1024)
