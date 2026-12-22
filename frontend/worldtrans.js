@@ -32,6 +32,8 @@
   const later = (ms, fn) => setTimeout(() => { try { fn(); } catch (e) { console.warn("trans:", e && e.message); } }, ms);
   const P = () => Math.max(.62, Math.min(1.05, typeof tempo === "function" ? tempo() / .82 : 1));   // Rapid and Skip: quicker, never a blink
   const snd = (n, r, o) => { if (typeof sfx === "function") sfx(n, r, o); };
+  // a world's own sound (soundworld.js, docs/rework/sound_cues.md), on the frame it belongs to; the old one while its pack is not in
+  const cue = (n, o, old) => { const h = window.SoundWorld && SoundWorld.cue ? SoundWorld.cue(n, o) : null; if (!h && old) snd(...old); return h; };
   const quake = k => { if (typeof Cam !== "undefined" && Cam.quake) Cam.quake(k); };
   const rnd = (a, b) => a + Math.random() * (b - a);
   const div = (cls, css, to) => { const d = document.createElement("div"); d.className = cls; if (css) d.style.cssText = css; if (to) to.appendChild(d); return d; };
@@ -131,7 +133,7 @@
       const F = MOB ? [] : [fl("snow_field", 2.1, 1), fl("snow_near", 1.5, 1)];
       const T1 = 640 * p, T2 = 700 * p;
       await ready(root);
-      if (sound) snd("snowWhoosh");
+      if (sound) cue("tr_snow_build", { rate: 1.12 / Math.max(.8, p) }, ["snowWhoosh"]);
       // the air fills first: flakes and clumps ahead of the front, racing it all the way
       F.forEach((f, i) => go(f, [{ transform: x(-(i ? 1.5 : 2.1) * W) }, { transform: x(W * 1.05) }], (i ? 1000 : 1480) * p, { delay: (i ? 260 : 0) * p, easing: "cubic-bezier(.35,.2,.65,.8)" }));
       const ins = sheets.map(q => {
@@ -141,13 +143,14 @@
       });
       await started(ins);
       await wait(T1 + 10);
+      if (sound) cue("tr_snow_hit");
       await change();
-      if (sound) snd("swishOut", .9);
+      if (sound) cue("tr_snow_exit", {}, ["swishOut", .9]);
       const outs = sheets.map(q => go(q.s, [{ transform: x(-q.tw) }, { transform: x(W * 1.02) }], T2, { delay: q.ahead ? 0 : 50 * p, easing: "cubic-bezier(.3,.28,.62,.94)" }));
       await landed(outs[outs.length - 1]);
     },
 
-    async nog(root, change, { sound = true } = {}) {
+    async nog(root, change, { leave = false, sound = true } = {}) {
       const W = innerWidth, H = innerHeight, p = P();
       const w = Math.max(W * 1.06, H * .95), sheets = [], y = v => `translate3d(0,${v.toFixed(1)}px,0)`;
       const sheet = (ahead, flip, off) => {
@@ -165,7 +168,7 @@
       const F = MOB ? [] : ["nog_field", "nog_specks"].map(n => div("wtf", `left:0;width:100%;height:${2.2 * H}px;background:url("${X + n}.webp") 50% 0 / 1200px auto repeat`, root));
       const T1 = 660 * p, T2 = 720 * p;
       await ready(root);
-      if (sound) snd("swishIn", .7);
+      if (sound) later(T1 * .2, () => cue("tr_nog_hit", { vol: leave ? .7 : 1 }, ["swishIn", .7]));
       F.forEach((f, i) => go(f, [{ transform: y(-2.3 * H) }, { transform: y(H * 1.05) }], (1500 + i * 160) * p, { delay: 120 * p, easing: "cubic-bezier(.45,.1,.6,.9)" }));
       const ins = sheets.map(q => {
         // thick stuff: it bulges over the edge, hangs a moment, then its own weight takes it, the drips pulled long
@@ -173,10 +176,13 @@
         const a = -q.h, b = H - q.h + q.lh * .5;
         return go(q.s, [{ transform: y(a), easing: "cubic-bezier(.2,.8,.5,1)" }, { transform: y(a + q.lh * .42), offset: .26, easing: "cubic-bezier(.55,.05,.85,.6)" }, { transform: y(b) }], T1 - q.ahead * 900 * p);
       });
-      later(T1 * .8, () => { if (sound) snd("landSnow", .6, { vol: .9 }); });
+      later(T1 * .75, () => { if (sound) cue(leave ? "tr_nog_exit" : "tr_nog_settle", {}, ["landSnow", .6, { vol: .9 }]); });
       await landed(ins[ins.length - 1]);
       await change();
-      if (sound) snd("swishOut", .7);
+      if (!leave) {   // the fuses and the still's lamps catch as it drains off them
+        if (window.FrameLights && FrameLights.dark) { FrameLights.dark(); later(T2 * .45, () => FrameLights.enter(720)); }
+        if (sound) later(T2 * .45, () => cue("tr_nog_fuse"));
+      }
       const outs = sheets.map(q => go(q.s, [{ transform: y(-q.th * .5), easing: "cubic-bezier(.3,.1,.7,.75)" }, { transform: y(H * .5), offset: .52, easing: "cubic-bezier(.35,.35,.75,.9)" }, { transform: y(H * 1.02) }],
         T2, { delay: q.ahead ? 90 * p : 0 }));
       await landed(outs[0]);
@@ -234,7 +240,7 @@
       const still = (leave ? 60 : 210) * p - (performance.now() - t0);
       if (still > 0) await wait(still);
       if (!leave) {
-        if (sound) { snd("scratch", .7, { vol: .8 }); snd("iceBreak", .6, { vol: .8 }); }
+        if (sound) cue("tr_naughty_exit", {}, ["scratch", .7, { vol: .8 }]);
         chains.forEach(c => c.burst());
         const T = 640 * p;
         const a = D.map(q => {
@@ -273,13 +279,13 @@
       const a = go(d, [{ transform: r(-96), easing: "cubic-bezier(.45,0,.95,.5)" }, { transform: r(0), offset: .68, easing: "cubic-bezier(.15,.7,.4,1)" }, { transform: r(-5.5), offset: .8, easing: "cubic-bezier(.6,0,.9,.6)" },
         { transform: r(0), offset: .91, easing: "ease-out" }, { transform: r(-.9), offset: .955 }, { transform: r(0) }], T);
       await started(a);
-      later(T * .68, () => { if (sound) { snd("landBrick", .75, { vol: 1 }); snd("landWood", .7, { vol: 1 }); snd("sackCoin", .9); } quake(.7); shiver(root, 1); coins(root, W, H, MOB ? 6 : 16, p); });
+      later(T * .68, () => { if (sound) { cue("tr_stash_exit", { vol: 1.1 }, ["landBrick", .75, { vol: 1 }]); snd("landWood", .7, { vol: .8 }); snd("sackCoin", .9); } quake(.7); shiver(root, 1); coins(root, W, H, MOB ? 6 : 16, p); });
       await landed(a);
       const t0 = performance.now();
       await change();
       const still = 90 * p - (performance.now() - t0);
       if (still > 0) await wait(still);
-      if (sound) { snd("scratch", .8, { vol: .7 }); snd("swishOut", .8); }
+      if (sound) { cue("tr_stash_build", { rate: 1.5 }, ["scratch", .8, { vol: .7 }]); snd("swishOut", .8); }
       const T2 = 600 * p;
       go(sh, [{ opacity: 0 }, { opacity: 0, offset: .2 }, { opacity: .75 }], T2);
       if (mb) go(mb, [{ opacity: 0 }, { opacity: 0, offset: .42 }, { opacity: .9, offset: .7 }, { opacity: .9 }], T2);
@@ -289,7 +295,7 @@
 
   // iron on iron: the whole gate shivers, sparks jump off the seam, flakes of rust fall
   function slam(root, x, H, k, sound) {
-    if (sound) { snd("introHit", .72, { vol: 1 }); snd("landBrick", .6, { vol: 1 }); }
+    if (sound) { cue("tr_naughty_hit", { vol: .9 }, ["introHit", .72, { vol: 1 }]); snd("landBrick", .6, { vol: .7 }); }
     quake(.8 * k); shiver(root, k);
     if (MOB) return;
     [.2, .47, .76].forEach((y, i) => later(i * 26, () => spark(root, x + rnd(-14, 14), H * y, H * rnd(.16, .26))));
@@ -425,8 +431,8 @@
         { transform: `translate3d(${fall[0] * bw}px,${bh * 1.5}px,0) rotate(${fall[2]}deg)` }], 560 * p, { delay: hitAt });
       hits.push([hitAt, () => {
         const top = s === "top";
-        snd(iron ? "landBrick" : "landWood", iron ? (top ? .58 : .78) : (top ? .6 : .85), { vol: top ? 1 : .8 }); if (iron && !top) snd("landChain", .9, { vol: .5 });
-        if (top) { quake(.55); snd("introHit", iron ? .7 : .85, { vol: .8 }); }
+        snd(iron ? "landBrick" : "landWood", iron ? (top ? .58 : .78) : (top ? .6 : .85), { vol: top ? .7 : .8 }); if (iron && !top) snd("landChain", .9, { vol: .5 });
+        if (top) { quake(.55); cue(`tr_${w}_hit`, {}, ["introHit", iron ? .7 : .85, { vol: .8 }]); cue(`tr_${w}_settle`, { delay: 90 }); }
         const kx = from && from[0] ? -Math.sign(from[0]) * 5 : 0, ky = s === "top" ? 8 : s === "bottom" && iron ? -5 : 3;
         go(board, [{ translate: "0 0" }, { translate: `${kx}px ${ky}px` }, { translate: `${-kx * .4}px ${-ky * .4}px` }, { translate: "0 0" }], 190, { fill: "none" });
         const r = R[s](box);
@@ -441,6 +447,7 @@
     await wait(Math.max(...end));
     L.frame(w); fl.style.visibility = "";
     if (window.FrameLights && FrameLights.enter) FrameLights.enter(iron ? 620 : 460);
+    if (iron) cue("tr_naughty_candles");
     host.classList.add("done");
     await wait(260 * p);
   }
@@ -494,7 +501,6 @@
     await start();
     board.classList.add("wturning", "keeplogo");
     later(140 * p, () => { fl.style.visibility = "hidden"; });
-    snd("iceMult", .8); later(GROW * .35, () => snd("iceBreak", 1.25, { vol: .5 })); later(GROW * .7, () => snd("iceBreak", 1.1, { vol: .7 }));
     const path = (c, T, k, cx, cy, grow = 0) => { c.beginPath(); T.forEach(([x, y], n) => { const X_ = cx + (x - cx) * k, Y_ = cy + (y - cy) * k, d = Math.hypot(X_ - cx, Y_ - cy) || 1; c[n ? "lineTo" : "moveTo"](X_ + (X_ - cx) / d * grow, Y_ + (Y_ - cy) / d * grow); }); c.closePath(); };
     await new Promise(done => {
       let t0 = 0, first = 0, over = false;
@@ -532,7 +538,7 @@
     });
     // it locks: one crack of the whole thing, and the snow it carries jolts
     L.frame(w); fl.style.visibility = "";
-    snd("iceBreak", .8, { vol: 1 }); snd("landSnow", .7, { vol: .8 }); quake(.4);
+    cue("tr_snowed_hit", {}, ["iceBreak", .8, { vol: 1 }]); cue("tr_snowed_settle", { delay: 70 }); quake(.4);
     go(board, [{ translate: "0 0" }, { translate: "0 6px" }, { translate: "0 -2.5px" }, { translate: "0 0" }], 230, { fill: "none" });
     if (window.FrameLights && FrameLights.enter) FrameLights.enter(520);
     cv.remove(); flip(w, p);
@@ -587,6 +593,8 @@
     if (rest > 0) await wait(rest);
     const fell = drop(p);
     warm.remove("biwarm");
+    // its build is full at its end, and that end is the frame the new frame locks: the fall (.43 s) and the turn up to there
+    if (world !== "stash") cue(`tr_${world}_build`, { rate: Math.max(.9, Math.min(1.5, world === "snowed" ? 1286 / (1290 * p) : 1091 / (985 * p))) });
     later(230 * p, () => wrap.remove());
     const down = fell.then(() => Promise.race([L.load(world), wait(2500)]));
     const pk = L.have(world);
@@ -612,6 +620,6 @@
     WAY, prime: w => prime(WAY[w] || w, 0, w), cover, arrive, turn, drop,
     snow: (under, o) => cover("base", under, o),
     // leaving a bonus: its lights die, its own material shuts over it, the base game is there when it opens
-    leave(world, under) { if (window.FrameLights && FrameLights.snuff && !RM) FrameLights.snuff(); return cover(world, under, { leave: true, dir: -1 }); },
+    leave(world, under) { if (window.FrameLights && FrameLights.snuff && !RM) FrameLights.snuff(); if (world === "snowed" && !RM) cue("tr_snowed_exit"); return cover(world, under, { leave: true, dir: -1 }); },
   };
 })();
