@@ -7,7 +7,7 @@
                  a smaller reaction never cuts a bigger one short; anticipation holds until the next react() / idle()
      act(name)   a small act of his own: only while nothing else is on
      ready(name) a feature's act, held at the moment before (g_light, g_rope, g_smoke);  go() -> ms until its contact;  snap(name) both at once, when nothing told him it was coming
-     idle()      back to his quiet base;  look(clip), lookAt(pitch, reach): his head
+     idle()      back to his quiet base;  rest() the same at once, under a cover;  look(clip), lookAt(pitch, reach): his head
      releaseAt(kind) ms from react(kind) until the coin leaves his hand;  clientPoint(name) window px ("toss" "palm" "flame"
                  "rope" "fist" "mouth" "tip");  mood(m, ms) the scene's light;  fetch(skin), wear(set) his clothes
      up() is he there and on show;  busy() is he in the middle of something;  seed(n), state(), stale(), destroy();  QA: pose() resume() only() point()
@@ -90,6 +90,8 @@
     }
     return rig.idle("santa") && rig.idle("head");
   };
+  // the same with no way down, for a change nobody sees (the bonus's own cover): he is simply there again
+  Y.rest = () => { rank = 0; until = 0; held = null; return !!rig && rig.rest(); };
   Y.look = c => !!rig && rig.look(c);
   Y.lookAt = (r, x) => { if (rig) rig.lookAt(r, x); };
   Y.releaseAt = kind => { if (!rig) return null; const r = rig.releases(kind); return r.length ? Math.max(0, r[0] - came * 1000 / rig.man.fps) : null; };

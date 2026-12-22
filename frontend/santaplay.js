@@ -11,6 +11,7 @@
      cracker(cell, gold)  -> Promise at the contact: he has hauled the cord and it lets go; null as above
      draw(), smoke(col)   the bong: he takes the draw; then rolls the smoke into the column -> Promise as it gets there, or null
      column(r), at(el)    his eyes: a column has landed / the cell that pays;  spin() a new round
+     home(covered)        a bonus is over: nothing of it is left in him (covered: at once, under the way out)
      seed(n)              his choices from here on (a replay plays the same acts)
    }
    Every promise is bounded (LIMIT) and resolves at once under Rapid, Skip, reduced motion or when he is not on the screen. */
@@ -244,6 +245,18 @@
     if (!Yeti.ready(KIND[ev.kind])) return;
     if (KIND[ev.kind] === "g_rope") { const c = cellOf(ev); setTimeout(() => { if (c && Yeti.held() === "g_rope" && !rope) cord(c); }, 260); }
     lean(cellOf(ev) && centre(cellOf(ev)), 0);
+  };
+  // The bonus is over (owner, 2026-12-22: "make sure to reset santas animations after a bonus ends"): whatever he was in the middle of -
+  // off his heels, on the reindeer, a cord in his hand, a feature he was sent for, his eyes still on a tile - goes with it. covered: under
+  // the way out nobody sees him, so he is on his feet at once; in the open he straightens up himself.
+  SP.home = covered => {
+    due = null; clearTimeout(dueT); clearTimeout(gazeT); clearTimeout(actT);
+    if (rope) { rope.off = true; rope = null; }
+    last = before = null;
+    if (!window.Yeti || !Yeti.up()) return;
+    Yeti.act.now = null; Yeti.lookAt(0, 0);
+    if (covered) Yeti.rest(); else { Yeti.look("g_look"); Yeti.idle(); }
+    plan(2600);
   };
   const go = clip => {
     if (!can()) return null;

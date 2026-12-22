@@ -284,6 +284,21 @@ def fields(char, sub="parts_v3"):
     return FIELDS[key]
 
 
+BEARDS = {}
+
+
+def beard_at(piece, x, y):
+    """0 at the skin .. 1 at the farthest tips of `piece`'s beard, at RIG px (x, y): keyed out by colour (cut_beard.py)"""
+    if not BEARDS:
+        BEARDS.update(np.load(os.path.join(CHARS, "santa", "parts_act", "beard.npz")))
+    a, (bx, by, _, _) = BEARDS[piece], SR.ACT[piece]["box"]
+    h, w = a.shape
+    fx, fy = min(w - 1.001, max(0.0, (x - bx) / 2 - .5)), min(h - 1.001, max(0.0, (y - by) / 2 - .5))
+    i, j = int(fx), int(fy)
+    u, v = fx - i, fy - j
+    return ((a[j, i] * (1 - u) + a[j, i + 1] * u) * (1 - v) + (a[j + 1, i] * (1 - u) + a[j + 1, i + 1] * u) * v) / 200
+
+
 def smooth01(v, a, b):
     if a == b:
         return 1.0 if v >= a else 0.0
@@ -334,6 +349,8 @@ def field_at(char, spec, x, y):
             return max(field_at(char, s, x, y) for s in spec[1:])
         if k == "inv":
             return 1 - field_at(char, spec[1], x, y)
+        if k == "beard":                        # how far out in his beard, from nothing at the skin (cut_beard.py)
+            return smooth01(beard_at(spec[1], x, y), spec[2], spec[3])
         if k == "lidcol":                       # a lid: how far down its column (from the top edge) over its height
             pts, H = spec[1], spec[2]
             top = float(np.interp(x, [p[0] for p in pts], [p[1] for p in pts]))
@@ -377,7 +394,7 @@ def heat_weights(arm_ob, ob, R, pose):
     was = {}
     for b in arm_ob.data.bones:
         was[b.name] = b.use_deform
-        b.use_deform = b.name.startswith(pose + "_")
+        b.use_deform = b.name.startswith(pose + "_") and b.name[len(pose) + 1:] not in SR.POSE_BEARD   # (the key's, below: near his chest they took his medal too)
     bpy.ops.object.select_all(action="DESELECT")
     ob.select_set(True)
     arm_ob.select_set(True)
@@ -420,6 +437,41 @@ def heat_weights(arm_ob, ob, R, pose):
                     ob.vertex_groups[g].remove([v.index])
                 ob.vertex_groups[f"{pose}_{to}"].add([v.index], w, "ADD")
         print(f"HEAT {pose}: {n} verts given back to {to}", flush=True)
+    # the beard is not the heat's to give: it tied his jaw, his cigar and his chains to it. By the colour key instead - what a vertex had
+    # of it goes back to its other bones, and then the locks take theirs by how far out they are
+    gi, piece = {g.index: g.name for g in ob.vertex_groups}, SR.POSES[pose][0]
+    mine = [f"{pose}_{b}" for b in SR.POSE_BEARD]
+    # (one sheet of mesh: where the beard lies on his chest, his chains and his sleeve, it lies - free tips dragged the medal out of round)
+    kin, body = {f"{pose}_{b}" for b in ("head", "hat", "pom", "cig")}, []
+    at2 = lambda v: (v.co.x * 100 + R["art"][0] / 2, R["art"][1] / 2 - v.co.z * 100)
+    for v in ob.data.vertices:
+        if beard_at(piece, *at2(v)) <= .01 and sum(g.weight for g in v.groups if gi.get(g.group) in kin) < .5:
+            body.append(v)
+    near = kdtree.KDTree(max(1, len(body)))
+    for v in body:
+        near.insert(v.co, v.index)
+    near.balance()
+    vg = {b: ob.vertex_groups.get(b) or ob.vertex_groups.new(name=b) for b in mine + [f"{pose}_head"]}
+    for v in ob.data.vertices:
+        x, y = v.co.x * 100 + R["art"][0] / 2, R["art"][1] / 2 - v.co.z * 100
+        ws = {gi.get(g.group, ""): g.weight for g in v.groups}
+        rest = {b: k for b, k in ws.items() if b not in mine and b}
+        tot = sum(rest.values())
+        if tot < .02:
+            rest, tot = {f"{pose}_head": 1.0}, 1.0
+        t = beard_at(piece, x, y)
+        a, b = smooth01(t, *SR.BEARD_MID), smooth01(t, *SR.BEARD_TIP)
+        if a > 0 and body:
+            a *= .3 + .7 * smooth01(near.find(v.co)[2] * 100, 24, 110)
+        if a <= 0 and len(rest) == len(ws):
+            continue
+        new = {k: q / tot * (1 - a) for k, q in rest.items()}
+        new[mine[0]], new[mine[1]] = a * (1 - b), a * b
+        for g in [g.group for g in v.groups]:
+            ob.vertex_groups[g].remove([v.index])
+        for k, q in new.items():
+            if q > .004:
+                (vg.get(k) or ob.vertex_groups[k]).add([v.index], q, "REPLACE")
     print(f"HEAT {pose}: {len(have)} verts, {len(miss)} from neighbours, groups {len(ob.vertex_groups)}", flush=True)
 
 
@@ -639,6 +691,22 @@ def bone_state(arm_ob, name):
 SPRING_STAT = {}
 
 
+def breeze(b, n, loop, held):
+    """The winter air in what hangs off him (SR.BREEZE: degrees, the lag behind the root, 0..1 of a wave): one slow wave going out along
+    it, whole in a clip that loops and in the stretch a clip holds in; let in and out at a clip's ends (they meet others there)."""
+    if b not in SR.BREEZE:
+        return [0.0] * n
+    amp, lag = SR.BREEZE[b]
+    a0, a1 = (0, n) if loop else held or (0, n)
+    T = (a1 - a0) / max(1, round((a1 - a0) / 74))
+    out = []
+    for f in range(n):
+        u = (f - a0) / T - lag
+        e = 1.0 if loop else smooth01(f, 0, 12) * (1.0 if held and held[1] >= n else 1 - smooth01(f, n - 12, n - 1))
+        out.append(math.radians(amp) * e * (math.sin(2 * math.pi * u) + .35 * math.sin(4 * math.pi * u + 1.3)))
+    return out
+
+
 def simulate_springs(arm_ob, R, frames, loop, clip, only=None):
     """Secondary motion: each spring bone a damped oscillator on top of its keyed pose - a pendulum (turns) driven by
     its pivot's acceleration and its parent's turn, or a bounce ("y": moves up and down) driven by its pivot's vertical
@@ -648,6 +716,7 @@ def simulate_springs(arm_ob, R, frames, loop, clip, only=None):
         return
     sc = bpy.context.scene
     act = arm_ob.animation_data.action
+    held = (SA.CLIPS.get(clip) or {}).get("loop_at")
     order = [b[0] for b in R["bones"] if b[0] in R["springs"] and (only is None or b[0] in only)]
     SUB = 4
     for b in order:
@@ -711,7 +780,8 @@ def simulate_springs(arm_ob, R, frames, loop, clip, only=None):
             for j in range(3):
                 _fcurve(act, base + "location", j, loc[:, j], b)
         else:
-            rot = np.array([math.radians(KEYED[i].get(b, ZERO)[0]) + out[i] for i in range(n)])
+            air = breeze(b, n, loop, held)
+            rot = np.array([math.radians(KEYED[i].get(b, ZERO)[0]) + out[i] + air[i] for i in range(n)])
             _fcurve(act, base + "rotation_euler", 2, rot, b)
         o = np.array(out) * (1 if ymode else 57.2958)
         # jitter: the largest frame-to-frame change of the spring's own velocity (deg or px per frame^2)

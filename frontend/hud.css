@@ -231,18 +231,16 @@ body.replay .spinwrap::after { content: "REPLAY"; position: absolute; inset: 0; 
   display: block; width: calc(176px * var(--hs, 1)); height: calc(176px * var(--hs, 1)); cursor: pointer; font-size: 0;
 }
 .bonusbtn:disabled { opacity: 1; cursor: default; }   /* nothing greys during a round: the panel itself gates what is affordable */
-/* the coin of a button: its picture on a thick inked rim, its edge and its shadow under it; the press drops it onto them */
-.bonusbtn::before {
-  content: ""; position: absolute; inset: 1.5% 1.5% 2.5%; border-radius: 50%; background: var(--h-ink);
-  box-shadow: 0 0 0 calc(3.4px * var(--hs, 1)) var(--h-ink), 0 calc(6px * var(--hs, 1)) 0 calc(3.4px * var(--hs, 1)) var(--h-ink), calc(1px * var(--hs, 1)) calc(12px * var(--hs, 1)) 0 calc(3px * var(--hs, 1)) rgba(16, 14, 40, .34);
-}
+/* a snowed wooden plaque and Santa's sack bursting out in front of it (owner, 2026-12-22: no word on it; tools/slayride/bonus_btn.py).
+   Two pictures: the plaque stays where it is nailed, the sack swells under the pointer and is squashed by the press */
+.bonusbtn::before { content: ""; position: absolute; inset: 0; background: url("assets/bonus_plaque.webp") center / contain no-repeat; }
 .bonusbtn::after {
-  content: ""; position: absolute; inset: 0; background: url("assets/bonus_btn.webp") center / contain no-repeat;
-  transition: transform .26s var(--press);
+  content: ""; position: absolute; inset: 0; background: url("assets/bonus_sack.webp") center / contain no-repeat;
+  transform-origin: 50% 96%; transition: transform .26s var(--press);
 }
-@media (hover: hover) { .bonusbtn:hover:not(:disabled)::after { transform: translateY(-2.5%) scale(1.02); } }
-.bonusbtn:active:not(:disabled)::after { transform: translateY(3.2%); transition-duration: 0s; }
-.bonusbtn:focus-visible::before { background: #fff; }
+@media (hover: hover) { .bonusbtn:hover:not(:disabled)::after { transform: scale(1.045, 1.075); } }
+.bonusbtn:active:not(:disabled)::after { transform: scale(1.04, .93); transition-duration: 0s; }
+.bonusbtn:focus-visible::before { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff); }
 .bonusbtn .bb1, .bonusbtn .bb2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .bonusbtn.up { bottom: calc(100% + 2px); }   /* (hudfit.js: clear of the bar on a narrow window) */
 .bonusbtn.sm { width: calc(118px * var(--hs, 1)); height: calc(118px * var(--hs, 1)); }

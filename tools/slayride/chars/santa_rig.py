@@ -101,7 +101,7 @@ def arm_bones():
 POSES = {
     "lean": ("p_lean", dict(
         root=((510, 1016), (510, 900), None), hips=((370, 760), (430, 640), "root"), chest=((430, 640), (600, 330), "hips"),
-        belly=((400, 520), (500, 620), "hips"), head=((740, 380), (830, 120), "chest"), beard=((760, 310), (730, 440), "head"),
+        belly=((400, 520), (500, 620), "hips"), head=((740, 380), (830, 120), "chest"), beard=((850, 320), (745, 385), "head"), beardt=((740, 380), (622, 420), "beard"),
         hat=((690, 140), (610, 190), "head"), pom=((590, 200), (570, 240), "hat"), cig=((900, 335), (970, 350), "head"),
         al_u=((330, 60), (240, 170), "chest"), al_f=((225, 190), (120, 370), "al_u"), lk=((110, 440), (120, 560), "al_f"),
         ar_u=((900, 440), (900, 520), "chest"), ar_f=((890, 540), (830, 680), "root"), med=((640, 470), (645, 620), "chest"),
@@ -109,7 +109,7 @@ POSES = {
         leg_r=((690, 760), (740, 840), "root"), foot_r=((760, 880), (840, 990), "root"))),
     "laugh": ("p_laugh", dict(
         root=((480, 1525), (480, 1400), None), hips=((560, 1040), (520, 880), "root"), belly=((600, 640), (860, 640), "hips"),
-        chest=((500, 860), (330, 400), "hips"), head=((310, 330), (290, 90), "chest"), beard=((480, 260), (660, 320), "head"),
+        chest=((500, 860), (330, 400), "hips"), head=((310, 330), (290, 90), "chest"), beard=((435, 215), (585, 265), "head"), beardt=((580, 262), (700, 246), "beard"),
         hat=((160, 150), (80, 270), "head"), pom=((65, 330), (60, 420), "hat"), cig=((440, 200), (520, 160), "head"),
         med=((640, 335), (840, 430), "chest"), al_u=((160, 430), (160, 660), "chest"), al_f=((200, 690), (400, 690), "al_u"),
         al_h=((420, 690), (610, 720), "al_f"), ar_f=((960, 560), (930, 680), "belly"), ar_h=((900, 640), (830, 620), "ar_f"),
@@ -117,7 +117,7 @@ POSES = {
         leg_r=((760, 1100), (720, 1290), "root"), foot_r=((720, 1330), (800, 1500), "root"))),
     "rain": ("p_rain", dict(
         root=((490, 1016), (490, 900), None), hips=((470, 780), (465, 690), "root"), belly=((465, 560), (465, 640), "hips"),
-        chest=((465, 640), (470, 330), "hips"), head=((490, 300), (520, 130), "chest"), beard=((440, 240), (440, 340), "head"),
+        chest=((465, 640), (470, 330), "hips"), head=((490, 300), (520, 130), "chest"), beard=((500, 225), (440, 292), "head"), beardt=((436, 290), (414, 352), "beard"),
         hat=((560, 110), (690, 90), "head"), pom=((715, 85), (740, 60), "hat"), cig=((470, 215), (420, 190), "head"),
         al_u=((330, 330), (190, 250), "chest"), al_f=((180, 230), (140, 150), "al_u"), al_h=((125, 140), (90, 50), "al_f"),
         ar_u=((630, 330), (780, 250), "chest"), ar_f=((800, 230), (850, 170), "ar_u"), ar_h=((870, 140), (910, 50), "ar_f"),
@@ -132,14 +132,14 @@ POSES = {
         fn_a=((600, 560), (740, 600), "bch"), fn_b=((745, 620), (750, 700), "fn_a"), hn=((240, 800), (180, 900), "root"),
         hn_f=((170, 920), (160, 1000), "root"), hf=((500, 800), (480, 880), "root"), hf_f=((500, 900), (600, 1000), "root"),
         tail=((250, 700), (190, 660), "hips"), sh=((430, 530), (400, 450), "hips"), sc=((390, 440), (340, 300), "sh"),
-        head=((325, 280), (290, 160), "sc"), beard=((330, 255), (370, 330), "head"), cig=((370, 215), (400, 205), "head"),
+        head=((325, 280), (290, 160), "sc"), beard=((341, 245), (368, 295), "head"), beardt=((366, 292), (402, 328), "beard"), cig=((370, 215), (400, 205), "head"),
         ha_u=((210, 300), (130, 260), "sc"), ha_f=((115, 240), (75, 120), "ha_u"), hat=((90, 105), (180, 50), "ha_f"),
         pom=((210, 45), (255, 40), "hat"), rein=((450, 300), (480, 370), "sc"), chain=((510, 375), (730, 420), "bnk"),
         bell=((750, 430), (755, 490), "bnk"), coat=((200, 420), (70, 420), "sc"), coat2=((50, 460), (100, 640), "coat"),
         leg=((430, 540), (430, 640), "sh"), boot=((460, 640), (540, 710), "leg"), med=((390, 340), (385, 410), "sc"))),
     "whip": ("p_whip", dict(
         root=((520, 1012), (520, 900), None), hips=((470, 720), (480, 610), "root"), chest=((480, 610), (490, 380), "hips"),
-        belly=((480, 560), (500, 640), "hips"), head=((530, 350), (560, 150), "chest"), beard=((470, 320), (480, 430), "head"),
+        belly=((480, 560), (500, 640), "hips"), head=((530, 350), (560, 150), "chest"), beard=((600, 250), (520, 325), "head"), beardt=((515, 320), (462, 376), "beard"),
         hat=((430, 140), (310, 190), "head"), pom=((270, 180), (225, 190), "hat"), cig=((640, 265), (710, 260), "head"),
         ar_u=((690, 420), (790, 340), "chest"), ar_f=((830, 320), (890, 230), "ar_u"), ar_h=((890, 226), (905, 160), "ar_f"),
         lk=((925, 126), (975, 66), "ar_h"), al_u=((330, 330), (230, 340), "chest"), al_f=((190, 355), (120, 370), "al_u"),
@@ -151,7 +151,8 @@ POSES = {
 
 # bone heat gives a drawing's parts to whichever bone is nearest: his raised hands in "rain" had their thumbs tied to the hat's
 # pom-pom beside them, and it tore them. Inside these boxes (sheet px) only the arm's own bones may hold: (drawing, box, bones, to)
-HEAT_ONLY = [("rain", (792, -20, 1060, 160), ("ar_u", "ar_f", "ar_h"), "ar_h"), ("rain", (-40, -20, 205, 165), ("al_u", "al_f", "al_h"), "al_h"),
+HEAT_ONLY = [("rodeo", (350, 346, 428, 418), ("med",), "med"),                                                 # (gold does not bend: his medal is one piece)
+             ("rain", (792, -20, 1060, 160), ("ar_u", "ar_f", "ar_h"), "ar_h"), ("rain", (-40, -20, 205, 165), ("al_u", "al_f", "al_h"), "al_h"),
              ("whip", (838, -20, 1060, 262), ("ar_u", "ar_f", "ar_h", "lk"), "ar_h"),
              ("whip", (838, 138, 915, 262), ("ar_u", "ar_f", "ar_h"), "ar_h"), ("whip", (838, 153, 1060, 262), ("ar_u", "ar_f", "ar_h"), "ar_h")]      # (his fist; the chain above it swings)
 
@@ -180,10 +181,15 @@ BONES = [
     ("chest", (512, 820), (512, 430), "hips"),
     ("neck", (540, 440), (540, 335), "chest"),
     ("head", (540, 335), (565, 120), "neck"),
-    ("beard", (520, 270), (480, 470), "head"),
+    ("beard", (530, 262), (455, 395), "head"),                    # the head he was drawn with: down and away to his left
+    ("beardt", (468, 372), (400, 452), "beard"),
+    ("beards", (655, 262), (640, 360), "head"),                   # ... its lock by the far ear
     ("hat", (610, 40), (730, 132), "head"),
     ("pompom", (748, 140), (768, 240), "hat"),
-    ("beard2", (560, 315), (570, 462), "head"),
+    ("beard2", (556, 292), (552, 400), "head"),                   # the turned heads': the middle, its tips, the locks up each cheek
+    ("beard3", (552, 392), (548, 478), "beard2"),
+    ("beard_l", (438, 232), (420, 372), "head"),
+    ("beard_r", (662, 236), (684, 366), "head"),
     ("hat2", (462, 62), (366, 170), "head"),
     ("pom2", (354, 212), (350, 268), "hat2"),
     ("cig2", (640, 262), (716, 284), "head"),
@@ -242,7 +248,7 @@ FACE_BONES = ["s_specs", "s_brow_n", "s_brow_f", "s_cheek", "s_mouth", "s_jaw", 
               "b_brow", "b_lip", "b_jaw", "b_lid_n", "b_lid_f"]
 
 # which track a bone belongs to: his head's own bones, Brutus's, everything else is his body
-HEAD_BONES = ["neck", "head", "beard", "hat", "pompom", "beard2", "hat2", "pom2", "cig2"]
+HEAD_BONES = ["neck", "head", "beard", "beardt", "beards", "hat", "pompom", "beard2", "beard3", "beard_l", "beard_r", "hat2", "pom2", "cig2"]
 
 
 def track_of(b):
@@ -254,16 +260,23 @@ W_BODY = ("stack", "chest", [("hips", Y(780, 860)), ("root", Y(1200, 1316)), ("c
                              ("belly", "belly"), ("shoulder_l", "shoulder_l"), ("shoulder_r", "shoulder_r"),
                              ("arm_l", "arm_l"), ("arm_r", "arm_r_coat"), ("arm_r", ("poly", [(700, 420), (800, 400), (880, 520), (850, 700), (770, 720), (720, 560)], 46)),
                              ("neck", ("k", .55, ("mul", Y(400, 250), ("ax", (330, 300), (420, 300), 0, 60)))) ])
-W_AWAY = ("stack", "head", [("beard", "beard"), ("hat", "hat"), ("pompom", "pompom")])
+# how far out in the beard (0 at the skin, 1 at the farthest tips: cut_beard.py) each of its bones takes over
+BEARD_MID, BEARD_TIP, BEARD_SIDE = (.07, .62), (.5, 1.0), (.1, .42)
+POSE_BEARD = ("beard", "beardt")
+W_AWAY = ("stack", "head", [("beard", ("beard", "h_away", *BEARD_MID)), ("beardt", ("beard", "h_away", *BEARD_TIP)),
+                            ("beards", ("mul", ("ax", (590, 300), (650, 290), 0, 50), ("beard", "h_away", *BEARD_SIDE))), ("hat", "hat"), ("pompom", "pompom")])
 
 
-def w_head(name, pom, hat, beard_y, cig):
-    """One of the turned heads: pom (its pom-pom's middle), hat (a point on the fold it hangs from), the beard's y range,
-    the cigar's root and tip (or None) - sheet px."""
+def w_head(name, pom, hat, cig):
+    """One of the turned heads: pom (its pom-pom's middle), hat (a point on the fold it hangs from), the cigar's root and tip (or
+    None) - sheet px. The beard goes by its colour key: the skin has none of it, however low on the drawing it lies."""
     A = lambda p: at("h_" + name, *p)
     px, py = A(pom)
     hx, hy = A(hat)
-    ov = [("beard2", Y(at("h_" + name, 0, beard_y[0])[1], at("h_" + name, 0, beard_y[1])[1])),
+    h = "h_" + name
+    x0, y0, w0, h0 = ACT[h]["box"] if h in ACT else (300, 0, 440, 460)
+    side = lambda s: ("mul", ("k", .8, ("beard", h, *BEARD_SIDE)), ("ax", (556 + s * 62, 0), (556 + s * 130, 0), 0, 60), Y(420, 350))
+    ov = [("beard2", ("beard", h, *BEARD_MID)), ("beard3", ("beard", h, *BEARD_TIP)), ("beard_l", side(-1)), ("beard_r", side(1)),
           ("hat2", ("mul", ("ax", (hx, hy), (px, py), -34, 60), ("ax", (hx + 70, hy), (hx - 60, hy + 46), 26, 96))),
           ("pom2", ("disc", (px, py), 40, 78))]
     if cig:
@@ -277,12 +290,12 @@ def w_head(name, pom, hat, beard_y, cig):
     return ("stack", "head", ov)
 
 
-HEADS = {"look": ((78, 248), (180, 70), (330, 470), ((392, 264), (462, 282))),
-         "front": ((588, 248), (680, 70), (340, 470), ((838, 268), (888, 298))),
-         "peer": ((1092, 232), (1200, 70), (350, 470), ((1410, 305), (1452, 334))),
-         "laugh": ((56, 637), (170, 540), (820, 985), ((400, 728), (458, 712))),
-         "blow": ((570, 740), (690, 540), (850, 985), None),
-         "roar": ((1075, 738), (1190, 540), (880, 990), ((1400, 790), (1452, 808)))}
+HEADS = {"look": ((78, 248), (180, 70), ((392, 264), (462, 282))),
+         "front": ((588, 248), (680, 70), ((838, 268), (888, 298))),
+         "peer": ((1092, 232), (1200, 70), ((1410, 305), (1452, 334))),
+         "laugh": ((56, 637), (170, 540), ((400, 728), (458, 712))),
+         "blow": ((570, 740), (690, 540), None),
+         "roar": ((1075, 738), (1190, 540), ((1400, 790), (1452, 808)))}
 
 W_ARM_L = ("stack", "arm_l", [("fore_l", Y(566, 650)), ("hand_l", Y(856, 900)), ("grip_l", "grip_l"), ("@body", Y(520, 380))])
 W_CHAIN = ("stack", "hand_l", [("chain_l1", Y(1000, 1016)), ("chain_l2", Y(1088, 1104)), ("chain_l3", Y(1186, 1204))])
@@ -416,8 +429,11 @@ def parts():
 FACE_PIECES = {p["tex"]: p["fv"] for p in parts() if p["fv"]} if ACT else {}
 
 SPRINGS = {
-    "beard": (.46, .36, .1, 150, .55, 5), "hat": (.6, .28, .28, 120, .9, 10), "pompom": (.5, .22, .5, 90, 1.0, 15),
-    "beard2": (.42, .34, .12, 150, .7, 8), "hat2": (.52, .26, .3, 120, 1.0, 16), "pom2": (.42, .2, .5, 80, 1.1, 22),
+    # (a beard is a weight on a short neck: slow, two parts out of step, and the locks up his cheeks quicker than its middle)
+    "beard": (.62, .3, .12, 150, .75, 7), "beardt": (.5, .26, .16, 110, .85, 10), "beards": (.44, .3, .1, 120, .7, 6),
+    "beard2": (.62, .3, .12, 150, .75, 7), "beard3": (.5, .26, .16, 110, .85, 10), "beard_l": (.44, .3, .1, 120, .7, 6), "beard_r": (.48, .3, .1, 120, .7, 6),
+    "hat": (.6, .28, .28, 120, .9, 10), "pompom": (.5, .22, .5, 90, 1.0, 15),
+    "hat2": (.52, .26, .3, 120, 1.0, 16), "pom2": (.42, .2, .5, 80, 1.1, 22),
     "cig2": (.2, .34, 0, 70, .35, 7),
     "chain_l1": (.95, .4, .35, 100, .7, 16), "chain_l2": (.8, .42, .35, 100, .5, 14), "chain_l3": (.7, .44, .35, 105, .45, 14),
     "pull_c1": (.6, .4, .8, 110, .8, 24), "pull_c2": (.55, .42, .8, 110, .6, 20), "pull_c3": (.5, .44, .8, 110, .5, 20),
@@ -428,11 +444,11 @@ SPRINGS = {
     "b_ear_n": (.3, .24, .15, 40, 1.1, 16), "b_ear_f": (.32, .24, .15, 40, 1.1, 16), "b_ant": (.22, .3, 0, 200, .5, 3),
     "b_tail1": (.36, .3, .25, 60, 1.0, 16), "b_tail2": (.22, .34, .3, 55, .5, 16), "b_bell": (.6, .22, .8, 80, 1.4, 16),
 }
-for _p, _b in {"lean": ("beard", "hat", "pom", "cig", "med", "coat", "lk"), "laugh": ("beard", "hat", "pom", "cig", "med", "coat"),
-               "rain": ("beard", "hat", "pom", "cig", "med", "cl1", "cl2", "cr1", "cr2"),
-               "rodeo": ("beard", "cig", "hat", "pom", "coat", "coat2", "med", "bell", "tail", "chain", "ant_n", "ant_f", "fl_b", "fn_b"),
-               "whip": ("beard", "hat", "pom", "cig", "med", "coat", "coat2")}.items():
-    _S = {"beard": (.42, .32, .1, 160, .6, 7), "hat": (.5, .26, .3, 160, .9, 14), "pom": (.42, .2, .5, 90, 1.0, 20),
+for _p, _b in {"lean": ("beard", "beardt", "hat", "pom", "cig", "med", "coat", "lk"), "laugh": ("beard", "beardt", "hat", "pom", "cig", "med", "coat"),
+               "rain": ("beard", "beardt", "hat", "pom", "cig", "med", "cl1", "cl2", "cr1", "cr2"),
+               "rodeo": ("beard", "beardt", "cig", "hat", "pom", "coat", "coat2", "med", "bell", "tail", "chain", "ant_n", "ant_f", "fl_b", "fn_b"),
+               "whip": ("beard", "beardt", "hat", "pom", "cig", "med", "coat", "coat2")}.items():
+    _S = {"beard": (.5, .3, .12, 160, .7, 4.6), "beardt": (.42, .26, .16, 110, .8, 7), "hat": (.5, .26, .3, 160, .9, 14), "pom": (.42, .2, .5, 90, 1.0, 20),
           "cig": (.2, .3, 0, 80, .3, 5), "med": (.55, .2, .8, 160, 1.0, 22), "coat": (.7, .28, .35, 340, 2.2, 7),
           "coat2": (.6, .28, .35, 240, 1.6, 10), "cl1": (.7, .28, .3, 260, 1.4, 7), "cl2": (.6, .26, .3, 260, 1.2, 10),
           "cr1": (.7, .28, .3, 260, 1.4, 7), "cr2": (.62, .26, .3, 260, 1.2, 10), "lk": (.5, .3, .8, 140, .8, 20),
@@ -440,6 +456,9 @@ for _p, _b in {"lean": ("beard", "hat", "pom", "cig", "med", "coat", "lk"), "lau
           "ant_n": (.24, .3, 0, 220, .5, 3), "ant_f": (.24, .3, 0, 220, .5, 3), "fl_b": (.4, .3, .3, 150, .8, 12), "fn_b": (.4, .3, .3, 130, .8, 12)}
     for _n in _b:
         SPRINGS[f"{_p}_{_n}"] = _S[_n]
+# the winter air in it: degrees, and how much of a wave it lags the root by (char_rig.py breeze)
+BREEZE = {"beard": (.9, 0), "beardt": (2.1, .2), "beards": (1.5, .34), "beard2": (.9, 0), "beard3": (2.1, .2), "beard_l": (1.6, .1), "beard_r": (1.6, .42)}
+BREEZE.update({f"{_p}_{_b}": (_a, _l) for _p in POSES for _b, _a, _l in (("beard", .8, 0), ("beardt", 1.8, .2))})
 
 
 def points():

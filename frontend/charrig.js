@@ -743,6 +743,16 @@
       look(clip) { if (!alive || still || !usable(clip)) return false; BASE[1] = clip; const t = T[1]; if (t.C.tracks.length > 1 || t.clip === clip) return false; startOne(t, clip, performance.now(), true); if (FR) FR.blinkNow(performance.now(), 0); return true; },
       lookAt(r, x) { look.tr = r; look.tx = x || 0; },
       idle(track) { if (!alive || still) return false; thaw(); const now = performance.now(); for (const t of T) if ((!track || NAMES[t.i] === track) && t.clip !== BASE[t.i]) startOne(t, BASE[t.i], now, t.i === 1); return true; },
+      // his first moment again, at once: every track on its base, nothing left of a cut-short act - its hold, its lean, the coins and smoke of it
+      rest() {
+        if (!alive || still) return false;
+        thaw();
+        const now = performance.now();
+        BASE[1] = "g_look"; look.r = look.x = look.vr = look.vx = look.tr = look.tx = 0;
+        for (const t of T) { startOne(t, BASE[t.i], now, t.i === 1); t.fade = null; }
+        for (const p of particles.splice(0)) { p.s.visible = false; liveLayer.removeChild(p.s); pool.push(p.s); }
+        lastDraw = 0; return true;
+      },
       busy: track => { const t = T[NAMES.indexOf(track)]; return !!t.C && !t.C.loop && !(t.i === 1 && t.C.tracks.length === 1); },
       clip: track => T[NAMES.indexOf(track)].clip,
       fig: () => slots.fig.cur,                       // the whole-body drawing on show: where his feet are (scenery.js lays the snow over them)

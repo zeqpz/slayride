@@ -110,6 +110,20 @@ motion and meshes 1.9 MB (were 0.9). An outfit 1.1-1.3 MB, fetched when its worl
   under the smear). 117 cuts, none sharp; sizes and wrists ok. Looked at frame by frame in all four outfits with `hand_strip.py`
   (no browser) and `strip.py` (the real player).
 
+## 4e. Round five (his beard)
+- Owner: the beard stretches his face and only half of it moves; key the beard against the skin. Both were one fault: beard weights went
+  by height on the drawing (and by bone heat in the whole-body drawings), so jaw, lips and cigar had some and the locks up to his ears none.
+- `cut_beard.py` keys hair from skin by colour on all twelve drawings, a pixel by its neighbourhood's vote (warm cream hair and pink skin
+  overlap pixel by pixel), and writes how far out in the beard each point lies: 0 at the skin, 1 at the farthest tips. The weights read
+  that. A middle bone, a bone for the tips, one for the locks up each cheek, each on its own spring; a slow winter-air wave on top.
+- `check_beard.py` measures it: skin off its place because of the beard 13.2 art px before (the lean), 0 now; the lower half's swing at
+  rest 5.8 -> 30, the upper half's .5 -> 2.6.
+- Free tips on one sheet of mesh pulled at whatever lies next to them: the medal went oval, the cuff tore. So the beard bones stay out of
+  the bone heat, the beard lies where it touches chest, chain or sleeve (30 % of its swing there), and the rodeo's medal is one piece.
+- After a bonus: `SantaPlay.home(covered)`. Under the way out he goes to his first moment at once (`Yeti.rest`): he used to ride the
+  reindeer 4.6 s into the base game, and a held act or a stray look could stay. `qa/bonus_end.py MODE:ID --act NAME` puts him in the
+  middle of something and reports what is left: nothing, in all three bonuses.
+
 ## 5. Notes for the other streams
 - Hooks (frontend/santaplay.js): `lighter(cell)`, `cracker(cell, gold)`, `draw()` then `smoke({x, y, w, h})` (window px), `cue(nextEvent)`,
   `at(cell)`, `column(r)`, `spin()`, `tier(0..2)`, `react(kind)`. A promise resolves at the contact; null means "use your own wait".

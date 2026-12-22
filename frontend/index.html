@@ -6923,6 +6923,7 @@ function bonusOver(quiet = false) {   // quiet: under a transition of its own (T
   fillEnd();
   state.bonus = null;
   if (window.FrameLights) FrameLights.mode(null);
+  if (window.SantaPlay) SantaPlay.home(quiet);
   syncTempo();
   state.grid = emptyGrid(); state.max = new Set();
   paintGrid();

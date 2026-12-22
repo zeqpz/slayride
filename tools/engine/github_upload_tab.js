@@ -20,12 +20,12 @@
 (() => {
   const CFG = {
     team: "smukiez",
-    game: "PASTE_THE_GAME_SLUG_HERE",   // the High Peaks game slug on studio.engine.io
-    repo: "zeqpz/skiiresort",              // public repo: the tab reads it without a token
+    game: "PASTE_THE_GAME_SLUG_HERE",   // the game slug: read it off /teams/<team>/games
+    repo: "zeqpz/slayride",                // public repo: the tab reads it without a token
     commit: "PASTE_THE_PUSHED_COMMIT_SHA_HERE",
     parts: {                               // engine.io bundle -> where it lives in the repo
       front: "frontend/",
-      math: "math-sdk/games/highpeaks/library/publish_files/",
+      math: "math-sdk/games/slayride/library/publish_files/",
     },
     skip: [/(^|\/)__pycache__\//, /^frontend\/mock_rgs\.py$/,   // the local dev server is not part of the game
            /^frontend\/(yeti|sym|icebong)_test\.html$/],              // nor the test pages

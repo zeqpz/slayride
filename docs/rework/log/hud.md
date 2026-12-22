@@ -116,3 +116,9 @@ and at 4x the rest of the game fills the main thread, so the bar cannot show the
 a 26.7M win and the top bet; a press, Space, a second press during a round, auto play started, stopped on the spin key; Rapid;
 both pop-ups, a dragged slider, Escape and focus back on the speaker; a win screen and the bar's return; a finger on the phone
 sizes; reduced motion; a replay of base 28457. Console clean in all of them.
+
+## The bonus button, second round (2026-12-22)
+- Owner: more aesthetic, on the level of the rest, no word on it. Now the game's own snowed timber (the sign the logo hangs on, its middle
+  taken out so its ends meet in a round, inked again) with Santa's sack bursting out in front. Two pictures: the plaque stays nailed, the sack
+  swells from its foot under the pointer, is squashed by the press and gives its shove now and then. Its name stays for screen readers.
+- Built from drawings already in the game by `tools/slayride/bonus_btn.py`; sizes and states: `qa/bonus_btn_shots.py`.

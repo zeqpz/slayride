@@ -5,7 +5,7 @@ show, in KB. Run it after changing one of them (a stale size only makes the bar 
 """
 import os, re
 F = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../frontend"))
-WANT = re.compile(r"^(frame_|logo|bonus_btn|board_bg|cards/|sacks/|jackpot/|flat/[BD]S|panels/price|scene/base/plate|world/base/|world/x/snow|world/flames|spine/)")
+WANT = re.compile(r"^(frame_|logo|bonus_|board_bg|cards/|sacks/|jackpot/|flat/[BD]S|panels/price|scene/base/plate|world/base/|world/x/snow|world/flames|spine/)")
 out = {}
 for d, _, fs in os.walk(os.path.join(F, "assets")):
     for f in fs:
