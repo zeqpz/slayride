@@ -1,0 +1,22 @@
+/* world.css - the bonus worlds on the board (worldlook.js, worldtrans.js; stream Worlds). Picture addresses are set by the
+   scripts, not here: the loading screen fetches every url() it finds in a stylesheet. */
+
+/* ---- the world's own frame, in the base frame's place: its box comes from its json (WorldLook.place) */
+#worldframe {
+  position: absolute; z-index: 3; pointer-events: none; user-select: none; display: none;
+  translate: var(--fx, 0px) var(--fy, 0px); rotate: var(--fr, 0deg); scale: var(--fsx, 1) var(--fsy, 1);
+}
+.board[data-frame]:not([data-frame="base"]) #worldframe { display: block; }
+.board[data-frame]:not([data-frame="base"]) #paintframe { visibility: hidden; }
+/* the worlds' signs carry their own names; SNOWED IN's slab of ice still carries the game's */
+.board:not([data-frame="base"]):not([data-frame="snowed"])[data-frame] #framelogo { visibility: hidden; }
+.board[data-frame="snowed"] #framelogo { filter: drop-shadow(0 3px 0 rgba(6, 22, 52, .55)); }
+
+/* ---- behind the reels: the dark each world's cells sit on (an even dark, its ink's own colour) */
+.board[data-cells="base"] .boardplate { background: #0d0d17 !important; }
+.board[data-cells="snowed"] .boardplate { background: #071a30 !important; }
+.board[data-cells="naughty"] .boardplate { background: #0c0a0d !important; }
+.board[data-cells="stash"] .boardplate { background: #0b1710 !important; }
+.board[data-cells="nog"] .boardplate { background: #170b05 !important; }
+/* no sheen of glass over drawn wood, ice, paper and velvet */
+.board[data-cells] .glassfx { display: none; }
