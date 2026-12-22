@@ -1,0 +1,4 @@
+
+# append-only logs from several workers: keep every line
+art/provenance.jsonl merge=union
+art/slayride/cost_log.jsonl merge=union

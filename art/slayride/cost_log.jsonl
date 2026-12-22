@@ -186,3 +186,11 @@
 {"name": "g_naughty", "file": "art\\slayride\\raw\\g_naughty.png", "size": [1536, 864], "mode": "RGB", "cost": 0.045535, "model": "openai/gpt-image-2.6-sunburst", "secs": 76.1, "t": "2026-12-22 01:26:47"}
 {"name": "g_nog", "file": "art\\slayride\\raw\\g_nog.png", "size": [1536, 864], "mode": "RGB", "cost": 0.04541, "model": "openai/gpt-image-2.6-sunburst", "secs": 76.2, "t": "2026-12-22 01:26:47"}
 {"name": "g_stash", "file": "art\\slayride\\raw\\g_stash.png", "size": [1536, 864], "mode": "RGB", "cost": 0.045615, "model": "openai/gpt-image-2.6-sunburst", "secs": 79.3, "t": "2026-12-22 01:26:50"}
+{"name": "b_bong_a", "file": "art\\slayride\\raw\\b_bong_a.png", "size": [2720, 1530], "mode": "RGB", "cost": 0.0814065, "model": "google/gemini-nano-banana-3", "secs": 37.8, "t": "2026-12-22 01:36:45"}
+{"name": "b_bong_b", "file": "art\\slayride\\raw\\b_bong_b.png", "size": [2720, 1530], "mode": "RGB", "cost": 0.080838, "model": "google/gemini-nano-banana-3", "secs": 38.2, "t": "2026-12-22 01:36:46"}
+{"name": "bg_bong_b", "file": "art\\slayride\\raw\\bg_bong_b.png", "size": [1536, 864], "mode": "RGB", "cost": 0.04579, "model": "openai/gpt-image-2.6-sunburst", "secs": 57.3, "t": "2026-12-22 01:37:05"}
+{"name": "bg_bong_a", "file": "art\\slayride\\raw\\bg_bong_a.png", "size": [1536, 864], "mode": "RGB", "cost": 0.04579, "model": "openai/gpt-image-2.6-sunburst", "secs": 59.2, "t": "2026-12-22 01:37:07"}
+{"name": "bs_bong_a", "file": "art\\slayride\\raw\\bs_bong_a.png", "size": [1530, 2720], "mode": "RGB", "cost": 0.0642555, "model": "google/gemini-nano-banana-3", "secs": 17.2, "t": "2026-12-22 02:18:03"}
+{"name": "bs_bong_b", "file": "art\\slayride\\raw\\bs_bong_b.png", "size": [1530, 2720], "mode": "RGB", "cost": 0.0655245, "model": "google/gemini-nano-banana-3", "secs": 19.8, "t": "2026-12-22 02:18:06"}
+{"name": "bsg_bong_b", "file": "art\\slayride\\raw\\bsg_bong_b.png", "size": [864, 1536], "mode": "RGB", "cost": 0.042463, "model": "openai/gpt-image-2.6-sunburst", "secs": 38.0, "t": "2026-12-22 02:18:24"}
+{"name": "bsg_bong_a", "file": "art\\slayride\\raw\\bsg_bong_a.png", "size": [864, 1536], "mode": "RGB", "cost": 0.042463, "model": "openai/gpt-image-2.6-sunburst", "secs": 41.0, "t": "2026-12-22 02:18:27"}
