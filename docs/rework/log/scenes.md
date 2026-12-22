@@ -149,3 +149,11 @@ nitro 0 played to the end: in and back out, no console line. Reduced motion: one
 - `install_win_art.py` writes the bare sheets to `art/slayride/papers/` and has `ink_papers.py` finish them, so a rerun keeps the inked paper.
 - `phone_play.py`: two checks still described the first build (corner pieces loose over the picture, no snow layer); they hold the phone to what
   it has now: one snow layer at 1x, everything else painted in.
+- **"Tap to continue"** on a win screen stands in the middle of the widescreen bar at every size (it lay across the edge of a phone's thinner bar), and
+  in the pop-out the iceberg is a little smaller, clear of it.
+
+### Full test of the merged build (2026-12-22)
+Replays base 28457 and 68, premium 5, midnight 0, fillup 0, nitro 0 to their end; book 68 also in reduced motion, Rapid and with Skip; seven window
+sizes; every bonus title; GC wallet; the social wording in 2,864 texts; 30 checks of the panels; `phone_play.py` by touch; `soak.py` 30 rounds with
+all four bonuses (heap 9.4 -> 11.9 MB); `phone_mem.py` at 390x664: at rest 139 MB, highest 312 MB (NOG BOMB, budget 400). No page error and no console line
+in any of them. `phone_play.py`'s two outdated checks pass since they were brought up to date (run up to NOG BOMB; the modes after it passed before).

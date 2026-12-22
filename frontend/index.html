@@ -458,7 +458,7 @@ window.Ident = (() => {
   .cine i:first-child { top: 0; transform: translateY(-102%); }
   .cine i:last-child { bottom: 0; transform: translateY(102%); }
   .cine.on i { transform: none; }
-  @media (max-aspect-ratio: 1/1) { .cine i { height: 6vh; } }   /* (a phone held upright has no height to spare) */
+  @media (max-aspect-ratio: 1/1) { .cine i { height: 6vh; } .totalwin { --bar: 6vh; } }   /* (a phone held upright has no height to spare) */
   .totalwin .twin {
     position: absolute; left: var(--cx, 50%); top: var(--cy, 50%); translate: -50% -50%;
     display: flex; flex-direction: column; align-items: center;
@@ -585,7 +585,7 @@ window.Ident = (() => {
     -webkit-text-stroke: 5px #000; paint-order: stroke fill;   /* the numerals wear the same heavy outline */
   }
   .totalwin .twcont {
-    position: absolute; left: 0; right: 0; bottom: 4vh; text-align: center;
+    position: absolute; left: 0; right: 0; bottom: max(2px, calc((var(--bar, 10.5vh) - 1.2em) / 2)); line-height: 1.2; text-align: center;   /* (the middle of the widescreen bar) */
     font-family: var(--disp); font-size: clamp(15px, 2.4vh, 22px); letter-spacing: .14em; text-transform: uppercase;
     color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.8); opacity: 0; transition: opacity .35s ease;
     animation: bcont 1.5s ease-in-out infinite;
@@ -2305,6 +2305,7 @@ window.Ident = (() => {
     html .bonusintro .bhow { display: none; }
     .bonusintro .blogo { height: 27vh; } .bonusintro .bnum img { height: 15vh; }
     .bonusintro .bcont { margin-top: 5vh; }
+    .totalwin .twin { scale: .84; translate: -50% -55%; }   /* (the iceberg clear of the continue line) */
   }
 </style>
 <link rel="stylesheet" href="world.css">
