@@ -38,8 +38,10 @@ chest under the loose heads: cut back to the base's outline), naughty 9 (recolou
 
 ## 4. Measurements
 Isolated bench (his rig alone in the game's own player, 1200x675, CPU slowed 4x, five interleaved pairs on a busy machine; ms of
-work a second, median): idle 461 before, 313 after; big win 395 / 383; bonus 446 / 298. The spread is wide (a pair can swing 2x),
-so read it as "no more than before, less at rest". What does not depend on the machine: vertices skinned at rest 6,680 -> 3,123,
+work a second, median): idle 461 before, 266 after; big win 383 / 434; bonus 390 / 297. The first two pairs were made before his smoke stopped holding the
+quiet base at full rate. The spread is wide (a pair can swing 2x). Whole page, not slowed, three rounds, median main-thread ms a second:
+idle 775 before the rework, 635 on polish at 82e5dc0+, 551 here; big win 784 / 610 / 554.
+What does not depend on the machine: vertices skinned at rest 6,680 -> 3,123,
 in a whole-body act 1,270-2,100; his canvas is 26 % smaller; at rest he draws every other frame; nothing runs while he is hidden,
 under a bonus intro or in a hidden tab. Phones still never load him.
 
