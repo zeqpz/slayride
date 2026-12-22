@@ -1,0 +1,2 @@
+/* Slay Ride: the drawn effects (effects.js). Everything moves inside a canvas; the page only places it. */
+.fxcv { position: absolute; display: block; pointer-events: none; }

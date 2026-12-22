@@ -7,8 +7,8 @@
 <link rel="icon" href="data:,">
 <!-- the code is asked for before the parser meets the first picture further down: everything else waits for it -->
 <link rel="preload" as="script" href="assets/spine/pixi.min.js">
-<link rel="preload" as="style" href="world.css"><link rel="preload" as="style" href="hud.css"><link rel="preload" as="style" href="panels.css">
-<link rel="preload" as="script" href="loader.js"><link rel="preload" as="script" href="rgs.js"><link rel="preload" as="script" href="smokefx.js"><link rel="preload" as="script" href="rules.js"><link rel="preload" as="script" href="world.js"><link rel="preload" as="script" href="scenery.js"><link rel="preload" as="script" href="framelights.js"><link rel="preload" as="script" href="worldlook.js"><link rel="preload" as="script" href="worldtrans.js"><link rel="preload" as="script" href="boardgl.js"><link rel="preload" as="script" href="hud.js"><link rel="preload" as="script" href="panels.js"><link rel="preload" as="script" href="hudfit.js"><link rel="preload" as="script" href="soundworld.js">
+<link rel="preload" as="style" href="world.css"><link rel="preload" as="style" href="hud.css"><link rel="preload" as="style" href="panels.css"><link rel="preload" as="style" href="effects.css">
+<link rel="preload" as="script" href="loader.js"><link rel="preload" as="script" href="rgs.js"><link rel="preload" as="script" href="smokefx.js"><link rel="preload" as="script" href="effects.js"><link rel="preload" as="script" href="rules.js"><link rel="preload" as="script" href="world.js"><link rel="preload" as="script" href="scenery.js"><link rel="preload" as="script" href="framelights.js"><link rel="preload" as="script" href="worldlook.js"><link rel="preload" as="script" href="worldtrans.js"><link rel="preload" as="script" href="boardgl.js"><link rel="preload" as="script" href="hud.js"><link rel="preload" as="script" href="panels.js"><link rel="preload" as="script" href="hudfit.js"><link rel="preload" as="script" href="soundworld.js">
 <script>
 // The phone tier (Engine live test, 2026-11-30, front v14: "on an iPhone 12 the game page refreshed on its own and then
 // crashed"). Safari kills a page that outgrows its memory, and on iOS every animating, 3D-transformed, will-change or
@@ -463,11 +463,6 @@ window.Ident = (() => {
   .cine i:last-child::after { top: 0; }
   .cine.on i { transform: none; }
   @media (max-aspect-ratio: 1/1) { .cine i { height: 6vh; } }   /* (a phone held upright has no height to spare) */
-  /* the ring of light a headline's slam sends out (headFx): light, not a picture */
-  .totalwin .twring { position: absolute; left: 50%; top: 56%; width: 70%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; z-index: -1;
-    background: radial-gradient(circle, transparent 50%, rgba(var(--rc, 255, 220, 140), .55) 58%, rgba(255, 255, 255, .95) 61%, rgba(var(--rc, 255, 220, 140), .5) 64%, transparent 71%);
-    mix-blend-mode: screen; animation: twring .7s cubic-bezier(.12, .7, .3, 1) forwards; }
-  @keyframes twring { from { transform: scale(.12); opacity: 1; } 70% { opacity: .55; } to { transform: scale(3.4); opacity: 0; } }
   .totalwin .twin {
     position: absolute; left: var(--cx, 50%); top: var(--cy, 50%); translate: -50% -50%;
     display: flex; flex-direction: column; align-items: center;
@@ -497,42 +492,14 @@ window.Ident = (() => {
     content: ""; position: absolute; inset: 0; z-index: -1;
     background: var(--splash, url("assets/win/splash_ice.webp")) center / contain no-repeat;
     translate: var(--px, 0) var(--py, 0); rotate: var(--pr, 0deg); scale: var(--ps, 1);
-    animation: splashBoil .5s steps(1) infinite, splashHue 3.2s ease-in-out infinite;
   }
-  /* The splashes are alive: the paint boils (its edge redrawn a few times a second, the way a
-     cartoon's line does), its colours shimmer, and a sheen of light sweeps across it, clipped to
-     the splash's own shape - on the headline's splash and on the figure's purple sweep alike */
-  .totalwin .twhead.tier::after, .totalwin .twamount::after {
-    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: linear-gradient(108deg, transparent 32%, rgba(255,255,255,.0) 38%, rgba(255,255,255,.62) 46%, rgba(191,211,255,.38) 51%, transparent 60%) 0 0 / 260% 100% no-repeat;
-    -webkit-mask: var(--splash, url("assets/win/splash_ice.webp")) center / contain no-repeat;
-    mask: var(--splash, url("assets/win/splash_ice.webp")) center / contain no-repeat;
-    mix-blend-mode: screen;
-    translate: var(--px, 0) var(--py, 0); rotate: var(--pr, 0deg); scale: var(--ps, 1);
-    animation: splashSheen 2.6s cubic-bezier(.45,0,.55,1) infinite, splashBoil .5s steps(1) infinite;
-  }
-  .totalwin .twamount::after {
-    -webkit-mask-image: var(--plate, url("assets/win/plate_2.webp")); mask-image: var(--plate, url("assets/win/plate_2.webp"));
-    translate: none; rotate: none; scale: none;   /* it rides on .twamount with the plate and the numerals */
-    animation: splashSheen 2.6s cubic-bezier(.45,0,.55,1) -1.1s infinite;
-  }
+  /* (the bonus intro's figure plate, above, still uses these) */
   @keyframes splashSheen { 0% { background-position: 130% 0; } 70%, 100% { background-position: -40% 0; } }
-  @keyframes splashBoil {   /* four drawings of the same splash, a hair apart, flicked through */
-    0%   { transform: none; }
-    25%  { transform: skew(.5deg, -.3deg) scale(1.006, .996); }
-    50%  { transform: skew(-.4deg, .25deg) scale(.995, 1.007); }
-    75%  { transform: skew(.25deg, .4deg) scale(1.004, 1.002); }
-  }
-  @keyframes splashHue {
-    0%, 100% { filter: hue-rotate(0deg) saturate(1) brightness(1); }
-    50% { filter: hue-rotate(-14deg) saturate(1.25) brightness(1.12); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .totalwin .twhead.tier::before, .totalwin .twhead.tier::after, .totalwin .twamount::before, .totalwin .twamount::after { animation: none !important; }
-  }
+  @keyframes splashBoil { 0% { transform: none; } 25% { transform: skew(.5deg, -.3deg) scale(1.006, .996); } 50% { transform: skew(-.4deg, .25deg) scale(.995, 1.007); } 75% { transform: skew(.25deg, .4deg) scale(1.004, 1.002); } }
+  @keyframes splashHue { 0%, 100% { filter: hue-rotate(0deg) saturate(1) brightness(1); } 50% { filter: hue-rotate(-14deg) saturate(1.25) brightness(1.12); } }
   .totalwin .twlogo {
     grid-area: 1 / 1; visibility: hidden;   /* all stacked in one cell; only the one showing is seen */
-    display: block; width: var(--lw); height: auto; filter: drop-shadow(0 10px 22px rgba(0,0,0,.75));
+    display: block; width: var(--lw); height: auto;
     translate: var(--tx, 0) var(--ty, 0); rotate: var(--tr, 0deg); scale: var(--ts, 1);
   }
   .totalwin .twlogo.on { visibility: visible; }
@@ -544,34 +511,24 @@ window.Ident = (() => {
      it, sparks and paint flecks fly and the screen takes the knock (headFx) - every tier harder,
      and the headline itself a size bigger (--lvl and --hs, from headFx) */
   .totalwin .twhead { scale: var(--hs, 1); transform-origin: 50% 70%; transition: scale .35s cubic-bezier(.2, 1.3, .3, 1); }
+  @media (max-aspect-ratio: 1/1) { .totalwin .twhead { scale: 1; } }   /* (upright it already fills the width) */
   .totalwin .twhead.hit { animation: twslam calc(.56s + var(--lvl, 0) * .06s) cubic-bezier(.2, 1.15, .3, 1); }
-  .totalwin .twhead.hit .twlogo.on { animation: twneon calc(.9s + var(--lvl, 0) * .12s) steps(1) both; }
   /* nothing is announced until the figure earns it, so the headline starts hidden */
   .totalwin .twhead.blank { visibility: hidden; }
   /* the swap between the two screens: the first fades out, the second fades in */
   .totalwin.swap .twin { opacity: 0; transform: scale(.9); }
+  /* it comes at us from close to the lens, is squashed flat on the hit, and rings itself still (transform and opacity: the
+     blur and brightness filters that ran here, the glow round the lettering and the sheens over both plates froze the game
+     for 0.6-3 s the first time a tier landed) */
   @keyframes twslam {
-    0%   { transform: scale(calc(2.1 + var(--lvl, 0) * .3)) rotate(-6deg); opacity: 0; filter: blur(8px) brightness(2.2); }
-    34%  { transform: scale(.9) rotate(1.6deg); opacity: 1; filter: blur(0) brightness(1.7); }
-    58%  { transform: scale(1.06) rotate(-.8deg); filter: brightness(1.2); }
-    80%  { transform: scale(.985) rotate(.3deg); filter: none; }
-    100% { transform: none; filter: none; }
+    0%   { transform: translateY(-14%) scale(calc(2.3 + var(--lvl, 0) * .35)) rotate(calc(-5deg - var(--lvl, 0) * 1deg)); opacity: 0; animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+    16%  { opacity: 1; }
+    30%  { transform: translateY(3%) scale(1.13, .84) rotate(1.4deg); opacity: 1; animation-timing-function: cubic-bezier(.2, .8, .4, 1); }
+    50%  { transform: translateY(-2.5%) scale(.95, 1.08) rotate(-1deg); }
+    70%  { transform: translateY(.6%) scale(1.02, .975) rotate(.4deg); }
+    86%  { transform: scale(.994, 1.008); }
+    100% { transform: none; }
   }
-  @keyframes twneon {   /* the tube catching: dark, a stutter of flashes, then lit for good */
-    0% { opacity: 0; } 10% { opacity: 1; } 15% { opacity: .25; } 21% { opacity: 1; } 27% { opacity: .45; } 33%, 100% { opacity: 1; }
-  }
-  /* the lettering glows in its tier's paint; the light is cut to the lettering and brightens its
-     paint without lifting the black line (overlay), riding the lettering's own wander */
-  .totalwin .twhead .twlogo.on { filter: drop-shadow(0 10px 22px rgba(0,0,0,.75)) drop-shadow(0 0 14px rgba(var(--hglow, 91, 140, 255), .55)); }
-  .totalwin .twsheen {
-    grid-area: 1 / 1; width: var(--lw); height: 100%; z-index: 2; pointer-events: none; opacity: 0;
-    -webkit-mask: var(--art, none) center / 100% auto no-repeat; mask: var(--art, none) center / 100% auto no-repeat;
-    background: linear-gradient(105deg, transparent 44%, rgba(255, 255, 255, .75) 48.5%, #fff 50%, rgba(255, 255, 255, .75) 51.5%, transparent 56%) 0 0 / 300% 100% no-repeat;
-    mix-blend-mode: overlay;
-    translate: var(--tx, 0) var(--ty, 0); rotate: var(--tr, 0deg); scale: var(--ts, 1);
-  }
-  .totalwin .twhead.hit .twsheen { animation: twsweep .85s cubic-bezier(.45, 0, .3, 1) .22s both; }
-  @keyframes twsweep { 0% { opacity: 1; background-position: 115% 0; } 90% { opacity: 1; } 100% { opacity: 0; background-position: -15% 0; } }
   /* the knock: the whole popup jolts as the lettering lands (--knock, from headFx); the popup is
      centred by its own translate, so the jolt is measured from there */
   .totalwin .twin.knock { animation: twknock .42s linear; }
@@ -608,7 +565,7 @@ window.Ident = (() => {
     70% { opacity: 1; } 100% { translate: var(--dx) calc(var(--dy) + var(--fall)); scale: .3; opacity: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .totalwin .twhead, .totalwin .twhead.hit, .totalwin .twhead.hit .twlogo.on, .totalwin .twhead.hit .twsheen, .totalwin .twin.knock, .totalwin .twflash.go { animation: none !important; transition: none !important; }
+    .totalwin .twhead, .totalwin .twhead.hit, .totalwin .twin.knock, .totalwin .twflash.go { animation: none !important; transition: none !important; }
   }
   /* the figure always stands on its plate (the bright splash belongs to the tier headline). Plate and
      numerals are ONE piece (owner, 2026-11-10: "the back board and the numbers make the exact same
@@ -616,13 +573,11 @@ window.Ident = (() => {
      no longer boils on its own */
   .totalwin .twamount {
     position: relative; padding: 4.5vh 7vw 5vh;
-    filter: drop-shadow(0 8px 18px rgba(0,0,0,.6));
     transform: translate(var(--px, 0), var(--py, 0)) rotate(var(--pr, 0deg)) scale(var(--ps, 1));
   }
   .totalwin .twamount::before {
     content: ""; position: absolute; inset: 0; z-index: -1;
     background: var(--plate, url("assets/win/plate_1.webp")) center / contain no-repeat;
-    animation: splashHue 3.6s ease-in-out -1.4s infinite;
   }
   .totalwin .twfig { display: flex; align-items: flex-end; justify-content: center; gap: .4vw; }
   /* every glyph is drawn on the same canvas at the same baseline, so one height keeps them
@@ -1215,15 +1170,6 @@ window.Ident = (() => {
   /* the burst layer (burstIcon()): one canvas over the board, hanging past its edges so the
      pieces can fly over the frame; above the tiles, below nothing that matters */
   .shardlayer { position: absolute; z-index: 4; pointer-events: none; }   /* the icon's pieces fly over everything */
-  /* a paying cluster's tiles glow behind their symbols (glowTiles): a neon rim and a warm pool of light, ~1 s */
-  .tileglows { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-  /* soft light only, no rim (owner, 2026-11-13: "our glows are leaving outlines / lines on the screen") */
-  .tglowbox { position: absolute; border-radius: 14%; pointer-events: none; opacity: 0;
-    box-shadow: 0 0 20px 4px rgba(255, 170, 60, .55), 0 0 38px 8px rgba(255, 90, 40, .25);
-    background: radial-gradient(closest-side, rgba(255, 210, 130, .42), rgba(255, 140, 40, .16) 70%, transparent);
-    animation: tileGlow calc(1.1s * var(--tempo, 1)) ease-out forwards; }
-  @keyframes tileGlow { 0% { opacity: 0; transform: scale(.94); } 18% { opacity: 1; transform: scale(1.03); } 30% { transform: none; } 72% { opacity: 1; } 100% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .tglowbox { animation: none; opacity: 1; } }
   .multlayer .gmult[hidden] { display: none; }
   /* No z-index on .reel: the icons already paint above the numbers because #multLayer
      (z-index 0) comes before the reels in the DOM. Giving each reel its own stacking context
@@ -1336,44 +1282,13 @@ window.Ident = (() => {
     68%  { transform: translateY(-1.2px) scaleY(1.02) scaleX(.995); }
     100% { transform: none; }
   }
-  /* A winning tile POPS. There used to be a sprayed frame drawn around it as well; the
-     frame read as a box sitting on top of the art rather than as the art reacting, so the
-     symbol itself does the work now - it punches up, shakes the hit off and settles a
-     fifth larger than the others for as long as it is lit, lit from behind so the cluster
-     reads at a glance. */
+  /* A winning tile steps forward and stays there while it is lit; the acting is the symbol's own clip (symrig.py), so the
+     page adds one short hop and no shake of its own (2026-12-22). */
   .cell.winhit {
-    /* above its neighbours so the pop is never clipped by the next tile, but below the
-       win chip (z-index 4) so the cluster's amount still reads on top */
-    transform: scale(1.2); z-index: 1;
-    animation: winpop calc(.95s * var(--tempo, 1)) cubic-bezier(.25,.85,.35,1);
+    transform: scale(1.14); z-index: 1;   /* above its neighbours, below the win chip */
+    animation: winpop calc(.3s * var(--tempo, 1)) cubic-bezier(.2, .9, .3, 1);
   }
-  .cell.winhit img, .cell.winhit .rigin { filter: drop-shadow(0 0 12px rgba(255, 255, 255, .5)) drop-shadow(0 3px 5px rgba(0, 0, 0, .6)); }
-  /* the neon tiers glow in their own colours while lit (tools/make_tier_glow.py): the tube's light
-     close in, the halo's further out, round the moving parts themselves */
-  .cell.t2.winhit img, .cell.t2.winhit .rigin { filter: drop-shadow(0 0 1.5px rgb(143, 176, 255)) drop-shadow(0 0 5px rgba(143, 176, 255, .9)) drop-shadow(0 0 14px rgba(34, 53, 122, .9)); }
-  /* ...and the icon itself comes alive inside the punch: it lands squashed, springs up stretched
-     and wobbles back to shape on its base, while its own win clip plays on its parts (rigPlay). */
-  .cell.winhit .rigin, .cell.winhit .ico > img { animation: iconPop calc(.66s * var(--tempo, 1)) cubic-bezier(.3,.7,.4,1); transform-origin: 50% 88%; }
-  @keyframes iconPop {
-    0%   { transform: none; }
-    12%  { transform: scale(1.17, .8); }
-    28%  { transform: translateY(-4%) scale(.87, 1.18); }
-    46%  { transform: scale(1.07, .93); }
-    64%  { transform: scale(.97, 1.04); }
-    82%  { transform: scale(1.015, .985); }
-    100% { transform: none; }
-  }
-  @keyframes winpop {   /* punched up hard and fast, then shaken side to side, each swing smaller (owner, 2026-10-30) */
-    0%   { transform: translateX(0) scale(1) rotate(0deg); }
-    11%  { transform: translateX(0) scale(1.44) rotate(-5deg); }
-    22%  { transform: translateX(2.6px) scale(1.14) rotate(4.4deg); }
-    33%  { transform: translateX(-2.1px) scale(1.3) rotate(-3.5deg); }
-    44%  { transform: translateX(1.6px) scale(1.17) rotate(2.6deg); }
-    56%  { transform: translateX(-1.1px) scale(1.25) rotate(-1.8deg); }
-    68%  { transform: translateX(.7px) scale(1.19) rotate(1.1deg); }
-    81%  { transform: translateX(-.3px) scale(1.21) rotate(-.5deg); }
-    100% { transform: translateX(0) scale(1.2) rotate(0deg); }   /* lands where the base rule leaves it */
-  }
+  @keyframes winpop { 0% { transform: scale(1); } 22% { transform: scale(.95, .92); } 62% { transform: scale(1.2); } 100% { transform: scale(1.14); } }
   /* A Multi going off is spotlit like a cluster (booster()): the Multi itself punches up
      harder and longer than a cluster tile, and the four cells it lands on take the cluster pop
      drawn out a little; both come to rest at the lit 1.2 */
@@ -1386,50 +1301,7 @@ window.Ident = (() => {
     100% { transform: scale(1.2); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .cell.winhit, .cell.winhit.boom, .cell.winhit.hit, .cell.winhit .rigin, .cell.winhit .ico > img { animation: none; }
-  }
-  /* The winning tile's light show (owner, 2026-11-03): a bloom of light in the tile's tier colour
-     pushed out from behind it with a ring of light, a sweep of light across the icon, a few
-     sparkle glints, then the glow breathing for as long as it is lit. Built once per cell
-     (winFx) and drawn only while .winhit; transform and opacity only, around and over the
-     symbol's own frames, never on them. */
-  .cell { --fxc: 255, 236, 190; }
-  .cell.t2 { --fxc: 143, 176, 255; }
-  .cell .wfxb, .cell .wfx { position: absolute; inset: 0; pointer-events: none; display: none; }
-  .cell.winhit .wfxb, .cell.winhit .wfx { display: block; }
-  .wfxb .bloom {
-    position: absolute; left: 50%; top: 50%; width: 108%; aspect-ratio: 1; translate: -50% -50%;
-    background: radial-gradient(circle, rgba(var(--fxc), .46) 0%, rgba(var(--fxc), .24) 26%, rgba(var(--fxc), .08) 46%, rgba(var(--fxc), 0) 66%);
-    opacity: 0;
-    animation: wfxBloom calc(.7s * var(--tempo, 1)) cubic-bezier(.2, .8, .3, 1) both,
-               wfxBreathe calc(1.4s * var(--tempo, 1)) ease-in-out calc(.7s * var(--tempo, 1)) infinite;
-  }
-  .wfxb .ring {
-    position: absolute; left: 50%; top: 50%; width: 70%; aspect-ratio: 1; translate: -50% -50%;
-    border-radius: 50%; border: 2px solid rgba(var(--fxc), .85);
-    opacity: 0; animation: wfxRing calc(.5s * var(--tempo, 1)) cubic-bezier(.15, .7, .3, 1) both;
-  }
-  .wfx .shine { position: absolute; inset: 7% 9%; overflow: hidden; border-radius: 20%; }
-  .wfx .shine::before {
-    content: ""; position: absolute; top: -30%; bottom: -30%; left: 0; width: 42%;
-    background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .6) 50%, rgba(255, 255, 255, 0));
-    transform: translateX(-130%) skewX(-16deg); opacity: 0;
-    animation: wfxShine calc(.62s * var(--tempo, 1)) cubic-bezier(.4, 0, .3, 1) calc(.1s * var(--tempo, 1)) both;
-  }
-  .wfx .spark {
-    position: absolute; left: var(--sx, 50%); top: var(--sy, 50%); width: 22px; height: 22px; margin: -11px 0 0 -11px;
-    background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='7' fill='%23fff' fill-opacity='.14'/><circle cx='12' cy='12' r='4.5' fill='%23fff' fill-opacity='.3'/><path d='M12 0l1.6 10.4L24 12l-10.4 1.6L12 24l-1.6-10.4L0 12l10.4-1.6z' fill='%23fff'/></svg>") center / contain no-repeat;
-    opacity: 0; transform: scale(0);
-    animation: wfxSpark calc(.7s * var(--tempo, 1)) ease-out calc(var(--sd, 0s) * var(--tempo, 1)) both;
-  }
-  @keyframes wfxBloom  { 0% { opacity: 0; transform: scale(.35); } 30% { opacity: 1; transform: scale(1.06); } 100% { opacity: .6; transform: scale(.92); } }
-  @keyframes wfxBreathe { 0%, 100% { opacity: .6; transform: scale(.92); } 50% { opacity: .95; transform: scale(1.03); } }
-  @keyframes wfxRing   { 0% { opacity: 0; transform: scale(.4); } 15% { opacity: 1; } 70% { opacity: .25; } 100% { opacity: 0; transform: scale(1.8); } }
-  @keyframes wfxShine  { 0% { opacity: 1; transform: translateX(-130%) skewX(-16deg); } 100% { opacity: 1; transform: translateX(330%) skewX(-16deg); } }
-  @keyframes wfxSpark  { 0% { opacity: 0; transform: scale(0) rotate(0deg); } 35% { opacity: 1; transform: scale(var(--ss, 1)) rotate(45deg); } 100% { opacity: 0; transform: scale(0) rotate(100deg); } }
-  @media (prefers-reduced-motion: reduce) {
-    .wfxb .bloom { animation: none; opacity: .6; }
-    .wfxb .ring, .wfx .shine::before, .wfx .spark { animation: none; opacity: 0; }
+    .cell.winhit, .cell.winhit.boom, .cell.winhit.hit { animation: none; }
   }
   /* the win chip - the cluster's amount (and its multiplier, when it has one) punched over
      the cluster's middle tile while the cluster is lit. placeWinChip() sets left/top from the
@@ -1867,90 +1739,11 @@ window.Ident = (() => {
   }
   .fxlayer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
   .fxlayer > * { position: absolute; }
-  /* a column lit by a Christmas Bong (and a SANTA’S STASH pump) */
-  .colglow { border-radius: 16px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 22%, transparent), transparent 22%, transparent 78%, color-mix(in srgb, var(--c) 22%, transparent));
-    box-shadow: 0 0 24px var(--c), inset 0 0 30px color-mix(in srgb, var(--c) 60%, transparent);   /* soft, no outline (2026-11-13) */
-    opacity: 0; transition: opacity .25s ease; }
-  .colglow.on { opacity: 1; animation: colPulse .5s ease-in-out infinite alternate; }
-  @keyframes colPulse { from { opacity: .62; } to { opacity: 1; } }   /* (perf) opacity, not a filter over a box-shadow */
-  .colglow.fulltank { --c: #FFA640; animation: colPulse .18s ease-in-out infinite alternate; }
-  /* the CHRISTMAS BONG (bongShow, owner 2026-12-10: "get rid of the snowman feature make it a bong like ski resort but
-     make the bong match our art theme"): it drops into its column from above the board, breaking each row as its foot
-     passes, lands with a squash, RIPS - the cherry flares, the water boils, Blender-simulated smoke climbs the tube -
-     blows its cloud out of the mouthpiece as the multiplier lands, and lifts back out of the board.
-     (owner, 2026-12-10: "The bong should be facing towards us and fit inside its cells nicely" ... "less circular ...
-     thicker ... a bottom part like the base of the bong thats flat") A front-facing beaker bong, its bowl toward us.
-     (owner, 2026-12-10: "the bongs don't fit on the board correctly and the top and bottom is to small") It fills its
-     column now: drawn in three (art/slayride/jobs/b10_trans2_bong.json, tools/slayride/cut_b10.py) - the big
-     snow-capped mouthpiece at the top cell's top, the beaker on its flat foot, as wide as a cell, on the bottom cell's
-     floor, and between them the candy-cane tube repeated a whole number of times (background-repeat: round), so it is
-     the column's height on every screen without stretching either end */
-  .fxlayer > .bongshow { z-index: 7; transform-origin: 50% 100%; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .5));
-    animation: bongDrop calc(.52s * var(--tempo, 1)) cubic-bezier(.55, 0, .85, .6) both; }
-  .bongshow > .btop { position: absolute; left: 0; top: 0; width: 100%; height: var(--ht); background: url("assets/bong/top.webp") 0 0 / 100% 100% no-repeat; }
-  .bongshow > .btube { position: absolute; left: 0; width: 100%; top: calc(var(--ht) - 1px); bottom: calc(var(--hb) - 1px);
-    background: url("assets/bong/tube.webp") 50% 0 / 100% auto; background-repeat: no-repeat round; }
-  .bongshow > .bbase { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--hb); background: url("assets/bong/base.webp") 0 0 / 100% 100% no-repeat; }
-  @keyframes bongDrop {
-    0% { transform: translateY(-112%) scale(.96, 1.06); opacity: 0; } 12% { opacity: 1; }
-    62% { transform: translateY(0) scale(1.06, .95); animation-timing-function: ease-out; } 80% { transform: translateY(-2.2%) scale(.985, 1.02); } 100% { transform: none; opacity: 1; }
-  }
-  .bongshow.rip { animation: bongShake calc(.1s * var(--tempo, 1)) ease-in-out infinite alternate; }
-  @keyframes bongShake { from { transform: translateX(-.7%) rotate(-.5deg) scale(1.01, .995); } to { transform: translateX(.7%) rotate(.5deg) scale(.995, 1.01); } }
-  .bongshow.landed { animation: bongKick calc(.5s * var(--tempo, 1)) cubic-bezier(.2, .9, .3, 1.4) both; }
-  @keyframes bongKick { 0% { transform: scale(1.06, .92); } 40% { transform: translateY(-3%) scale(.97, 1.05); } 100% { transform: none; } }
-  .bongshow.out { animation: bongLift calc(.42s * var(--tempo, 1)) cubic-bezier(.5, 0, .9, .4) both; }
-  @keyframes bongLift { 0% { transform: none; opacity: 1; } 25% { transform: translateY(2%) scale(1.04, .96); opacity: 1; } 100% { transform: translateY(-115%) scale(.96, 1.05); opacity: 0; } }
-  /* the cherry: the light of the burning bowl (a light, not smoke), flaring with every pull */
-  .bongshow .cherry { position: absolute; left: 50%; top: 45.4%; width: 92%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(255, 244, 200, .95), rgba(255, 150, 40, .7) 28%, rgba(255, 60, 20, .28) 58%, transparent);
-    mix-blend-mode: screen; opacity: 0; scale: .3; transition: opacity .2s, scale .25s; }
-  .bongshow.rip .cherry { opacity: 1; scale: 1; animation: cherryPull calc(.22s * var(--tempo, 1)) ease-in-out infinite alternate; }
-  .bongshow.landed .cherry { opacity: 0; scale: .5; transition-duration: .5s; }
-  @keyframes cherryPull { from { opacity: .62; scale: .86; } to { opacity: 1; scale: 1.14; } }
-  /* the water in the bulb boils while it rips: inked bubbles rising from the downstem to the surface */
-  .bongshow .water { position: absolute; left: 6.5%; width: 86.6%; top: 67.8%; height: 19.8%; overflow: hidden; clip-path: polygon(11.3% 0, 88.7% 0, 100% 100%, 0 100%); }   /* (the water in the cone) */
-  .bongshow .bub { position: absolute; bottom: -12%; width: 7%; aspect-ratio: 1; border-radius: 50%; border: 1.5px solid #0f240c;
-    background: radial-gradient(circle at 32% 30%, #fff 0 22%, rgba(220, 255, 210, .55) 26% 100%); opacity: 0; }
-  .bongshow.rip .bub { animation: bubUp calc(var(--d, .5s) * var(--tempo, 1)) linear var(--w, 0s) infinite; }
-  @keyframes bubUp { 0% { transform: translateY(0) scale(.5); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-115%) scale(1.1); opacity: 0; } }
-  /* the tube: the smoke (Blender's, smokefx.js) climbs inside the glass, clipped to it */
-  .bongshow .tube { position: absolute; left: 35%; width: 29.5%; overflow: hidden; border-radius: 30% / 3%; opacity: .62; }   /* (its top and height: bongEl) */
-  /* the Blender effect sprites (spriteFx): a frame of a grid sheet, stepped by script */
-  .fxsprite { position: absolute; display: block; pointer-events: none; background-repeat: no-repeat; }
-  .twburst { left: 50%; top: 50%; width: max(100vw, 177.78vh); aspect-ratio: 16 / 9; translate: -50% -50%; z-index: 0; }
-  /* fire over a Zippo's 3x3 */
-  .firebox { border-radius: 20px; opacity: 0;
-    background: radial-gradient(closest-side at 50% 55%, rgba(255, 245, 200, .95), rgba(255, 170, 40, .85) 35%, rgba(255, 60, 20, .5) 70%, transparent 100%);
-    box-shadow: 0 0 40px rgba(255, 120, 30, .9); animation: fireFlash calc(1.1s * var(--tempo, 1)) ease-out both; }
-  .firebox::before, .firebox::after { content: ""; position: absolute; inset: -6% 4% 0; border-radius: 40% 40% 20% 20%;
-    background: radial-gradient(ellipse at 50% 100%, rgba(255, 200, 60, .9), rgba(255, 80, 20, .6) 45%, transparent 70%);
-    animation: flameLick .16s ease-in-out infinite alternate; transform-origin: 50% 100%; }
-  .firebox::after { inset: 10% 18% 0; animation-duration: .11s; filter: blur(2px); }
-  @keyframes fireFlash { 0% { opacity: 0; scale: .4; } 18% { opacity: 1; scale: 1.08; } 60% { opacity: .9; scale: 1; } 100% { opacity: 0; scale: 1.04; } }
-  @keyframes flameLick { from { transform: scaleY(.9) skewX(-3deg); } to { transform: scaleY(1.12) skewX(3deg); } }
-  /* the Cracker's card: a foil scratched away (a canvas) over what it reveals */
-  .scratchcard { width: 170px; height: 120px; margin: -60px 0 0 -85px; border-radius: 14px; overflow: hidden;
-    background: linear-gradient(160deg, #f6eedd, #e4d6b8); border: 3px solid #fff; box-shadow: 0 0 0 3px #FF7A1A, 0 10px 24px rgba(0, 0, 0, .7), 0 0 26px rgba(255, 122, 26, .6);
-    display: grid; place-items: center; animation: dialIn calc(.3s * var(--tempo, 1)) cubic-bezier(.2, .9, .3, 1.4) both; }
-  .scratchcard.gold { box-shadow: 0 0 0 3px #FFA640, 0 10px 24px rgba(0, 0, 0, .7), 0 0 30px rgba(255, 166, 64, .8); background: linear-gradient(160deg, #fff6d0, #f0d27a); }
-  .scratchcard img { width: 70%; height: 82%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); }
-  .scratchcard .all { font-family: "Fredoka", var(--num); font-weight: 700; font-size: 34px; letter-spacing: .06em; color: #8a5a00; line-height: 1; text-align: center; }
-  .scratchcard canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .scratchcard.revealed { animation: cardPop calc(.4s * var(--tempo, 1)) cubic-bezier(.2, .9, .3, 1.5); }
-  .scratchcard.out { animation: dialOut calc(.3s * var(--tempo, 1)) ease-in both; }
-  @keyframes cardPop { 50% { transform: scale(1.18); filter: brightness(1.3); } }
   /* a cell called out by a feature (the scratched symbol, a pump's column): it flashes white-hot */
   .cell.tflash::after { content: ""; position: absolute; inset: 4%; border-radius: 18%; pointer-events: none; z-index: 1;
     box-shadow: 0 0 22px 2px var(--fc, #FF7A1A), inset 0 0 20px var(--fc, #FF7A1A);   /* soft, no rim line (2026-11-13) */
     animation: tflash calc(.32s * var(--tempo, 1)) ease-in-out 3 alternate; }
   @keyframes tflash { from { opacity: .2; } to { opacity: 1; } }
-  /* the Gold Cracker's sweep of light across the whole board */
-  .goldsweep { border-radius: 18px; overflow: hidden; }
-  .goldsweep::before { content: ""; position: absolute; top: -20%; bottom: -20%; width: 40%; left: -45%;
-    background: linear-gradient(100deg, transparent, rgba(255, 236, 160, .0) 10%, rgba(255, 226, 120, .75) 50%, rgba(255, 236, 160, 0) 90%, transparent);
-    mix-blend-mode: screen; animation: goldSweep calc(.9s * var(--tempo, 1)) cubic-bezier(.4, 0, .3, 1) both; }
-  @keyframes goldSweep { to { left: 110%; } }
   /* a burning symbol: the burn clip plays, its cell glows ember for the length of it */
   .cell.burning .ico { filter: drop-shadow(0 0 10px rgba(170, 225, 255, .9)); }   /* ice, not ember: the exit is a freeze and shatter */
   /* ---------- SANTA’S STASH (redesigned 2026-11-10: premium fuel look) ----------
@@ -2015,12 +1808,7 @@ window.Ident = (() => {
   /* a Zippo: a sheet of flame sweeps its 3x3, then the drops in it crumble (their burn clip) */
   /* No effect draws a line across the symbols (owner, 2026-11-13: "make it to where lines dont go accross the symbol
      ... like just the effects"): the gold ticket's and the lighter's sweeping bands and the spark streaks are off */
-  .goldsweep::before, .flamesweep::before, .sparks i.streak { display: none; }
-  .flamesweep { overflow: hidden; border-radius: 16px; pointer-events: none; }
-  .flamesweep::before { content: ""; position: absolute; top: -10%; bottom: -10%; left: -60%; width: 60%;
-    background: linear-gradient(90deg, transparent, rgba(255, 90, 20, .55) 25%, rgba(255, 220, 120, .95) 55%, rgba(255, 120, 30, .6) 80%, transparent);
-    border-radius: 40%; animation: flameSweep calc(.62s * var(--tempo, 1)) cubic-bezier(.45, 0, .4, 1) both; }
-  @keyframes flameSweep { 0% { transform: translateX(0) skewX(-12deg); } 100% { transform: translateX(270%) skewX(-12deg); } }
+  .sparks i.streak { display: none; }
   /* the end of SANTA’S STASH: its logo, why it ended, and the fuel total in the neon numerals, over the board */
   .fillsum { left: calc(var(--bpx) - 4px); right: calc(var(--bpx) - 4px); top: calc(var(--bpt) - 4px); bottom: calc(var(--bpb) - 4px); z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
     background: radial-gradient(ellipse at 50% 45%, rgba(20, 58, 22, .96), rgba(6, 18, 9, .95) 62%, rgba(2, 7, 4, .9));
@@ -2086,7 +1874,7 @@ window.Ident = (() => {
     #board.fillup .badgelayer .badge.val.coll > span { font-size: 32px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .fsplash, .flamesweep, .fillsum, .fillsum .fslogo, .fspins .bb, .fspins .bb img, .fspins .bb::before, .badgelayer .badge.val.tick > span { animation: none !important; transition: none !important; }
+    .fsplash, .fillsum, .fillsum .fslogo, .fspins .bb, .fspins .bb img, .fspins .bb::before, .badgelayer .badge.val.tick > span { animation: none !important; transition: none !important; }
   }
   /* the scene behind the board, swapped for SNOWED IN (the zombie station) and NOG BOMB (the street race) */
   #bgalt { position: absolute; inset: 0; z-index: 1; visibility: hidden; pointer-events: none;   /* (it cuts over: a transition covers the change) */
@@ -2097,7 +1885,7 @@ window.Ident = (() => {
   .modesplash img { width: min(70vw, 900px); height: auto; filter: drop-shadow(0 0 30px rgba(91, 140, 255, .9)); animation: splashIn calc(1.4s * var(--tempo, 1)) cubic-bezier(.2, .9, .3, 1.2) both; }
   @keyframes splashIn { 0% { opacity: 0; scale: .4; } 25% { opacity: 1; scale: 1.06; } 75% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.15; } }
   @media (prefers-reduced-motion: reduce) {
-    .badgelayer .badge.bump > span, .colglow.on, .firebox, .firebox::before, .firebox::after, .bongshow, .bongshow *, .scratchcard, .goldsweep::before, .cell.tflash::after, .modesplash img { animation: none !important; }
+    .badgelayer .badge.bump > span, .cell.tflash::after, .modesplash img { animation: none !important; }
   }
   /* ---------- the bonus-buy menu (2026-11-10, a premium Stake game's) ----------
      Two wide cards on top (NAUGHTY CHANCE, NOG BOMB) and three tall ones under them (SANTA’S STASH, SNOWED IN,
@@ -2379,7 +2167,6 @@ window.Ident = (() => {
   html.mob #board, html.mob .board, html.mob .board.pop, html.mob .board.zoomin { animation: none !important; transition: none !important; scale: 1 !important; }
   html.mob .board::after, html.mob .board.pop::after { animation: none !important; }
   html.mob .frameglow, html.mob .board.flash .frameglow { animation: none !important; display: none !important; }
-  html.mob .smear { display: none !important; }      /* no motion-blur smears */
   /* the banner over the board slams in as a whole (it is the size of the stage: a 48 MB layer for its half second);
      the rail under the board fades round the win screens and the free-spins counter slides in on it (13 MB each).
      On a phone they cut in and out - the page's own timers take them off, no animation's end is waited for. */
@@ -2399,7 +2186,7 @@ window.Ident = (() => {
     html.mob { --wall-img: url("assets/scene/base/plate_p.webp"); --zombie-img: url("assets/scene/snowed/plate_p.webp"); --stash-img: url("assets/scene/stash/plate_p.webp"); --wall-x: 50%; --wall-y: 100%; }
   }
   /* the win screens: no burst sprite sheet (never fetched on a phone), no screen-sized flash, no fade of the whole screen */
-  html.mob .fxsprite.twburst, html.mob .twflash { display: none !important; }
+  html.mob .twflash { display: none !important; }
   html.mob .totalwin { transition: none !important; }
 
   /* with no blur behind them the panel and the bar's pop-ups were half-black over a sharp, busy game: a near-black
@@ -2443,8 +2230,7 @@ window.Ident = (() => {
 
 
   /* a win headline melts away as its screen goes */
-  .totalwin.melt .twin { transition: opacity .34s ease-in, transform .34s ease-in, filter .34s ease-in; opacity: 0; transform: translateY(16px) scale(1.06, .86); filter: blur(4px); }
-  html.mob .totalwin.melt .twin { filter: none; }
+  .totalwin.melt .twin { transition: opacity .3s ease-in, transform .3s cubic-bezier(.5, 0, .9, .5); opacity: 0; transform: translateY(26px) scale(1.08, .8); }
   /* an error says so with one shake */
   .notice.err.on { animation: errShake .36s ease-in-out; }
   @keyframes errShake { 20% { translate: -7px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 2px 0; } }
@@ -2453,7 +2239,7 @@ window.Ident = (() => {
   @media (prefers-reduced-motion: reduce) {
     #fsCard::before, #fsCard::after,
     .notice.err.on { animation: none !important; }
-    .totalwin.melt .twin { transform: none; filter: none; }
+    .totalwin.melt .twin { transform: none; }
   }
 
   /* ---------- the win popup's art and the bonus's handwritten list (2026-12-17) ----------
@@ -2468,10 +2254,8 @@ window.Ident = (() => {
   .totalwin .twhead { aspect-ratio: var(--sar, 2.3); width: calc(var(--lw) / var(--lk, .74)); bottom: calc(100% + .4vh); }
   .totalwin .twhead[data-tier="mega"] { --lk: .7; }
   .totalwin .twhead.tier::before { background: var(--splash) center / contain no-repeat; }
-  .totalwin .twhead.tier::after { -webkit-mask: var(--splash) center / contain no-repeat; mask: var(--splash) center / contain no-repeat; }
-  .totalwin .twamount::before, .totalwin .twamount::after { inset: -5% -2.5%; }
+  .totalwin .twamount::before { inset: -5% -2.5%; }
   .totalwin .twamount::before { background: var(--plate, url("assets/win/plate_2.webp")) center / contain no-repeat; }
-  .totalwin .twamount::after { -webkit-mask: var(--plate, url("assets/win/plate_2.webp")) center / contain no-repeat; mask: var(--plate, url("assets/win/plate_2.webp")) center / contain no-repeat; }
   .bonusintro .bnum::before, .bonusintro .bnum::after { inset: -4% -2%; }
   .bonusintro .bnum::before { background: var(--plate, url("assets/win/plate_1.webp")) center / contain no-repeat; }
   .bonusintro .bnum::after { -webkit-mask: var(--plate, url("assets/win/plate_1.webp")) center / contain no-repeat; mask: var(--plate, url("assets/win/plate_1.webp")) center / contain no-repeat; }
@@ -2665,9 +2449,11 @@ window.Ident = (() => {
 <script src="assets/spine/pixi.min.js"></script>
 <script src="rgs.js"></script>
 <script src="smokefx.js"></script>
+<script src="effects.js"></script>
 <script src="rules.js"></script>
 <!-- (phones, window.MOBILE: the scene is its one still plate - no neon stutter, no weather canvas (snow, spindrift, the
      northern lights), and the yeti's rig, a WebGL canvas of its own posed every frame, is not loaded) -->
+<link rel="stylesheet" href="effects.css">
 <script src="world.js"></script>
 <script src="scenery.js"></script>
 <script src="framelights.js"></script>
@@ -2936,9 +2722,6 @@ function buildBoard() {
   const tiles = document.createElement("canvas");   // the glass tiles (paintTiles), under everything in the grid
   tiles.className = "tilelayer"; tiles.id = "tileLayer"; tiles.setAttribute("aria-hidden", "true");
   board.appendChild(tiles);
-  const glows = document.createElement("div");   // a paying cluster's tile glows (glowTiles), over the tiles, under the symbols
-  glows.className = "tileglows"; glows.id = "tileGlows"; glows.setAttribute("aria-hidden", "true");
-  board.appendChild(glows);
   startBoardFrame();
   const layer = document.createElement("div");
   layer.className = "multlayer"; layer.id = "multLayer";
@@ -3382,7 +3165,8 @@ function symStep(now) {
         // while off, on its own random clock (owner, 2026-11-04: idles now and then, never in step)
         const landed = el._clip === "land";
         symPlaying.delete(el); el._clip = null; symRest(el);
-        el._idleAt = now + (landed ? Math.random() * SYM_IDLE_REST[1] : SYM_IDLE_REST[0] + Math.random() * (SYM_IDLE_REST[1] - SYM_IDLE_REST[0]));
+        const star = el._name === "BS" || el._name === "DS";
+        el._idleAt = now + (star ? 900 + Math.random() * 1500 : landed ? Math.random() * SYM_IDLE_REST[1] : SYM_IDLE_REST[0] + Math.random() * (SYM_IDLE_REST[1] - SYM_IDLE_REST[0]));
         continue;
       }
     }
@@ -3454,9 +3238,10 @@ function symIdleTick() {
   for (let r = 0; r < REELS; r++) for (let y = 0; y < ROWS; y++) {
     const cell = cellEls[r][y], el = rigOf(cell);
     if (!el || symPlaying.has(el) || !SYMF.sheets.get(el._name + "_idle")?.ok) continue;
-    if (!el._idleAt) el._idleAt = now + Math.random() * SYM_IDLE_REST[1];   // a new icon: its first cycle somewhere in the first rest
+    const star = el._name === "BS" || el._name === "DS";   // the scatters are the most alive things on the board: they barely rest, and take nobody's turn
+    if (!el._idleAt) el._idleAt = now + (star ? 300 + Math.random() * 900 : Math.random() * SYM_IDLE_REST[1]);   // a new icon: its first cycle somewhere in the first rest
     else if (now >= el._idleAt) {
-      if (idling >= cap) { el._idleAt = now + 500 + Math.random() * 1500; continue; }   // enough of the board moving: in a moment
+      if (idling >= cap && !star) { el._idleAt = now + 500 + Math.random() * 1500; continue; }   // enough of the board moving: in a moment
       el._idleAt = 0; idling++;
       rigPlay(cell, "idle");   // one cycle, then it rests again (symStep)
     }
@@ -3728,7 +3513,7 @@ function warmBursts() {
 // average. One small picture per symbol, one per idle moment, made in main memory (no GPU readback)
 // and handed to CSS as a blob URL; .smear shows it under the tile in step with its speed.
 const SMEARS = {}, smearPics = [];
-const SMEAR = { trail: 1.25, gain: 2.4, res: 1.5 };   // trail: its length as a share of the icon's height (.smear is 1 + trail tall)
+const SMEAR = { trail: 1.25, gain: 2.4, res: window.MOBILE ? .7 : 1.5 };   // trail: its length as a share of the icon's height (.smear is 1 + trail tall)
 function makeSmear(img) {
   return new Promise((resolve, reject) => {
     const c0 = cellEls[0] && cellEls[0][0];
@@ -3774,7 +3559,7 @@ function smearOn(cell, name) {
   if (cell.smear) cell.smear.style.backgroundImage = SMEARS[name] ? `url("${SMEARS[name]}")` : "";
 }
 function makeSmears() {
-  if (REDUCED_MOTION || window.MOBILE) return;   // (phones show no motion-blur smears: none are made)
+  if (REDUCED_MOTION) return;
   const names = Object.keys(FLAT), tries = {};
   // one symbol a turn - a few ms of pixel work - close behind one another: the first spin wants them
   // all, and a page drawing every frame has little idle time to wait for
@@ -5615,190 +5400,6 @@ function flashCells(list, colour = "#FF7A1A") {
 }
 const syncMax = cells => { state.max = new Set((cells || []).map(p => rc(p).join(","))); };
 
-/* ---------- the CHRISTMAS BONG (the GP symbol's show; the Shredder Snowman before it, High Peaks' ice bong before that) ---------- */
-// (owner, 2026-12-10: "Get rid of the snowman feature make it a bong like ski resort but make the bong match our art
-// theme") The GP symbol is a glass Christmas bong (art/slayride/raw/sym_GP_bong.png); its show is the same bong drawn
-// tall for a reel column (bong_beaker_e.png, front-facing, a flat-footed beaker, cut in three to fill the column: see
-// .bongshow and tools/slayride/cut_b10.py). It drops into its column(s) from above the board -
-// every row breaking as its foot passes - lands with a squash and RIPS: the cherry flares, the water boils and smoke
-// (the Blender fluid sim, smokefx.js "wisp_b_bongtube") climbs the tube; the multiplier lands with the cloud blown out
-// of the mouthpiece ("burst" + "billow_b"); it lifts back out and the column's cells take the multiplier from the top.
-// Grades: TOKE / RIP / CLOUD / HOT BOX (the last: the whole column is a MAX cell).
-const BONG_PARTS = ["assets/bong/top.webp", "assets/bong/tube.webp", "assets/bong/base.webp"];
-// its pieces' sizes, and where things are on them (x: of the width; y: of that piece's height) - tools/slayride/cut_b10.py
-const BONG_GEO = { top: [300, 246], tube: [300, 113], base: [300, 433], mouth: .091, tubeTop: .512, holly: .13 };
-const BONG_SMOKE = ["wisp_b_bongtube", "burst", "billow_b"];
-const PUMP_GRADES = {
-  regular: { name: "TOKE", c: "#58D44A", sfx: "pumpRegular" },
-  plus: { name: "RIP", c: "#FFC93C", sfx: "pumpPlus" },
-  premium: { name: "CLOUD", c: "#FF6A3B", sfx: "pumpPremium" },
-  fulltank: { name: "HOT BOX", c: "#FFA640", sfx: "pumpFullTank" },
-};
-let bongPreload = null, bongArt = null;   // (bongArt: held, so a bong is drawn on its first frame, as heldPics)
-function bongReady() {
-  if (!bongPreload) {
-    bongArt = BONG_PARTS.map(u => { const im = new Image(); im.decoding = "async"; im.src = u; return im; });
-    bongPreload = Promise.all([...bongArt.map(im => (im.decode ? im.decode().catch(() => {}) : null)), window.SmokeFX ? SmokeFX.load(BONG_SMOKE) : null]);
-  }
-  return bongPreload;
-}
-function bongEl(col) {
-  // it fills its column's cells: the beaker's foot as wide as a cell on the bottom cell's floor, the mouthpiece at the
-  // top cell's top, the tube between them (a column too short for both ends at a cell's width - none on this board -
-  // gets a narrower bong)
-  const G = BONG_GEO, h = col.h * .985;
-  let w = col.w * .98;
-  const fixed = w * (G.top[1] / G.top[0] + G.base[1] / G.base[0] + G.tube[1] / G.tube[0]);
-  if (fixed > h) w *= h / fixed;
-  const ht = w * G.top[1] / G.top[0], hb = w * G.base[1] / G.base[0];
-  const el = fxEl("bongshow", { x: col.x + (col.w - w) / 2, y: col.y + (col.h - h) / 2, w, h });
-  el.style.setProperty("--ht", ht.toFixed(1) + "px");
-  el.style.setProperty("--hb", hb.toFixed(1) + "px");
-  el.dataset.ht = ht.toFixed(1);
-  const bubs = Array.from({ length: 13 }, (_, i) =>
-    `<i class="bub" style="left:${(8 + 82 * ((i * 37) % 13) / 13).toFixed(1)}%;--d:${(.38 + .22 * ((i * 5) % 7) / 7).toFixed(2)}s;--w:-${(.05 * i).toFixed(2)}s;width:${(4 + (i * 3) % 4)}%"></i>`).join("");
-  // the smoke climbs inside the glass from the holly to the mouthpiece
-  const tTop = ht * G.tubeTop, tBot = h - hb + hb * G.holly;
-  el.innerHTML = `<i class="btube"></i><i class="btop"></i><div class="bbase"><div class="water">${bubs}</div><i class="cherry"></i></div>` +
-    `<div class="tube" style="top:${tTop.toFixed(1)}px;height:${(tBot - tTop).toFixed(1)}px"></div>`;
-  el.setAttribute("aria-hidden", "true");
-  return el;
-}
-async function bongShow(group) {
-  const reels = [...new Set(group.map(e => e.reel))].sort((a, b) => a - b);
-  await Promise.race([bongReady(), hold(2200)]);   // (normally long loaded - fetched 3 s after launch; a slow link waits for the glass rather than show smoke with no bong)
-  const B = $("board"), bw = B.offsetWidth, fx = $("fxLayer"), T = tempo();
-  const cols = reels.map(r => cellsBox(Array.from({ length: ROWS }, (_, y) => [r, y])));
-  const glows = cols.map(col => {
-    const g = fxEl("colglow", { x: col.x - 4, y: col.y - 4, w: col.w + 8, h: col.h + 8 });
-    g.style.setProperty("--c", "#FF8A3B");
-    requestAnimationFrame(() => g.classList.add("on"));
-    return g;
-  });
-  for (const ev of group) rigPlay(at(ev), "hit");
-  if (window.SantaPlay) SantaPlay.draw();   // he takes the draw while it falls
-  // the drop: each bong falls into its column; a row breaks as its foot passes it (the burned symbols and the GP icons)
-  const bongs = cols.map(bongEl);
-  sfx("swishIn");
-  const breaks = group.flatMap(ev => [...(ev.burned || []), ev]);
-  const dropMs = REDUCED_MOTION ? 0 : 520 * T;
-  let burnEnd = 0;
-  const rowsDone = Array.from({ length: ROWS }, (_, y) => {
-    const when = dropMs * .62 * Math.sqrt((y + .55) / ROWS);
-    return hold(when).then(() => {
-      flashCells(reels.map(r => [r, y]), "#FFE2A8");
-      const mine = breaks.filter(p => rc(p)[1] === y);
-      if (mine.length) burnEnd = Math.max(burnEnd, performance.now() + burnCells(mine));
-      if (y === ROWS - 1) { sfx("pumpRoll", 1, { pan: sndPan(reels[0]) }); Cam.quake(.25); }
-    });
-  });
-  await Promise.all(rowsDone);
-  await hold(REDUCED_MOTION ? 0 : dropMs * .38 + 160 * T);
-  // the rip: the cherry flares, the water boils, the smoke climbs the tube
-  sfx("bongRip", 1, { pan: sndPan(reels[0]) });
-  if (window.SantaPlay) { const c = bongs[0].getBoundingClientRect(); SantaPlay.smoke({ x: c.left + c.width / 2, y: c.top + c.height * .8, w: c.width, h: c.height }); }   // ... and rolls his smoke into it
-  for (const b of bongs) {
-    b.classList.add("rip");
-    const tube = b.querySelector(".tube"), tw = tube.offsetWidth, th = tube.offsetHeight;
-    const clip = window.SmokeFX && SmokeFX.clips["wisp_b_bongtube"];
-    if (clip && !REDUCED_MOTION) {
-      const k = th * 1.05 / clip.info.fh;
-      [0, 170, 360].forEach((d, i) => setTimeout(() => SmokeFX.spawn("wisp_b_bongtube", tube, tw / 2, th + 4, { scale: k * (1 - i * .06), flip: i === 1, speed: 1.35 / T }), d * T));
-    }
-  }
-  await hold(REDUCED_MOTION ? 0 : 1000 * T);
-  // the exhale: the multiplier lands with the cloud blown out of the mouthpiece
-  const shows = [];
-  for (const ev of group) {
-    const g = PUMP_GRADES[ev.grade] || PUMP_GRADES.regular, full = ev.grade === "fulltank";
-    const k = reels.indexOf(ev.reel);
-    if (glows[k]) { glows[k].style.setProperty("--c", g.c); if (full) glows[k].classList.add("fulltank"); }
-    shows.push({ ev, g, full, glow: glows[k], dial: { remove() {} } });
-  }
-  bongs.forEach((b, i) => {
-    b.classList.remove("rip"); restyle(b); b.classList.add("landed");
-    if (!window.SmokeFX || REDUCED_MOTION) return;
-    const bx = b.offsetLeft + b.offsetWidth * .5, by = b.offsetTop + (+b.dataset.ht || 0) * BONG_GEO.mouth, k = b.offsetHeight * .256 / 150;   // (the mouthpiece's rim; the cloud as big as it was for the old bong)
-    SmokeFX.spawn("burst", fx, bx, by, { scale: k * .9, z: 8 });
-    SmokeFX.spawn("billow_b", fx, bx, by + b.offsetHeight * .02, { scale: k * .55, z: 8, flip: (cols[i].x + cols[i].w / 2) > bw / 2 });
-  });
-  const top = shows.find(x => x.full) || shows.reduce((a, b) => ((b.ev.mult || 0) > (a.ev.mult || 0) ? b : a));
-  sfx("bongOut", 1, { pan: sndPan(top.ev.reel) });
-  sfx(top.g.sfx);
-  boardFlash(top.full ? "fs" : "multi", top.ev.mult || 2);
-  Cam.quake(top.full ? 1 : .35);
-  if (top.full) {
-    if (window.SceneFX) SceneFX.surge();
-    const pb = cellBox(top.ev.reel, 0);
-    sparkBurst(fx, { x: (pb.x + pb.w / 2) / bw, y: .5, n: 34, reach: 1.6, colors: ["#FFF6CF", "#FFA640", "#FF3B3B", "#7CFF5B"] });
-    tick(`<b>HOT BOX</b> — the whole column is MAX`);
-  } else tick(group.length > 1 ? `<b>${group.length} BONGS</b> x${top.ev.mult}` : `<b>BONG x${top.ev.mult}</b> on reel ${top.ev.reel + 1}`);
-  await hold(REDUCED_MOTION ? 0 : (top.full ? 1050 : 720) * T);
-  // it lifts back out; only then do the columns take their multipliers
-  for (const b of bongs) { b.classList.remove("landed"); restyle(b); b.classList.add("out"); }
-  await hold(REDUCED_MOTION ? 0 : 340 * T);
-  setTimeout(() => bongs.forEach(b => b.remove()), REDUCED_MOTION ? 0 : 200);
-  await Promise.all(shows.map(async x => {
-    flashCells(Array.from({ length: ROWS }, (_, y) => [x.ev.reel, y]), x.g.c);
-    if (!x.full) await applyCells(x.ev.cells, 80);
-  }));
-  await hold(220);
-  const burnMs = Math.max(0, burnEnd - performance.now());
-  return shows.map(x => ({ glow: x.glow, dial: x.dial, burnMs, full: x.full }));
-}
-/* ---------- Crackers ---------- */
-// a foil card over the ticket, scratched away in a few quick strokes to reveal the target symbol
-function scratchCard(ev, gold) {
-  const b = cellBox(ev.reel, ev.row - 1);
-  const card = fxEl("scratchcard" + (gold ? " gold" : ""), { x: b.x + b.w / 2, y: b.y + b.h / 2, w: 170, h: 120 });
-  card.style.width = card.style.height = "";
-  card.innerHTML = gold ? `<div class="all">ALL<br><small style="font-size:.5em">SYMBOLS</small></div>`
-    : ev.target ? `<img src="${(SYM[ev.target] || {}).img || ""}" alt="${(SYM[ev.target] || {}).label || ev.target}" draggable="false">`
-    : `<div class="all">—</div>`;
-  const cv = document.createElement("canvas");
-  cv.width = 340; cv.height = 240;
-  card.appendChild(cv);
-  const g = cv.getContext("2d");
-  // the wrapper of a Christmas cracker (2026-12-10: it was High Peaks' LIFT PASS foil): red foil - gold for the Gold
-  // Cracker - with a band of shine, faint twist stripes, its crimped ends, and the cracker's name on it
-  const grad = g.createLinearGradient(0, 0, 340, 240);
-  if (gold) { grad.addColorStop(0, "#fff3b0"); grad.addColorStop(.45, "#e2b23a"); grad.addColorStop(.55, "#fff0a0"); grad.addColorStop(1, "#b07d12"); }
-  else { grad.addColorStop(0, "#ff5b66"); grad.addColorStop(.42, "#c8161f"); grad.addColorStop(.52, "#ff8a8f"); grad.addColorStop(.62, "#b3121a"); grad.addColorStop(1, "#6e0a10"); }
-  g.fillStyle = grad; g.fillRect(0, 0, 340, 240);
-  g.save(); g.globalAlpha = gold ? .14 : .18; g.fillStyle = gold ? "#7a5200" : "#ffffff";
-  for (let x = -240; x < 340; x += 34) { g.beginPath(); g.moveTo(x, 240); g.lineTo(x + 14, 240); g.lineTo(x + 254, 0); g.lineTo(x + 240, 0); g.fill(); }
-  g.restore();
-  g.fillStyle = gold ? "#8a5d06" : "#4a060b";   // the crimped ends: a zigzag down each side
-  for (const side of [0, 1]) {
-    g.beginPath(); g.moveTo(side ? 340 : 0, 0);
-    for (let y = 0; y <= 240; y += 20) g.lineTo(side ? 340 - (y / 20 % 2 ? 26 : 10) : (y / 20 % 2 ? 26 : 10), y);
-    g.lineTo(side ? 340 : 0, 240); g.fill();
-  }
-  g.fillStyle = gold ? "rgba(0,0,0,.3)" : "rgba(255,255,255,.62)"; g.font = "bold 40px Fredoka, sans-serif"; g.textAlign = "center";
-  g.fillText(gold ? "GOLD" : "SNAP!", 170, 110); g.font = "bold 26px Fredoka, sans-serif"; g.fillText("CRACKER", 170, 150);
-  return { card, cv, g };
-}
-async function scratchAway({ card, cv, g }, ms) {
-  g.globalCompositeOperation = "destination-out";
-  g.lineCap = "round"; g.lineWidth = 46;
-  const strokes = 7, t0 = performance.now(), dur = ms * tempo();
-  if (REDUCED_MOTION) { g.clearRect(0, 0, 340, 240); return; }
-  await new Promise(res => {
-    let last = 0;
-    const step = now => {
-      const p = Math.min(1, (now - t0) / dur), upto = p * strokes;
-      for (let k = last; k < upto; k += .05) {
-        const i = Math.floor(k), f = k - i, y = 20 + i * 34, x0 = i % 2 ? 330 : 10, x1 = i % 2 ? 10 : 330;
-        g.beginPath(); g.moveTo(x0 + (x1 - x0) * Math.max(0, f - .05), y + 10 * Math.sin(f * 6)); g.lineTo(x0 + (x1 - x0) * f, y + 10 * Math.sin(f * 6 + .3)); g.stroke();
-      }
-      last = upto;
-      if (p < 1) requestAnimationFrame(step); else { g.clearRect(0, 0, 340, 240); res(); }
-    };
-    requestAnimationFrame(step);
-  });
-  card.classList.add("revealed");
-}
-
 /* ---------- SANTA’S STASH's board ---------- */
 // FILL UP is played on the same 35 cells: the board empties (X), drops land and stay, and the cells'
 // values ride in the badges. state.fill mirrors what the events say is on each cell.
@@ -6002,53 +5603,6 @@ async function fillSummary(ev) {
   el.classList.add("out");
   setTimeout(() => el.remove(), 400 * tempo());
 }
-// Blender-rendered effects (owner, 2026-11-13: "make the fx more aesthetic and detailed ... we want the lighter fx to
-// be better ... make the win animations for dopamine"; tools/falcos/blender/flatfx.py, packed by blender_pack.py --fx):
-// a grid of frames (assets/fx/<name>.webp + .json), stepped on its own clock by spriteFx. Each sheet is fetched and
-// decoded once (fxSheet), early, so the first fire or win never waits for it.
-const FXS = {};
-function fxSheet(name) {
-  return FXS[name] || (FXS[name] = fetch(`assets/fx/${name}.json`).then(r => r.ok ? r.json() : Promise.reject(new Error(name)))
-    .then(m => { const img = new Image(); img.src = `assets/fx/${name}.webp`; return img.decode().then(() => m); }));
-}
-function spriteFx(parent, name, { once = true, cls = "", style = {}, before = null, fadeIn = 0, fadeOut = 0 } = {}) {
-  if (REDUCED_MOTION || !parent) return null;
-  const el = document.createElement("i");
-  el.className = "fxsprite " + cls;
-  el.setAttribute("aria-hidden", "true");
-  Object.assign(el.style, style);
-  parent.insertBefore(el, before);
-  fxSheet(name).then(m => {
-    if (!el.isConnected) return;
-    const rows = Math.ceil(m.frames / m.cols), dur = m.frames / m.fps * 1000, t0 = performance.now();
-    el.style.backgroundImage = `url("assets/fx/${name}.webp")`;
-    el.style.backgroundSize = `${m.cols * 100}% ${rows * 100}%`;
-    const step = now => {
-      if (!el.isConnected) return;
-      const t = now - t0;
-      if (once && t >= dur) { el.remove(); return; }
-      const f = Math.floor((t % dur) / 1000 * m.fps) % m.frames;
-      el.style.backgroundPosition = `${(f % m.cols) / Math.max(1, m.cols - 1) * 100}% ${Math.floor(f / m.cols) / Math.max(1, rows - 1) * 100}%`;
-      if (fadeIn || fadeOut) el.style.opacity = Math.max(0, Math.min(1, fadeIn ? t / fadeIn : 1, fadeOut && once ? (dur - t) / fadeOut : 1)).toFixed(3);
-      requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }).catch(() => el.remove());
-  return el;
-}
-// (phones never show it - html.mob .twburst is hidden - and a sheet that size is tens of MB decoded, held from 3 s in)
-if (!window.MOBILE) Load.later(3, () => fxSheet("winburst"));
-// The Lighter's area goes up: the simple fire - a glow over exactly the cells burning (the area's own shape, 2x3 or
-// 2x2 at the board's edge too), two flickering flame layers and a spray of sparks (owner, 2026-11-13: "add back the
-// simple fire fx that we have for our lighter drop" - the Blender fire sprites are retired)
-async function fireBox(cells) {
-  if (!cells.length) return;
-  const box = cellsBox(cells);
-  const f = fxEl("firebox", { x: box.x - 10, y: box.y - 10, w: box.w + 20, h: box.h + 20 });
-  sparkBurst($("fxLayer"), { x: (box.x + box.w / 2) / $("board").offsetWidth, y: (box.y + box.h / 2) / $("board").offsetHeight, n: 22, reach: 1.1, colors: ["#FFE08A", "#FFB547", "#FF6A1F", "#ffffff"] });
-  setTimeout(() => f.remove(), 1200 * tempo());
-}
-
 /* ---------- the scenes ---------- */
 // a scene's plate in the size this screen draws (the same tests as the stylesheet's --wall-img)
 const SMALL_PLATES = matchMedia("(max-width: 900px) and (max-height: 1000px), (max-height: 500px)").matches;
@@ -6383,6 +5937,7 @@ const Sacks = (() => {
     }
   }
   function star(x, y, R, a, rot) {
+    if (!(R > .1)) return;   // (a frame's own time can be a hair before the glint's start: a radius under 0 throws and stops the whole canvas)
     const gr = tg.createRadialGradient(x, y, 0, x, y, R);
     gr.addColorStop(0, `rgba(255, 244, 200, ${(.75 * a).toFixed(3)})`); gr.addColorStop(.3, `rgba(255, 196, 80, ${(.3 * a).toFixed(3)})`); gr.addColorStop(1, "rgba(255, 170, 40, 0)");
     tg.fillStyle = gr; tg.fillRect(x - R, y - R, R * 2, R * 2);
@@ -6748,13 +6303,10 @@ const handlers = {
       const mult = m.multiplier ?? 1;
       const size = w.kind ?? m.clusterSize ?? w.positions.length;
       clearFxWins();
-      for (const p of w.positions) restyle(at(p));
-      for (const p of w.positions) { const cell = at(p); winFx(cell); cell.classList.add("winhit"); rigPlay(cell, "win"); }
+      const act = winAct(w.positions, { max: !!m.maxWin });   // lit from its middle outward, each symbol acting as it lights
       winFxSound(w.positions.length);
       Cam.cluster(w.positions.map(at), cents(w.win) / Math.max(1, bet()));
       if (window.SantaPlay) SantaPlay.at(at(w.positions[w.positions.length >> 1]));   // his eyes go to what pays
-      const drawMs = glowTiles(w.positions);
-      const chipMs = placeWinChip(w.positions, cents(w.win), m.maxWin ? 1 : mult);
       const winX = cents(w.win) / Math.max(1, bet()), big = Math.min(1, Math.log10(1 + Math.max(0, winX)) / 2);   // 1x .15, 10x .52, 100x 1
       sfx("line", sndStep(), { vol: .8 + .5 * big });
       if (SYM_WIN_SFX[w.symbol]) sfx(SYM_WIN_SFX[w.symbol], 1, { vol: .85 + .4 * Math.min(1, Math.max(0, size - 5) / 10) });
@@ -6763,10 +6315,12 @@ const handlers = {
       if (m.maxWin) parts.push("<b>MAX</b>"); else if (mult > 1) parts.push(`<b>x${fmtMult(mult)}</b>`);
       parts.push(`<b>${fmt(cents(w.win))}</b>`);
       tick(parts.join(" · "));
-      const lit = w.positions.map(at);
-      await hold(Math.max(600, drawMs + 260, winClipMs(lit) + 80, chipMs + 120));
+      await hold(act.last * .55 + 30);
+      const chipMs = placeWinChip(w.positions, cents(w.win), m.maxWin ? 1 : mult);   // the figure, once the eye has the whole cluster
+      await hold(Math.max(620, act.last * .45 + winClipMs(w.positions.map(at)) + 60, chipMs + 120));
+      act.out();
     }
-    await hold(180);
+    await hold(90);
     clearFxWins();
     $("board").classList.remove("spotlight");
     Cam.rest(600);
@@ -6804,12 +6358,11 @@ const handlers = {
       // every pump of this step goes together: take the ones that follow straight on
       const group = [ev];
       while (state.evs[state.evi + 1] && state.evs[state.evi + 1].type === "featureFire" && state.evs[state.evi + 1].kind === "pump" && state.evs[state.evi + 1].step === ev.step) group.push(state.evs[++state.evi]);
-      const shows = await bongShow(group);
+      const burnMs = await bongShow(group);
       const last = group[group.length - 1];
       state.grid = (last.gridMults || state.grid).map(col => col.slice());
       paintGrid();
-      await hold(Math.max(250, ...shows.map(s => s.burnMs)) );
-      for (const s of shows) { s.dial.remove(); s.glow.classList.remove("on"); setTimeout(() => s.glow.remove(), 300); }
+      await hold(Math.max(180, burnMs / tempo()));
       return;
     }
     const me = at(ev);
@@ -6819,36 +6372,14 @@ const handlers = {
       sfx("zippoFlick");
       Cam.punch(me, .4);
       await (his || hold(380));
-      sfx("zippoBurn");
-      fireBox((ev.cells || []).map(rc));
+      const fire = fireShow((ev.cells || []).map(rc), rc(ev), [...(ev.burned || []), ev].map(rc), (r, y) => setCell(r, y, { name: "X" }));
       boardFlash("multi", 16);
       tick(`<b>LIGHTER</b> — 3x3 lit`);
-      await hold(260);
-      await applyCells(ev.cells, 18);
-      const ms = burnCells([...(ev.burned || []), ev]);   // the lighter breaks with what it burns (as the pump: pumpShow)
-      await hold(Math.max(450, ms * .8));
-    } else if (ev.kind === "scratch" || ev.kind === "gold") {
-      const gold = ev.kind === "gold";
-      rigPlay(me, "hit");
-      const card = scratchCard(ev, gold);
-      const his = window.SantaPlay && SantaPlay.cracker(me, gold);   // Santa hauls the cord: it lets go at the contact
-      if (his) await his;
-      sfx(gold ? "goldScratch" : "scratch");
-      if (!his) await hold(260);
-      await scratchAway(card, gold ? 800 : 700);
-      sfx("scratchReveal");
-      const name = gold ? "EVERY SYMBOL" : ev.target ? (SYM[ev.target] || { label: ev.target }).label : "NOTHING LEFT";
-      tick(`<b>${gold ? "GOLD CRACKER" : "CRACKER"}</b> — ${name}`);
-      await hold(420);
-      const hits = (ev.cells || []).map(rc);
-      if (gold) { const sw = fxEl("goldsweep", cellsBox([[0, 0], [REELS - 1, ROWS - 1]])); setTimeout(() => sw.remove(), 1000 * tempo()); boardFlash("fs"); }
-      flashCells(hits, gold ? "#FFA640" : "#FF7A1A");
       await hold(300);
-      await applyCells(ev.cells, gold ? 14 : 40);
-      const ms = burnCells(ev.burned);
-      card.card.classList.add("out");
-      setTimeout(() => card.card.remove(), 400 * tempo());
-      await hold(Math.max(450, ms * .8));
+      await applyCells(ev.cells, 18);
+      await fire;
+    } else if (ev.kind === "scratch" || ev.kind === "gold") {
+      await crackerShow(ev, ev.kind === "gold");
     }
     state.grid = (ev.gridMults || state.grid).map(col => col.slice());
     paintGrid();
@@ -6878,6 +6409,7 @@ const handlers = {
     if (!order.length) return;
     // (a cell still burning is already on its way out: it must not burst a second time)
     const solid = order.filter(([r, y]) => shownSym[r][y] && shownSym[r][y].name !== "X" && !cellEls[r][y]._burnT);
+    if (FX.winRank) { const q = FX.winRank, rank = ([r, y]) => q.get(r + "," + y) ?? 99; solid.sort((a, b) => rank(a) - rank(b)); FX.winRank = null; }   // a paid cluster goes the way it lit: from its middle
     const gap = Math.min(55, Math.floor(420 / Math.max(1, solid.length))) * tempo();
     const timers = [];
     const geo = solid.map(([r, y]) => burstMeasure(r, y, shownSym[r][y]));
@@ -7256,30 +6788,14 @@ const handlers = {
   },
 
   async pumpBoost(ev) {
-    const r = ev.reel, me = at(ev), g = ev.mult >= 32 ? PUMP_GRADES.premium : ev.mult >= 8 ? PUMP_GRADES.plus : PUMP_GRADES.regular;
-    const col = cellsBox(Array.from({ length: ROWS }, (_, y) => [r, y]));
-    const glow = fxEl("colglow", { x: col.x - 4, y: col.y - 4, w: col.w + 8, h: col.h + 8 });
-    glow.style.setProperty("--c", g.c);
-    requestAnimationFrame(() => glow.classList.add("on"));
-    rigPlay(me, "hit");
-    sfx(g.sfx);
-    const b = cellBox(r, ev.row - 1);
+    const r = ev.reel, me = at(ev);
+    const name = d => d.name === "FD" ? fdArt(d.to) : d.name;
     tick(`<b>BONG x${ev.mult}</b> — reel ${r + 1}`);
-    await hold(600);
-    for (const d of ev.boosted || []) {
-      const [x, y] = rc(d);
-      fillSet(x, y, { name: d.name, value: d.to }, true);
-      fillSplash(x, y, d.name === "FD" ? fdArt(d.to) : d.name);
-      sfxGap("multDouble", 60);
-      await hold(110);
-    }
-    await hold(300);
-    const ms = winClipMs([me], "burn") || 300;
-    rigPlay(me, "burn");
-    await hold(Math.min(ms, 600));
-    fillSet(r, ev.row - 1, null);
-    glow.classList.remove("on");
-    setTimeout(() => glow.remove(), 400);
+    let ms = 0;
+    await bongShow([Object.assign({}, ev, { grade: ev.mult >= 32 ? "premium" : ev.mult >= 8 ? "plus" : "regular" })], { stash: true, targets: () => ev.boosted || [],
+      pass: () => { const d = Math.min(winClipMs([me], "burn") || 300, 600); ms = performance.now() + d; rigPlay(me, "burn"); setTimeout(() => fillSet(r, ev.row - 1, null), d * .96); },   // (its symbol breaks under the glass)
+      land: (_, d) => { const [x, y] = rc(d); fillSet(x, y, { name: d.name, value: d.to }, true); fillSplash(x, y, name(d)); sfxGap("multDouble", 60); } });
+    await hold(Math.max(0, ms - performance.now()) / tempo());
     fillTotal(ev.boardTotal);
     await hold(200);
   },
@@ -7298,8 +6814,7 @@ const handlers = {
     }
     flashCells([me], "#FFA640");
     Sacks.toss("mini", { cell });   // (each collect: a coin for MINI)
-    if (ev.kind === "gold") { const sw = fxEl("goldsweep", cellsBox([[0, 0], [REELS - 1, ROWS - 1]])); setTimeout(() => sw.remove(), 1000 * tempo()); sfx("goldScratch"); }
-    else sfx("scratch");
+    sfx(ev.kind === "gold" ? "goldScratch" : "scratch");
     tick(`<b>${ev.kind === "gold" ? "GOLD CRACKER" : "CRACKER"}</b> collects`);
     await hold(320);
     // the drops fly in one after another, the collector's total counting up as each one lands
@@ -7348,23 +6863,8 @@ const handlers = {
     await hold(320);
     const area = [];
     for (let r = ev.reel - 1; r <= ev.reel + 1; r++) for (let y = ev.row - 2; y <= ev.row; y++) if (r >= 0 && r < REELS && y >= 0 && y < ROWS) area.push([r, y]);
-    fireBox(area);
-    if (!REDUCED_MOTION) { const sw = fxEl("flamesweep", cellsBox(area)); setTimeout(() => sw.remove(), 800 * tempo()); }
-    sfx("zippoBurn");
     tick(`<b>LIGHTER</b> — ${(ev.burned || []).length} drop${(ev.burned || []).length === 1 ? "" : "s"} burned`);
-    await hold(240);
-    let ms = 0;
-    for (const d of ev.burned || []) {
-      const c = at(d);
-      const m = winClipMs([c], "burn") || 300;
-      rigPlay(c, "burn"); ms = Math.max(ms, m);
-    }
-    if (ms) sfxGap("burnClear", 120);
-    const mz = winClipMs([me], "burn") || 300;
-    rigPlay(me, "burn");
-    await hold(Math.min(Math.max(ms, mz), 700));
-    for (const d of ev.burned || []) fillSet(...rc(d), null);
-    fillSet(ev.reel, ev.row - 1, null);
+    await fireShow(area, rc(ev), [...(ev.burned || []), ev].map(rc), (r, y) => fillSet(r, y, null));
     fillTotal(ev.boardTotal);
     await hold(200);
   },
@@ -7418,25 +6918,6 @@ function clearFxWins() {
   clearWinChip();
 }
 
-// A paying cluster (owner, 2026-11-10: "no line ... make the back square of each symbol in the line pay glow for a
-// second"): no line through it - the glass tile behind each of its symbols lights up instead, a neon rim and a warm
-// pool of light that swell in, hold and fade over about a second. They sit in #tileGlows, between the tiles and the
-// symbols' canvas, so the light is behind the symbol, never over it.
-const TILE_GLOW_MS = 1100;
-function glowTiles(positions) {
-  const layer = $("tileGlows");
-  if (!layer || !positions || !positions.length) return 0;
-  for (const p of positions) {
-    const y = Math.min(Math.max(p.row - 1, 0), ROWS - 1), b = cellBox(p.reel, y);
-    const el = document.createElement("i");
-    el.className = "tglowbox";
-    Object.assign(el.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" });
-    layer.appendChild(el);
-    setTimeout(() => el.remove(), (REDUCED_MOTION ? 600 : TILE_GLOW_MS + 60) * tempo());
-  }
-  return TILE_GLOW_MS;
-}
-
 // The light show's sound, once per cluster and never per tile: a soft swell as it lights, the shine
 // sweeping, the glitter of its glints, and one bright ting per lit symbol climbing a major scale
 // along the cluster - six at most, so a big cluster is a phrase, not a pile-up - all on the tempo.
@@ -7450,27 +6931,6 @@ function winFxSound(count) {
   const n = Math.min(GLINT_SCALE.length, count), step = Math.min(75, 480 / n) * T;
   for (let i = 0; i < n; i++) setTimeout(() => sfx("glint", GLINT_SCALE[i] * .92), 70 * T + i * step);
 }
-
-// The winning tile's light show (see .wfx): its pieces are made once per cell, and shown while
-// the tile is lit; each lighting gives the glints new places.
-function winFx(cell) {
-  if (!cell) return;
-  if (!cell._wfx) {
-    const back = document.createElement("span"); back.className = "wfxb"; back.setAttribute("aria-hidden", "true");
-    back.innerHTML = `<i class="bloom"></i><i class="ring"></i>`;
-    const front = document.createElement("span"); front.className = "wfx"; front.setAttribute("aria-hidden", "true");
-    front.innerHTML = `<i class="shine"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i>`;
-    cell.prepend(back); cell.appendChild(front);
-    cell._wfx = [...front.querySelectorAll(".spark")];
-  }
-  cell._wfx.forEach((s, i) => {
-    s.style.setProperty("--sx", (14 + Math.random() * 72).toFixed(0) + "%");
-    s.style.setProperty("--sy", (10 + Math.random() * 72).toFixed(0) + "%");
-    s.style.setProperty("--sd", (.12 + i * .13 + Math.random() * .08).toFixed(2) + "s");
-    s.style.setProperty("--ss", (.7 + Math.random() * .6).toFixed(2));
-  });
-}
-
 
 // A win hovers on a random wander that never repeats: one path, which the plate under the
 // win follows now and the words on it follow a beat behind. Each channel - side to side, up
@@ -8364,8 +7824,8 @@ function runIntro() {
 runIntro();
 // the simulated smoke clips (smokefx.js): the tile burst now; the cigar and chimney emitters start with their art
 if (window.SmokeFX && !REDUCED_MOTION) Load.later(2, () => SmokeFX.load(["burst"]));
-// the Christmas Bong's picture and smoke (bongShow): loaded while the player looks at the board, so its first show starts on time
-Load.later(2, () => bongReady());
+// the effects: loaded while the player looks at the feature cards, so each one's first show starts on time
+Load.later(1, () => FX.ready());   // (every effect's pictures, then a dress rehearsal nobody sees: effects.js)
 if (window.Layers) Layers.start($("bgwall"), $("camfar"));   // the scene: everything that lives in it, behind Santa and in front of him (scenery.js)
 // the bonus's counter plate wanders gently, more gently, on a path of its own (its jumps are on scale)
 setGlacier(document.querySelector("#fsCard .fscount .fslbl"), T("Free spins"));   // the counter's label in the glacier letters
@@ -8535,17 +7995,9 @@ function sparkBurst(host, { x = .5, y = .5, n = 18, colors = ["#ffffff", "#FFC08
   host.append(box);
   setTimeout(() => box.remove(), 1500);
 }
-// A headline lands (2026-10-27): it slams in from big and blurred and flickers on like a neon
-// tube (the .hit animations), a band of light sweeps across the lettering (.twsheen), sparks and
-// paint flecks fly off it and the screen takes the knock - each tier harder than the last.
-// lvl: 0 BIG, 1 MEGA, 2 XTREME, 3 TOTAL WIN (in gold, the money's own colour). surge: how hard the
-// FALCOS canopy neon behind the board stutters with it (SceneFX.surge; kept as a level for later).
-const HEAD_FX = [
-  { scale: 1,    sparks: 16, reach: .95, knock: .7,  flash: 0,   surge: .55, glow: "91, 140, 255", colors: ["#ffffff", "#BFD3FF", "#5B8CFF", "#FFA640"] },
-  { scale: 1.07, sparks: 26, reach: 1.15, knock: 1,  flash: .28, surge: .75, glow: "255, 42, 61", colors: ["#FFC08A", "#FF7A1A", "#ffffff", "#5B8CFF"] },
-  { scale: 1.14, sparks: 40, reach: 1.4, knock: 1.5, flash: .42, surge: 1,   glow: "91, 140, 255", colors: ["#BFD3FF", "#5B8CFF", "#FF7A1A", "#ffffff"] },
-  { scale: 1.08, sparks: 34, reach: 1.3, knock: 1.1, flash: .3,  surge: .85, glow: "245, 197, 24", colors: ["#FFE58A", "#FFA640", "#ffffff", "#5B8CFF"] },
-];
+// A headline lands: it comes at us from the lens and is squashed on the hit (twslam), the screen takes the knock and the
+// coins go up (winBurst, effects.js) - each tier staged harder than the last. lvl: 0 BIG, 1 MEGA, 2 EPIC, 3 TOTAL WIN.
+const HEAD_FX = [{ scale: 1, knock: .7, flash: 0 }, { scale: 1.07, knock: 1, flash: .22 }, { scale: 1.22, knock: 1.6, flash: .34 }, { scale: 1.08, knock: 1.3, flash: .26 }];
 // the letterbox: two black bars closing in over the screen (a big win, a bonus's opening): once per screen
 function cineBars(wrap) {
   if (!wrap || REDUCED_MOTION || wrap.querySelector(":scope > .cine")) return;
@@ -8559,25 +8011,11 @@ function headFx(wrap, head, lvl) {
   const f = HEAD_FX[lvl] || HEAD_FX[0];
   head.style.setProperty("--lvl", lvl);
   head.style.setProperty("--hs", f.scale);
-  head.style.setProperty("--hglow", f.glow);
-  const art = head.querySelector(".twlogo.on"), sheen = head.querySelector(".twsheen");
-  if (art && sheen) sheen.style.setProperty("--art", `url("${art.getAttribute("src")}")`);
   if (REDUCED_MOTION) return;
-  // (owner, 2026-12-16: "we want text and animations to be more cinematic / exciting and appealing") a big win goes
-  // widescreen - black bars close in from the top and bottom as its first headline lands - and every tier's slam
-  // sends a ring of light out from the lettering
-  cineBars(wrap);
-  const ring = document.createElement("i");
-  ring.className = "twring"; ring.style.setProperty("--rc", f.glow);
-  head.appendChild(ring);
-  ring.addEventListener("animationend", () => ring.remove(), { once: true });
+  if (lvl) cineBars(wrap);                 // MEGA and up go widescreen (owner, 2026-12-16: "more cinematic"); BIG keeps the whole scene
   if (window.SceneFX) SceneFX.surge();
-  Cam.headline(lvl);   // the scene behind is knocked back by the slam, then creeps in while it counts
-  sparkBurst(head, { n: f.sparks, reach: f.reach, colors: f.colors, size: 1 + lvl * .12 });
-  // the payoff (owner, 2026-11-13: "make the win animations for dopamine"): a burst of gold coins fountaining up and
-  // flipping, confetti and sparkles, behind the headline, once each time a tier lands - a burst, not a rain (owner,
-  // 2026-11-10: "remove all the things falling behind it")
-  if (!window.MOBILE) spriteFx(wrap, "winburst", { cls: "twburst", before: wrap.querySelector(".twin"), fadeIn: 120, fadeOut: 380 });
+  Cam.headline(lvl);                       // the scene behind is knocked back by the slam, then creeps in while it counts
+  winBurst(wrap, head, lvl);               // the coins and the paper: a burst a tier, never a rain (owner, 2026-11-10; effects.js WinShow)
   const twin = wrap.querySelector(".twin"), flash = wrap.querySelector(".twflash");
   twin.style.setProperty("--knock", f.knock);
   twin.classList.remove("knock"); restyle(twin); twin.classList.add("knock");
@@ -8636,7 +8074,6 @@ function totalWinScreen(amount, { total = true } = {}) {
         `<div class="twhead blank">` +   // every headline the popup can show, stacked, so a swap is instant
           [...WIN_TIERS.map(t => t.art), "total_win.webp"].map(art =>
             `<img class="twlogo" data-art="${art}" src="assets/${art}" alt="" draggable="false">`).join("") +
-          `<i class="twsheen" aria-hidden="true"></i>` +   // the band of light across the lettering
         `</div>` +
         `<div class="twamount"><div class="twfig">${numeralRow(fmt(0))}</div></div>` +
       `</div>` +

@@ -13,7 +13,7 @@
 //   Load.gpu(fn)        fn once it does, one such job at a time, a frame apart
 //   Load.blob(url)      Promise<Blob>, asked for once: a caller that comes later takes the answer already on its way
 //   Load.later(rank, what)   what: a url (into the browser's cache), [urls], or a function giving a promise; lower ranks first
-//   Load.shown(sheetRules)   see below;   Load.weigh(url) -> KB, for the bar
+//   Load.drawn(selector, url)   a stylesheet's rule shows that picture right now;   Load.weigh(url) -> KB, for the bar
 (function () {
   "use strict";
   const MOB = !!window.MOBILE;
