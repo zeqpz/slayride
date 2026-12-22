@@ -36,4 +36,4 @@ for k in BOOKS:
         r = play(k, how)
         if how == "normal" and isinstance(r, dict): seen.append(r["fx"])
         print(k, how, r if isinstance(r, str) else {q: v for q, v in r.items() if q != "fx"}, "" if isinstance(r, str) else f"{len(r['fx'])} effects", flush=True)
-    print(k, "the same twice:", len(seen) == 2 and seen[0] == seen[1], [] if len(seen) < 2 or seen[0] == seen[1] else [p for p in zip(*seen) if p[0] != p[1]], flush=True)
+    if len(seen) == 2: print(k, "the same twice:", len(seen) == 2 and seen[0] == seen[1], [] if len(seen) < 2 or seen[0] == seen[1] else [p for p in zip(*seen) if p[0] != p[1]], flush=True)

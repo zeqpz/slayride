@@ -21,7 +21,7 @@ def one(port):
         b.ws.call("Performance.enable"); b.open(cdp.game_url(), 1); b.wait("!!document.querySelector('.features.up')", 60); time.sleep(6); b.js("document.querySelector('.features').click()"); b.wait("!document.querySelector('.features') && !state.playing", 30); time.sleep(4)
         r["rest"] = span(b, 8); r["rest"]["layers"] = layers(b); r["rest"]["canvas"] = b.js(CV)
         b.js("window.__go=1;(async()=>{while(window.__go){while(state.playing)await new Promise(r=>setTimeout(r,30));document.getElementById('spinBtn').click();await new Promise(r=>setTimeout(r,250))}})();1"); r["spins"] = span(b, 12); b.js("window.__go=0")
-        b.open(cdp.replay_url(mode="base", event=68), 1); b.wait("(()=>{const p=document.getElementById('replayPlay');return p&&!p.hidden&&(!document.getElementById('intro')||document.getElementById('intro').classList.contains('gone'))})()", 60); time.sleep(6)
+        b.open(cdp.replay_url(mode="base", event=68, rgs=cdp.MOCK), 1); b.wait("(()=>{const p=document.getElementById('replayPlay');return p&&!p.hidden&&(!document.getElementById('intro')||document.getElementById('intro').classList.contains('gone'))})()", 60); time.sleep(6)
         b.js("document.getElementById('replayPlay').click();1"); r["book 68"] = span(b, 10)
     finally: b.close()
     return r
