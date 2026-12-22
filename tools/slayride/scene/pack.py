@@ -84,7 +84,7 @@ def main(w):
             k = size / a.shape[0]
             if name not in done or done[name] < k: done[name] = k
             if g == 'hang': continue
-            o = dict(p=name, m=[round(float(v), 5) for v in M.ravel()], sway=sway, x=x)
+            o = dict(p=name, m=[round(float(v), 5) for v in M.ravel()], sway=sway, x=x, y=y)
             if AIRW.get('clumps') and r in PERCH: o['perch'] = [round(float(v), 1) for v in M @ [PERCH[r][0] * a.shape[1], PERCH[r][1] * a.shape[0], 1]]
             J['near'][g].append(o)
     for name, k in done.items():

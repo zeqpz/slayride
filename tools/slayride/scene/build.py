@@ -101,7 +101,7 @@ def main(w, soft):
     # ---- clouds: cut off the sky; the end hidden behind the pines stays put, the other ripples (the shader's job)
     J['clouds'] = []
     for i, (r, free) in enumerate(P.get('clouds', [])):
-        a = np.dstack([lit_g, fill(smooth(d_clean, .05, .14) * rectmask(r, 0, lit.shape), 7)]); a = sub(a, r)
+        a = np.dstack([lit_g, parts_of(smooth(d_clean, .05, .14) * rectmask(r, 0, lit.shape), .03)]); a = sub(a, r)
         a[..., :3] = blur(a[..., :3], soft * K * .6); sprites.append((f'cloud{i}', fit(a, .5 * P.get('cloud_res', 1)))); J['clouds'].append(dict(s=f'cloud{i}', at=r, free=free))
     # ---- what hangs: cut from the unlit edit against the clean one, so the glow is not in the matte
     J['swing'] = []; hang = np.zeros(lit.shape[:2], np.float32)

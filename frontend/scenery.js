@@ -251,11 +251,19 @@
     }
   }
 
+  // the yard's small sounds (soundworld.js), quiet and seldom: never the same one twice within its own rest
+  const said = {};
+  function say(name, rest, vol, x) {
+    if (!window.SoundWorld || document.hidden || !document.getElementById("app") || (said[name] || -99) + rest > clock) return;
+    said[name] = clock; SoundWorld.cue(name, { vol, pan: clamp((x / 1920 - .5) * 1.4, -.8, .8) });
+  }
+
   // ---------------------------------------------------------------- what a gust sets loose
   const wisps = [], falls = [], puffs = [];
   let nextClump = 6;
   function spill(a, t) {
     const P = shown; if (!P || !P.live || RM) return; const A = P.J.air;
+    if (A.gust[1] < 11 && a > .7) { say("env_gust", 16, .5 + .4 * Math.min(1, a), 700); if (rnd() < .4) say("env_bush", 22, .8, rnd() < .5 ? 150 : 1750); }
     if (A.drift && a > .35) {                                                  // powder running along the ground with the front
       const n = Math.round((2 + 5 * a) * A.drift);
       for (let i = 0; i < n && wisps.length < 26; i++) {
@@ -323,7 +331,7 @@
     P.level = {}; const sw = {};
     for (const o of P.sway) {                                                  // what hangs: a real pendulum, the gusts pushing it
       const L = o.s, w = L.deg * Math.PI / 180, x = L.pivot[0], f = 2 * Math.PI * (A.swing || .42) * Math.sqrt(110 / Math.max(60, L.at[1] + L.at[3] - L.pivot[1]));
-      o.v += (-f * f * o.a - .22 * f * o.v + f * f * (.9 * blow(x) + (A.draught || .1) * Math.sin(t * f * .97 + x))) * dt; o.a = clamp(o.a + o.v * dt, -2.2, 2.2); o.ang = o.a * w; if (L.light) sw[L.light] = o;
+      o.v += (-f * f * o.a - .22 * f * o.v + f * f * (.9 * blow(x) + (A.draught || .1) * Math.sin(t * f * .97 + x))) * dt; o.a = clamp(o.a + o.v * dt, -2.2, 2.2); o.ang = o.a * w; if (L.light && Math.abs(o.a) > .8 && o.v * o.a < 0) say("env_lantern", 26, .8, x); if (L.light) sw[L.light] = o;
     }
     for (const L of J.lights) {
       const [x, y, w, h] = L.at; if (inHole(x, y, w, h)) continue;
@@ -433,6 +441,7 @@
     // the plants, back to front
     pl.use(pl.skin, P.plants[0].vb); const o = pl.skin, a = S.nv;
     for (const p of P.plants) {
+      if (S.tight && p.side === "R" && p.it.y > 40) continue;                  // (a squarer window: Santa is small and close to the corner - only the low plants)
       const X = near2x(P, p); pose(P, p, X); g.bindBuffer(g.ARRAY_BUFFER, p.vb); let off = 0; o.at.forEach(([, n], i) => { g.vertexAttribPointer(i, n, g.FLOAT, false, o.stride, off); off += n * 4; });
       g.uniform4f(o.u.view, a[0], a[1], a[2] + (p.side === "R" ? U - 2 * S.bx : 0) * a[0] + S.bx * a[0], a[3] + (V - S.by) * a[1]); g.uniform4fv(o.u.B, p.B);
       g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, p.ib); g.drawElements(g.TRIANGLES, p.n, g.UNSIGNED_SHORT, 0);
@@ -443,7 +452,7 @@
       const b = p.M[Math.min(p.M.length - 1, 2)], hx = b[0] * f.at[0] + b[1] * f.at[1] + b[2], hy = b[3] * f.at[0] + b[4] * f.at[1] + b[5];
       if (!f.x) { f.x = ox + hx; f.y = oy + hy; f.g = oy - rand(18, 46); p.own.push({ t, a: -.42, at: 0, r: 1.25 }); }   // (the bough springs up, rid of it)
       const sl = Math.min(u, .16), fall = Math.max(0, u - .16), y = f.y + sl * 60 + 560 * fall * fall, x = f.x + sl * 90 + fall * 70, v = 1120 * fall, bl = smooth(v, 90, 420);
-      if (y >= f.g) { falls.splice(i, 1); puffs.push({ x, y: f.g, t, k: f.k }); continue; }
+      if (y >= f.g) { say("env_clump", 3, .9, x * S.k / S.u); falls.splice(i, 1); puffs.push({ x, y: f.g, t, k: f.k }); continue; }
       const al = smooth(u, 0, .05), an = 1.57 - .1; pl.turn(r, x, y, f.k * .9, f.r + fall * 1.5, al * (1 - bl)); pl.turn(s, x, y, f.k * .9, an, al * bl);
     }
     for (let i = puffs.length - 1; i >= 0; i--) {
@@ -477,7 +486,7 @@
     const u = Math.max(w / 1920, h / 1080), ox = (w - 1920 * u) / 2, oy = (h - 1080 * u) / 2; S.u = u; S.px = ox; S.py = oy;
     mid.view = [2 * u / w, -2 * u / h, 2 * ox / w - 1, 1 - 2 * oy / h];
     // the near corners: in the window's own corners (the canvas bleeds past them as the plate does), sized by its height
-    const vw = innerWidth, vh = innerHeight; S.k = Math.min(vh / 1080, vw / 1500); S.bx = (w - vw) / 2 / S.k; S.by = (h - vh) / 2 / S.k; S.nv = [2 * S.k / w, -2 * S.k / h, -1, 1]; near.view = S.nv; wind.span = 1920;
+    const vw = innerWidth, vh = innerHeight; S.k = Math.min(vh / 1080, vw / 1500); S.tight = vw < vh * 1.55; S.bx = (w - vw) / 2 / S.k; S.by = (h - vh) / 2 / S.k; S.nv = [2 * S.k / w, -2 * S.k / h, -1, 1]; near.view = S.nv; wind.span = 1920;
     const fr = document.getElementById("paintframe"), f = fr && fr.getBoundingClientRect(), bx = (w - vw) / 2, by = (h - vh) / 2;
     if (f && f.width > 0 && f.width < vw) {                                    // nothing is drawn behind the board
       const i = [f.left + f.width * .035, f.top + f.height * .13, f.right - f.width * .035, f.bottom - f.height * .05].map((v, j) => v + (j % 2 ? by : bx));
