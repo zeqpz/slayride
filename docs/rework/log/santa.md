@@ -60,7 +60,14 @@ motion and meshes 1.9 MB (were 0.9). An outfit 1.1-1.3 MB, fetched when its worl
 - An act cut short takes its raised hand down the way it always does (`Yeti.idle`), instead of swapping it in the air.
 - BIG, second beat: fist over his whole face for a second read as crying (5) / a knuckle in and out at the corner of his eye, still
   laughing, Brutus roaring along, two slaps on the gut (9). MEGA: he plucks a coin out of the air, bites it twice, shows you (9, one take).
-- snowed and stash through the real World.to (premium 5, fillup 0): worn 87 and 37 ms after the cover, while the screen is covered.
+- A second look, between the frames: 38 of 109 cuts still showed the old drawing sharp for a moment, because the two drawings smear
+  along different axes and the old one's smear had faded before the cut. Whole-frame sheets (sheet.py) cannot show this. The bake
+  now holds it up to the cut; `python tools/slayride/chars/check_cuts.py` measures every cut (now 0 of 109) - run it after a build.
+- capture.py never tiles an idle finer than 350 ms, whatever --every says: look at an idle's swaps from the raw frames.
+- snowed and stash through the real World.to, whole bonus (premium 5, fillup 0), on polish 794d03b: put on 85 and 46 ms after the
+  cover, his coat back 66 and 31 ms after the cover on the way out. No page errors.
+- Cost against round one (his rig alone, CPU slowed 4x, four interleaved pairs, median ms a second): idle 165 -> 119, big win
+  253 -> 188, bonus 246 -> 188; the runs overlap, so read it as "no dearer". Download +0.3 MB (longer acts, new smears).
 
 ## 5. Notes for the other streams
 - Hooks (frontend/santaplay.js): `lighter(cell)`, `cracker(cell, gold)`, `draw()` then `smoke({x, y, w, h})` (window px), `cue(nextEvent)`,
