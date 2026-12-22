@@ -41,3 +41,17 @@ Runs on `.venv312` (numpy, scipy, PyAV). The key is read from
   on its meter.
 - Opus decodes to the exact frame count in Chrome; FFmpeg's AAC puts 1024 frames of encoder delay
   in front, which `aacStart` covers (checked in Chrome: offset error 0 for every cue).
+
+## Slay Ride's worlds (2026-12-22)
+
+| cue     | take (art/music-src/) | key              | tempo | in the game |
+|---------|-----------------------|------------------|-------|-------------|
+| snowed  | snowed.mp3            | E minor          | 101.3 | SNOWED IN, 16 bars |
+| naughty | naughty.mp3 (+2)      | B minor          | 80.8  | NAUGHTY LIST, 16 bars |
+| stash   | stash.mp3 (+1)        | D major          | 95.4  | SANTA'S STASH, 16 bars |
+| nog     | nog.mp3               | A major          | 160   | NOG BOMB, 16 bars |
+
+They ship to `frontend/assets/sound/` and are loaded only when their world is coming; their MUSIC entries go in `frontend/soundworld.js`
+(WORLD_MUSIC). `pick.py <cue>` judges every take in %TEMP%/music_gen/<cue> (key, notes inside D major, tempo, best seam); `semis` and
+`tilt` in cues.py move and brighten the keeper. The key is read from the file named in SLOT_ART_KEY_FILE. The takes of the five older cues are
+not in this repo.
