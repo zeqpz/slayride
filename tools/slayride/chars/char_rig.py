@@ -773,6 +773,7 @@ def smear_track(R, clip, atts, boxes, names, vals, bone_of, extra):
         amt = {"h": np.zeros(n), "v": np.zeros(n)}
         cuts = [k[0] for j, k in enumerate(keys) if j and k[1] != keys[j - 1][1]]
         ex = [track(f, [tuple(k) for k in extra[slot]]) for f in range(n)] if slot in extra else None
+        took = {}
         for f in range(n):
             a = att_at(keys, f)
             has = [ax for ax in ("h", "v") if (slot, a, ax) in boxes and bone_of[(slot, a, ax)] in idx]
@@ -787,6 +788,9 @@ def smear_track(R, clip, atts, boxes, names, vals, bone_of, extra):
                 u = np.array((m[0], m[1]) if ax == "h" else (m[2], m[3]))
                 sp[ax] = (abs(float(v @ u)) / (np.hypot(*u) or 1), float(np.hypot(*v)))
             ax = max(has, key=lambda x: sp[x][0])
+            if f - 1 in cuts and took.get(f - 1) in has:          # out of a cut along one axis, not from one into the other
+                ax = took[f - 1]
+            took[f] = ax
             along, all_ = sp[ax]
             if slot != "fig" and along > .62 * all_:              # (a whole figure smears only on its cuts: his feet are planted)
                 amt[ax][f] = .86 * ease((along - SMEAR_AT[0]) / (SMEAR_AT[1] - SMEAR_AT[0]))
@@ -794,7 +798,11 @@ def smear_track(R, clip, atts, boxes, names, vals, bone_of, extra):
             amt[ax][f] = max(amt[ax][f], near, ex[f] if ex else 0)
         for ax, v in amt.items():
             if v.max() > .06:
-                out.setdefault(slot, {})[ax] = [[i, round(float(x), 3)] for i, x in enumerate(v) if x > 0 or (i and v[i - 1] > 0) or (i < n - 1 and v[i + 1] > 0)]
+                K = [[i, round(float(x), 3)] for i, x in enumerate(v) if x > 0 or (i and v[i - 1] > 0) or (i < n - 1 and v[i + 1] > 0)]
+                # the old drawing keeps its smear right up to the cut: the new one is often smeared along the other axis, and
+                # between the two frames the old would come out sharp for a moment (check_cuts.py)
+                K += [[c - .02, round(float(v[c - 1]), 3)] for c in cuts if 0 < c < n and v[c - 1] > v[c]]
+                out.setdefault(slot, {})[ax] = sorted(K)
     return out
 
 
