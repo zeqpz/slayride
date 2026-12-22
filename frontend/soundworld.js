@@ -18,8 +18,29 @@
   const DIR = "assets/sound/", R = 48000;
   // cue: [pack, group, level, pitch spread, most at once, [[start, length], ...] in ms]
   /*CUES*/
-  const PACKS = {  };   // ms
+  const PACKS = { tr_snowed: 12040, yard: 6830, tr_naughty: 14650, tr_stash: 10400, tr_nog: 14580 };   // ms
   const CUES = {
+    tr_snowed_build: ["tr_snowed", "world", .507, .04, 1, [[60, 1289], [1410, 1286]]],
+    tr_snowed_hit: ["tr_snowed", "world", .822, .04, 1, [[2760, 1162], [3990, 1061], [5120, 1134]]],
+    tr_snowed_settle: ["tr_snowed", "world", .322, .04, 1, [[6320, 1467], [7850, 1455]]],
+    tr_snowed_exit: ["tr_snowed", "world", .631, .04, 1, [[9370, 1269], [10700, 1280]]],
+    tr_snow_build: ["yard", "world", .447, .04, 1, [[60, 793], [920, 793]]],
+    tr_snow_hit: ["yard", "world", .708, .04, 1, [[1780, 918], [2760, 915]]],
+    tr_snow_exit: ["yard", "world", .398, .04, 1, [[3740, 1417], [5220, 1546]]],
+    tr_naughty_build: ["tr_naughty", "world", .562, .04, 1, [[60, 1091], [1220, 1092]]],
+    tr_naughty_hit: ["tr_naughty", "world", .898, .01, 1, [[2380, 1291], [3740, 1294], [5100, 1292]]],
+    tr_naughty_settle: ["tr_naughty", "world", .316, .04, 1, [[6460, 1576], [8100, 1606]]],
+    tr_naughty_candles: ["tr_naughty", "world", .316, .04, 1, [[9770, 967], [10800, 963]]],
+    tr_naughty_exit: ["tr_naughty", "world", .62, .04, 1, [[11830, 1345], [13240, 1347]]],
+    tr_stash_build: ["tr_stash", "world", .447, .04, 1, [[60, 1282], [1410, 1286]]],
+    tr_stash_hit: ["tr_stash", "world", .794, .04, 1, [[2760, 712], [3540, 684], [4290, 727]]],
+    tr_stash_settle: ["tr_stash", "world", .447, .04, 1, [[5080, 1779], [6920, 1803]]],
+    tr_stash_exit: ["tr_stash", "world", .617, .04, 1, [[8790, 735], [9590, 744]]],
+    tr_nog_build: ["tr_nog", "world", .562, .04, 1, [[60, 895], [1020, 907]]],
+    tr_nog_hit: ["tr_nog", "world", .845, .04, 1, [[1990, 1162], [3220, 1160], [4440, 1164]]],
+    tr_nog_settle: ["tr_nog", "world", .4, .04, 1, [[5670, 1908], [7640, 1926]]],
+    tr_nog_fuse: ["tr_nog", "world", .283, .04, 2, [[9630, 1015], [10710, 1015]]],
+    tr_nog_exit: ["tr_nog", "world", .562, .04, 1, [[11790, 1373], [13230, 1281]]],
   };
   const AIR = { base: { frames: 864000, level: .286 }, snowed: { frames: 864000, level: .387 }, naughty: { frames: 960000, level: .312 }, stash: { frames: 960000, level: .283 }, nog: { frames: 864000, level: .352 } };
   /*END*/

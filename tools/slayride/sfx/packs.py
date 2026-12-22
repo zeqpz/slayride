@@ -71,6 +71,11 @@ def clear(x, up=6.0, down=-4.0):
 
 
 mix = B.mix
+IRON = [311, 786, 1322, 2087, 3240, 4710]          # a big plate's partials: none of them a whole multiple of another
+def iron(d, seed):
+    return R.tone([f * (1 + .02 * (seed % 3)) for f in IRON], d, .55, seed=seed, gains=[.7, 1, .9, .8, .6, .45])
+
+
 def low(f0, f1, d, tau=.16):
     return X.thump(f0, f1, d, tau=tau, glide=.05)
 
@@ -85,9 +90,9 @@ cue('tr_snowed_build', 'tr_snowed', 'world', -29, 'Ice creeping across the frame
     lambda: mix([(swell(flat(cut('ice_creep_3', 8.3, 1.3)), 1.3), 0, 0), (swell(cut('blizzard_3', 3.2, 1.3), 1.8), 0, -5)]),
     lambda: mix([(swell(flat(cut('ice_creep_1', 9.9, 1.3)), 1.3), 0, 0), (swell(cut('blizzard_3', 3.6, 1.3), 1.8), 0, -5)])], most=1)
 cue('tr_snowed_hit', 'tr_snowed', 'world', -24.5, 'The ice slamming solid and cracking once', [
-    lambda: mix([(clear(hit('ice_slam_2', 2.4, 1.2)), 0, 0), (low(95, 37, .5), .004, -7), (hit('icicles_2', .15, .5), .02, -9)]),
-    lambda: mix([(clear(hit('ice_slam_3', .15, 1.1)), 0, 0), (low(95, 37, .5), .004, -7), (hit('icicles_1', 4.4, .5), .02, -9)]),
-    lambda: mix([(clear(hit('ice_slam_1', 1.7, 1.2)), 0, 0), (low(95, 37, .5), .004, -7), (hit('icicles_1', 6.1, .5), .02, -9)])], most=1)
+    lambda: mix([(clear(hit('ice_slam_2', 2.4, 1.2)), 0, 0), (low(95, 37, .5), .004, -7), (hit('icicles_2', .15, .6), .012, -4)]),
+    lambda: mix([(clear(hit('ice_slam_3', .15, 1.1)), 0, 0), (low(95, 37, .5), .004, -7), (hit('icicles_1', 4.4, .6), .012, -4)]),
+    lambda: mix([(clear(hit('ice_slam_1', 1.7, 1.2)), 0, 0), (low(95, 37, .5), .004, -7), (hit('icicles_1', 6.1, .6), .012, -4)])], most=1)
 cue('tr_snowed_settle', 'tr_snowed', 'world', -33, 'The ice setting: last ticks and splits, powder sifting down', [
     lambda: mix([(die(flat(cut('ice_creep_2', 1.0, 1.5)), 1.1), 0, 0), (die(cut('snow_slide_3', 5.0, 1.4)), 0, -7)]),
     lambda: mix([(die(flat(cut('ice_creep_2', 4.4, 1.5)), 1.1), 0, 0), (die(cut('snow_slide_1', 3.2, 1.4)), 0, -7)])], most=1)
@@ -99,17 +104,17 @@ cue('tr_snow_build', 'yard', 'world', -30, 'Snow coming in fast from everywhere 
     lambda: mix([(swell(flat(cut('snow_slide_3', .3, .8)), 1.5), 0, 0), (swell(cut('blizzard_3', 4.4, .8), 1.6), 0, -4)]),
     lambda: mix([(swell(flat(cut('snow_slide_1', 1.2, .8)), 1.5), 0, 0), (swell(cut('blizzard_1', 5.6, .8), 1.6), 0, -4)])], most=1)
 cue('tr_snow_hit', 'yard', 'world', -26, 'The screen buried: one huge soft whump', [
-    lambda: mix([(clear(hit('snow_bury_2', 1.65, .95)), 0, 0), (low(80, 34, .5, .2), .006, -7)]),
-    lambda: mix([(clear(hit('snow_bury_1', 1.6, .95)), 0, 0), (low(80, 34, .5, .2), .006, -7)])], most=1)
+    lambda: mix([(B.dark(hit('snow_bury_2', 1.65, .95), 3800), 0, 0), (low(80, 34, .5, .2), .006, -7)]),
+    lambda: mix([(B.dark(hit('snow_bury_1', 1.6, .95), 3800), 0, 0), (low(80, 34, .5, .2), .006, -7)])], most=1)
 cue('tr_snow_exit', 'yard', 'world', -31, 'The snow sliding off again, the last clumps falling', [
     lambda: die(cut('snow_slide_1', 4.3, 1.5, fout=.4), .6), lambda: die(cut('snow_slide_3', 4.3, 1.6, fout=.4), .6)], most=1)
 # NAUGHTY LIST: chains whipping round the frame, iron slamming, candles catching; the way out drops the chains
 cue('tr_naughty_build', 'tr_naughty', 'world', -28, 'Chains whipping through iron, faster and closer (1.1 s, full at its end)', [
     lambda: swell(flat(cut('chain_whip_1', 4.0, 1.1)), 1.4), lambda: swell(flat(cut('chain_whip_3', 1.0, 1.1), amount=.35), 1.4)], most=1)
 cue('tr_naughty_hit', 'tr_naughty', 'world', -24, 'The iron slamming home, a church bell far down and a fuzz D under it', [
-    lambda: mix([(clear(hit('iron_slam_3', .45, 1.3), 9, -6), 0, 0), (B.gr(X.church(hz('D3'), 1.3, tau=.7, bright=.4, seed=3), drive=2), .004, -8), (X.power(hz('D2'), 1.0, seed=3, drive=8), .004, -9)]),
-    lambda: mix([(clear(hit('iron_slam_2', .85, 1.3), 9, -6), 0, 0), (B.gr(X.church(hz('D3'), 1.3, tau=.7, bright=.4, seed=4), drive=2), .004, -8), (X.power(hz('D2'), 1.0, seed=4, drive=8), .004, -9)]),
-    lambda: mix([(clear(hit('iron_slam_1', 1.25, 1.3), 9, -6), 0, 0), (B.gr(X.church(hz('D3'), 1.3, tau=.7, bright=.4, seed=5), drive=2), .004, -8), (X.power(hz('D2'), 1.0, seed=5, drive=8), .004, -9)])], most=1, wob=.01)
+    lambda: mix([(clear(hit('iron_slam_3', .45, 1.3), 9, -6), 0, 0), (iron(1.3, 3), .002, -5), (B.gr(X.church(hz('D3'), 1.3, tau=.7, bright=.4, seed=3), drive=2), .004, -8), (X.power(hz('D2'), 1.0, seed=3, drive=8), .004, -9)]),
+    lambda: mix([(clear(hit('iron_slam_2', .85, 1.3), 9, -6), 0, 0), (iron(1.3, 4), .002, -5), (B.gr(X.church(hz('D3'), 1.3, tau=.7, bright=.4, seed=4), drive=2), .004, -8), (X.power(hz('D2'), 1.0, seed=4, drive=8), .004, -9)]),
+    lambda: mix([(clear(hit('iron_slam_1', 1.25, 1.3), 9, -6), 0, 0), (iron(1.3, 5), .002, -5), (B.gr(X.church(hz('D3'), 1.3, tau=.7, bright=.4, seed=5), drive=2), .004, -8), (X.power(hz('D2'), 1.0, seed=5, drive=8), .004, -9)])], most=1, wob=.01)
 cue('tr_naughty_settle', 'tr_naughty', 'world', -33, 'The chains swinging to rest', [
     lambda: die(clear(cut('chain_sway_1', 6.8, 1.7, fout=.5)), .7), lambda: die(clear(cut('chain_sway_1', 1.0, 1.7, fout=.5)), .9)], most=1)
 cue('tr_naughty_candles', 'tr_naughty', 'world', -33, 'Candles catching, one after another (four in .6 s)', [
@@ -135,9 +140,9 @@ cue('tr_nog_build', 'tr_nog', 'world', -28, 'Barrel hoops hammered on: three cla
     lambda: mix([(hit('hoops_1', .12, .4), 0, -3), (hit('hoops_1', .9, .4), .30, -1.5), (hit('hoops_1', 1.65, .5), .52, 0)]),
     lambda: mix([(hit('hoops_3', .35, .4), 0, -3), (hit('hoops_3', 1.1, .4), .30, -1.5), (hit('hoops_3', 1.7, .5), .52, 0)])], most=1)
 cue('tr_nog_hit', 'tr_nog', 'world', -24.5, 'The barrel bursting: wood, and a wall of thick nog', [
-    lambda: mix([(clear(hit('barrel_burst_2', .95, 1.2), 9, -6), 0, 0), (low(100, 40, .5), .004, -8)]),
-    lambda: mix([(clear(hit('barrel_burst_3', .9, 1.2), 9, -6), 0, 0), (low(100, 40, .5), .004, -8)]),
-    lambda: mix([(clear(hit('barrel_burst_1', 1.55, 1.2), 9, -6), 0, 0), (low(100, 40, .5), .004, -8)])], most=1)
+    lambda: mix([(clear(hit('barrel_burst_2', .95, 1.2), 9, -6), 0, 0), (low(100, 40, .5), .004, -8), (B.fade_in(cut('nog_pour_2', .15, 1.0, fout=.3), .03), .05, -4)]),
+    lambda: mix([(clear(hit('barrel_burst_3', .9, 1.2), 9, -6), 0, 0), (low(100, 40, .5), .004, -8), (B.fade_in(cut('nog_pour_2', 1.2, 1.0, fout=.3), .03), .05, -4)]),
+    lambda: mix([(clear(hit('barrel_burst_1', 1.55, 1.2), 9, -6), 0, 0), (low(100, 40, .5), .004, -8), (B.fade_in(cut('nog_pour_1', 1.0, 1.0, fout=.3), .03), .05, -4)])], most=1)
 cue('tr_nog_settle', 'tr_nog', 'world', -31, 'Thick nog pouring down the wood, slowing to drips (2 s)', [
     lambda: die(cut('nog_pour_2', .7, 2.0, fin=.06, fout=.5), .6), lambda: die(clear(cut('nog_pour_3', 8.6, 2.0, fin=.06, fout=.5)), .6)], most=1)
 cue('tr_nog_fuse', 'tr_nog', 'world', -34, 'The fuses catching round the frame: a spit and a fizzing run (1 s)', [
@@ -217,7 +222,46 @@ def ship(rep):
         if f.endswith('.ogg'): print(f'{f:24s} {os.path.getsize(os.path.join(dst, f)) / 1024:7.1f} KB   aac {os.path.getsize(os.path.join(dst, f[:-4] + ".aac")) / 1024:7.1f} KB')
 
 
+DOC = """# Sound cues for the rework (written by tools/slayride/sfx/packs.py - edit it there)
+
+```js
+SoundWorld.cue("tr_naughty_hit");                              // from any file; window.SoundWorld is there before the game script runs
+SoundWorld.cue("santa_coin", { vol: .8, rate: 1.1, pan: -.4, delay: 120 });   // vol 0..1.8, rate = speed and pitch, pan -1..1, delay ms
+const s = SoundWorld.cue("brutus_growl"); s && s.stop(.2);     // a handle, or null; .stop(seconds of fade)
+SoundWorld.duck(.4, 1.5);                                      // the music to 40 % for 1.5 s, then back by itself
+```
+
+- A name nobody knows, a pack not in yet, the effects bar at 0, a hidden page: nothing happens, nothing is thrown. The old names
+  (`thunder`, `bonusTrigger`, ...) work through `cue` too.
+- Takes, small pitch and level differences and the cap on copies are done for you. Call once per moment.
+- "Peak" is when the hit lands after the call, in ms. Put the contact frame there, or call that much earlier.
+- Worlds: the air, the music and the kit follow `world:will` / `world:cover` / `world:did` by themselves. Do not start music.
+- A world's kit is loaded from `world:will` and let go 4 s after the next `world:did`, so its `_exit` still plays as you leave.
+  `tr_snow_*`, `env_*`, `ui_*` come a few seconds after the first touch, `santa_*` and `brutus_*` right after them (on phones: at
+  the first call).
+
+## A transition
+
+`build` (full at its end) -> `hit` on the frame the thing lands -> `settle` under what is still moving. `exit` as the world leaves.
+
+"""
+
+
+def doc(rep):
+    G = [('tr_', 'Transition kits'), ('santa_', 'Santa'), ('brutus_', 'Brutus'), ('env_', 'The yard'), ('ui_', 'Menus and books')]
+    L = []
+    for pre, title in G:
+        ks = [k for k in rep if k.startswith(pre)]
+        if not ks: continue
+        L += [f'## {title}', '', '| Cue | What it is | Takes | Length ms | Peak ms | Level in game, LUFS |', '|---|---|---|---|---|---|']
+        for k in ks:
+            f = rep[k]['files']; rng = lambda q: (lambda a: f'{min(a)}' if max(a) - min(a) < 6 else f'{min(a)}-{max(a)}')([v[q] for v in f])
+            L.append(f"| `{k}` | {rep[k]['what']} | {len(f)} | {rng('ms')} | {'end' if k.endswith('_build') and 'full at its end' in rep[k]['what'] else rng('peak_at')} | {rep[k]['game']:g} |")
+        L.append('')
+    open(os.path.join(A.ROOT, 'docs', 'rework', 'sound_cues.md'), 'w', encoding='utf-8', newline='\n').write(DOC + '\n'.join(L))
+
+
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     rep = build([n for n in CUES if not args or n in args or any(n.startswith(a) for a in args)]) if '--only-ship' not in sys.argv else json.load(open(os.path.join(OUT, 'packs.json')))
-    if '--ship' in sys.argv or '--only-ship' in sys.argv: ship(rep)
+    if '--ship' in sys.argv or '--only-ship' in sys.argv: ship(rep); doc(rep)

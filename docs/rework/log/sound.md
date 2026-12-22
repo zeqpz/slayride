@@ -62,3 +62,15 @@ variants each; "seam" is the change across the join against the usual change fro
 18-20 s, Opus 48 kb/s, 93-158 KB each. -36 to -39 LUFS in the game, about 12 dB under the music, on the effects bar; 2 s cross-fades between
 worlds, down under wins, stopped while the page is hidden. First put at -43: inaudible under the music on paper (17 dB below), raised 4 dB.
 
+## 4. Transition kits (`tools/slayride/sfx/packs.py`; names and timings: ../sound_cues.md)
+
+build / hit / settle / exit for each world, two or three takes each, plus candles catching (naughty), fuses catching (nog) and the fast
+snow burial (`tr_snow_*`, in the small pack that is always there). Cut from 54 new takes at the moments read off their spectrograms.
+
+- Round 1: every hit was a dark whump (centroid 150-560 Hz) whose blow came 45-122 ms late, and the five were .66-.85 alike.
+- Round 2: starts moved to the attack, the 220 Hz box down, the crack of the material up.
+- Round 3 (kept): each its own material - a struck plate's partials and a church bell on the iron, breaking ice on the ice, a wall of
+  thick liquid on the barrel, and the snow closed down to 3.8 kHz so it is the soft one. The blow is 6-54 ms after the call; the five
+  are .55-.80 alike (mean .69, was .78). The builds are .08-.58 alike, the exits under .49.
+- Refused: nog_drain take 3 (speech score .12; the only take that read like a voice here), a pouring take at 230 Hz (a rumble).
+
