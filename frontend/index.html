@@ -4149,6 +4149,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
 <script src="framelights.js"></script>
 <script src="boardgl.js"></script>
 <script src="hudfit.js"></script>
+<script src="soundworld.js"></script>
 <script>if (!window.MOBILE) document.write('<script src="charrig.js"><\/script><script src="yeti.js"><\/script>');</script>
 <script>
 "use strict";
@@ -6498,8 +6499,10 @@ const fetchMusic = name => musicRaw[name] || (musicRaw[name] =
 // came as a cue was being decoded. A phone only brings the cue files into the browser's cache, one after another;
 // nothing of them is held. ?musicstream=0 decodes the music as before (QA).
 const MUSIC_STREAM = !!window.MOBILE && !/[?&]musicstream=0\b/.test(location.search);
-if (MUSIC_STREAM) audioLater.then(() => Object.values(MUSIC).reduce((p, m) => p.then(() => fetch(OPUS_OK ? m.ogg : m.aac).then(r => r.blob()).catch(() => {})), Promise.resolve()));
-else audioLater.then(() => fetchMusic("base")).then(() => Object.keys(MUSIC).forEach(name => fetchMusic(name)));
+// (2026-12-22: only the base game's loop and the intro, which has to hit the moment a bonus lands. The menu's comes as the pointer
+// nears its button, the total while a bonus plays, a world's own when that world is coming: soundworld.js)
+if (MUSIC_STREAM) audioLater.then(() => [MUSIC.base, MUSIC.intro].reduce((p, m) => p.then(() => fetch(OPUS_OK ? m.ogg : m.aac).then(r => r.blob()).catch(() => {})), Promise.resolve()));
+else audioLater.then(() => fetchMusic("base")).then(() => fetchMusic("intro"));
 // Decoded sound on a phone: every decoded sample is a 32-bit float at the context's rate, and Slay Ride has 222
 // effects - 64 MB of them as 48 kHz stereo. A phone's context runs at 32 kHz (the sister games' rate) and each effect
 // is kept in mono (monoOf: a plain copy, no second context), a third of that: 21 MB. At most two decode at once.
@@ -6525,7 +6528,8 @@ const musicTrack = {};   // name -> Promise<{ buf, at } | null>; at: where the c
 function loadTrack(name) {
   if (musicTrack[name]) return musicTrack[name];
   const m = MUSIC[name];
-  const fromOgg = () => fetchMusic(name).then(b => decodeSnd(b)).then(buf => ({ buf, at: 0 }));
+  // (the bytes go with the decode, which empties them: a second decode of the same ones failed over to the AAC copy)
+  const fromOgg = () => fetchMusic(name).then(b => { delete musicRaw[name]; return decodeSnd(b); }).then(buf => ({ buf, at: 0 }));
   const fromAac = () => (OPUS_OK ? fetch(m.aac).then(r => r.arrayBuffer()) : fetchMusic(name)).then(b => decodeSnd(b))
     .then(buf => ({ buf, at: Math.max(0, (m.aacStart - Math.max(0, m.aacFrames - buf.duration * MUSIC_RATE)) / MUSIC_RATE) }));
   musicTrack[name] = (OPUS_OK ? fromOgg().catch(fromAac) : fromAac()).catch(() => null);   // silence, never a broken round
@@ -6544,6 +6548,7 @@ const MUSIC_KEEP = window.MOBILE ? ["base"] : ["base", "intro"], MUSIC_NEXT = { 
 // from its top, hit first; a cue on the beat of the one it takes over from (the free spins after
 // their intro) drops in on that one's next beat.
 function musicTo(name, fade = 1.6) {
+  if (window.SoundWorld) name = SoundWorld.musicFor(name);   // ("bonus" in SNOWED IN is SNOWED IN's own)
   music.want = name;
   if (!music.on || !actx) return;
   if (stream.el) { streamTo(name, fade); return; }   // (phones: streamed, never decoded)
@@ -6588,7 +6593,7 @@ function musicTo(name, fade = 1.6) {
       zero = when - from;
     }
     music.playing[name] = { srcs, g, zero, len };
-    if (MUSIC_NEXT[name]) loadTrack(MUSIC_NEXT[name]);
+    if (MUSIC_NEXT[name]) loadTrack(window.SoundWorld ? SoundWorld.musicFor(MUSIC_NEXT[name]) : MUSIC_NEXT[name]);
   });
 }
 // Fade a cue out over `fade` seconds from `when` (now, or the beat a new cue drops in on).
@@ -6605,7 +6610,7 @@ function musicFadeOut(name, fade, when) {
   p.srcs[0].onended = () => {
     if (music.playing[name] === p) delete music.playing[name];
     p.g.disconnect();
-    if (!MUSIC_KEEP.includes(name) && music.want !== name && !music.playing[name]) delete musicTrack[name];   // the bytes stay
+    if (!MUSIC_KEEP.includes(name) && music.want !== name && !music.playing[name]) delete musicTrack[name];   // (the browser's cache keeps the file)
   };
   for (const src of p.srcs) src.stop(gone + .05);
 }
@@ -6776,6 +6781,7 @@ function audio() {
     // single gain each rather than a change to every source
     sfxBus = actx.createGain(); sfxBus.connect(actx.destination);
     musicBus = actx.createGain(); musicBus.connect(actx.destination);
+    if (window.SoundWorld) SoundWorld.wire(actx, sfxBus, musicBus);   // the groups, the ducking, the worlds (soundworld.js)
     applyVolumes();
     const names = Object.keys(SFX);
     if (!window.MOBILE) for (const name of names) sfxDecodeOne(name);
@@ -6830,14 +6836,16 @@ function sfx(name, rate = 1, o) {
   src.buffer = sfxBuf[name];
   src.playbackRate.value = rate;           // resampled, so the pitch shifts with it
   const g = ctx.createGain();
-  g.gain.value = (SFX_VOL[name] ?? .4) * (o && o.vol != null ? Math.max(0, Math.min(1.8, o.vol)) : 1);
+  g.gain.value = (SFX_VOL[name] ?? .4) * (o && o.vol != null ? Math.max(0, Math.min(1.8, o.vol)) : 1) * (window.SoundWorld ? SoundWorld.vary() : 1);
+  const to = (window.SoundWorld && SoundWorld.out(name)) || sfxBus;   // its group in the mix
   if (o && o.pan && ctx.createStereoPanner) {
     const pn = ctx.createStereoPanner();
     pn.pan.value = Math.max(-1, Math.min(1, o.pan));
-    src.connect(g).connect(pn).connect(sfxBus);
-  } else src.connect(g).connect(sfxBus);
+    src.connect(g).connect(pn).connect(to);
+  } else src.connect(g).connect(to);
   src.start();
   src._gain = g;   // so sfxFade can take it out softly
+  if (window.SoundWorld) SoundWorld.playing(name, src);   // counted (never a pile of one sound), and the music ducks under the big ones
   return src;   // the caller can stop it: some of these clips run for ten seconds
 }
 

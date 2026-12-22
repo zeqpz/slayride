@@ -31,7 +31,7 @@ TAP = r"""
  const t=new AudioWorkletNode(c,'tapx',{numberOfInputs:2,numberOfOutputs:1});window.__pcm=[];t.port.onmessage=e=>__pcm.push(e.data);
  sfxBus.connect(t,0,0);musicBus.connect(t,0,1);t.connect(c.destination);
  window.__log=[];window.__live=0;const names=new Map();
- const nameOf=b=>{if(!names.has(b)){for(const k in sfxBuf)names.set(sfxBuf[k],k);if(window.SoundWorld&&SoundWorld._bufs)for(const [k,v] of Object.entries(SoundWorld._bufs()))names.set(v,k)}return names.get(b)||(b&&b.duration>20?'(music)':'?')};
+ const nameOf=b=>{if(!names.has(b)){for(const k in sfxBuf)names.set(sfxBuf[k],k);if(window.SoundWorld&&SoundWorld._bufs)for(const [k,v] of Object.entries(SoundWorld._bufs()))names.set(v,k)}return names.get(b)||(b&&b.duration>20?'(music '+b.duration.toFixed(1)+')':'?')};
  const st=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(w,...r){const e={t:+Math.max(c.currentTime,w||0).toFixed(3),n:nameOf(this.buffer),r:+this.playbackRate.value.toFixed(3),d:this.loop?null:+(this.buffer?this.buffer.duration/this.playbackRate.value:0).toFixed(3)};__log.push(e);this.addEventListener('ended',()=>{e.end=+c.currentTime.toFixed(3)});return st.call(this,w,...r)};
  window.__t0=c.currentTime;return 1})()
 """
@@ -70,7 +70,8 @@ def main():
         n = b.js('__pcm.length'); raw = b''
         for i in range(n):
             raw += base64.b64decode(b.js(f"(()=>{{const u=new Uint8Array(__pcm[{i}]);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}})()"))
-        log, t0, sr, errs = b.js('__log'), b.js('__t0'), b.js('actx.sampleRate'), b.js('__errs')
+        log, t0, sr, errs = b.js('__log'), b.js('__t0'), b.js('actx.sampleRate'), b.js('__errs') + b.console()[:5]
+        notes = b.js('window.__notes||null')      # (a snippet may leave notes of its own)
     finally:
         b.close()
     x = np.frombuffer(raw, '<i2').reshape(-1, 4).astype(float) / 32768
@@ -79,10 +80,11 @@ def main():
     for e in log: e['t'] = round(e['t'] - t0, 3); e['end'] = round(e['end'] - t0, 3) if 'end' in e else None
     json.dump(log, open(os.path.join(out, name + '_log.json'), 'w'))
     report(name, s, m, sr, log, errs)
+    if notes: print(json.dumps(notes, indent=0))
 
 
 def report(name, s, m, sr, log, errs):
-    ev = [e for e in log if e['n'] != '(music)']
+    ev = [e for e in log if not e['n'].startswith('(music')]
     span = lambda e: (e['t'], e['end'] if e['end'] else e['t'] + (e['d'] or 1))
     pts = sorted({e['t'] for e in ev}); base = lambda n: n.rsplit('_', 1)[0] if n.rsplit('_', 1)[-1].isdigit() else n
     most, same = (0, 0, ''), (0, 0, '')
@@ -95,11 +97,11 @@ def report(name, s, m, sr, log, errs):
     P = np.abs(np.fft.rfft(y)) ** 2; f = np.fft.rfftfreq(len(y), 1 / sr); band = lambda a, b: 100 * P[(f >= a) & (f < b)].sum() / P.sum()
     calls = {}
     for q in ev: calls[base(q['n'])] = calls.get(base(q['n']), 0) + 1
-    both = s + m
+    both = s + m; tunes = [(e['t'], e['n']) for e in log if e['n'].startswith('(music')]
     print(json.dumps(dict(scene=name, seconds=round(len(s) / sr, 1), sfx_lufs=round(A.lufs(s, sr), 1), music_lufs=round(A.lufs(m, sr), 1), sfx_peak=round(A.peak_db(s), 1),
           music_peak=round(A.peak_db(m), 1), mix_peak=round(A.peak_db(both), 1), sounds=len(ev), most_at_once=most[:2], voices=most[2], most_copies=same,
           busiest_second=dict(at=round(i / sr, 1), lufs=round(A.lufs(s[i:i + w], sr), 1), low=round(band(20, 150)), mud=round(band(150, 500)), mid=round(band(500, 2000)), high=round(band(2000, 8000)), top=round(band(8000, 24000))),
-          calls=dict(sorted(calls.items(), key=lambda t: -t[1])), errors=errs), indent=1))
+          calls=dict(sorted(calls.items(), key=lambda t: -t[1])), music=tunes, errors=errs), indent=1))
 
 
 main()
