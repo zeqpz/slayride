@@ -21,6 +21,7 @@ Each cue in cues.py is cut from art/music-src/<cue>.mp3:
 and the cue's MUSIC entry for frontend/index.html is printed.
 """
 import json, os, sys, tempfile, wave
+from fractions import Fraction
 import numpy as np
 import av
 from scipy import signal
@@ -255,6 +256,8 @@ def cut(cue, x, verbose=True):
         a, b = range(i, i + w), range(i + nb, i + nb + w)
         if min(rms[list(a) + list(b)]) < med - 6:       # a junction in a breakdown, the outro or silence
             continue
+        if spec.get("world") and min(rms[i + k:i + k + 4].mean() for k in range(0, nb, 4)) < np.median(rms[i:i + nb]) - 6:
+            continue                                    # a world's loop holds its groove: no bar inside it drops out
         scored.append((-db(i, i + nb, w) - .5 * db(i - 4, i + nb - 4, 4)
                        + 4 * (chord(i, i + nb, w) - 1) + 2 * (chord(i - 4, i + nb - 4, 4) - 1), i))
     if not scored:
@@ -297,10 +300,34 @@ def cut(cue, x, verbose=True):
 
 
 # ------------------------------------------------------------------ build
-def build(cue, wav=False):  # noqa: C901
+def turntable(x, semis):
+    """The take `semis` semitones up (or down) the way a turntable does it: speed and pitch together, nothing smeared."""
+    k = Fraction(1 / 2 ** (semis / 12)).limit_denominator(400)
+    return signal.resample_poly(x, k.numerator, k.denominator, axis=0)
+
+
+def tilt(x, db):
+    """A gentle high shelf from 3 kHz (RBJ, zero phase), for a take whose top came back dull."""
+    A = 10 ** (db / 80); w = 2 * np.pi * 3000 / SR; c = np.cos(w); al = np.sin(w) / 2 * np.sqrt(2)
+    b = [A * ((A + 1) + (A - 1) * c + 2 * np.sqrt(A) * al), -2 * A * ((A - 1) + (A + 1) * c), A * ((A + 1) + (A - 1) * c - 2 * np.sqrt(A) * al)]
+    a = [(A + 1) - (A - 1) * c + 2 * np.sqrt(A) * al, 2 * ((A - 1) - (A + 1) * c), (A + 1) - (A - 1) * c - 2 * np.sqrt(A) * al]
+    return signal.filtfilt(np.array(b) / a[0], np.array(a) / a[0], x, axis=0)
+
+
+def source(cue):
     spec = CUES[cue]
     wav = os.path.join(SRC, cue + ".wav")   # a varispeed source (tools/music/varispeed.py) wins over the take
     x = load(wav if os.path.exists(wav) else os.path.join(SRC, cue + ".mp3"))
+    if spec.get("semis"):
+        x = turntable(x, spec["semis"])
+    if spec.get("tilt"):
+        x = tilt(x, spec["tilt"])
+    return x
+
+
+def build(cue, wav=False):  # noqa: C901
+    spec = CUES[cue]
+    x = source(cue)
     pre, loop, info = cut(cue, x)
     g = 10 ** ((MASTER_LUFS - lufs(np.vstack([loop, loop]))) / 20)
     pre, loop = pre * g, loop * g
@@ -309,10 +336,12 @@ def build(cue, wav=False):  # noqa: C901
         pre, loop = pre * .9 / peak, loop * .9 / peak    # overshoots the source peak by a few %, 2026-11-13)
         g *= .9 / peak
     cue_pcm = np.vstack([pre, loop])
-    ogg, aac = os.path.join(OUT, f"music_{cue}.ogg"), os.path.join(OUT, f"music_{cue}.aac")
-    encode(cue_pcm, ogg, "ogg", "libopus", OPUS_RATE, "flt")
+    sub = "sound/" if spec.get("world") else ""          # a world's cue: loaded only when that world is coming
+    os.makedirs(os.path.join(OUT, sub), exist_ok=True)
+    ogg, aac = os.path.join(OUT, sub + f"music_{cue}.ogg"), os.path.join(OUT, sub + f"music_{cue}.aac")
+    encode(cue_pcm, ogg, "ogg", "libopus", 96000 if sub else OPUS_RATE, "flt")
     lead = loop[-PREROLL:] if not info["head_len"] else np.zeros((PREROLL, 2))
-    encode(np.vstack([lead, cue_pcm]), aac, "adts", "aac", AAC_RATE, "fltp")
+    encode(np.vstack([lead, cue_pcm]), aac, "adts", "aac", 128000 if sub else AAC_RATE, "fltp")
     # check what a decoder hands back: Opus to the sample, AAC with its encoder delay in front
     hl = info["head_len"]
     drums = cue_pcm[hl + SR // 4:hl + SR // 4 + SR]      # a second of the loop
@@ -322,7 +351,7 @@ def build(cue, wav=False):  # noqa: C901
     ya = decoded(aac)
     aac_start = offset_of(ya, drums, PREROLL + 1024 + hl + SR // 4) - hl - SR // 4
     level = 10 ** ((spec["game_lufs"] - MASTER_LUFS) / 20) / (g / g)   # the master reads MASTER_LUFS
-    entry = {"ogg": f"assets/music_{cue}.ogg", "aac": f"assets/music_{cue}.aac", "frames": info["frames"]}
+    entry = {"ogg": f"assets/{sub}music_{cue}.ogg", "aac": f"assets/{sub}music_{cue}.aac", "frames": info["frames"]}
     if info["head_len"]:
         entry.update(head=info["head"], headLen=info["head_len"])
     entry.update(aacStart=aac_start, aacFrames=len(ya), bpm=round(info["bpm"], 3), bars=spec["bars"], level=round(level, 3))
@@ -334,6 +363,8 @@ def build(cue, wav=False):  # noqa: C901
         with wave.open(os.path.join(WAVS, cue + ".wav"), "wb") as fh:
             fh.setnchannels(2); fh.setsampwidth(2); fh.setframerate(SR)
             fh.writeframes((np.clip(demo, -1, 1) * 32767).astype("<i2").tobytes())
+    prof = [lufs(loop[i:i + 4 * SR]) for i in range(0, len(loop) - 4 * SR, 4 * SR)]
+    print("    loudness along the loop, 4 s each:", " ".join(f"{v:.0f}" for v in prof))
     return entry
 
 

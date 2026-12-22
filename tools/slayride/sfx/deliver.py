@@ -10,9 +10,11 @@ the same names. Writes the manifest (the stems delivered now; every other entry 
 import os, sys, json, shutil, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import audio as A
-import imageio_ffmpeg
-
-FF = imageio_ffmpeg.get_ffmpeg_exe()
+try:
+    import imageio_ffmpeg
+    FF = imageio_ffmpeg.get_ffmpeg_exe()
+except ImportError:
+    FF = shutil.which('ffmpeg')          # (the machine's own, when the venv has no copy)
 BUILD = os.path.join(A.RAW, 'build')
 ASSETS = os.path.join(A.ROOT, 'frontend', 'assets')
 MAN = os.path.join(A.ROOT, 'art', 'slayride', 'sfx_manifest.json')

@@ -1,0 +1,108 @@
+{
+ "common": {
+  "model": "google/gemini-nano-banana-3",
+  "resolution": "2K",
+  "style": "STYLE: exactly the drawing style of image 1 (our game's frame art): gritty adult underground-comix Christmas, heavy hand-inked black outlines of varied weight, cross-hatching and stipple, saturated flat colour with inked shading, a little grime. Hand-drawn; never glossy 3D, never a photo, no soft airbrushed glow. No text, no letters, no logos, no people."
+ },
+ "jobs": [
+  {
+   "name": "wt_base",
+   "aspect_ratio": "3:2",
+   "prompt": "A sheet of SIX cells of a slot machine's reels, seen flat from straight in front, in 2 rows of 3, all the same size (each a little wider than tall, 1.12 : 1), evenly spaced with wide magenta gaps between them, square to the picture. Each cell is one plain tile that a game symbol will be laid on, so its middle must be CALM, even and low in contrast; the character is in its edge and corners. All six are the same kind of tile with small differences in the wear. The same light on all, from the upper left. Each tile is a small board of dark, almost black-blue stained pine from the same workshop as image 1's log frame: two or three horizontal planks with fine inked grain, a carved inner bevel with a warm worn edge, a thick uneven black ink outline, a tiny nail in each corner, a dusting of frost in the lower corners. Middle colour: deep desaturated navy-brown, clearly dark, no bright area. The background is flat, even, pure magenta #FF00FF with no shadow or glow on it, and no magenta or pink light on the drawing.",
+   "refs": [
+    "qa/shots/worlds/ref_f_base.png"
+   ]
+  },
+  {
+   "name": "wt_snowed",
+   "aspect_ratio": "3:2",
+   "prompt": "A sheet of SIX cells of a slot machine's reels, seen flat from straight in front, in 2 rows of 3, all the same size (each a little wider than tall, 1.12 : 1), evenly spaced with wide magenta gaps between them, square to the picture. Each cell is one plain tile that a game symbol will be laid on, so its middle must be CALM, even and low in contrast; the character is in its edge and corners. All six are the same kind of tile with small differences in the wear. The same light on all, from the upper left. Each tile is a block of deep blue lake ice in image 1's glacier style: a dark steel-blue frosted middle, a pale chipped icy rim all round, frost feathers creeping in from the corners only, one or two thin white crack lines near an edge, a thick uneven near-black blue ink outline. Middle colour: dark steel blue, clearly darker than the pale rim, no white in the middle. The background is flat, even, pure magenta #FF00FF with no shadow or glow on it, and no magenta or pink light on the drawing.",
+   "refs": [
+    "qa/shots/worlds/ref_f_snowed.png"
+   ]
+  },
+  {
+   "name": "wt_naughty",
+   "aspect_ratio": "3:2",
+   "prompt": "A sheet of SIX cells of a slot machine's reels, seen flat from straight in front, in 2 rows of 3, all the same size (each a little wider than tall, 1.12 : 1), evenly spaced with wide magenta gaps between them, square to the picture. Each cell is one plain tile that a game symbol will be laid on, so its middle must be CALM, even and low in contrast; the character is in its edge and corners. All six are the same kind of tile with small differences in the wear. The same light on all, from the upper left. Each tile is a piece of old torn parchment nailed on black iron: the parchment has ragged torn and burnt brown edges, faint ruled lines, a little stain in one corner, and a small iron nail at the top; round it a thin edge of near-black iron shows. Middle colour: even warm tan parchment, NOT white, a middle tone, with no writing on it at all. The background is flat, even, pure magenta #FF00FF with no shadow or glow on it, and no magenta or pink light on the drawing.",
+   "refs": [
+    "qa/shots/worlds/ref_f_naughty.png"
+   ]
+  },
+  {
+   "name": "wt_stash",
+   "aspect_ratio": "3:2",
+   "prompt": "A sheet of SIX cells of a slot machine's reels, seen flat from straight in front, in 2 rows of 3, all the same size (each a little wider than tall, 1.12 : 1), evenly spaced with wide magenta gaps between them, square to the picture. Each cell is one plain tile that a game symbol will be laid on, so its middle must be CALM, even and low in contrast; the character is in its edge and corners. All six are the same kind of tile with small differences in the wear. The same light on all, from the upper left. Each tile is a jewel tray compartment: dark bottle-green velvet, slightly lighter in the middle, softly hatched into the corners, inside a narrow worn brass frame with a tiny brass rivet in each corner, thick uneven black ink outline. Middle colour: deep dark green, even. The background is flat, even, pure magenta #FF00FF with no shadow or glow on it, and no magenta or pink light on the drawing.",
+   "refs": [
+    "qa/shots/worlds/ref_f_stash.png"
+   ]
+  },
+  {
+   "name": "wt_nog",
+   "aspect_ratio": "3:2",
+   "prompt": "A sheet of SIX cells of a slot machine's reels, seen flat from straight in front, in 2 rows of 3, all the same size (each a little wider than tall, 1.12 : 1), evenly spaced with wide magenta gaps between them, square to the picture. Each cell is one plain tile that a game symbol will be laid on, so its middle must be CALM, even and low in contrast; the character is in its edge and corners. All six are the same kind of tile with small differences in the wear. The same light on all, from the upper left. Each tile is a piece of dark oak barrel: three curved upright staves of deep brown wood with fine inked grain inside a narrow riveted copper band with rounded corners, a small dried cream-coloured nog drip hanging from the top edge of some of them (short, in the corner only), thick uneven black ink outline. Middle colour: deep dark chocolate brown, even, clearly dark. The background is flat, even, pure magenta #FF00FF with no shadow or glow on it, and no magenta or pink light on the drawing.",
+   "refs": [
+    "qa/shots/worlds/ref_f_nog.png"
+   ]
+  },
+  {
+   "name": "wx_flames",
+   "aspect_ratio": "3:2",
+   "refs": [
+    "qa/shots/worlds/ref_f_naughty.png"
+   ],
+   "prompt": "A sprite sheet of small fires for the candles and fuses of image 1's world, in 2 rows of 6 drawings, all evenly spaced on one grid, each centred in its cell with its base on the row's base line, nothing touching. TOP ROW: six drawings of ONE candle flame flickering, in order: upright calm teardrop, leaning a little left, tall and thin, leaning right with a torn-off tip, short and fat, nearly blown out. White-yellow core, orange body, dark red-orange inked edge, flat colour bands with a hand-inked black outline, like a comic-book flame. Only the flame: no candle, no wick, no smoke. BOTTOM ROW: six drawings of ONE spitting, sparking burning fuse end, in order: jagged star-shaped spark bursts of different shapes, white core, yellow and orange inked spikes and a few loose flying spark flecks. Only the sparks: no rope, no bomb. The background is flat, even, pure magenta #FF00FF with no shadow or glow on it, and no magenta or pink light on the drawing."
+  },
+  {
+   "name": "wx_snowedge",
+   "aspect_ratio": "3:4",
+   "refs": [
+    "qa/shots/worlds/ref_f_snowed.png",
+    "frontend/assets/trans/puffs.webp"
+   ],
+   "prompt": "The front of an avalanche of powder snow rushing from left to right, seen from the side, filling the whole height of the picture. The left 45 % of the picture is one solid, unbroken, completely opaque wall of driven snow, from the very top edge to the very bottom edge, drawn with long horizontal inked speed streaks. From there it breaks to the right into a towering front of big curling, boiling clouds of powder with thick rolled lobes, one above the other over the whole height, some reaching further right than others, with torn wisps, flying clumps and a scatter of drawn snow crystals thrown ahead of it. The clouds' outline is inked and clean. Colours: white snow, pale lilac-blue shading, blue-violet ink hatching, near-black blue outlines. To the right of the front only the flat magenta background. The background is flat, even, pure magenta #FF00FF with no shadow or glow on it, and no magenta or pink light on the drawing."
+  },
+  {
+   "name": "wx_gate",
+   "aspect_ratio": "16:9",
+   "refs": [
+    "qa/shots/worlds/ref_f_naughty.png"
+   ],
+   "prompt": "The closed double gate of Krampus's iron cellar, seen exactly from the front, filling the whole picture edge to edge with no background at all: two big doors that meet in a straight, dark, perfectly vertical seam in the exact middle of the picture. Each door is made of heavy black forged iron plates over charred wood, with broad riveted cross bands, rust stains, scratches and claw marks, a row of pyramid studs, and a thick iron ring hanging from an iron goat-head door knocker near the seam. The two doors are mirror twins with small differences. Dark near-black iron, cold grey-violet highlights, rust brown, a few drips of purple wax. No chains, no candles, no fire."
+  },
+  {
+   "name": "wx_chain",
+   "aspect_ratio": "21:9",
+   "refs": [
+    "qa/shots/worlds/ref_f_naughty.png"
+   ],
+   "prompt": "ONE heavy rusty iron chain of big links, like the chain in image 1, pulled dead straight and taut, running exactly horizontally through the middle of the picture from the left edge to the right edge and on past both edges, all links the same size, about one sixth of the picture's height thick. Nothing else in the picture. The background is flat, even, pure magenta #FF00FF with no shadow or glow on it, and no magenta or pink light on the drawing."
+  },
+  {
+   "name": "wx_lid",
+   "aspect_ratio": "16:9",
+   "refs": [
+    "qa/shots/worlds/ref_f_stash.png"
+   ],
+   "prompt": "The lid of Santa's huge treasure crate, closed, seen exactly from the front and filling the whole picture edge to edge with no background at all: wide horizontal dark-green painted planks, worn and chipped, held by two broad upright brass straps with big nails at one quarter and three quarters of the width, a heavy brass band along the top edge with two big hinges, a brass band along the bottom edge, brass corner plates in all four corners, and in the middle of the bottom band a big brass lock plate with a keyhole. A twisted gold tinsel garland is swagged across it with a few round green, red and gold baubles. Deep bottle green and brass gold."
+  },
+  {
+   "name": "wx_nog",
+   "aspect_ratio": "4:3",
+   "refs": [
+    "qa/shots/worlds/ref_f_nog.png"
+   ],
+   "prompt": "A broad sheet of thick cream-coloured spiked eggnog pouring straight down a window, filling the picture's whole width from the left edge to the right edge. Its BOTTOM edge, at about four fifths of the picture's height, is a row of fat heavy drips of very different lengths and widths with round swollen ends, running down over the magenta. Its TOP edge, at about one fifth of the picture's height, is the last of the pour: a thick rolled wavy lip with a few high tongues, bubbles and thrown drops above it. Between them the nog is one solid, completely opaque, calm sheet with only soft vertical inked flow lines and a sprinkle of brown nutmeg. Thick glossy liquid like image 1's drips, NOT snow and NOT icicles. Colours: warm cream, buttery yellow shading, brown nutmeg, dark brown ink outline. Above the top edge and below the drips only the flat magenta background. The background is flat, even, pure magenta #FF00FF with no shadow or glow on it, and no magenta or pink light on the drawing."
+  },
+  {
+   "name": "wx_tags",
+   "aspect_ratio": "3:2",
+   "refs": [
+    "qa/shots/worlds/ref_f_base.png",
+    "qa/shots/worlds/ref_f_naughty.png",
+    "qa/shots/worlds/ref_f_stash.png"
+   ],
+   "prompt": "A sheet of FIVE small blank name plates, all the same size and the same simple outline (a wide low plate, 2.6 times as wide as tall), one above the other in a single column with wide gaps, each seen flat from the front. They will be nailed under small sacks and carry a dark word, so each face is EMPTY, calm, even and LIGHT, with a bold clear silhouette and a thick black ink outline that still reads when the plate is only 50 pixels wide. From top to bottom: 1) a piece of pale sawn pine board with two nail heads and a little snow on its top edge; 2) a slab of pale clear ice with chipped edges and a little frost on its top edge; 3) a torn strip of old cream parchment held by two black iron nails on a thin black iron plate that shows all round it; 4) a polished yellow brass plate with a rivet at each end; 5) a pale barrel stave with a copper rim and one small drip of cream eggnog at its top edge. No text, no letters. The background is flat, even, pure magenta #FF00FF with no shadow or glow on it, and no magenta or pink light on the drawing."
+  }
+ ]
+}

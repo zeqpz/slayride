@@ -1,0 +1,667 @@
+{
+ "sfx_land_glass": {
+  "purpose": "H2 Hooch, L4 J (ice) and the Bong land: a thick bottle on stone, a glassy ring",
+  "where": "assets",
+  "target_lufs": -29,
+  "loop": false,
+  "kbps": 80,
+  "files": [
+   {
+    "file": "sfx_land_glass_1.wav",
+    "seconds": 0.231,
+    "peak_db": -11.25,
+    "lufs": -29.0,
+    "tail_floor_db": -92.1,
+    "centroid_hz": 1091,
+    "hf_floor_db": -83.3,
+    "speech": 0.046,
+    "clip": 0,
+    "air": -25.8,
+    "info": {
+     "src": "l_bottle_4"
+    },
+    "peak_ogg": -11.17,
+    "peak_aac": -11.23
+   },
+   {
+    "file": "sfx_land_glass_2.wav",
+    "seconds": 0.232,
+    "peak_db": -10.7,
+    "lufs": -29.0,
+    "tail_floor_db": -93.1,
+    "centroid_hz": 877,
+    "hf_floor_db": -93.2,
+    "speech": 0.0,
+    "clip": 0,
+    "air": -26.4,
+    "info": {
+     "src": "l_bottle_1"
+    },
+    "peak_ogg": -10.75,
+    "peak_aac": -10.71
+   },
+   {
+    "file": "sfx_land_glass_3.wav",
+    "seconds": 0.232,
+    "peak_db": -13.91,
+    "lufs": -29.01,
+    "tail_floor_db": -93.7,
+    "centroid_hz": 1271,
+    "hf_floor_db": -78.9,
+    "speech": 0.07,
+    "clip": 0,
+    "air": -27.3,
+    "info": {
+     "src": "l_bottle_3"
+    },
+    "peak_ogg": -13.75,
+    "peak_aac": -13.91
+   }
+  ],
+  "bytes_ogg": 9488,
+  "bytes_aac": 10965
+ },
+ "sfx_land_coin": {
+  "purpose": "L1 A (gold foil) lands: a big gold coin slapped down, ringing",
+  "where": "assets",
+  "target_lufs": -27,
+  "loop": false,
+  "kbps": 80,
+  "files": [
+   {
+    "file": "sfx_land_coin_1.wav",
+    "seconds": 0.306,
+    "peak_db": -8.55,
+    "lufs": -27.0,
+    "tail_floor_db": -92.4,
+    "centroid_hz": 1458,
+    "hf_floor_db": -82.8,
+    "speech": 0.001,
+    "clip": 0,
+    "air": -21.0,
+    "info": {
+     "src": "l_coin_1"
+    },
+    "peak_ogg": -8.54,
+    "peak_aac": -8.87
+   },
+   {
+    "file": "sfx_land_coin_2.wav",
+    "seconds": 0.335,
+    "peak_db": -6.5,
+    "lufs": -27.4,
+    "tail_floor_db": -92.0,
+    "centroid_hz": 1629,
+    "hf_floor_db": -81.1,
+    "speech": 0.003,
+    "clip": 0,
+    "air": -19.7,
+    "info": {
+     "src": "l_coin_3"
+    },
+    "peak_ogg": -6.37,
+    "peak_aac": -6.84
+   }
+  ],
+  "bytes_ogg": 10169,
+  "bytes_aac": 10125
+ },
+ "sfx_land_chain": {
+  "purpose": "H1 Brutus lands: his collar chain dropped in a heap",
+  "where": "assets",
+  "target_lufs": -28,
+  "loop": false,
+  "kbps": 64,
+  "files": [
+   {
+    "file": "sfx_land_chain_1.wav",
+    "seconds": 0.379,
+    "peak_db": -13.33,
+    "lufs": -28.0,
+    "tail_floor_db": -90.5,
+    "centroid_hz": 3788,
+    "hf_floor_db": -66.0,
+    "speech": 0.001,
+    "clip": 0,
+    "air": -20.2,
+    "info": {
+     "src": "l_chain_4"
+    },
+    "peak_ogg": -13.41,
+    "peak_aac": -14.88
+   },
+   {
+    "file": "sfx_land_chain_2.wav",
+    "seconds": 0.382,
+    "peak_db": -13.4,
+    "lufs": -28.0,
+    "tail_floor_db": -93.5,
+    "centroid_hz": 3779,
+    "hf_floor_db": -54.8,
+    "speech": 0.021,
+    "clip": 0,
+    "air": -20.3,
+    "info": {
+     "src": "l_chain_1"
+    },
+    "peak_ogg": -14.45,
+    "peak_aac": -13.6
+   },
+   {
+    "file": "sfx_land_chain_3.wav",
+    "seconds": 0.382,
+    "peak_db": -12.63,
+    "lufs": -28.0,
+    "tail_floor_db": -93.0,
+    "centroid_hz": 2698,
+    "hf_floor_db": -54.4,
+    "speech": 0.009,
+    "clip": 0,
+    "air": -21.7,
+    "info": {
+     "src": "l_chain_3"
+    },
+    "peak_ogg": -13.06,
+    "peak_aac": -12.92
+   }
+  ],
+  "bytes_ogg": 10740,
+  "bytes_aac": 14218
+ },
+ "sfx_land_can": {
+  "purpose": "H3 Stash Jar lands: a glass knock, its tin lid rattling",
+  "where": "assets",
+  "target_lufs": -26.5,
+  "loop": false,
+  "kbps": 64,
+  "files": [
+   {
+    "file": "sfx_land_can_1.wav",
+    "seconds": 0.189,
+    "peak_db": -6.5,
+    "lufs": -28.56,
+    "tail_floor_db": -90.5,
+    "centroid_hz": 1257,
+    "hf_floor_db": -77.3,
+    "speech": 0.009,
+    "clip": 0,
+    "air": -21.4,
+    "info": {
+     "src": "l_jar_1"
+    },
+    "peak_ogg": -6.34,
+    "peak_aac": -6.78
+   },
+   {
+    "file": "sfx_land_can_2.wav",
+    "seconds": 0.286,
+    "peak_db": -6.5,
+    "lufs": -26.63,
+    "tail_floor_db": -92.0,
+    "centroid_hz": 475,
+    "hf_floor_db": -106.8,
+    "speech": 0.048,
+    "clip": 0,
+    "air": -30.6,
+    "info": {
+     "src": "l_jar_3"
+    },
+    "peak_ogg": -6.65,
+    "peak_aac": -6.5
+   },
+   {
+    "file": "sfx_land_can_3.wav",
+    "seconds": 0.29,
+    "peak_db": -6.5,
+    "lufs": -26.72,
+    "tail_floor_db": -91.9,
+    "centroid_hz": 612,
+    "hf_floor_db": -97.8,
+    "speech": 0.015,
+    "clip": 0,
+    "air": -32.9,
+    "info": {
+     "src": "l_jar_4"
+    },
+    "peak_ogg": -6.35,
+    "peak_aac": -6.46
+   }
+  ],
+  "bytes_ogg": 8977,
+  "bytes_aac": 9898
+ },
+ "sfx_land_card": {
+  "purpose": "Crackers land: a dry papery smack",
+  "where": "assets",
+  "target_lufs": -27.5,
+  "loop": false,
+  "kbps": 64,
+  "files": [
+   {
+    "file": "sfx_land_card_1.wav",
+    "seconds": 0.14,
+    "peak_db": -6.5,
+    "lufs": -27.61,
+    "tail_floor_db": -93.5,
+    "centroid_hz": 2499,
+    "hf_floor_db": -56.3,
+    "speech": 0.0,
+    "clip": 0,
+    "air": -24.2,
+    "info": {
+     "src": "l_card_4"
+    },
+    "peak_ogg": -6.43,
+    "peak_aac": -6.63
+   },
+   {
+    "file": "sfx_land_card_2.wav",
+    "seconds": 0.138,
+    "peak_db": -6.5,
+    "lufs": -28.44,
+    "tail_floor_db": -93.5,
+    "centroid_hz": 2299,
+    "hf_floor_db": -56.9,
+    "speech": 0.0,
+    "clip": 0,
+    "air": -28.7,
+    "info": {
+     "src": "l_card_2"
+    },
+    "peak_ogg": -6.32,
+    "peak_aac": -8.5
+   }
+  ],
+  "bytes_ogg": 3911,
+  "bytes_aac": 3639
+ },
+ "sfx_land_cloth": {
+  "purpose": "L3 Q (green fur) lands: a fur collar patted",
+  "where": "assets",
+  "target_lufs": -30,
+  "loop": false,
+  "kbps": 64,
+  "files": [
+   {
+    "file": "sfx_land_cloth_1.wav",
+    "seconds": 0.159,
+    "peak_db": -6.5,
+    "lufs": -31.72,
+    "tail_floor_db": -92.1,
+    "centroid_hz": 555,
+    "hf_floor_db": -83.1,
+    "speech": 0.009,
+    "clip": 0,
+    "air": -78.3,
+    "info": {
+     "src": "l_fur_3"
+    },
+    "peak_ogg": -6.54,
+    "peak_aac": -6.86
+   },
+   {
+    "file": "sfx_land_cloth_2.wav",
+    "seconds": 0.156,
+    "peak_db": -8.25,
+    "lufs": -30.0,
+    "tail_floor_db": -93.5,
+    "centroid_hz": 721,
+    "hf_floor_db": -99.3,
+    "speech": 0.0,
+    "clip": 0,
+    "air": -90.0,
+    "info": {
+     "src": "l_fur_2"
+    },
+    "peak_ogg": -8.51,
+    "peak_aac": -8.28
+   },
+   {
+    "file": "sfx_land_cloth_3.wav",
+    "seconds": 0.154,
+    "peak_db": -11.2,
+    "lufs": -30.0,
+    "tail_floor_db": -93.6,
+    "centroid_hz": 404,
+    "hf_floor_db": -96.4,
+    "speech": 0.0,
+    "clip": 0,
+    "air": -90.0,
+    "info": {
+     "src": "l_fur_1"
+    },
+    "peak_ogg": -11.28,
+    "peak_aac": -11.21
+   }
+  ],
+  "bytes_ogg": 5301,
+  "bytes_aac": 7373
+ },
+ "sfx_land_soft": {
+  "purpose": "H4 Spiked Nog lands: a ceramic mug knocked down on the bar",
+  "where": "assets",
+  "target_lufs": -26.5,
+  "loop": false,
+  "kbps": 64,
+  "files": [
+   {
+    "file": "sfx_land_soft_1.wav",
+    "seconds": 0.134,
+    "peak_db": -11.41,
+    "lufs": -26.52,
+    "tail_floor_db": -94.5,
+    "centroid_hz": 1791,
+    "hf_floor_db": -50.0,
+    "speech": 0.015,
+    "clip": 0,
+    "air": -24.3,
+    "info": {
+     "src": "l_mug_4"
+    },
+    "peak_ogg": -10.58,
+    "peak_aac": -11.54
+   },
+   {
+    "file": "sfx_land_soft_2.wav",
+    "seconds": 0.135,
+    "peak_db": -9.44,
+    "lufs": -26.51,
+    "tail_floor_db": -94.0,
+    "centroid_hz": 1235,
+    "hf_floor_db": -81.2,
+    "speech": 0.011,
+    "clip": 0,
+    "air": -32.4,
+    "info": {
+     "src": "l_mug_1"
+    },
+    "peak_ogg": -8.91,
+    "peak_aac": -9.58
+   },
+   {
+    "file": "sfx_land_soft_3.wav",
+    "seconds": 0.134,
+    "peak_db": -7.82,
+    "lufs": -26.51,
+    "tail_floor_db": -93.8,
+    "centroid_hz": 1724,
+    "hf_floor_db": -69.5,
+    "speech": 0.0,
+    "clip": 0,
+    "air": -33.8,
+    "info": {
+     "src": "l_mug_2"
+    },
+    "peak_ogg": -7.3,
+    "peak_aac": -7.94
+   }
+  ],
+  "bytes_ogg": 5709,
+  "bytes_aac": 6217
+ },
+ "sfx_land_wood": {
+  "purpose": "L2 K (doodle) lands: two wooden toy blocks, one tok",
+  "where": "assets",
+  "target_lufs": -30,
+  "loop": false,
+  "kbps": 64,
+  "files": [
+   {
+    "file": "sfx_land_wood_1.wav",
+    "seconds": 0.111,
+    "peak_db": -7.76,
+    "lufs": -30.0,
+    "tail_floor_db": -93.2,
+    "centroid_hz": 1686,
+    "hf_floor_db": -82.9,
+    "speech": 0.0,
+    "clip": 0,
+    "air": -26.4,
+    "info": {
+     "src": "l_block_4"
+    },
+    "peak_ogg": -7.46,
+    "peak_aac": -7.98
+   },
+   {
+    "file": "sfx_land_wood_2.wav",
+    "seconds": 0.112,
+    "peak_db": -6.92,
+    "lufs": -30.0,
+    "tail_floor_db": -93.0,
+    "centroid_hz": 1677,
+    "hf_floor_db": -75.7,
+    "speech": 0.0,
+    "clip": 0,
+    "air": -35.4,
+    "info": {
+     "src": "l_block_3"
+    },
+    "peak_ogg": -7.41,
+    "peak_aac": -6.89
+   },
+   {
+    "file": "sfx_land_wood_3.wav",
+    "seconds": 0.112,
+    "peak_db": -8.5,
+    "lufs": -30.0,
+    "tail_floor_db": -92.8,
+    "centroid_hz": 2783,
+    "hf_floor_db": -64.8,
+    "speech": 0.0,
+    "clip": 0,
+    "air": -29.4,
+    "info": {
+     "src": "l_block_2"
+    },
+    "peak_ogg": -8.71,
+    "peak_aac": -9.19
+   }
+  ],
+  "bytes_ogg": 4124,
+  "bytes_aac": 5621
+ },
+ "sfx_land_snow": {
+  "purpose": "L5 10 (snow cap) lands, and every column: a squeaky crunch",
+  "where": "assets",
+  "target_lufs": -30,
+  "loop": false,
+  "kbps": 64,
+  "files": [
+   {
+    "file": "sfx_land_snow_1.wav",
+    "seconds": 0.193,
+    "peak_db": -6.5,
+    "lufs": -30.21,
+    "tail_floor_db": -93.3,
+    "centroid_hz": 3502,
+    "hf_floor_db": -49.0,
+    "speech": 0.012,
+    "clip": 0,
+    "air": -22.6,
+    "info": {
+     "src": "l_snow_3"
+    },
+    "peak_ogg": -6.91,
+    "peak_aac": -7.19
+   },
+   {
+    "file": "sfx_land_snow_2.wav",
+    "seconds": 0.192,
+    "peak_db": -9.1,
+    "lufs": -30.01,
+    "tail_floor_db": -93.4,
+    "centroid_hz": 2674,
+    "hf_floor_db": -58.9,
+    "speech": 0.017,
+    "clip": 0,
+    "air": -20.2,
+    "info": {
+     "src": "l_snow_2"
+    },
+    "peak_ogg": -9.65,
+    "peak_aac": -9.42
+   },
+   {
+    "file": "sfx_land_snow_3.wav",
+    "seconds": 0.191,
+    "peak_db": -6.5,
+    "lufs": -30.13,
+    "tail_floor_db": -92.9,
+    "centroid_hz": 2776,
+    "hf_floor_db": -51.5,
+    "speech": 0.013,
+    "clip": 0,
+    "air": -20.9,
+    "info": {
+     "src": "l_snow_4"
+    },
+    "peak_ogg": -6.49,
+    "peak_aac": -6.98
+   },
+   {
+    "file": "sfx_land_snow_4.wav",
+    "seconds": 0.192,
+    "peak_db": -15.74,
+    "lufs": -30.04,
+    "tail_floor_db": -93.0,
+    "centroid_hz": 2960,
+    "hf_floor_db": -41.6,
+    "speech": 0.017,
+    "clip": 0,
+    "air": -21.5,
+    "info": {
+     "src": "l_snow_1"
+    },
+    "peak_ogg": -15.5,
+    "peak_aac": -16.0
+   }
+  ],
+  "bytes_ogg": 8809,
+  "bytes_aac": 11277
+ },
+ "sfx_reel_stop": {
+  "purpose": "A column landing: the hoof, its boxy middle turned down",
+  "where": "assets",
+  "target_lufs": -25.5,
+  "loop": false,
+  "kbps": 64,
+  "files": [
+   {
+    "file": "sfx_reel_stop_1.wav",
+    "seconds": 0.203,
+    "peak_db": -6.57,
+    "lufs": -25.59,
+    "tail_floor_db": -93.2,
+    "centroid_hz": 1114,
+    "hf_floor_db": -60.9,
+    "speech": 0.0,
+    "clip": 0,
+    "air": -84.2,
+    "info": {
+     "src": "sfx_reel_stop"
+    },
+    "peak_ogg": -6.82,
+    "peak_aac": -6.53
+   },
+   {
+    "file": "sfx_reel_stop_2.wav",
+    "seconds": 0.2,
+    "peak_db": -7.1,
+    "lufs": -25.51,
+    "tail_floor_db": -93.7,
+    "centroid_hz": 622,
+    "hf_floor_db": -62.9,
+    "speech": 0.0,
+    "clip": 0,
+    "air": -83.2,
+    "info": {
+     "src": "sfx_reel_stop"
+    },
+    "peak_ogg": -7.27,
+    "peak_aac": -7.08
+   },
+   {
+    "file": "sfx_reel_stop_3.wav",
+    "seconds": 0.199,
+    "peak_db": -6.5,
+    "lufs": -25.56,
+    "tail_floor_db": -92.5,
+    "centroid_hz": 531,
+    "hf_floor_db": -65.0,
+    "speech": 0.0,
+    "clip": 0,
+    "air": -80.6,
+    "info": {
+     "src": "sfx_reel_stop"
+    },
+    "peak_ogg": -6.26,
+    "peak_aac": -6.51
+   }
+  ],
+  "bytes_ogg": 6436,
+  "bytes_aac": 9696
+ },
+ "sfx_bong_rip": {
+  "purpose": "The Bong being hit: the bubbles climb out of the boom, the draw hissing over them",
+  "where": "assets",
+  "target_lufs": -22,
+  "loop": false,
+  "kbps": 64,
+  "files": [
+   {
+    "file": "sfx_bong_rip_1.wav",
+    "seconds": 1.262,
+    "peak_db": -9.64,
+    "lufs": -22.0,
+    "tail_floor_db": -93.3,
+    "centroid_hz": 857,
+    "hf_floor_db": -67.3,
+    "speech": 0.0,
+    "clip": 0,
+    "air": -42.4,
+    "info": {
+     "src": "sfx_bong_rip"
+    },
+    "peak_ogg": -9.65,
+    "peak_aac": -9.73
+   },
+   {
+    "file": "sfx_bong_rip_2.wav",
+    "seconds": 1.27,
+    "peak_db": -11.73,
+    "lufs": -22.0,
+    "tail_floor_db": -93.2,
+    "centroid_hz": 812,
+    "hf_floor_db": -66.6,
+    "speech": 0.0,
+    "clip": 0,
+    "air": -43.7,
+    "info": {
+     "src": "sfx_bong_rip"
+    },
+    "peak_ogg": -11.45,
+    "peak_aac": -11.16
+   },
+   {
+    "file": "sfx_bong_rip_3.wav",
+    "seconds": 1.269,
+    "peak_db": -11.38,
+    "lufs": -22.0,
+    "tail_floor_db": -92.8,
+    "centroid_hz": 535,
+    "hf_floor_db": -67.9,
+    "speech": 0.0,
+    "clip": 0,
+    "air": -44.0,
+    "info": {
+     "src": "sfx_bong_rip"
+    },
+    "peak_ogg": -11.14,
+    "peak_aac": -11.78
+   }
+  ],
+  "bytes_ogg": 30823,
+  "bytes_aac": 44975
+ }
+}

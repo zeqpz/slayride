@@ -161,3 +161,17 @@ Drawn art, moved by script (`Trans` in index.html, pictures in `assets/trans/`, 
   like AI"). The titles (`logo_*.webp`) are unchanged.
 - Re-running `install_art.py` would put back the old menu pictures and plates: these installers (`install_win_art.py`,
   `install_boxes.py`, `sky_normal.py`) are the source now.
+
+## 15. The bonus worlds on the board (2026-12-22)
+(Replaces section 11's snow, list and gift-wrap transitions.) Each bonus rebuilds the board in its own material: SNOWED IN glacier
+ice, NAUGHTY LIST Krampus's iron with chains, skulls and candles, SANTA'S STASH a green and brass treasure crate, NOG BOMB an oak and
+copper still running over. Frame, sign, reel cells, the sacks' name plates and the lights all change; the opening, the sacks' places
+and the board's size never do.
+- **A world's frame is an edit of the base frame** and is laid over it by its opening (`install_world_frames.py`). It may stand out
+  sideways a little; above the base frame there is no room in the window.
+- **Light falls on things:** every light has a baked patch of what stands round it, lit in its colour, the ink still black
+  (`world_lights.py`), as strong as the light is at that moment. No free-floating haze.
+- **Cells are drawn things** with a calm, even middle. Check all 18 symbols with `qa/cells_contrast.py` after touching one.
+- **A transition is the world's material moving with weight** (avalanche, iron doors, crate lid, pouring nog), never a zoom, never a
+  cross-fade. Pictures move on the compositor only, painted before they move; smears are baked and gone on landing.
+- Takes and reasons: `docs/rework/log/worlds.md`.
