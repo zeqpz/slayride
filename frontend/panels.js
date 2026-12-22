@@ -22,7 +22,7 @@ const Panels = (() => {
     low:    { img: "book_low", ar: 1500 / 706, two: true, leaf: "leaf_low", cover: "cover_low", l: [.172, .1], r: [.1, .172], t: .1, b: .175, foot: .118 },
     half:   { img: "book_wide", ar: 850 / 1076, crop: 200, leaf: "leaf", cover: "cover", r: [.1, .172], t: .078, b: .137, foot: .098 },
     page_l: { img: "book_page_l", ar: 1100 / 653, leaf: "leaf_l", cover: "cover_l", r: [.084, .112], t: .088, b: .158, foot: .108 },
-    page_p: { img: "book_page_p", ar: 760 / 1560, leaf: "leaf_p", cover: "cover_p", r: [.112, .185], t: .054, b: .108, foot: .084 },
+    page_p: { img: "book_page_p", ar: 760 / 1560, leaf: "leaf_p", cover: "cover_p", r: [.112, .185], t: .054, b: .124, foot: .084 },
   };
   const bookShape = () => {
     const W = innerWidth, H = innerHeight, a = W / H;
@@ -74,17 +74,17 @@ const Panels = (() => {
       book.setAttribute("role", "tabpanel"); book.id = "lgPages";
       root.prepend(close, tabsBox, book, prev, next); root.append(say);
       root.style.setProperty("--icons", pic("icons"));
-      prev.addEventListener("click", () => go(view - 1)); next.addEventListener("click", () => go(view + 1));
+      prev.addEventListener("click", () => turn(-1)); next.addEventListener("click", () => turn(1));
       drag();
-      wrap.addEventListener("wheel", e => { if (Math.abs(e.deltaY) + Math.abs(e.deltaX) < 8 || T0.live) return; go(view + ((e.deltaY || e.deltaX) > 0 ? 1 : -1)); }, { passive: true });
+      wrap.addEventListener("wheel", e => { if (Math.abs(e.deltaY) + Math.abs(e.deltaX) < 8 || T0.live) return; turn((e.deltaY || e.deltaX) > 0 ? 1 : -1); }, { passive: true });
       document.addEventListener("keydown", e => {
         if (wrap.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
-        const to = { ArrowRight: view + 1, PageDown: view + 1, ArrowDown: view + 1, ArrowLeft: view - 1, PageUp: view - 1, ArrowUp: view - 1, Home: 0, End: views() - 1 }[e.key];
-        if (to === undefined) return;
-        e.preventDefault(); e.stopPropagation(); go(to);
+        const d = { ArrowRight: 1, PageDown: 1, ArrowDown: 1, ArrowLeft: -1, PageUp: -1, ArrowUp: -1, Home: -1e3, End: 1e3 }[e.key];
+        if (!d) return;
+        e.preventDefault(); e.stopPropagation(); finish(); turn(d);
       }, true);
       let rs = 0;
-      addEventListener("resize", () => { if (!wrap.hidden) { cancelAnimationFrame(rs); rs = requestAnimationFrame(() => { const t = tabOf(view); settle(); lay(); view = Math.min(views() - 1, viewOf(first[t] || 0)); show(); }); } });
+      addEventListener("resize", () => { if (!wrap.hidden) { cancelAnimationFrame(rs); rs = requestAnimationFrame(() => { settle(); finish(); const t = tabOf(view); lay(); view = Math.min(views() - 1, viewOf(first[t] || 0)); show(); }); } });
     }
     const viewOf = p => two() ? p >> 1 : p;
 
@@ -95,7 +95,8 @@ const Panels = (() => {
       let h, w;
       if (top) { h = H - tw - 10; w = Math.min(h * S.ar, W * (shape === "page_p" ? 1.03 : .98)); h = w / S.ar; }
       else { h = Math.min(H * (H < 460 ? .985 : .955), (W * .985) / (S.ar + .115)); w = h * S.ar; }
-      const fs = top ? clamp(W * .0205 + 5.8, 12.5, 18) : shape === "page_l" ? clamp(h * .045, 9.8, 15) : clamp(h * .0099 + 6.9, 11.2, 18.5);
+      // (.0203 of the height: the largest type at which a chapter still keeps to one opening of the wide book)
+      const read = clamp(h * .0099 + 6.9, 11.2, 18.5), fs = top ? clamp(W * .0205 + 5.8, 12.5, 18) : shape === "page_l" ? clamp(h * .045, 9.8, 15) : shape === "wide" ? clamp(h * .0203, read * .96, read * 1.14) : read;
       const tab = top ? tw : h * .118, r = root.style;
       const set = (k, v) => r.setProperty(k, v);
       set("--bw", w.toFixed(1) + "px"); set("--bh", h.toFixed(1) + "px"); set("--fs", fs.toFixed(2) + "px"); set("--tw", tab.toFixed(1) + "px");
@@ -139,52 +140,50 @@ const Panels = (() => {
       const len = RULES.payWidest(opts), room = S.pw - 2.9 * fs, H = S.ph - 1;
       const groups = k => { const out = []; for (const set of [RULES.ORDER.slice(0, 4), RULES.ORDER.slice(4)]) { const n = Math.ceil(set.length / k), q = Math.floor(set.length / n), r = set.length % n; let i = 0; for (let g = 0; g < n; g++) { const c = q + (g < r ? 1 : 0); out.push(set.slice(i, i + c)); i += c; } } return out; };
       // the chapter's heading and its note come first on the first page
-      const above = Math.max(8.6 * fs, H * .1), pagesFor = (n, tall) => { let y = above, pp = 1; for (let i = 0; i < n; i++) { if (y + tall <= H) y += tall + fs * .5; else if (tall <= H) { pp++; y = tall + fs * .5; } else { y += tall; pp += Math.floor(y / H); y %= H; } } return pp; };
+      const above = Math.max(9.3 * fs, H * .1), pagesFor = (n, tall) => { let y = above, pp = 1; for (let i = 0; i < n; i++) { if (y + tall <= H) y += tall + fs * .5; else if (tall <= H) { pp++; y = tall + fs * .5; } else { y += tall; pp += Math.floor(y / H); y %= H; } } return pp; };
       let best = null;
-      for (const z of [1, .94, .88]) for (const stack of [true, false]) for (let k = 5; k >= 1; k--) {   // z: the figures a little smaller, if that saves a page
+      for (const z of [1, .96, .92, .88, .84].filter(k => k === 1 || fs * k >= 10.8)) for (const stack of [true, false]) for (let k = 5; k >= 1; k--) {   // z: the figures a little smaller, if that saves a page
         const w = (stack ? Math.max(3.9, len * .5 + .7) : 2.7 + len * .53 + .9) * z;
         if (w * k * fs > room && k > 1) continue;
-        const g = groups(k), n = pagesFor(g.length, (5.2 + 11 * (stack ? 2.42 : 1.52)) * fs * z), est = n + (1 - z) * 2 + g.length * .02;
+        const g = groups(k), n = pagesFor(g.length, (5.1 + 11 * (stack ? 2.5 : 1.6)) * fs * z), est = n + (1 - z) * 2 + g.length * .02;
         if (!best || est < best.est - .001) best = { est, g, stack, z };
       }
       return best.g.map(s => ({ table: { ...RULES.payTable(s, opts, best.stack ? "stack" : "line"), z: best.z } }));
     }
-    function measureAll(fs) {   // every chapter's blocks in a column of the page's width, read in one go
-      root.style.setProperty("--fs", fs.toFixed(2) + "px"); measure.style.width = S.pw + "px";
-      const cols = RULES.book(opts).map(c => {
-        const el = make("div", "lg-page"), blocks = c.blocks.flatMap(b => b.pays ? payBlocks(fs) : [b]).map(blockEl);
-        el.append(...blocks); return { id: c.id, name: c.name, el, blocks };
-      });
-      root.classList.toggle("narrow", S.pw / fs < 26);
-      measure.replaceChildren(...cols.map(c => c.el));
-      for (const c of cols) c.m = c.blocks.map((e, i) => {
-        const r = e.getBoundingClientRect(), n = c.blocks[i + 1], m = { e, h: r.height, g: n ? n.getBoundingClientRect().top - r.bottom : 0, lh: 0, k: 1 };   // (g: the room to the next block, margins and all)
+    function measureChapter(c, fs, k) {   // a chapter's blocks in a column of the page's width, read in one go
+      fs *= k; const el = make("div", "lg-page"); if (k < 1) el.style.fontSize = k + "em"; const blocks = c.blocks.flatMap(b => b.pays ? payBlocks(fs) : [b]).map(blockEl);
+      el.append(...blocks); measure.replaceChildren(el);
+      return blocks.map((e, i) => {
+        const r = e.getBoundingClientRect(), n = blocks[i + 1], m = { e, h: r.height, g: n ? n.getBoundingClientRect().top - r.bottom : 0, lh: 0, k: 1 };   // (g: the room to the next block, margins and all)
         if (e._k === "p") { m.cut = [...e.children].map(x => { const q = x.getClientRects(); return q.length ? q[q.length - 1].bottom - r.top : 0; }); m.lh = parseFloat(getComputedStyle(e).lineHeight) || fs * 1.4; if (/after/.test(e.className)) m.k = .9; }
         if (e._k === "t") { const q = e._rows.map(x => x.getBoundingClientRect()); m.cut = q.map(x => x.bottom - r.top); m.lh = q.length ? q[0].top - r.top : 0; m.rh = q.length ? q[0].height : 0; }
         return m;
       });
-      return cols;
     }
     // the blocks dealt onto pages H high, on paper only: [[{ m, a, b }]] - from its a-th sentence or row up to the b-th.
     // A block marked keep takes the start of the next one with it; `at` is a block that must open a page
     function deal(ms, H, at) {
       const out = [[]]; let y = 0; out.fill = [0];
-      const open = () => { out.fill[out.length - 1] = y; out.push([]); y = 0; };
+      const open = carry => {   // carry: headings left at the foot of the page go over with the text they belong to
+        const pg = out[out.length - 1], take = []; if (carry) while (pg.length > 1 && pg[pg.length - 1].m.e._keep) take.unshift(pg.pop());
+        const h = take.reduce((n, t) => n + t.m.h + t.m.g, 0); out.fill[out.length - 1] = y - h; out.push(take); y = h;
+      };
       ms.forEach((m, i) => {
         if (i === at && y) open();
         let ask = 0;
         for (let j = i; ms[j].e._keep && ms[j + 1]; j++) { const n = ms[j + 1]; ask += ms[j].g + (!n.cut ? n.h : n.e._k === "p" ? Math.min(n.h, Math.max(n.cut[0], n.lh * 2)) : Math.min(n.h, n.lh + 3 * n.rh)); }
-        const L = m.cut ? m.cut.length : 0; let a = 0;
+        const L = m.cut ? m.cut.length : 0; let a = 0, moved = false;
         for (;;) {
           const from = a ? m.cut[a - 1] : 0, v = q => a ? (q - from) * m.k + m.lh : q, h = v(m.h), left = H - y;
           if (h + ask <= left + .5) { out[out.length - 1].push({ m, a, b: L }); y += h + m.g; return; }
           if (L && h > left) {
             let b = a; while (b < L && v(m.cut[b]) <= left) b++;
+            if (m.e._k === "p") while (b > a + 1 && b < L && m.h - m.cut[b - 1] < m.lh * 1.8) b--;   // (no single line left over for the next page)
             const ok = m.e._k === "p" ? b > a && b < L && v(m.cut[b - 1]) >= m.lh * 1.8 : b - a >= 3 && L - b >= 2;
-            if (ok) { out[out.length - 1].push({ m, a, b }); y += v(m.cut[b - 1]); open(); a = b; continue; }
+            if (ok) { out[out.length - 1].push({ m, a, b }); y += v(m.cut[b - 1]); open(); a = b; moved = false; continue; }
           }
-          if (!y) { out[out.length - 1].push({ m, a, b: L }); y += h + m.g; return; }   // taller than a page and not to be divided: it is shrunk to fit (show)
-          open();
+          if (!y || moved) { out[out.length - 1].push({ m, a, b: L }); y += h + m.g; return; }   // taller than a page and not to be divided: it is shrunk to fit (show)
+          open(true); moved = true;
         }
       });
       out.fill[out.length - 1] = y; return out;
@@ -192,7 +191,7 @@ const Panels = (() => {
     // a chapter that opens out over two pages: a heading starts the second one if the two then weigh about the same, else they are evened out
     function spread(ms) {
       const H = S.ph; let best = deal(ms, H);
-      if (!two() || best.length !== 2) return best;
+      if (!two() || best.length !== 2 || ms.some(m => m.e._t && m.e._t.tag)) return best;
       const lean = p => Math.abs(p.fill[0] - p.fill[1]);
       let pick = null;
       ms.forEach((m, i) => { if (!i || m.e.tagName !== "H4") return; const p = deal(ms, H, i); if (p.length === 2 && (!pick || lean(p) < lean(pick))) pick = p; });
@@ -200,19 +199,28 @@ const Panels = (() => {
       let lo = H * .5, hi = H; for (let k = 0; k < 7; k++) { const mid = (lo + hi) / 2, p = deal(ms, mid); if (p.length === 2) { hi = mid; best = p; } else lo = mid; }
       return best;
     }
-    function lay() {
-      const base = fit(); let cols, plan;
-      // on a wide screen the type is as large as keeps every chapter to one opening of the book
-      for (const k of two() ? [1.14, 1.08, 1.03, 1] : [1]) {
-        cols = measureAll(base * k);
-        plan = cols.map(c => { const cut = c.m.findIndex(m => m.e._open); return (cut < 0 ? [c.m] : [c.m.slice(0, cut), c.m.slice(cut)]).map(spread); });
-        if (plan.every(c => c.every(p => p.length <= 2))) break;
+    // The layout, a chapter a step (5-15 ms each), so that nothing ever waits for all of it: ahead of time while the game
+    // idles (prepare), in the frames before the cover opens (open), or all at once (lay) when the window changes.
+    let job = null;
+    function begin() {
+      const fs = fit(), chapters = RULES.book(opts);
+      root.classList.toggle("narrow", S.pw / fs < 26); measure.style.width = S.pw + "px";
+      tabs = chapters.map(c => ({ id: c.id, name: c.name })); pages = []; first = []; key = "";
+      job = { fs, chapters, i: 0 }; paintTabs();
+    }
+    function step() {   // -> false when the last chapter is in
+      if (!job) return false;
+      const ti = job.i; let parts, size;
+      // a chapter that only just misses one opening of the wide book is set a few per cent smaller, never under 11.5 px
+      for (size of [1, .95, .91, .87].filter(k => k === 1 || job.fs * k >= 11.5)) {
+        const ms = measureChapter(job.chapters[ti], job.fs, size), cut = ms.findIndex(m => m.e._open);
+        parts = (cut < 0 ? [ms] : [ms.slice(0, cut), ms.slice(cut)]).map(spread);
+        if (shape !== "wide" || parts.every(p => p.length <= 2) || parts.some(p => p.length > 3)) break;
       }
-      tabs = cols.map(c => ({ id: c.id, name: c.name })); pages = []; first = [];
-      plan.forEach((chapter, ti) => {
-        first.push(pages.length);
-        chapter.forEach(part => { part.forEach(list => {
-          const pg = make("div", "lg-page"); pg.dataset.tab = ti; pages.push(pg);
+      first.push(pages.length);
+      for (const part of parts) {
+        for (const list of part) {
+          const pg = make("div", "lg-page"); pg.dataset.tab = ti; pages.push(pg); if (size < 1) pg.style.fontSize = size + "em";
           for (const { m, a, b } of list) {
             if (!m.cut || (!a && b === m.cut.length)) { pg.append(m.e); continue; }
             if (m.e._k === "p") {
@@ -220,14 +228,28 @@ const Panels = (() => {
               const q = make("p", a ? m.e.className.replace("after", "") : m.e.className); q.append(...m.kids.slice(a, b)); pg.append(q);
             } else pg.append(tableEl({ ...m.e._t, rows: m.e._t.rows.slice(a, b) }));
           }
-        });
+        }
         // a chapter opens on a left-hand page: a page left over carries its sign
-        if (two() && (pages.length & 1)) { const pg = make("div", "lg-page rest"); pg.dataset.tab = ti; pg.style.setProperty("--i", ti); pages.push(pg); } });
-      });
-      pages.forEach((p, i) => { p.dataset.n = i + 1; });
-      measure.replaceChildren();
-      paintTabs();
-      key = stamp();
+        if (two() && (pages.length & 1)) { const pg = make("div", "lg-page rest"); pg.dataset.tab = ti; pg.style.setProperty("--i", ti); pages.push(pg); }
+      }
+      if (++job.i < job.chapters.length) return true;
+      job = null; key = stamp(); pages.forEach((p, i) => { p.dataset.n = i + 1; }); measure.replaceChildren();
+      return false;
+    }
+    const finish = () => { while (step()) { /* the rest of the book, now */ } };
+    const lay = () => { begin(); finish(); };
+    const current = o => key && key === [bookShape(), innerWidth, innerHeight, o.bet, o.stamp].join();
+    // while the game idles: the book as it would open now. The wrap is shown and hidden again inside each step, so it is
+    // never painted; anything that opens it for real takes over where this got to
+    function prepare(o) {
+      build(); if (!wrap.hidden || wrap._leave || current(o)) return;
+      opts = o; const mine = {}; prepare.run = mine;
+      const go1 = () => {
+        if (prepare.run !== mine || !wrap.hidden || wrap._leave) return;
+        wrap.hidden = false; const more = job && job.mine === mine ? step() : (begin(), job.mine = mine, true); wrap.hidden = true;
+        if (more) (window.requestIdleCallback || setTimeout)(go1, window.requestIdleCallback ? { timeout: 600 } : 60);
+      };
+      go1();
     }
     const stamp = () => [shape, innerWidth, innerHeight, opts.bet, opts.stamp].join();
     function paintTabs() {
@@ -238,7 +260,7 @@ const Panels = (() => {
           const b = make("button", "lg-tab", `<i style="--i:${i}"></i><span>${t.name === T("How to play") ? T("How to") : t.name}</span>`), n = `tab${i % 2 + 1}${up ? "_up" : ""}`;
           b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-controls", "lgPages"); b.setAttribute("aria-label", t.name); b.title = t.name;
           b.style.backgroundImage = pic(n); b.style.setProperty("--on", pic(n + "_on"));
-          b.addEventListener("click", () => go(viewOf(first[i]))); return b;
+          b.addEventListener("click", () => { finish(); go(viewOf(first[i])); }); return b;
         }));
       }
     }
@@ -248,7 +270,7 @@ const Panels = (() => {
     function put(half, i) {
       const p = pages[i]; slotOf(half).replaceChildren(...(p ? [p] : [])); half.querySelector(".lg-no").textContent = p ? i + 1 : "";
       if (p && !p._seen) {   // the last word on fit: a page that still runs over is set a little smaller
-        p._seen = true; for (let k = .97; k > .6 && p.scrollHeight > p.clientHeight + 1; k -= .03) p.style.fontSize = k.toFixed(2) + "em";
+        p._seen = true; const was = parseFloat(p.style.fontSize) || 1; for (let k = .97; k > .6 && p.scrollHeight > p.clientHeight + 1; k -= .03) p.style.fontSize = (was * k).toFixed(3) + "em";
       }
     }
     function show(half) {   // half: only that one ("l" / "r")
@@ -258,7 +280,7 @@ const Panels = (() => {
     function marks() {
       const t = tabOf(view); [...tabsBox.children].forEach((b, i) => b.setAttribute("aria-selected", i === t));
       prev.disabled = view <= 0; next.disabled = view >= views() - 1;
-      say.textContent = `${tabs[t].name}. ${T("Page")} ${two() ? `${view * 2 + 1}-${view * 2 + 2}` : view + 1} / ${pages.length}`;
+      if (!job) say.textContent = `${tabs[t].name}. ${T("Page")} ${two() ? `${view * 2 + 1}-${view * 2 + 2}` : view + 1} / ${pages.length}`;
       if (multStop) { multStop(); multStop = null; }
       const m = book.querySelector(".multi"); if (m && !wrap.hidden) multStop = cycleMult(m);
     }
@@ -267,7 +289,7 @@ const Panels = (() => {
        The sheet is N strips hinged on one another. Its angle at the spine runs from 0 to 180 degrees; the free edge leads
        a little as it is picked up and drags behind as it whips over, so the paper bends. p is all there is to it: a timed
        turn runs p, a finger drags it, and a new turn may cut in at any moment. */
-    const N = window.MOBILE ? 5 : 7, GHOSTS = window.MOBILE || calm ? 0 : 3;
+    const N = window.MOBILE ? 5 : 6, GHOSTS = window.MOBILE || calm ? 0 : 3;
     const T0 = { live: false };
     const span = () => (two() || S.crop ? .888 : shape === "page_l" ? .912 : .845);   // how far the paper reaches across the leaf's picture
     function pose(p) {   // -> each strip's x, z, angle
@@ -298,7 +320,7 @@ const Panels = (() => {
         const F = face("f", x, a, S.r), B = face("b", -(H - (i + 1) * w), b, S.l || S.r);
         s.append(F, B); turnBox.append(s); T0.st.push({ s, F, B });
       }
-      T0.dir = dir; T0.to = to; T0.live = true; T0.v = 0;
+      T0.dir = dir; T0.to = to; T0.live = true;
       set(fwd ? 0 : 1); turnBox.classList.add("up");
       // what lies under the sheet is the page it uncovers
       const under = view; view = to;
@@ -328,11 +350,13 @@ const Panels = (() => {
       if (done) view = T0.to;
       show();
     }
-    function run(end, ms) {   // p to 0 or 1, eased from where it is
-      const from = T0.p, t0 = performance.now(), last = { p: from, t: t0 };
+    function run(end, ms, fresh) {   // p to 0 or 1, eased from where it is. fresh: the sheet was only just made, and lies still for the frame that paints it
+      const from = T0.p; let t0 = 0, last = null, held = fresh ? 2 : 0;
       const ease = t => { const s = t * t * (3 - 2 * t); return s * .62 + (1 - Math.pow(1 - t, 2.3)) * .38; };
       const step = now => {
         if (!T0.live) return;
+        if (held-- > 0) { T0.raf = requestAnimationFrame(step); return; }
+        if (!t0) { t0 = now - 8; last = { p: from, t: t0 }; }
         const t = clamp((now - t0) / ms, 0, 1), p = from + (end - from) * ease(t), dt = Math.max(1, now - last.t);
         const v = Math.abs(p - last.p) / dt * 210; last.p = p; last.t = now;
         set(p, t >= 1 ? 0 : v);
@@ -340,15 +364,23 @@ const Panels = (() => {
       };
       cancelAnimationFrame(T0.raf); T0.raf = requestAnimationFrame(step);
     }
-    const settle = () => { if (T0.live) drop(true); };
+    const settle = () => { if (T0.live) { drop(!T0.warm); T0.warm = false; } };
+    // the first turn's one-off costs (the sheet's textures, the 3D pipelines: 200 ms and more) paid while nothing moves: a
+    // sheet is laid flat on the very page it copies, for two frames
+    function rehearse() {
+      if (calm || wrap.hidden || T0.live || job || views() < 2 || view !== 0) return;
+      T0.warm = true; raise(1, 1); turnBox.querySelectorAll(".sm").forEach(e => { e.style.opacity = .004; });
+      requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => { if (T0.warm && T0.live) settle(); })));
+    }
+    const turn = d => { settle(); go(view + d); };
     function go(to) {
-      settle();
+      finish(); settle();
       to = clamp(to, 0, views() - 1);
       if (to === view) return;
       const dir = to > view ? 1 : -1;
       snd("ui_page", "bet");
       if (calm || document.hidden) { view = to; show(); return; }
-      raise(dir, to); run(dir > 0 ? 1 : 0, 350);
+      raise(dir, to); run(dir > 0 ? 1 : 0, 350, true);
       // the tab and the arrows answer the press, not the landing
       const was = view; view = to; const t = tabOf(view); [...tabsBox.children].forEach((b, i) => b.setAttribute("aria-selected", i === t)); prev.disabled = view <= 0; next.disabled = view >= views() - 1; view = was;
     }
@@ -360,7 +392,7 @@ const Panels = (() => {
         const dx = e.clientX - d.x, dy = e.clientY - d.y;
         if (!d.on) {
           if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(dy) * 1.2) { if (Math.abs(dy) > 24) d = null; return; }
-          settle(); const dir = dx < 0 ? 1 : -1, to = view + dir;
+          finish(); settle(); const dir = dx < 0 ? 1 : -1, to = view + dir;
           if (to < 0 || to >= views() || calm) { if (calm && to >= 0 && to < views()) go(to); d = null; return; }
           d.on = true; d.dir = dir; d.x = e.clientX; snd("ui_page", "bet"); raise(dir, to); return;
         }
@@ -381,9 +413,10 @@ const Panels = (() => {
     const play = (el, f, o) => { const a = el.animate(f, { fill: "both", ...o }); anims.push(a); return a; };
     const stop = () => { anims.forEach(a => a.cancel()); anims = []; root.classList.remove("hinge"); };
     function open(o) {
-      build(); opts = o; stop(); settle();
+      build(); stop(); settle(); prepare.run = null;
       wrap.hidden = false;   // (before the pages are laid out: they are measured)
-      if (key !== [bookShape(), innerWidth, innerHeight, o.bet, o.stamp].join()) lay();
+      if (!current(o)) { opts = o; begin(); step(); if (calm) finish(); else { const more = () => { if (job && !wrap.hidden && step()) requestAnimationFrame(more); else if (!job) marks(); }; requestAnimationFrame(() => requestAnimationFrame(more)); } }
+      else fit();
       view = 0; show();
       if (calm || !root.animate) { snd("ui_book_open", "menuOpen"); return; }
       // it is thrown down shut, and the cover swings open as it lands
@@ -403,7 +436,7 @@ const Panels = (() => {
       [...tabsBox.children].forEach((b, i) => play(b, [{ opacity: 0, transform: side ? "translateX(-105%)" : "translateY(105%)" }, { offset: .02, opacity: 1 }, { offset: .7, transform: side ? "translateX(7%)" : "translateY(-7%)" }, { transform: "none" }], { duration: 230, delay: at + D * .62 + i * 26, easing: "cubic-bezier(.2,.8,.3,1)" }));
       for (const b of [close, prev, next]) play(b, [{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: at + D * .8, easing: "linear" });
       snd("ui_book_open", "menuOpen", { delay: small ? 0 : 40 });
-      Promise.all(anims.map(a => a.finished)).then(stop, () => {});
+      Promise.all(anims.map(a => a.finished)).then(() => { stop(); setTimeout(rehearse, 60); }, () => {});
     }
     // (the exit runs on a wrap already marked hidden: showMenu's .leaving keeps it drawn) -> its animations
     function leave() {
@@ -421,12 +454,13 @@ const Panels = (() => {
     }
     const pictures = () => { const s = SHAPES[bookShape()]; return [s.img, s.cover, s.leaf, "emblem", "ring", "arrow", "icons", "smear", ...(window.MOBILE ? [] : ["cover_mb"])]; };
     const quiet = () => { if (multStop) { multStop(); multStop = null; } };
-    return { open, leave, pictures, quiet, go, get state() { return { view, views: S ? views() : 0, pages: pages.length, first, shape }; }, get live() { return T0.live; }, raise: (d, t) => raise(d, t), set: (p, v) => set(p, v), drop: d => drop(d) };
+    return { open, leave, pictures, quiet, prepare, go, get state() { return { view, views: S ? views() : 0, pages: pages.length, first, shape }; }, get live() { return T0.live; }, raise: (d, t) => raise(d, t), set: (p, v) => set(p, v), drop: d => drop(d) };
   })();
 
   // Game Information: the three-line button opens it, the ring, Escape or a press outside shuts it
+  let readInfo = null;
   function wireInfo(read) {
-    const wrap = byId("infoWrap"), open = byId("menuBtn"), close = byId("infoClose");
+    readInfo = read; const wrap = byId("infoWrap"), open = byId("menuBtn"), close = byId("infoClose");
     let busy = false;
     const show = async on => {
       if (busy || wrap.hidden === !on) return;
@@ -499,6 +533,7 @@ const Panels = (() => {
       // each poster is knocked on its hook by the landing, and settles after the one before it
       s.querySelectorAll(".bc").forEach((c, i) => {
         const wide = c.classList.contains("wide"), d = (wide ? 1.7 : 3.4) * (i % 2 ? -1 : 1);
+        if (window.MOBILE) { p(c, swing(d, 5, .45), { duration: 480, delay: FALL - 20 + i * 30 }); return; }   // (a phone: the posters only, and quickly still)
         p(c, swing(d, 9, .56), { duration: (wide ? 950 : 1150) + i * 40, delay: FALL - 20 + i * 48 });
         p(c.querySelector(".bcprice"), swing(-d * 2.6, 9, .58), { duration: 1250 + i * 40, delay: FALL + 40 + i * 48 });
       });
@@ -548,7 +583,7 @@ const Panels = (() => {
   // showMenu's exits for these two (index.html): the animations, or none
   const leave = el => el.id === "infoWrap" ? Book.leave() : el.id === "bonusWrap" ? Stall.leave() : [];
   // once the game is up and quiet: this window's pictures decoded, so the first press opens on finished art
-  const warm = () => { const list = [...Book.pictures(), ...Stall.pictures()]; list.reduce((p, n) => p.then(() => decoded(n)).then(() => wait(40)), Promise.resolve()); };
+  const warm = () => { const list = [...Book.pictures(), ...Stall.pictures()]; list.reduce((p, n) => p.then(() => decoded(n)).then(() => wait(40)), Promise.resolve()).then(() => { if (!window.MOBILE && readInfo && !document.querySelector(".infowrap:not([hidden])") && !state.playing) Book.prepare(readInfo()); }); };
   return { pics, soon, inked, leave, wireInfo, Book, Stall, FRAME, tagFit, tagIn, warm };
 })();
 

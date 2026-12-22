@@ -18,6 +18,7 @@ PORT = opt("--port", "8917"); SIZES = [tuple(int(v) for v in s.split("x")) for s
 MOBILE, SOCIAL, EACH = opt("--mobile", flag=True), opt("--social", flag=True), opt("--each", flag=True)
 CUR = opt("--currency", None); BAL = opt("--balance"); COLS = int(opt("--cols", "2")); JS = opt("--js"); AT = opt("--at")
 os.environ["SLOT_MOCK"] = f"http://localhost:{PORT}"
+sys.stdout.reconfigure(encoding="utf-8")
 import cdp
 from PIL import Image, ImageDraw
 OUT, VIEWS = A[0], A[1:]; os.makedirs(OUT, exist_ok=True)
@@ -25,6 +26,7 @@ IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605
 CHECK = r"""(() => { const out = [], W = innerWidth, H = innerHeight, vis = e => e && e.getClientRects().length;
   const w = document.querySelector('.infowrap:not([hidden])'); if (!w) return ['nothing open'];
   for (const p of w.querySelectorAll('.lg-half .lg-page')) { if (p.scrollHeight > p.clientHeight + 1) out.push('page ' + p.dataset.n + ' runs over by ' + (p.scrollHeight - p.clientHeight)); for (const e of p.querySelectorAll('td, .rs-row > span, .rs-facts > div, .rs-mode b')) if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') out.push('cut: ' + e.textContent.trim().slice(0, 40)); }
+  for (const p of w.querySelectorAll('.lg-half .lg-page:not(.rest)')) { const l = p.lastElementChild; if (l && l.matches('h4, h5, .rs-sym, .rs-sacks')) out.push('a heading alone at the foot of page ' + p.dataset.n); }
   for (const e of w.querySelectorAll('.bcprice, .bcbtn, .bcdesc, .bsstat, .gin, .gtag h3, .rpbox b, .rpbox span, .ibtn')) if (vis(e) && getComputedStyle(e).opacity > 0 && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 3)) out.push('over: ' + (e.className || e.id || e.tagName) + ' ' + e.textContent.trim().slice(0, 34) + ' ' + [e.scrollWidth, e.clientWidth, e.scrollHeight, e.clientHeight]);
   for (const e of w.querySelectorAll('button, .bcprice, .bsstat, .bcpaper, .lg-slot')) if (vis(e)) { const r = e.getBoundingClientRect(); if (r.width && (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1)) out.push('off screen: ' + (e.id || e.className) + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round)); }
   const small = new Set(); for (const e of w.querySelectorAll('p, td, span, b, small, em, h4, h5, h6, button')) if (vis(e) && e.textContent.trim() && !e.closest('.sr, .lg-measure')) { const f = parseFloat(getComputedStyle(e).fontSize) * (e.closest('.gtag') ? e.closest('.gtag').getBoundingClientRect().width / e.closest('.gtag').offsetWidth * (parseFloat(e.closest('.gin').style.zoom) || 1) : 1); if (f < 8.2) small.add(f.toFixed(1) + ' ' + (e.className || e.tagName)); }
