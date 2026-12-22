@@ -8725,6 +8725,7 @@ function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", und
 // Opening it again mid-exit cuts the exit short and pops it in afresh.
 function showMenu(el, on) {
   if (!el) return;
+  if (el.id === "bonusWrap" || el.id === "infoWrap") gameAside(on);
   if (el.classList.contains("hudpop")) { el.hidden = !on; return; }   // the bar's own pop-ups open and close in hud.css
   if (on) {
     if (el._leave) { stopLeaving(el); restyle(el); }   // flushed out of sight first, so its pop-in plays afresh
@@ -8739,6 +8740,14 @@ function showMenu(el, on) {
   const anims = Panels.leave(el);   // the stall is hauled up, the book claps shut and drops away
   el._leave = anims;
   Promise.all(anims.map(a => a.finished)).then(() => { if (el._leave === anims) stopLeaving(el); }, () => {});
+}
+// Behind the bonus stall and the ledger the game steps aside (owner, 2026-12-22): the board, the bar and Santa fade out and
+// the scene goes soft (panels.css, body.menu-up); .menu-still, once they are out of sight: nobody draws what nobody sees.
+let asideT = 0;
+function gameAside(on) {
+  const c = document.body.classList;
+  clearTimeout(asideT); c.toggle("menu-up", on);
+  if (on) asideT = setTimeout(() => c.add("menu-still"), 260); else c.remove("menu-still");
 }
 function stopLeaving(el) {
   const anims = el._leave;
@@ -8803,7 +8812,7 @@ function setVol(key, v) {
 }
 function showBar(b, on) {
   showMenu($(b.pop), on);
-  if (on) HudBar.place($(b.pop), $(b.btn));   // in the same task as the unhide, so it never paints adrift
+  if (on) HudBar.place($(b.pop), $(b.btn), true);   // straight above the bar; in the same task as the unhide, so it never paints adrift
   $(b.btn).classList.toggle("open", on);
   $(b.btn).setAttribute("aria-expanded", on ? "true" : "false");
 }

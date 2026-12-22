@@ -49,7 +49,7 @@ const Panels = (() => {
     const i = f.indexOf(document.activeElement), to = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i < 0 || i === f.length - 1 ? 0 : i + 1);
     e.preventDefault(); f[to].focus({ preventScroll: true });
   });
-  const VEIL = [{ backgroundColor: "rgba(9,7,17,0)" }, { backgroundColor: "rgba(9,7,17,.68)" }];
+  const VEIL = [{ backgroundColor: "rgba(9,7,17,0)" }, { backgroundColor: "rgba(9,7,17,.4)" }];
 
   /* =====================================================================================================
      Santa's ledger
@@ -467,10 +467,9 @@ const Panels = (() => {
       if (on) {
         busy = true; open.classList.add("open"); await soon(Book.pictures(), 5000); busy = false; open.classList.remove("open");   // (it never opens on bare boxes: on a bad line the key stays down until its pages are in)
         if (wrap._leave) stopLeaving(wrap);
-        closeBars(); Book.open(read());
+        closeBars(); gameAside(true); Book.open(read());
         close.focus({ preventScroll: true });
       } else { showMenu(wrap, false); Book.quiet(); if (!open.disabled) open.focus({ preventScroll: true }); }
-      document.body.classList.toggle("menu-open", on);   // the board and the pair hold still while it is up
     };
     open.addEventListener("click", () => show(true));
     close.addEventListener("click", () => show(false));

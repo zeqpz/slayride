@@ -1,7 +1,8 @@
 /* The secondary screens (rework, 2026-12-22): Santa's ledger (Game Information), the bonus stall, the replay and error
    tags, and the one button they share. panels.js builds and moves them; the pictures are cut by tools/slayride/
    install_panels.py and set from the script, so the loading screen never waits for them.
-   Everything stands on a plain veil: no blur, no glass, nothing repainted at rest; what moves is transform and opacity. */
+   Behind the two menus the game steps aside and the scene goes soft (below); it stands still under them, so at rest nothing
+   is repainted; what moves is transform and opacity. */
 
 @font-face { font-family: "Slay Ink"; src: url("assets/fonts/slayink.woff2") format("woff2"); font-display: block; }
 
@@ -54,7 +55,19 @@
 .arrowbtn:focus-visible { border-radius: 8px; box-shadow: 0 0 0 3px #fff; }
 
 /* ---------- the ledger ---------- */
-#infoWrap, #bonusWrap { padding: 0; background: rgba(9, 7, 17, .68); }
+#infoWrap, #bonusWrap { padding: 0; background: rgba(9, 7, 17, .4); }
+/* ---------- the game steps aside (index.html gameAside) ----------
+   The board, the bar and Santa fade out, the scene behind blurs; as the menu leaves they are back before it is gone. The scene's
+   canvases rest while a menu covers them (scenery.js `covers`), so the blur is worked out for the change and then stands.
+   A phone has no filters (index.html): there the scene's own picture, blurred beforehand (assets/scene/<world>/blur.webp, 2 KB). */
+#app, #yetiBox { transition: opacity .2s linear, visibility 0s; }
+#camfar { transition: filter .24s ease-out; }
+body.menu-up #app, body.menu-up #yetiBox { opacity: 0; visibility: hidden; transition: opacity .18s linear, visibility 0s .18s; }
+body.menu-up #camfar { filter: blur(9px); }
+html.mob #infoWrap::before, html.mob #bonusWrap::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(9, 7, 17, .4) 0 0), var(--menubg, linear-gradient(#1a1730 0 0)) center / cover no-repeat; animation: bgSoft .16s linear; }
+@keyframes bgSoft { from { opacity: 0; } }
+html.mob #app, html.mob #yetiBox, html.mob body.menu-up #app { transition: none; }
+@media (prefers-reduced-motion: reduce) { #app, #yetiBox, #camfar, body.menu-up #app, body.menu-up #yetiBox { transition: none; } html.mob .infowrap::before { animation: none !important; } }
 .ledger { position: relative; width: var(--bw); height: var(--bh); flex: none; font: 500 var(--fs)/1.42 var(--body); color: var(--ink); transform-origin: 50% 60%; }
 .lg-book { position: absolute; inset: 0; perspective: calc(var(--bw) * 1.7); perspective-origin: 50% 46%; touch-action: pan-y; }
 .lg-half { position: absolute; top: 0; bottom: 0; background-repeat: no-repeat; }

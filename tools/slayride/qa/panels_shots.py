@@ -104,7 +104,7 @@ def main():
                 for t in [int(v) for v in (AT or "0,60,120,180,240,300,360,420,480,540,600,700").split(",")]:
                     b.js(f"__an.forEach(a=>{{a.currentTime={t}}});1"); time.sleep(.12); snap(f"{arg} {t} ms")
                 b.js("__an.forEach(a=>{try{a.finish()}catch(e){}});1"); time.sleep(.5)
-                b.js("document.querySelectorAll('.infowrap').forEach(w=>w.hidden=true);document.body.classList.remove('menu-open');1")
+                b.js("document.querySelectorAll('.infowrap').forEach(w=>w.hidden=true);gameAside(false);1")
             elif k == "error":
                 b.js("fatal(T(\"Can't connect\"), `<b>${RGS_MESSAGE.ERR_IS||T('Could not connect to the game server.')}</b><br>`+T('Reopen the game from the lobby, or reload to try again.')+`<br><small class=\"errcode\">ERR_NET · ${T('no answer from the game server')}</small>`);1"); time.sleep(1)
                 for w, h in SIZES: size(w, h); snap(f"error {w}x{h}")

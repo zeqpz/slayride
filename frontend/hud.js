@@ -296,16 +296,18 @@ const HudBar = (() => {
   // the key above it). Where the window has no room outside (a phone upright) it stands over the whole bar instead, pulled
   // back inside the row, and has a pointer only if its key is the upper one. `left` and `bottom` are layout lengths and rects
   // are the screen's, so they are divided back by the page's --fit; the pop's size is read off its layout (its rect is mid-swing).
+  // `above` (sound and music; owner, 2026-12-22: "straight above the hud, it's okay if it overlaps"): always over the bar's top
+  // edge and within its ends, as near its key as that allows, whatever of the board it covers.
   let up = null;
-  function place(pop, btn) {
+  function place(pop, btn, above = false) {
     const row = document.querySelector(".bottom"), frame = document.querySelector(".hudframe");
     if (!row || !frame || !pop || !btn) return;
-    up = [pop, btn];
+    up = [pop, btn, above];
     const rr = row.getBoundingClientRect(), br = btn.getBoundingClientRect(), k = rr.width / Math.max(1, row.offsetWidth) || 1;
     const s = parseFloat(getComputedStyle(pop).scale) || 1, w = pop.offsetWidth, half = w * s * k / 2, mid = br.left + br.width / 2;
-    const lo = rr.left + half + 10 * k, hi = rr.right - half - 10 * k, right = mid > rr.left + rr.width / 2, ft = frame.getBoundingClientRect().top;
-    const out = right ? br.left - 4 * k + half : br.right + 4 * k - half, room = right ? out + half < innerWidth - 8 : out - half > 8;
-    const cx = room ? out : lo <= hi ? Math.max(lo, Math.min(hi, mid)) : mid;
+    const lo = rr.left + half + 10 * k, hi = rr.right - half - 10 * k, right = mid > rr.left + rr.width / 2, fr = frame.getBoundingClientRect(), ft = fr.top;
+    const out = right ? br.left - 4 * k + half : br.right + 4 * k - half, room = !above && (right ? out + half < innerWidth - 8 : out - half > 8);
+    const cx = room ? out : above && half * 2 < fr.width ? Math.max(fr.left + half, Math.min(fr.right - half, mid)) : lo <= hi ? Math.max(lo, Math.min(hi, mid)) : mid;
     pop.style.left = ((cx - rr.left) / k).toFixed(1) + "px";
     pop.style.bottom = ((rr.bottom - (room ? br.top : ft)) / k + 13).toFixed(1) + "px";
     pop.classList.toggle("blunt", !room && br.top > ft + br.height * .5);

@@ -581,6 +581,7 @@
   // the plate: the base scene's is #bgwall's own background, a bonus's lies over it (#bgalt); only one of them is ever drawn
   let alt = null;
   function plate(w) {
+    if (MOB) document.documentElement.style.setProperty("--menubg", `url("${BASE}${w}/blur.webp")`);   // (behind a phone's menus: panels.css)
     if (!alt) { if (w === "base") return; alt = document.createElement("div"); alt.id = "bgalt"; alt.setAttribute("aria-hidden", "true"); host.insertBefore(alt, host.firstChild); }
     const on = w !== "base"; if (on) alt.style.setProperty("--alt", `url("${plateOf(w)}")`); else alt.style.removeProperty("--alt");
     alt.classList.toggle("on", on); host.classList.toggle("altup", on);
