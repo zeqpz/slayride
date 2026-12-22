@@ -206,3 +206,14 @@
 {"name": "e3_column_a", "file": "art\\slayride\\raw\\e3_column_a.png", "size": [1530, 2720], "mode": "RGB", "cost": 0.0616455, "model": "google/gemini-nano-banana-3", "secs": 27.2, "t": "2026-12-22 01:46:43"}
 {"name": "e3_column_b", "file": "art\\slayride\\raw\\e3_column_b.png", "size": [1530, 2720], "mode": "RGB", "cost": 0.067098, "model": "google/gemini-nano-banana-3", "secs": 39.5, "t": "2026-12-22 01:46:55"}
 {"name": "e3_ringsheet_a", "file": "art\\slayride\\raw\\e3_ringsheet_a.png", "size": [2720, 1530], "mode": "RGB", "cost": 0.0641955, "model": "google/gemini-nano-banana-3", "secs": 50.1, "t": "2026-12-22 01:47:06"}
+{"name": "e4_scorch_b", "file": "art\\slayride\\raw\\e4_scorch_b.png", "size": [2720, 1530], "mode": "RGB", "cost": 0.062172, "model": "google/gemini-nano-banana-3", "secs": 16.7, "t": "2026-12-22 02:02:23"}
+{"name": "e4_flame_b", "file": "art\\slayride\\raw\\e4_flame_b.png", "size": [2048, 2048], "mode": "RGB", "cost": 0.062964, "model": "google/gemini-nano-banana-3", "secs": 19.9, "t": "2026-12-22 02:02:26"}
+{"name": "e4_scorch_a", "file": "art\\slayride\\raw\\e4_scorch_a.png", "size": [2720, 1530], "mode": "RGB", "cost": 0.0676245, "model": "google/gemini-nano-banana-3", "secs": 20.4, "t": "2026-12-22 02:02:27"}
+{"name": "e4_flame2_b", "file": "art\\slayride\\raw\\e4_flame2_b.png", "size": [2048, 2048], "mode": "RGB", "cost": 0.0738645, "model": "google/gemini-nano-banana-3", "secs": 22.7, "t": "2026-12-22 02:02:29"}
+{"name": "e4_flame_a", "file": "art\\slayride\\raw\\e4_flame_a.png", "size": [2048, 2048], "mode": "RGB", "cost": 0.0729015, "model": "google/gemini-nano-banana-3", "secs": 28.4, "t": "2026-12-22 02:02:35"}
+{"name": "e4_flame2_a", "file": "art\\slayride\\raw\\e4_flame2_a.png", "size": [2048, 2048], "mode": "RGB", "cost": 0.075072, "model": "google/gemini-nano-banana-3", "secs": 31.3, "t": "2026-12-22 02:02:38"}
+{"name": "e5_scraps", "file": "art\\slayride\\raw\\e5_scraps.png", "size": [2720, 1530], "mode": "RGB", "cost": 0.0660525, "model": "google/gemini-nano-banana-3", "secs": 16.6, "t": "2026-12-22 02:02:56"}
+{"name": "e5_red", "file": "art\\slayride\\raw\\e5_red.png", "size": [2720, 1530], "mode": "RGB", "cost": 0.063453, "model": "google/gemini-nano-banana-3", "secs": 17.4, "t": "2026-12-22 02:02:57"}
+{"name": "e5_bang", "file": "art\\slayride\\raw\\e5_bang.png", "size": [2720, 1530], "mode": "RGB", "cost": 0.070239, "model": "google/gemini-nano-banana-3", "secs": 20.6, "t": "2026-12-22 02:03:00"}
+{"name": "e5_gold", "file": "art\\slayride\\raw\\e5_gold.png", "size": [2720, 1530], "mode": "RGB", "cost": 0.067209, "model": "google/gemini-nano-banana-3", "secs": 21.1, "t": "2026-12-22 02:03:01"}
+{"name": "e6_num", "file": "art\\slayride\\raw\\e6_num.png", "size": [2720, 1530], "mode": "RGB", "cost": 0.0719775, "model": "google/gemini-nano-banana-3", "secs": 20.1, "t": "2026-12-22 02:23:19"}
