@@ -20,7 +20,7 @@ cut_handful.py and cut_acts.py; pack_rig.py packs the result.
     side), its slots' drawings with their dissolves ("att"), and how much of the smear shows on its fastest frames ("sm":
     measured here from how fast the piece really moves, turned into the piece's own axes)
   * live effects hang off points on bones (rig.json "points"); the cigar smoke is the Blender fluid-sim clips
-    (santa_smoke.py), emitted on the frames in each clip's "emit"; clips are int16 (rig.json clips_q)"""
+    (tools/slayride/blender/smoke_sim.py), emitted on the frames in each clip's "emit"; clips are int16 (rig.json clips_q)"""
 import json, math, os, shutil, struct, sys
 
 import bpy

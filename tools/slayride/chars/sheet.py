@@ -2,6 +2,7 @@
 of a clip side by side at game size, so a pose, a swap or a tear shows before anything reaches the game.
 
   <python> tools/slayride/chars/sheet.py OUT.jpg CLIP[:from-to] [CLIP ...] [--every 4] [--cols 10] [--h 300] [--crop x,y,w,h] [--skin NAME]
+        [--still]   (one see-through PNG of the first clip's first frame, his whole canvas)
         [--back "#5a5a68"] [--live MS]   (--live: the clip really played, a picture every --every frames of MS ms, effects and all)
 Prints any error the page threw."""
 import base64, functools, http.server, json, os, sys, threading, time
@@ -28,6 +29,9 @@ def main():
         return a.pop(i)
     every, cols, H = int(opt("--every", 4)), int(opt("--cols", 10)), int(opt("--h", 300))
     crop, skin, back, live = opt("--crop", "0.2,0.14,0.62,0.86"), opt("--skin", ""), opt("--back", "#5a5a68"), int(opt("--live", 0))
+    still = "--still" in a
+    if still:
+        a.remove("--still")
     out, clips = a[0], a[1:]
     html = PAGE % (back, round(H * 1260 / 1521), H, json.dumps(skin))
 
@@ -49,6 +53,11 @@ def main():
         if not b.wait("window.UP||(window.P===null)||__errs.length", 40):
             print("the rig never came up")
         print("state", json.dumps(b.js("window.P?P.state():null")), "errors", b.js("__errs"))
+        if still:
+            r = b.js(f"(()=>{{P.pose({json.dumps(clips[0])},0);return P.canvas.toDataURL('image/png')}})()")
+            open(out, "wb").write(base64.b64decode(r.split(",", 1)[1]))
+            print(out)
+            return
         js = """(async()=>{const cv=P.canvas,W=cv.width,H=cv.height,cr=%s||[0,0,1,1],w=Math.round(W*cr[2]),h=Math.round(H*cr[3]);const L=[];
           const spec=%s;const every=%d,cols=%d,live=%d;const shots=[];const grab=l=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(cv,cr[0]*W,cr[1]*H,w,h,0,0,w,h);shots.push([l,c])};
           for(const s of spec){const [n,r]=s.split(':');const C=P.man.clips[n];if(!C){shots.push([n+'?',document.createElement('canvas')]);continue}

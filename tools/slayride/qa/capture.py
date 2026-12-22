@@ -109,6 +109,11 @@ def main():
     out, scenes = A[0], A[1:]
     os.makedirs(out, exist_ok=True)
     b = cdp.Browser(W, H)
+    import atexit, signal, subprocess, threading
+    kill = lambda *a: subprocess.run(["taskkill", "/PID", str(b.proc.pid), "/T", "/F"], capture_output=True)
+    atexit.register(kill)
+    signal.signal(signal.SIGTERM, lambda *a: (kill(), os._exit(1)))
+    threading.Thread(target=lambda: (time.sleep(150), kill(), os._exit(2)), daemon=True).start()   # nothing here needs this long
     res = {}
     try:
         if MOBILE:
@@ -126,7 +131,7 @@ def main():
                 mode, ev = arg.split(":")
                 b.open(cdp.replay_url(mode=mode, event=int(ev), extra=EXTRA), 1); up = False
                 if not b.wait("(()=>{const p=document.getElementById('replayPlay');return p&&!p.hidden&&(!document.getElementById('intro')||document.getElementById('intro').classList.contains('gone'))})()", 60): raise RuntimeError("replay card never ready")
-                time.sleep(.6); fr = record(b, secs or 16, "document.getElementById('replayPlay').click()")
+                time.sleep(.6); fr = record(b, secs or 16, "document.getElementById('replayPlay').click();let n=0;setInterval(()=>{const w=document.querySelector('.bonusintro.up,.totalwin.up,.totalwin');if(!w){n=0;return}if(++n>=11){n=0;w.click()}},250)")   # (a bonus's title and total screens are read for ~2.7 s, then pressed on)
             else:
                 if not up: b.open(cdp.game_url(extra=EXTRA), 1); enter(b); up = True
                 J = {"idle": "", "still": "", "menu": "openBonus();setTimeout(()=>{const g=document.querySelectorAll('#bonusWrap button');const t=[...g].find(x=>/get|buy|activate/i.test(x.textContent));t&&t.click()},1500);setTimeout(()=>closeBonus(),3400)",

@@ -300,7 +300,7 @@
   }
   SP.skin = () => { worn = skinOf(world()); return worn === "base" ? null : spec(worn); };          // (what he is mounted in)
   if (!window.MOBILE) {
-    document.addEventListener("world:will", e => { const k = skinOf(e.detail && e.detail.to); if (k !== worn && window.Yeti && Yeti.up()) fetchSkin(k); });
+    document.addEventListener("world:will", e => { const d = e.detail || {}, k = skinOf(d.to); if (k !== worn && window.Yeti && Yeti.up()) { const p = fetchSkin(k); if (d.wait) d.wait(p); } });
     document.addEventListener("world:cover", e => dress(e.detail && e.detail.to));
     new MutationObserver(() => dress(world())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-world"] });
     load("rope", "assets/santa/rope.webp");
