@@ -41,6 +41,11 @@ whole-body key drawings (lean, laugh, rain, rodeo, whip), every one an edit of h
 faces the reels now; the master's head (drawn looking the other way) is how he looks down at Brutus.
 - Pipeline: `cut_acts.py` (drawings -> pieces) -> `char_rig.py` in Blender with `santa_rig.py` (bones, weights, slots, springs)
   and `santa_acts.py` (every act, pose to pose) -> `pack_rig.py` -> `assets/santa/rig`. Look at any clip with `sheet.py`.
+- Hands: the page mirrors him, so judge them on screen. Raised arm = his right: palm to us, thumb on the viewer's right and the strap
+  on his wrist; back to us, thumb on the viewer's left and the watch's face. Every hand is the size of the one that holds the leash
+  (28 art px to a finger); a new drawing is measured in `hands.py` ROW and checked with `check_hands.py`.
+- A single coin is always flicked off his thumb: it lies there against open sky for half a second, hops, the thumb goes under it, one
+  frame of snap - and what flies off is the same coin.
 - Never two drawings of one thing at once: a drawing is CUT for another on the fastest frame of a move, both at the same angle, under a smear of itself (`~h` / `~v` pieces: the picture dragged along one
   axis); how much smear shows is measured in Blender from how fast the piece moves. Standing still he is always sharp.
 - Three tracks play at once: his body, his head, Brutus. `frontend/santaplay.js` decides what and when: small acts while the game

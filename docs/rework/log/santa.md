@@ -69,6 +69,29 @@ motion and meshes 1.9 MB (were 0.9). An outfit 1.1-1.3 MB, fetched when its worl
 - Cost against round one (his rig alone, CPU slowed 4x, four interleaved pairs, median ms a second): idle 165 -> 119, big win
   253 -> 188, bonus 246 -> 188; the runs overlap, so read it as "no dearer". Download +0.3 MB (longer acts, new smears).
 
+## 4c. Round three (his hands, the old coin flick)
+- Owner: his hands often face the wrong way and are too large; the old flick was better, "u could see him flick the coin in his hand".
+- THE PAGE MIRRORS HIM. A hand judged on the sheet or the atlas comes out the wrong way round. Judged on screen, point, light, cigar,
+  coin, mug, list and rope were left hands on his right arm; open and fist were right all along and must not be turned. The raised
+  fist in the whip painting was a left hand too. Look with `hands_sheet.py`, never at the atlas.
+- `hands.py` puts them right by code, no money spent: turned over about the cuff, with the cigar's lit end and the cord laid back
+  the right way; a new pointing hand out of the fist and the open hand's finger; a strap where the inside of a wrist shows; a thumb on
+  the resting hand. The outfits go through the same functions.
+- Size: measured per finger across the row of four, against the fist that holds the leash as the master was painted. The act drawings
+  were 1.4 - 1.95 times that; now all within 5 %. The scale runs down the forearm, joints and weights through the same map.
+  Open hand 200 art px: .57 of brim to beard's end. Four-finger row of the fist: .48 of the face ear to ear, .62 cheek to cheek.
+- Smaller hands no longer reached his mouth or eye: `X.put` brings a point of a hand to a point on him, lifts the arm 140 px at most
+  and lets him bow his head for the rest (more than that tore the coat into streaks).
+- The flick, why the old one read: the coin lay sharp against the sky for 8 frames; ours was sharp for 5, crossing the beard, and gone
+  in a smear. Takes: A one low hop, out on frame 17, 6/10 (over before it is seen); B one hop with sky under the coin, a beat, out on 21,
+  9/10 (kept); C two hops, out on 23, 7/10 (the second reads as a shake). The coin is a piece of its own; the one that flies starts as
+  the same drawing, size and place (`Yeti.coin`). toss_cool is gone. Idle: `flip` - flicks it, watches it, snatches it, pockets it.
+- Found on the way: in rain his thumb was tied to the hat's pom-pom by bone heat and tore (HEAT_ONLY); g_smoke showed two cigars for
+  three frames; the ember shone through a hand in front of it; the lean's ember hung under the cigar.
+- After any build: `check_cuts.py`, `check_hands.py` (wrists within 60 degrees: the worst is 38; sizes within 5 %).
+- Cost (his rig alone, CPU slowed 4x, four interleaved pairs on a quiet machine, ms a second): idle 56 -> 59, big win 77 -> 79, the longer
+  toss 64 -> 74. All his files together 27.4 -> 26.1 MB.
+
 ## 5. Notes for the other streams
 - Hooks (frontend/santaplay.js): `lighter(cell)`, `cracker(cell, gold)`, `draw()` then `smoke({x, y, w, h})` (window px), `cue(nextEvent)`,
   `at(cell)`, `column(r)`, `spin()`, `tier(0..2)`, `react(kind)`. A promise resolves at the contact; null means "use your own wait".
