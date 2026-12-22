@@ -31,13 +31,18 @@
   Y.mood = (m, ms) => { if (!m) return; lit = m; if (rig) { rig.tint(m.body, ms === undefined ? 900 : ms); rig.weather(m.flakes === undefined ? 9 : m.flakes); } };
   Y.up = () => !!rig && !!host && !host.hidden && host.clientHeight > 0;
   Y.busy = () => now() < until || held !== null || !!(rig && (rig.busy("santa") || rig.busy("head")));
-  const begin = (clip, r, wait) => {
+  let came = 0;
+  const begin = (clip, r, wait, o = {}) => {
     if (!rig) return false;
-    // from one whole-body drawing straight into the next (BIG to MEGA, the lean to the whip): no way back through his stance
-    const K = (rig.man.clips[clip] || { att: {} }).att.fig, on = rig.state().slots.fig;
-    const from = K && K.length > 1 && K[1][1] !== "main" && on !== "main" && on !== K[1][1] ? K[1][0] - 1 : 0;
+    // Where in the clip he comes in: from one whole-body drawing straight into the next (BIG to MEGA, the lean to the whip), and
+    // with a hand already up straight to the other drawing of it - no way back through his stance first
+    const C = rig.man.clips[clip], S = rig.state().slots, A = C ? C.att : {}, K = A.fig, H = (A.hand || []).find(k => k[1] !== "belly");
+    let from = o.from || 0;
+    if (K && K.length > 1 && K[1][1] !== "main" && ((S.fig !== "main" && S.fig !== K[1][1]) || (S.fig === "main" && S.hand !== "belly"))) from = K[1][0] - (S.fig === "main" ? 1 : 0);
+    else if (!o.from && S.fig === "main" && S.hand !== "belly" && H) from = H[0];
     if (!rig.play(clip, { wait: !!wait, from })) return false;
-    rank = r; until = wait ? 0 : now() + rig.length(clip); held = wait ? clip : null;
+    came = from;
+    rank = r; until = wait ? 0 : now() + rig.length(clip) - from * 1000 / rig.man.fps; held = wait ? clip : null;
     return clip;
   };
   Y.react = (name, o = {}) => {
@@ -70,17 +75,22 @@
   };
   Y.held = () => held;
   Y.ms = name => (rig ? rig.length(name) : 0);
-  // his quiet base again: out of the lean he straightens up; anything else eases over
+  // his quiet base again: a whole-body drawing straightens up, a raised hand goes down the way its act takes it down
   Y.idle = () => {
     if (!rig) return false;
-    const lean = rig.state().slots.fig === "lean";
+    const S = rig.state().slots, c = rig.clip("santa"), C = rig.man.clips[c], H = C && C.att.hand;
     rank = 0; until = 0; held = null;
     if (rig.clip("brutus") === "b_rise") rig.idle("brutus");
-    return lean ? !!begin("antic_out", 0) : rig.idle("santa") && rig.idle("head");
+    if (S.fig !== "main") return !!begin("antic_out", 0, false, { from: S.fig === "lean" ? 0 : 6 });
+    if (S.hand !== "belly" && H) {
+      const back = H.filter(k => k[1] === "belly" && k[0] > 0).pop();
+      if (back) { const f = rig.frame(); if (f < back[0] - 5) rig.seek(back[0] - 5); until = now() + rig.length(c) - Math.max(f, back[0] - 5) * 1000 / rig.man.fps; return true; }
+    }
+    return rig.idle("santa") && rig.idle("head");
   };
   Y.look = c => !!rig && rig.look(c);
   Y.lookAt = (r, x) => { if (rig) rig.lookAt(r, x); };
-  Y.releaseAt = kind => { if (!rig) return null; const r = rig.releases(kind === "toss" && thrown ? thrown : kind); return r.length ? r[0] : null; };
+  Y.releaseAt = kind => { if (!rig) return null; const r = rig.releases(kind === "toss" && thrown ? thrown : kind); return r.length ? Math.max(0, r[0] - came * 1000 / rig.man.fps) : null; };
   Y.clientPoint = name => (rig ? rig.clientPoint(name) : null);
   Y.emit = k => { if (rig) rig.emit(k); };
   Y.fetch = sk => (rig ? rig.fetch(sk) : Promise.resolve(null));

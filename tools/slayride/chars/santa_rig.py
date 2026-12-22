@@ -54,6 +54,11 @@ ARMS = {"point": ((330, 265), (480, 230)), "light": ((770, 250), (800, 120)), "r
         "list": ((160, 615), (250, 520)), "coin": ((1260, 725), (1330, 560))}
 
 
+# where each hand lies as drawn: degrees round the elbow, counted from the reels up (the resting hand on his gut: 187)
+HAND_DIR = {a: math.degrees(math.atan2(ELBOW[1] - at("a_" + a, *h)[1], at("a_" + a, *h)[0] - ELBOW[0])) for a, (w, h) in ARMS.items()} if ACT else {}
+HAND_DIR["own"] = 93.0
+
+
 def _seg_len(a, b, c):
     ux, uy = b[0] - a[0], b[1] - a[1]
     n = math.hypot(ux, uy) or 1.0
@@ -390,7 +395,10 @@ def parts():
     for k in ACT:
         if "~" in k and k.startswith("a_"):
             b, ax = k.split("~")
-            L.append(P(k, "santa", "parts_act", k, ("like", b), 70, "hand", b[2:], sm=ax, group="acts"))
+            L.append(P(k, "santa", "parts_act", k, ("like", "fore_r" if b == "a_own" else b), 70, "hand", b[2:], sm=ax, group="acts"))
+    L += [P("arm_l~h", "santa", "parts_act", "arm_l~h", ("like", "arm_l"), 70, "arml", "hang", sm="h", group="acts"),
+          P("l_pull~v", "santa", "parts_act", "l_pull~v", ("like", "l_pull"), 70, "arml", "pull", sm="v", group="acts"),
+          P("p_main~h", "santa", "parts_act", "p_main~h", ("like", "body"), 90, "fig", "main", sm="h", group="figs")]
     for p, (piece, _) in POSES.items():
         if p == "whip":
             L.append(P("whipchain", "santa", "parts_act", "whipchain", ("wchain",), 24, "fig", "whip", group="figs"))
