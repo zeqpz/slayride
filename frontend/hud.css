@@ -1,0 +1,305 @@
+/* The bottom bar: its light, its states, its pop-ups, the notice line (rework, 2026-12-22).
+   Owner: "Keep the same simple hud we had before just polish the hud up way more and give it some simple shading and more
+   smoothness optimized and easy flow." So: the same silhouette, places, sizes and Fredoka as before; one light from the
+   upper left, a solid slab, an inked outline. hud.js draws the shapes (HudBar.build) and turns the arrow; hudfit.js fits
+   the figures and stands the bonus button clear of the bar.
+   Rules of the house: in motion only transform and opacity; no backdrop blur, no glow; nothing repaints at rest. */
+
+/* Fredoka Bold's digits at one width (tools/slayride/hud_font.py writes the file in here) */
+@font-face {
+  font-family: "Hud Digits"; font-weight: 300 700; unicode-range: U+30-39; font-display: block;
+  src: /*digits*/url(data:font/woff2;base64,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) format("woff2")/*end digits*/;
+}
+
+/* ---------- the tones ----------
+   One small set, on the page so the notice and the panels can read it too. A bonus's world shifts it and nothing else
+   (html[data-world], world.js); the bar takes the new tones over .7 s (the --h-* copies below are typed colours, so they
+   ease), under the transition's cover. */
+:root {
+  --bar-hi: #5c5f78; --bar-mid: #353747; --bar-lo: #181820; --bar-side: #09090e;   /* the slab: top, middle, foot, lower edge */
+  --bar-khi: #777b96; --bar-kmid: #474a60; --bar-klo: #23242f;                      /* what is pressed: a tone lighter */
+  --bar-sphi: #a2a7c2; --bar-spmid: #676b87; --bar-splo: #3b3d52;                   /* the spin key: two tones up, the hero */
+  --bar-lit: #ffffff; --bar-ink: #0b0a12; --bar-well: #07070d; --bar-soft: #b9bbcb;
+  --bar-on: #ffffff; --bar-onlo: #c9ccdc;
+  /* the names the panels were painted with */
+  --hud-fill: rgba(28, 28, 38, .96); --hud-line: rgba(255, 255, 255, .88); --hud-hi: #fff; --hud-on: #fff; --hud-ink: #fff;
+  --hud-soft: rgba(255, 255, 255, .64); --hud-font: "Hud Digits", "Fredoka", "Segoe UI", Roboto, Arial, sans-serif;
+  --press: cubic-bezier(.3, 1.7, .5, 1);   /* a release: up past its place, and settled */
+}
+@property --h-hi { syntax: "<color>"; inherits: true; initial-value: #5c5f78; }
+@property --h-mid { syntax: "<color>"; inherits: true; initial-value: #353747; }
+@property --h-lo { syntax: "<color>"; inherits: true; initial-value: #181820; }
+@property --h-side { syntax: "<color>"; inherits: true; initial-value: #09090e; }
+@property --h-khi { syntax: "<color>"; inherits: true; initial-value: #777b96; }
+@property --h-kmid { syntax: "<color>"; inherits: true; initial-value: #474a60; }
+@property --h-klo { syntax: "<color>"; inherits: true; initial-value: #23242f; }
+@property --h-sphi { syntax: "<color>"; inherits: true; initial-value: #a9aec8; }
+@property --h-spmid { syntax: "<color>"; inherits: true; initial-value: #6b6f8b; }
+@property --h-splo { syntax: "<color>"; inherits: true; initial-value: #3d3f54; }
+.bottom {
+  --h-sphi: var(--bar-sphi); --h-spmid: var(--bar-spmid); --h-splo: var(--bar-splo);
+  --h-hi: var(--bar-hi); --h-mid: var(--bar-mid); --h-lo: var(--bar-lo); --h-side: var(--bar-side);
+  --h-khi: var(--bar-khi); --h-kmid: var(--bar-kmid); --h-klo: var(--bar-klo);
+  --h-lit: var(--bar-lit); --h-ink: var(--bar-ink); --h-well: var(--bar-well); --h-on: var(--bar-on); --h-onlo: var(--bar-onlo);
+  transition: --h-hi .7s ease, --h-mid .7s ease, --h-lo .7s ease, --h-side .7s ease, --h-khi .7s ease, --h-kmid .7s ease, --h-klo .7s ease, --h-sphi .7s ease, --h-spmid .7s ease, --h-splo .7s ease;
+}
+
+/* ---------- its place ---------- */
+.bottom {
+  position: relative;   /* every pop-up anchors to the whole bar, not to its own button */
+  display: flex; align-items: flex-end; justify-content: center; gap: 18px; flex-wrap: wrap;
+  padding: 10px 16px 16px;   /* transparent: the scene shows straight through */
+}
+@media (orientation: landscape) { .bottom { padding-top: 0; } }
+/* an upright phone or tablet: the bar rides up off the foot of the screen (screen lengths over the page's --fit) */
+@media (max-width: 1100px) and (orientation: portrait) { .bottom { padding-bottom: calc(12vh / max(var(--fit, 1), .2)); } }
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) { .bottom { padding-bottom: calc(6vh / max(var(--fit, 1), .2)); } }
+/* While a win is up the bar gets out of its way: a little hop, then it drops off the foot of the screen (--hud-drop = far
+   enough to clear it, measured by hudAway), and when the win goes it springs back up past its place and settles. */
+.bottom.away { animation: hudDrop .46s forwards; pointer-events: none; }
+.bottom.back { animation: hudPop .62s both; pointer-events: none; }
+@keyframes hudDrop {
+  0%   { translate: 0 0; animation-timing-function: cubic-bezier(.2, .8, .4, 1); }
+  26%  { translate: 0 -9px; animation-timing-function: cubic-bezier(.55, 0, .9, .35); }
+  100% { translate: 0 var(--hud-drop, 160px); }
+}
+@keyframes hudPop {
+  0%   { translate: 0 var(--hud-drop, 160px); animation-timing-function: cubic-bezier(.15, .65, .3, 1); }
+  62%  { translate: 0 -8px; animation-timing-function: ease-in-out; }
+  84%  { translate: 0 2px; animation-timing-function: ease-in-out; }
+  100% { translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .bottom.away, .bottom.back { animation: none; } }
+
+.hud { display: flex; justify-content: center; width: 100%; }
+.hudframe {
+  position: relative; flex: none;
+  width: calc(var(--hud-fw, 790) * var(--hs, 1) * 1px);
+  aspect-ratio: var(--hud-fw, 790) / var(--hud-fh, 136);
+}
+.hudframe > * { position: absolute; }   /* every piece is placed by HudBar.build(), in % of the frame */
+.hudframe svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hud button { -webkit-tap-highlight-color: transparent; }
+.hud button:focus, .hud button:focus-visible { outline: none; }
+
+/* ---------- the slab ---------- */
+.hudframe path { stroke-linejoin: round; stroke-linecap: round; }
+.shade { fill: rgba(16, 14, 40, .34); transform: translate(1px, 6px); }
+.bed { fill: var(--h-ink); }
+.side { fill: var(--h-side); }
+.face { fill: url(#hbFace); }
+.face.k { fill: url(#hbKey); }
+.lit { fill: none; stroke: url(#hbLit); stroke-width: 2.2; }       /* it runs just inside the ink */
+.lit.k { stroke: url(#hbKeyLit); }
+.ink { fill: none; stroke: var(--h-ink); stroke-width: 6.4; }
+.hi { fill: #fff; opacity: 0; transition: opacity .16s ease; }
+.well { fill: url(#hbWell); }
+.wellrim { fill: none; stroke: var(--h-ink); stroke-opacity: .8; stroke-width: 1.8; }
+.cut { fill: none; stroke: #05050a; stroke-opacity: .7; stroke-width: 2; }
+.cutlit { fill: none; stroke: #fff; stroke-opacity: .13; stroke-width: 1.4; }
+
+/* ---------- the six small keys: menu, sound, Rapid, Auto, and the bet's + and - ---------- */
+.hkey { padding: 0; border: 0; background: none; font-size: 0; color: #fff; cursor: pointer; }
+.hkey:disabled { opacity: 1; cursor: default; }
+.hudbtn, .sidebtn { z-index: 2; }
+.key { transition: transform .22s var(--press); }
+.glyph path { fill: none; stroke: currentColor; stroke-width: 2.7; }
+.glyph .solid { fill: currentColor; stroke-width: 1.8; }
+.glyph { transition: color .14s ease, opacity .16s ease; }
+.gl { transform-box: view-box; transform-origin: 12px 12px; transition: opacity .14s ease, transform .2s var(--press); }
+.gl.b { opacity: 0; transform: scale(.5); }
+.audio.off .gl.a, .auto.on .gl.a { opacity: 0; transform: scale(.5); }
+.audio.off .gl.b, .auto.on .gl.b { opacity: 1; transform: none; }
+.audio.off .glyph { opacity: .7; }                        /* sound and music both at zero: the key goes dark */
+.audio.off .face { fill: var(--h-lo); }
+.onface { fill: url(#hbOn); opacity: 0; transition: opacity .14s ease; }
+.sidebtn.on .onface { opacity: 1; }                       /* Rapid armed, Auto running: white, its glyph black */
+.sidebtn.on { color: var(--bar-ink); }
+.hkey:is(.open, :focus-visible) .hi { opacity: .2; }
+@media (hover: hover) { .hkey:hover:not(:disabled) .hi { opacity: .13; } }
+/* pressed: down 3 at once and out of the light; let go, it comes up past its place and settles */
+.key :is(.lit, .side) { transition: opacity .16s ease; }
+.hkey:active:not(:disabled) .key { transform: translateY(3.4px); transition-duration: 0s; }
+.hkey:active:not(:disabled) .key :is(.lit, .side, .hi) { opacity: .1; transition-duration: 0s; }
+/* locked (a round is playing, or the ladder's end): the sign goes quiet - a beat late, so a quick round never blinks it */
+.betstep button:disabled .glyph { opacity: .34; transition: opacity .3s ease .35s; }
+/* the rounds left: a bubble on the Auto tab's corner */
+.sidebtn #autoN {
+  position: absolute; right: 4%; top: -16%; z-index: 3; display: flex; align-items: center; justify-content: center;
+  min-width: calc(27px * var(--hs, 1)); height: calc(27px * var(--hs, 1)); padding: 0 calc(7px * var(--hs, 1));
+  font: 700 calc(15px * var(--hs, 1))/1 var(--hud-font); color: var(--bar-ink);
+  background: linear-gradient(#fff, var(--bar-onlo)); border: calc(2.4px * var(--hs, 1)) solid var(--bar-ink); border-radius: 999px;
+}
+.sidebtn #autoN[hidden] { display: none; }
+
+/* ---------- the readouts: BALANCE | WIN | BET ----------
+   Three fixed columns, so nothing grows or shifts with the numbers; each figure is shrunk to its slot by hudfit.js. */
+.hudbar {
+  z-index: 1; display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) calc(218px * var(--hs, 1)) minmax(0, 1fr);
+  column-gap: calc(10px * var(--hs, 1)); padding: 0 0 0 calc(8px * var(--hs, 1)); border: 0;
+}
+.hudstat { display: flex; flex-direction: column; justify-content: center; gap: calc(4px * var(--hs, 1)); line-height: 1; min-width: 0; overflow: hidden; }
+.hudstat .lbl {
+  font: 600 calc(14px * var(--hs, 1))/1 var(--hud-font); letter-spacing: .16em; text-transform: uppercase; color: var(--bar-soft); white-space: nowrap;
+}
+.hudstat .lbl .cur { margin-left: .5em; opacity: .7; }
+.hudstat .val {
+  font: 700 calc(34px * var(--hs, 1))/1 var(--hud-font); letter-spacing: 0; min-width: 0; max-width: 100%; text-align: left; white-space: nowrap;
+  color: #fff; text-shadow: 0 calc(2px * var(--hs, 1)) 0 rgba(6, 5, 12, .75);
+}
+.hudstat.win { align-items: center; box-sizing: border-box; padding: 0 calc(12px * var(--hs, 1)); }
+.hudstat.win .val { text-align: center; transition: opacity .2s ease; }
+.hudstat.win.zero .val { opacity: .38; }
+.hudstat.win .lbl { transition: color .2s ease; }
+.hudstat.win:not(.zero) .lbl { color: #fff; }
+.hudbet { display: flex; align-items: center; justify-content: flex-end; gap: calc(12px * var(--hs, 1)); min-width: 0; }
+.hudstat.bet { flex: 1 1 0; align-items: flex-end; }
+.hudstat.bet .val { text-align: right; }
+.hudstat.bet.boost .lbl { color: #fff; }   /* an ACTIVATE mode is on: what a spin really costs, labelled with it */
+.chip.juris { display: inline-flex; align-items: center; background: rgba(6, 5, 12, .5); border-radius: 9px; padding: 4px 9px; }
+.chip.juris[hidden] { display: none; }
+.chip.juris .val { font: 600 11px/1.2 var(--hud-font); letter-spacing: .06em; color: var(--bar-soft); }
+@media (max-width: 1100px) and (orientation: portrait) {
+  .hudbar { grid-template-columns: minmax(0, 1fr) calc(150px * var(--hs, 1)) minmax(0, 1fr); column-gap: calc(6px * var(--hs, 1)); }
+  .hudstat.win { padding: 0 calc(8px * var(--hs, 1)); }
+}
+/* the balance and the bet take a small pop that grows away from the column's edge, the WIN one about its middle */
+.hudstat .val.bump { animation: hudbump .34s cubic-bezier(.25, .8, .35, 1); }
+#balance { transform-origin: 0 50%; }
+#betVal { transform-origin: 100% 50%; }
+@keyframes hudbump { 0%, 100% { transform: none; } 30% { transform: scale(1.04); } }
+.hudstat.win .val.pop { animation: winSlotPop .46s; }
+@keyframes winSlotPop {
+  0% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .3, 1); } 28% { transform: scale(1.1); animation-timing-function: cubic-bezier(.4, 0, .4, 1); }
+  66% { transform: scale(.985); animation-timing-function: ease-in-out; } 100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .hudstat .val { animation: none !important; } }
+
+/* the stepper */
+.betstep { display: flex; flex-direction: column; gap: calc(6px * var(--hs, 1)); }
+.betstep button { position: relative; width: calc(40px * var(--hs, 1)); height: calc(40px * var(--hs, 1)); }
+.betstep .ink { stroke-width: 4.4; }
+
+/* fingers: at least 40 px of screen to land on, grown outward from each pair where nothing else is; the look is the same */
+html.mob .hudframe { --need: calc(41px / max(var(--fit, 1), .05)); }
+html.mob .hkey::after { content: ""; position: absolute; inset: 0; }
+html.mob .hudbtn::after { left: min(0px, 100% - var(--need)); }
+html.mob .sidebtn::after { right: min(0px, 100% - var(--need)); }
+html.mob .betstep button::after { left: min(0px, 100% - var(--need)); right: calc(-8px * var(--hs, 1)); }
+html.mob :is(#menuBtn, #rapidBtn, #betUp)::after { top: min(0px, 100% - var(--need)); }
+html.mob :is(#audioBtn, #autoBtn, #betDown)::after { bottom: min(0px, 100% - var(--need)); }
+
+/* ---------- the spin key ---------- */
+.spinwrap { z-index: 3; display: block; margin: 0; pointer-events: none; }
+.spinbtn {
+  position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: transparent; font-size: 0;
+  pointer-events: auto; cursor: pointer; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);   /* the corners are the tabs' */
+}
+.spinkey, .cap, .arrow, .stopsq { position: absolute; display: block; }
+.spinkey, .cap { inset: 0; }
+.socket { fill: var(--h-ink); }
+.cap { transform: translateY(-2.6%); transition: transform .24s var(--press); }
+.cap .face { fill: url(#hbHero); } .cap .side { fill: #2c2e3e; } .cap .lit { stroke-width: 3; }
+.arrow { left: 28%; right: 28%; top: 23.5%; bottom: 25.5%; }
+.arrow path { fill: none; stroke: #fff; stroke-width: 3.1; }
+.arrow .smear { opacity: 0; }
+.spinbtn:active:not(:disabled) ~ .spinkey .cap { transform: translateY(1.2%); transition-duration: 0s; }
+@media (hover: hover) { .spinbtn:hover:not(:disabled) ~ .spinkey .hi { opacity: .12; } }
+.spinbtn:focus-visible ~ .spinkey .hi { opacity: .2; }
+.spinwrap.held .cap { transform: translateY(.4%); }                /* a round is playing: the key stays down until it is over */
+.stopsq { left: 50%; top: 49.6%; width: 8.6%; aspect-ratio: 1; margin: -4.3% 0 0 -4.3%; border-radius: 24%; background: #fff; opacity: 0; transform: scale(.3); transition: transform .2s var(--press), opacity .12s ease; }
+.spinwrap.auto .stopsq { opacity: 1; transform: none; }            /* auto play is on: the press stops it */
+body.replay .betstep, body.replay .spinwrap { display: none; }     /* the viewer has no spin button and no stake */
+
+/* ---------- the bonus button, in the corner out of the row ---------- */
+.bonusbtn {
+  position: absolute; left: 16px; bottom: 14px; margin: 0; padding: 0; border: 0; background: none; appearance: none; -webkit-appearance: none;
+  display: block; width: calc(176px * var(--hs, 1)); height: calc(176px * var(--hs, 1)); cursor: pointer; font-size: 0;
+}
+.bonusbtn:disabled { opacity: 1; cursor: default; }   /* nothing greys during a round: the panel itself gates what is affordable */
+.bonusbtn::after { content: ""; position: absolute; inset: 0; background: url("assets/bonus_btn.webp") center / contain no-repeat; }
+.bonusbtn .bb1, .bonusbtn .bb2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bonusbtn.up { bottom: calc(100% + 2px); }   /* (hudfit.js: clear of the bar on a narrow window) */
+.bonusbtn.sm { width: calc(118px * var(--hs, 1)); height: calc(118px * var(--hs, 1)); }
+.bonusbtn.xs { width: calc(84px * var(--hs, 1)); height: calc(84px * var(--hs, 1)); }
+@media (max-width: 1100px) and (orientation: portrait) {   /* it rides in the band under the bar, in from the corner and over the home bar */
+  .bonusbtn { width: calc(150px * var(--hs, 1)); height: calc(150px * var(--hs, 1)); left: calc((14px + env(safe-area-inset-left, 0px)) / max(var(--fit, 1), .2));
+    bottom: max(calc(4px / max(var(--fit, 1), .2)), calc((6vh + env(safe-area-inset-bottom, 0px) * .4) / max(var(--fit, 1), .2) - 75px * var(--hs, 1))); }
+}
+/* an ACTIVATE mode that is on (paintActive): a pill over the middle of the bar - its name, what a spin costs, x */
+.actpill {
+  position: absolute; left: 50%; bottom: calc(100% + 4px); translate: -50% 0; z-index: 5; display: flex; align-items: center; gap: 10px;
+  padding: 6px 12px 7px 16px; border: 2.4px solid var(--h-ink); border-radius: 999px; cursor: pointer; white-space: nowrap; scale: var(--hs, 1); transform-origin: 50% 100%;
+  background: linear-gradient(var(--h-khi), var(--h-kmid) 60%, var(--h-klo)) padding-box; box-shadow: inset 0 1.6px 0 rgba(255, 255, 255, .5), inset 0 -2.6px 0 var(--h-side);
+  color: #fff; font: 600 14px/1 var(--hud-font); letter-spacing: .04em;
+}
+.actpill[hidden] { display: none; }
+.actpill b { color: var(--acc, #fff); font-weight: 700; letter-spacing: .08em; }
+.actpill i { font-style: normal; opacity: .7; padding-left: 2px; transition: opacity .14s ease; }
+.actpill:hover i { opacity: 1; }
+
+/* ---------- the pop-ups that hang off the bar (auto play, volume) ----------
+   Cut from the same slab, a pointer on the tab that opened them; placePop() puts them over their tab (left / bottom, --ax).
+   On a phone or a short window, where the page is shrunk to fit (--fit), they grow back at least to the bar's own scale. */
+.hudpop {
+  position: absolute; z-index: 30; left: 50%; bottom: calc(100% + 14px); translate: -50% 0; transform-origin: var(--ax, 50%) calc(100% + 9px);
+  scale: clamp(var(--hs, 1), calc(.86 / var(--fit, 1)), 2.6);
+  border: 3px solid var(--h-ink); border-radius: 17px; background: linear-gradient(var(--h-mid), var(--h-lo)) padding-box;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .42), inset 0 -4px 0 var(--h-side), 1px 7px 0 rgba(16, 14, 40, .3);
+  color: #fff; font-family: var(--hud-font);
+}
+.hudpop[hidden] { display: none; }
+.hudpop.leaving { pointer-events: none; }
+.hudpop::after {
+  content: ""; position: absolute; bottom: -10px; left: var(--ax, 50%); width: 15px; height: 15px; background: var(--h-side);
+  border: 0; border-right: 3px solid var(--h-ink); border-bottom: 3px solid var(--h-ink); clip-path: polygon(100% 0, 100% 100%, 0 100%); transform: translateX(-50%) rotate(45deg);
+}
+#autoPop { width: 300px; padding: 14px 16px 18px; text-align: center; }
+#autoPop.leaving[hidden] { display: block; }
+.poptitle { margin: 0 0 6px; font: 600 14px/1.2 var(--hud-font); letter-spacing: .16em; text-transform: uppercase; color: var(--bar-soft); }
+.popsub { margin: 0 0 12px; font: 400 13px/1.45 var(--hud-font); color: #fff; }
+.popsub b { font-weight: 700; }
+.autoopts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+.autoopts button, #autoYes {
+  border: 2.4px solid var(--h-ink); border-radius: 12px; cursor: pointer; font-family: var(--hud-font); color: #fff;
+  background: linear-gradient(var(--h-khi), var(--h-kmid) 60%, var(--h-klo)) padding-box; box-shadow: inset 0 1.6px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 var(--h-side);
+  transition: transform .22s var(--press);
+}
+.autoopts button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 54px; padding: 0 0 2px; }
+.autoopts b { font-weight: 700; font-size: 20px; line-height: 1; }
+.autoopts small { font-weight: 600; font-size: 9.5px; line-height: 1; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
+.autoopts button.on, #autoYes { background: linear-gradient(#fff, var(--h-onlo)) padding-box; box-shadow: inset 0 -3px 0 #9a9db2; color: var(--bar-ink); }
+#autoYes { display: block; width: 100%; height: 48px; padding: 0 0 3px; font-weight: 700; font-size: 17px; line-height: 1; letter-spacing: .16em; text-transform: uppercase; }
+.autoopts button:active, #autoYes:active { transform: translateY(2.4px); transition-duration: 0s; }
+.hudpop button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* volume: a plain slider a bus; zero is that bus's mute */
+#volPop { width: 220px; padding: 8px 13px 10px; display: grid; gap: 0; }
+#volPop[hidden] { display: none; }
+#volPop.leaving[hidden] { display: grid; }
+.vrow { display: grid; grid-template-columns: 50px minmax(0, 1fr) 26px; align-items: center; gap: 9px; }
+.vlbl { text-align: left; white-space: nowrap; font: 600 10.5px/1 var(--hud-font); letter-spacing: .12em; text-transform: uppercase; color: var(--bar-soft); }
+.vnum { font: 700 13px/1 var(--hud-font); text-align: right; }
+.vbar { position: relative; height: 28px; cursor: pointer; touch-action: none; }   /* the hit area, and the box the drag measures */
+.vbar:focus-visible { outline: none; }
+.vwell { position: absolute; left: 0; right: 0; top: 50%; height: 8px; margin-top: -4px; border-radius: 999px; overflow: hidden; background: #0b0a12; box-shadow: 0 1px 0 rgba(255, 255, 255, .16); }
+.vfill { position: absolute; left: 2px; top: 2px; bottom: 2px; width: calc(var(--v, 0%) - 4px); background: linear-gradient(#fff, var(--bar-onlo)); border-radius: 999px; }
+.vknob { position: absolute; top: 50%; left: var(--v, 0%); width: 18px; height: 18px; margin: -9px 0 0 -9px; box-sizing: border-box; border-radius: 50%;
+  background: linear-gradient(150deg, #fff 30%, #b9bccd); border: 2.4px solid #0b0a12; pointer-events: none; transition: transform .16s var(--press); }
+.vbar:hover .vknob, .vbar.dragging .vknob, .vbar:focus-visible .vknob { transform: scale(1.14); }
+
+/* ---------- the notice line ----------
+   What the player has to see: not enough balance, no connection, a round being resumed. One thin long strip in the bar's
+   slab, laid along the foot of the board (notice() places it, 2026-11-23 / 11-27). Outside #app, so it never shrinks with
+   the page. An error keeps the look with a red line and may run to two lines. */
+.notice {
+  position: fixed; left: 50%; bottom: max(15vh, 84px); z-index: 45; box-sizing: border-box;
+  width: min(92vw, 560px); max-width: 96vw; padding: 3px 20px; border-radius: 999px;
+  background: linear-gradient(var(--bar-hi), var(--bar-lo)) padding-box; border: 2px solid var(--bar-ink); box-shadow: inset 0 1.2px 0 rgba(255, 255, 255, .45);
+  font: 600 clamp(9.5px, 1.75vh, 14px)/1.3 var(--hud-font); letter-spacing: .14em; text-transform: uppercase; color: var(--bar-soft);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; pointer-events: none;
+  opacity: 0; transform: translate(-50%, 7px) scale(.97, .9); transition: opacity .12s ease, transform .16s cubic-bezier(.5, 0, .8, .4);
+}
+.notice.on { opacity: 1; transform: translate(-50%, 0); transition: opacity .1s ease, transform .26s var(--press); }
+.notice b { color: #fff; font-weight: 700; }
+.notice.err { border-color: #ff5a5a; white-space: normal; border-radius: 14px; }
+.notice.err b { color: #ffb3b3; }
