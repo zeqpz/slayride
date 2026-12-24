@@ -14,18 +14,19 @@
 const RGS = (() => {
   const UNIT = 1000000;
 
+  // (2 decimals in every one, the yen and the won too: Engine's reviewers, 2026-12-24, "always exactly 2")
   const CURRENCY = {
     USD: { symbol: "$", decimals: 2 },            CAD: { symbol: "CA$", decimals: 2 },
-    JPY: { symbol: "¥", decimals: 0 },            EUR: { symbol: "€", decimals: 2 },
+    JPY: { symbol: "¥", decimals: 2 },            EUR: { symbol: "€", decimals: 2 },
     RUB: { symbol: "₽", decimals: 2 },            CNY: { symbol: "CN¥", decimals: 2 },
     PHP: { symbol: "₱", decimals: 2 },            INR: { symbol: "₹", decimals: 2 },
-    IDR: { symbol: "Rp", decimals: 0 },           KRW: { symbol: "₩", decimals: 0 },
+    IDR: { symbol: "Rp", decimals: 2 },           KRW: { symbol: "₩", decimals: 2 },
     BRL: { symbol: "R$", decimals: 2 },           MXN: { symbol: "MX$", decimals: 2 },
     DKK: { symbol: "KR", decimals: 2, after: true },
     PLN: { symbol: "zł", decimals: 2, after: true },
-    VND: { symbol: "₫", decimals: 0, after: true },
+    VND: { symbol: "₫", decimals: 2, after: true },
     TRY: { symbol: "₺", decimals: 2 },
-    CLP: { symbol: "CLP", decimals: 0, after: true },
+    CLP: { symbol: "CLP", decimals: 2, after: true },
     ARS: { symbol: "ARS", decimals: 2, after: true },
     PEN: { symbol: "S/", decimals: 2, after: true },
     // crypto (Engine's table): BTC reads 10.000000 BTC; USDT falls through to the 2-decimal "10.00 USDT"
@@ -245,27 +246,30 @@ const RGS = (() => {
       return c;
     },
 
-    /** extra = how many digits past the currency's usual precision may show when the
-     *  amount needs them. Reviewers' current rule (May–Jun 2026): the balance is capped
-     *  at the usual 2, bets and wins may carry up to 4 when a sub-cent value needs it. */
-    money(amount, currency, extra = 2) {
+    /** How many decimals an amount needs: 2, or as many more (up to 4) as it really has. */
+    places(amount, currency) {
+      const lo = (CURRENCY[currency || state.currency] || { decimals: 2 }).decimals, hi = Math.max(4, lo);
+      const a = Math.abs(Math.round(amount || 0));
+      let d = lo;
+      while (d < hi && a % Math.pow(10, 6 - d) !== 0) d++;
+      return d;
+    },
+
+    /** Every amount the game writes. Engine's reviewers (2026-12-24): the BALANCE always has exactly 2 decimals, in every
+     *  currency; a WIN (and a bet, a price) has up to 4, exactly as it is - never rounded, never cut.
+     *  places: a fixed number of decimals instead (the balance's 2; a count that runs in its own win's decimals). */
+    money(amount, currency, places) {
       const meta = CURRENCY[currency || state.currency] ||
                    { symbol: currency || state.currency, decimals: 2, after: true };
-      const a = amount || 0;
-      const v = a / UNIT;
-      const maxDec = Math.min(6, meta.decimals + Math.max(0, extra));
-      const unit = Math.pow(10, 6 - meta.decimals);
-      // rounded DOWN to the currency's precision, never up (a balance of 0.005 is 0.00, not 0.01)
-      let s = (Math.floor(a / unit) * unit / UNIT).toFixed(meta.decimals);
-      if (extra > 0 && unit > 1 && a % unit !== 0) {
-        s = v.toFixed(maxDec).replace(/0+$/, "");
-        const d = s.split(".")[1] || "";
-        if (d.length < meta.decimals) s = v.toFixed(meta.decimals);   // never a bare "0." (2026-11-16 audit [273])
-      }
-      s = group(s);
+      const a = Math.round(amount || 0), d = places == null ? this.places(a, currency) : places;
+      const unit = Math.pow(10, 6 - d);
+      // where digits must go (a balance of 0.005 in 2 decimals) they go DOWN, never up: never more than there is
+      const s = group((Math.floor(a / unit) * unit / UNIT).toFixed(d));
       if (social && !CURRENCY_SOCIAL.has(currency || state.currency)) return `${s} ${currency || state.currency}`;   // social mode: never a $ / € sign
       return meta.after ? `${s} ${meta.symbol}` : `${meta.symbol}${s}`;
     },
+    /** The balance: exactly 2 decimals (a BTC wallet its 6). */
+    moneyBalance(amount, currency) { return this.money(amount, currency, (CURRENCY[currency || state.currency] || { decimals: 2 }).decimals); },
 
     /** Bet must sit within min/max and land on a step boundary. */
     validBet(amount) {

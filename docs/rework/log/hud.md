@@ -127,3 +127,12 @@ sizes; reduced motion; a replay of base 28457. Console clean in all of them.
 - Bonus and information menus: the game behind is blurred, and Santa, the board and the bar fade out while one is open and come back when
   it closes (`qa/menus_aside.py`, `qa/panels_shots.py`). The blur is a small picture made beforehand, not a live filter.
 - The sound and music box opens straight above the bar; it may overlap the scene.
+
+## Every amount as it is (2026-12-24)
+- Engine's reviewer: the balance always with exactly 2 decimals, every win with up to 4, never rounded or cut, the replay included.
+- The landed figures were already exact, but every count on the way ran in whole cents: a bonus paying 1.952 had its WIN jump back to
+  1.95 on the next count, and a cluster worth 0.288 stood at 0.14 before its multiplier. A count now runs in the decimals of the win it is
+  going to, from its first frame (`winRun`). Yen, won, rupiah, dong and Chilean peso had no decimals at all: they have 2 now.
+- In a bonus the bar's WIN stood still while a spin was paying (the event carries the spin's win, not the round's): it climbs with it now.
+- `qa/money.py` reads every figure on every frame of a real round and compares it with the book, in exact decimals. Passed: 40,320 amounts in
+  24 currencies; replays of the base game, all four bonuses and a jackpot; live spins; phone, social wording and yen. The build before fails it.

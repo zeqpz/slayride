@@ -2548,7 +2548,10 @@ const $ = id => document.getElementById(id);
 // next starts its animation from the top. Reading offsetWidth did the same at the price
 // of a full page layout - once per landing icon, dozens of times per drop.
 const restyle = (...els) => { for (const el of els) if (el) void getComputedStyle(el).animationName; };
-const fmt = v => RGS.money(v);
+const fmt = v => RGS.money(v);   // a win, a bet, a price: exact, up to 4 decimals
+// A count from one win to another writes every frame in the decimals the two need, so a win of 0.0125 never reads 0.01 on
+// its way (Engine's reviewers, 2026-12-24: no win rounded or cut, anywhere). Only the balance is held to 2 (fmtBal).
+const winRun = (...ends) => { const d = Math.max(...ends.map(v => RGS.places(v))); return v => RGS.money(v, null, d); };
 const TOUCH = matchMedia("(pointer: coarse)").matches && !matchMedia("(pointer: fine)").matches;   // phones/tablets say Tap, not Click
 // A mode's own bet cap from authenticate (gameModes[].maxBet): over it the RGS refuses the round. RGS.modeMaxBet gives
 // null for "no cap" - including the maxBet: 0 the live RGS sends for every mode under Gold Coins (XGC)
@@ -4375,6 +4378,7 @@ const tweens = new WeakMap();   // el -> in-flight count, so a new one cancels t
 // timeout always lands the exact final number — the displayed figure can never be left
 // stranded part-way through a count.
 function countTo(el, from, to, ms, f = fmt) {
+  const run = f === fmt ? winRun(from, to) : f;
   const live = tweens.get(el);
   if (live) { cancelAnimationFrame(live.raf); clearTimeout(live.land); tweens.delete(el); }
   // every tween carries a token: a frame that fires after its tween was landed or replaced
@@ -4395,9 +4399,9 @@ function countTo(el, from, to, ms, f = fmt) {
     // or the ease would draw the first frame below the figure it counts from
     const p = Math.max(0, Math.min(1, (now - t0) / ms));
     if (p >= 1) { finish(); return; }
-    // ease-out, snapped to whole cents: only the landed figure may carry sub-cent digits
+    // ease-out, in the decimals of the figure it is on its way to
     const v = from + (to - from) * (1 - Math.pow(1 - p, 3));
-    HudBar.roll(el, f(Math.round(v / 10000) * 10000));
+    HudBar.roll(el, run(v));
     t.raf = requestAnimationFrame(step);
   };
   tweens.set(el, { token, raf: requestAnimationFrame(step), land: setTimeout(finish, ms + 150) });
@@ -4414,7 +4418,7 @@ function cashFx(el, dir) {
   el._fxT = setTimeout(() => el.classList.remove("up", "down", "bump"), 760);
 }
 
-const fmtBal = v => RGS.money(v, null, 0);   // balance shows the usual 2 decimals, never more
+const fmtBal = v => RGS.moneyBalance(v);   // the balance: exactly 2 decimals, always
 function fitFigure(el, text) {
   el.classList.toggle("long", text.length > 12 && text.length <= 16);
   el.classList.toggle("vlong", text.length > 16);
@@ -4508,6 +4512,7 @@ function paintFsWin() {
   const ease = p => (Math.pow(p0 + (1 - p0) * p, K) - base) / (1 - base);
   const token = {};
   const roll = fsRoll = { token, shown: from, raf: 0, land: 0, hush: loopSfx("moneyTick", ms, rateCurve(ease, .72, 1.95), .3) };
+  const run = winRun(was > 0 ? was : 0, v);   // (a count it takes over from may have been stopped anywhere: its own figure, not that)
   const mine = () => fsRoll && fsRoll.token === token;
   // the bonus ended (or a new round began) under it: stop without writing a figure
   const gone = () => state.fsWinShown !== v || !$("fsCard").classList.contains("on");
@@ -4527,11 +4532,10 @@ function paintFsWin() {
     // later in that frame): below 0 the curve's fractional power is NaN, which drew $0.00 for a frame
     const p = Math.min(1, Math.max(0, (now - t0) / ms));
     if (p >= 1) { finish(); return; }
-    // whole cents while it runs, and never below where it started; drawn in the currency's own
-    // decimals (none for yen or won: fmt's sub-cent digits had a count in yen showing "¥421.7",
-    // and its figure changing shape rebuilt the row and re-measured the plate every few frames)
-    roll.shown = Math.max(from, Math.round((from + (v - from) * ease(p)) / 10000) * 10000);
-    if (rollNumerals(el, fmtBal(roll.shown), true)) fitFsCard();
+    // never below where it started; drawn in the win's own decimals from the first frame to the last (a figure that
+    // changed shape on the way would rebuild the row and re-measure the plate every few frames)
+    roll.shown = Math.max(from, Math.round(from + (v - from) * ease(p)));
+    if (rollNumerals(el, run(roll.shown), true)) fitFsCard();
     roll.raf = requestAnimationFrame(step);
   };
   roll.raf = requestAnimationFrame(step);
@@ -5450,8 +5454,6 @@ function fillSet(r, y, f, pop = false) {
 // the running board total: FUEL TOTAL under the board, in money at the bet, in the neon numerals - counting
 // up (or down) to each new total the events give
 let fuelShown = 0, fuelRaf = 0;
-// a figure part way through a count, at whole cents (the RGS's money is in millionths)
-const tidyMoney = x => bet() >= 10000 ? Math.round(x / 10000) * 10000 : Math.round(x);
 function fillTotal(v, quiet) {
   const card = $("fsCard"), el = $("fuelNum");
   card.classList.add("fill");
@@ -5462,10 +5464,10 @@ function fillTotal(v, quiet) {
   fuelShown = to;
   cancelAnimationFrame(fuelRaf);
   if (quiet || REDUCED_MOTION || from === to) { rollNumerals(el, fmt(to), false); return; }
-  const t0 = performance.now(), ms = Math.min(1100, 320 + 25 * Math.sqrt(Math.abs(to - from) / Math.max(1, bet()) * 100)) * tempo();
+  const run = winRun(from, to), t0 = performance.now(), ms = Math.min(1100, 320 + 25 * Math.sqrt(Math.abs(to - from) / Math.max(1, bet()) * 100)) * tempo();
   const step = now => {
     const p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 3);
-    rollNumerals(el, fmt(p < 1 ? tidyMoney(from + (to - from) * e) : to), p < 1);
+    rollNumerals(el, p < 1 ? run(from + (to - from) * e) : fmt(to), p < 1);
     if (p < 1) fuelRaf = requestAnimationFrame(step);
     else { el.classList.remove("bump"); restyle(el); el.classList.add("bump"); }
   };
@@ -5604,11 +5606,11 @@ async function fillSummary(ev) {
   if (REDUCED_MOTION) rollNumerals(money, fmt(to), false);
   else {
     await hold(350);
-    const t0 = performance.now(), ms = 1000 * tempo();
+    const run = winRun(to), t0 = performance.now(), ms = 1000 * tempo();
     await new Promise(res => {
       const step = now => {
         const p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 3);
-        rollNumerals(money, fmt(p < 1 ? tidyMoney(to * e) : to), p < 1);
+        rollNumerals(money, p < 1 ? run(to * e) : fmt(to), p < 1);
         if (p < 1) requestAnimationFrame(step); else res();
       };
       requestAnimationFrame(step);
@@ -6597,7 +6599,9 @@ const handlers = {
   },
 
   async updateTumbleWin(ev) {
-    state.totalWin = cents(ev.amount);
+    // the event carries this SPIN's win so far, not the round's: in a bonus it goes on top of what the round had as the
+    // spin began (spinFrom), so the bar's WIN keeps climbing instead of standing still until the spin is over
+    state.totalWin = Math.min(RULES.MAX_WIN * bet(), state.roundPayout ?? Infinity, (state.spinFrom || 0) + cents(ev.amount));
     setRoundWin(state.totalWin);
     state.spinWin = cents(ev.amount);
     paintFsWin();
@@ -6678,7 +6682,7 @@ const handlers = {
     paintFsCount(ev.amount, ev.total);   // amount is the spin about to play, 1-based
     state.fsTotal = ev.total;
     if (ev.amount <= 1) { state.fsFrom = state.roundTotal || 0; state.fsWinEnd = null; }
-    state.spinWin = 0;
+    state.spinWin = 0; state.spinFrom = state.roundTotal || 0;
     paintFsWin();
     await delay(160);
   },
@@ -7009,7 +7013,6 @@ function hoverWin(host, reach, lag, css) {
 function clearWinChip(all) {   // the figures see themselves out; a new round sweeps up any left
   if (all) for (const c of document.querySelectorAll("#board .winpop")) c.remove();
 }
-const winFigure = (v, exact) => (exact ? fmt(v) : fmtBal(v)).replace(/[^\d.,]/g, "");
 function placeWinChip(positions, amount, mult) {
   if (!positions || !positions.length) return 0;
   const board = $("board");
@@ -7036,8 +7039,9 @@ function placeWinChip(positions, amount, mult) {
   chip.style.left = (x + cell.offsetWidth / 2) + "px";
   chip.style.top = (top + cell.offsetHeight / 2) + "px";
   const final = amount, m = mult > 1 ? mult : 1, base = final / m;
+  const run = winRun(base, final);
   const paint = (v, exact) => {
-    const t = winFigure(v, exact);
+    const t = (exact ? fmt(v) : run(v)).replace(/[^\d.,]/g, "");
     if (t === num.textContent) return;   // only a new figure is drawn (and its new colour)
     num.textContent = t;
     const k = Math.min(1, v / Math.max(1e-9, final));
@@ -7083,7 +7087,7 @@ function placeWinChip(positions, amount, mult) {
   const IN = 100, UP1 = m > 1 ? 480 : 650, GAP = 110, HIT = 190, UP2 = 520, REST = 280;
   (async () => {
     await wait(IN);
-    await count(0, base, UP1, m === 1);
+    await count(0, base, UP1, true);
     if (gone()) return;
     if (m > 1) {
       await wait(GAP);
@@ -7127,7 +7131,7 @@ for (const k of Object.keys(RGS_MESSAGE)) RGS_MESSAGE[k] = T(RGS_MESSAGE[k]);
 async function presentRound(round, { settle = true } = {}) {
   HudBar.arrows.start();   // turning for as long as the round is playing out (a press has it turning already)
   state.totalWin = 0;
-  state.roundTotal = 0; state.spinWin = 0; state.fsFrom = 0; state.fsWinShown = -1; state.fsWinEnd = null;   // the bonus win readout
+  state.roundTotal = 0; state.spinWin = 0; state.spinFrom = 0; state.fsFrom = 0; state.fsWinShown = -1; state.fsWinEnd = null;   // the bonus win readout
   state.tallied = false;
   state.totalShown = false;
   setRoundWin(0);
@@ -8096,7 +8100,7 @@ function totalWinScreen(amount, { total = true } = {}) {
           [...WIN_TIERS.map(t => t.art), "total_win.webp"].map(art =>
             `<img class="twlogo" data-art="${art}" src="assets/${art}" alt="" draggable="false">`).join("") +
         `</div>` +
-        `<div class="twamount"><div class="twfig">${numeralRow(fmt(0))}</div></div>` +
+        `<div class="twamount"><div class="twfig">${numeralRow(winRun(amount)(0))}</div></div>` +
       `</div>` +
       `<div class="twcont">${T(TOUCH ? "Tap to continue" : "Click to continue")}</div>`;
     // the figure sits dead centre on the board, and stays there if the window changes under it
@@ -8209,9 +8213,9 @@ function totalWinScreen(amount, { total = true } = {}) {
     const tiers = WIN_TIERS.filter(t => perBet >= t.at);
     const runMs = REDUCED_MOTION ? 0 : 2200 + tiers.length * 700;
     let shown = -1, fitLen = -1;
+    const run = winRun(amount);
     const paint = v => {
-      // the running figure moves in whole cents; only the landed one shows any sub-cent digits
-      const s = v >= amount ? fmt(amount) : RGS.money(Math.round(v), undefined, 0);
+      const s = v >= amount ? fmt(amount) : run(v);   // the win's own decimals all the way up
       // only the glyphs that changed are swapped, rolling in as the count runs (2026-11-19: rebuilding the whole row
       // every frame made new <img>s each frame, and the digits could miss every paint - the plate showed only "$")
       rollNumerals(amountEl, s, v < amount);
