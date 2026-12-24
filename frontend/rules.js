@@ -152,7 +152,7 @@ const RULES = (() => {
     return [
       { id: "game", name: t("Game"), blocks: [
         h("About the game"),
-        p(`Slay Ride is a 7-reel, 5-row video slot with cluster pays and tumbling reels. A cluster is 5 or more matching symbols touching horizontally or vertically (diagonals do not count), anywhere on the board. Every cluster pays by its symbol and size (15 or more pays the top rate), times its multiplier; then the winning symbols clear, the symbols above fall, new ones drop in, and the new board is paid again. The values below are multiples of the total bet, shown at your current bet of ${fmt(bet)}.`),
+        p(`Holly Haze is a 7-reel, 5-row video slot with cluster pays and tumbling reels. A cluster is 5 or more matching symbols touching horizontally or vertically (diagonals do not count), anywhere on the board. Every cluster pays by its symbol and size (15 or more pays the top rate), times its multiplier; then the winning symbols clear, the symbols above fall, new ones drop in, and the new board is paid again. The values below are multiples of the total bet, shown at your current bet of ${fmt(bet)}.`),
         { h: `<div class="rs-facts">
             <div><span>RTP</span><b>${RTP}</b><small>${t("every mode")}</small></div>
             <div><span>${t("Max win")}</span><b>${x(MAX_WIN)}</b><small>${t("of the base bet")} · ${money(MAX_WIN)}</small></div>

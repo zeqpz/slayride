@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Slay Ride</title>
+<title>Holly Haze</title>
 <link rel="icon" href="data:,">
 <!-- the code is asked for before the parser meets the first picture further down: everything else waits for it -->
 <link rel="preload" as="script" href="assets/spine/pixi.min.js">
@@ -708,7 +708,7 @@ window.Ident = (() => {
   @media (orientation: landscape) {
     .fbox { width: min(clamp(150px, 26vw, 340px), calc((100vh - 45vh - 48px) * var(--card-ar, .75))); }
   }
-  @media (orientation: portrait) { .features .ftitle { height: auto; width: min(92vw, 640px); max-width: none; } }
+  @media (orientation: portrait) { .features .ftitle { height: auto; width: min(82vw, 570px); max-width: none; } }   /* (the picture is trimmed to its lettering: 92vw with the old one's empty sides) */
   @container (max-width: 230px) {
     .fbox .fin { justify-content: center; }
     .fbox p { display: none; }
@@ -2321,7 +2321,7 @@ window.Ident = (() => {
          as coins are tossed into them (Sacks), riding in Santa's sleigh - the frame's top - in the board (#jpBar). A "?" dropped on the board (jackpotDrop) sets the pick running round
          them at the end of its spin and the chosen one bursts (jackpotWin, EVENTS.md); the level and the prize come
          from the book. -->
-    <div class="board" id="board"><div class="boardplate" aria-hidden="true"></div><div class="glassfx" aria-hidden="true"></div><div class="frameglow" aria-hidden="true"></div><div class="jpbar" id="jpBar" role="group" aria-label="Santa’s Sacks">  <div class="sk mini" data-lvl="mini" role="img" aria-label="Mini sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk minor" data-lvl="minor" role="img" aria-label="Minor sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk major" data-lvl="major" role="img" aria-label="Major sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk max" data-lvl="max" role="img" aria-label="Max sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <span class="sktag mini" aria-hidden="true"><b>MINI</b></span>  <span class="sktag minor" aria-hidden="true"><b>MINOR</b></span>  <span class="sktag major" aria-hidden="true"><b>MAJOR</b></span>  <span class="sktag max" aria-hidden="true"><b>MAX</b></span></div><picture style="display: contents"><source media="(orientation: landscape) and (min-aspect-ratio: 4/3)" srcset="assets/frame_wide.webp"><img id="paintframe" src="assets/frame_sq.webp" alt="" draggable="false"></picture><img id="worldframe" alt="" draggable="false"><canvas id="framelights" aria-hidden="true"></canvas><img id="framelogo" src="assets/logo.webp" alt="Slay Ride" draggable="false"></div>
+    <div class="board" id="board"><div class="boardplate" aria-hidden="true"></div><div class="glassfx" aria-hidden="true"></div><div class="frameglow" aria-hidden="true"></div><div class="jpbar" id="jpBar" role="group" aria-label="Santa’s Sacks">  <div class="sk mini" data-lvl="mini" role="img" aria-label="Mini sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk minor" data-lvl="minor" role="img" aria-label="Minor sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk major" data-lvl="major" role="img" aria-label="Major sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <div class="sk max" data-lvl="max" role="img" aria-label="Max sack, empty"><i class="skpick"></i><i class="skart"></i></div>  <span class="sktag mini" aria-hidden="true"><b>MINI</b></span>  <span class="sktag minor" aria-hidden="true"><b>MINOR</b></span>  <span class="sktag major" aria-hidden="true"><b>MAJOR</b></span>  <span class="sktag max" aria-hidden="true"><b>MAX</b></span></div><picture style="display: contents"><source media="(orientation: landscape) and (min-aspect-ratio: 4/3)" srcset="assets/frame_wide.webp"><img id="paintframe" src="assets/frame_sq.webp" alt="" draggable="false"></picture><img id="worldframe" alt="" draggable="false"><canvas id="framelights" aria-hidden="true"></canvas><img id="framelogo" src="assets/logo.webp" alt="Holly Haze" draggable="false"></div>
     <div class="ticker" id="ticker"></div>
     <div class="banner" id="banner"><div class="big" id="bannerBig"></div><div class="sub2" id="bannerSub"></div><img id="bannerMural" class="muralimg" alt=""></div>
     <div class="tally" id="tally">0.00</div>
@@ -8448,7 +8448,7 @@ function runFeatures() {
   wrap.setAttribute("aria-label", T("How the game works"));
   const box = (icon, title, text, short) => `<div class="fbox"><div class="fin"><div class="ficon">${icon}</div><h3>${title}</h3><p class="flong">${text}</p><p class="fshort">${short}</p></div></div>`;
   wrap.innerHTML =
-    `<img class="ftitle" src="assets/logo.webp" alt="${T("Slay Ride")}" draggable="false">` +
+    `<img class="ftitle" src="assets/logo.webp" alt="${T("Holly Haze")}" draggable="false">` +
     `<div class="fboxes">` +
       box(`<img src="assets/jackpot/q.webp" alt="?" draggable="false"><div class="fjp" id="featJp" aria-hidden="true"><span class="jl"></span><span class="jv"></span></div>`,
         T("Santa’s Sacks"),

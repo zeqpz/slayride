@@ -136,3 +136,9 @@ sizes; reduced motion; a replay of base 28457. Console clean in all of them.
 - In a bonus the bar's WIN stood still while a spin was paying (the event carries the spin's win, not the round's): it climbs with it now.
 - `qa/money.py` reads every figure on every frame of a real round and compares it with the book, in exact decimals. Passed: 40,320 amounts in
   24 currencies; replays of the base game, all four bonuses and a jackpot; live spins; phone, social wording and yen. The build before fails it.
+
+## The new name: HOLLY HAZE (2026-12-24)
+- "Slay Ride" was already on the platform (Engine's reviewer); the owner picked Holly Haze from four. Folder, repo and code names stay `slayride`.
+- Four logo takes (`art/slayride/jobs/h1_logo_holly.json`, $0.29): the one-line one kept, as its letters are as tall as the stacked ones' on the
+  sign and the smoke covers none. The wreath O is lifted from near-black green so it reads as a letter (`install_logo.py`).
+- Seen on the sign and the opening cards at 1200x675, 400x225 and 390x844; `qa/intro_cards.py` passes at all 18 sizes and in social wording.
